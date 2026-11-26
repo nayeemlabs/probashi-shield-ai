@@ -2,7 +2,7 @@ import { useState, type ChangeEvent } from 'react'
 import { Nav } from '../components/Nav'
 import { useAuth } from '../lib/auth'
 import { db } from '../lib/firebase'
-import { collection, addDoc, updateDoc, doc, serverTimestamp } from 'firebase/firestore'
+import { collection, addDoc, updateDoc, doc, serverTimestamp, query, where, getDocs, limit } from 'firebase/firestore'
 import { uploadContract, fileUrl, analyzeContract } from '../lib/api'
 import { evaluateAuditWithRAG, type FullAuditReport } from '../lib/rag'
 
@@ -143,6 +143,10 @@ export default function Audit() {
         })
         setState('done')
         setMsg('অডিট সম্পন্ন! নিচে AI ও ট্রিপল-RAG রিপোর্ট দেখুন।')
+        try {
+          const w = await getDocs(query(collection(db, 'workers'), where('ownerId', '==', user.uid), limit(1)))
+          if (!w.empty) await updateDoc(doc(db, 'workers', w.docs[0].id), { lastCheckIn: serverTimestamp(), status: 'safe', updatedAt: serverTimestamp() })
+        } catch { /* non-blocking */ }
       } catch {
         setReport(localRag.factBasedReportMarkdown)
         setEngine('local-rag')

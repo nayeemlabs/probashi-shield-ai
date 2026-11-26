@@ -1,0 +1,65 @@
+{
+  "$schema": "https://design-tokens.github.io/community-group/format/",
+  "color": {
+    "brand": {
+      "DEFAULT": { "$type": "color", "$value": "#0B3D91" },
+      "dark": { "$type": "color", "$value": "#071F4D" },
+      "light": { "$type": "color", "$value": "#1E5FB8" }
+    },
+    "safe": { "$type": "color", "$value": "#0E7C4A" },
+    "warn": { "$type": "color", "$value": "#B45309" },
+    "danger": { "$type": "color", "$value": "#B91C1C" },
+    "ink": { "$type": "color", "$value": "#111827" },
+    "mist": { "$type": "color", "$value": "#F7F8FA" },
+    "line": { "$type": "color", "$value": "#E5E7EB" }
+  },
+  "color.dark": {
+    "mist": { "$type": "color", "$value": "#0B1526" },
+    "ink": { "$type": "color", "$value": "#E8EEF7" },
+    "line": { "$type": "color", "$value": "#1E2C47" },
+    "surface": { "$type": "color", "$value": "#101E36" }
+  },
+  "font": {
+    "bangla": { "$type": "fontFamily", "$value": "Li Alinur Tatsama Unicode" },
+    "latin": { "$type": "fontFamily", "$value": "Inter" }
+  },
+  "fontSize": {
+    "xs": { "$type": "dimension", "$value": "12px" },
+    "sm": { "$type": "dimension", "$value": "14px" },
+    "base": { "$type": "dimension", "$value": "16px" },
+    "lg": { "$type": "dimension", "$value": "18px" },
+    "xl": { "$type": "dimension", "$value": "20px" },
+    "2xl": { "$type": "dimension", "$value": "24px" },
+    "3xl": { "$type": "dimension", "$value": "30px" },
+    "5xl": { "$type": "dimension", "$value": "48px" }
+  },
+  "fontWeight": {
+    "regular": { "$type": "fontWeight", "$value": "400" },
+    "semibold": { "$type": "fontWeight", "$value": "600" },
+    "bold": { "$type": "fontWeight", "$value": "700" },
+    "extrabold": { "$type": "fontWeight", "$value": "800" }
+  },
+  "space": {
+    "1": { "$type": "dimension", "$value": "4px" },
+    "2": { "$type": "dimension", "$value": "8px" },
+    "3": { "$type": "dimension", "$value": "12px" },
+    "4": { "$type": "dimension", "$value": "16px" },
+    "5": { "$type": "dimension", "$value": "20px" },
+    "6": { "$type": "dimension", "$value": "24px" },
+    "8": { "$type": "dimension", "$value": "32px" },
+    "10": { "$type": "dimension", "$value": "40px" },
+    "14": { "$type": "dimension", "$value": "56px" },
+    "16": { "$type": "dimension", "$value": "64px" }
+  },
+  "radius": {
+    "lg": { "$type": "dimension", "$value": "8px" },
+    "xl": { "$type": "dimension", "$value": "12px" },
+    "2xl": { "$type": "dimension", "$value": "16px" }
+  },
+  "breakpoint": {
+    "sm": { "$type": "dimension", "$value": "640px" },
+    "md": { "$type": "dimension", "$value": "768px" },
+    "lg": { "$type": "dimension", "$value": "1024px" },
+    "container": { "$type": "dimension", "$value": "1152px" }
+  }
+}

@@ -21,21 +21,33 @@ service cloud.firestore {
 
     // Workers (migrants) — owner + linked family
     match /workers/{id} {
-      allow read: if isAdmin() || (signedIn() && (
+      allow read: if isAdmin() || isEmbassy() || (signedIn() && (
         resource.data.ownerId == request.auth.uid ||
         request.auth.uid in resource.data.familyIds
       ));
-      allow create, update, delete: if signedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow update: if isAdmin() || (signedIn() && (
+        resource.data.ownerId == request.auth.uid ||
+        request.auth.uid in resource.data.familyIds ||
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['familyIds', 'updatedAt'])
+      ));
+      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
     }
 
-    // SOS incidents — owner + embassy/admin role (custom claim)
+    // SOS incidents — owner + linked family + embassy/admin role
     match /sosIncidents/{id} {
       allow create: if signedIn();
-      allow read: if isAdmin() || (signedIn() && (
+      allow read: if isAdmin() || isEmbassy() || (signedIn() && (
         resource.data.ownerId == request.auth.uid ||
-        isEmbassy()
+        request.auth.uid in resource.data.familyIds
       ));
       allow update: if isEmbassy();
+    }
+
+    // Agency partnership requests — anyone signed in can request, admin reads
+    match /agencyRequests/{id} {
+      allow create: if signedIn();
+      allow read, update: if isAdmin();
     }
 
     // Agencies — public read for trust badge lookup, write restricted

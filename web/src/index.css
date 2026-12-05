@@ -9,7 +9,7 @@
 }
 @font-face {
   font-family: 'Li Alinur Tatsama Unicode';
-  src: url('/fonts/Li%20Alinur%20Tatsama%20Unicode%20Italic.ttf') format('truetype');
+  src: url('/fonts/Li%20Alinur%20Tatsama%20Unicode Italic.ttf') format('truetype');
   font-weight: 400; font-style: italic; font-display: swap;
 }
 @font-face {
@@ -29,52 +29,104 @@
 }
 
 @theme {
-  --color-brand: #0B3D91;
-  --color-brand-dark: #071F4D;
-  --color-brand-light: #1E5FB8;
-  --color-safe: #0E7C4A;
-  --color-warn: #B45309;
-  --color-danger: #B91C1C;
-  --color-ink: #111827;
-  --color-mist: #F7F8FA;
-  --color-line: #E5E7EB;
+  /* Core brand palette harmonized with ProbashiShield Logo (Cobalt Shield + Emerald Verified Badge) */
+  --color-brand: #0F46A0;
+  --color-brand-dark: #071E4A;
+  --color-brand-light: #2563EB;
+  --color-safe: #0D8A53;
+  --color-warn: #D97706;
+  --color-danger: #DC2626;
+  --color-gold: #C89228;
+
+  /* Light mode slate-tinted neutrals (eliminates sterile white/gray clash) */
+  --color-ink: #0F172A;
+  --color-mist: #F3F6FB;
+  --color-surface: #FFFFFF;
+  --color-surface-2: #EAEFF8;
+  --color-line: #D8E2F0;
+
   --font-bangla: 'Li Alinur Tatsama Unicode', 'Noto Sans Bengali', sans-serif;
   --font-latin: 'Inter', system-ui, sans-serif;
 }
 
-/* Dark theme token overrides */
+/* Dark theme token overrides — cohesive midnight navy elevation */
 .dark {
-  --color-mist: #0B1526;
-  --color-ink: #E8EEF7;
-  --color-line: #1E2C47;
-}
-/* Literal white surfaces used across pages get a dark card tone */
-.dark .bg-white { background-color: #101E36; }
-.dark .bg-white\/90 { background-color: rgba(11, 21, 38, 0.9); }
+  --color-brand: #3B82F6;
+  --color-brand-dark: #1D4ED8;
+  --color-brand-light: #60A5FA;
+  --color-safe: #10B981;
+  --color-warn: #F59E0B;
+  --color-danger: #EF4444;
+  --color-gold: #FBBF24;
 
-html { font-family: var(--font-bangla); }
-body { background: var(--color-mist); color: var(--color-ink); }
+  --color-mist: #060D1A;
+  --color-surface: #0D182D;
+  --color-surface-2: #14233E;
+  --color-ink: #EDF2FB;
+  --color-line: #1E3356;
+}
+
+/* Map legacy bg-white & translucent nav helpers to semantic surface tokens */
+.bg-white { background-color: var(--color-surface); }
+.bg-white\/90 { background-color: rgba(255, 255, 255, 0.88); }
+.dark .bg-white\/90 { background-color: rgba(13, 24, 45, 0.88); }
+
+html {
+  font-family: var(--font-bangla);
+  scroll-behavior: smooth;
+}
+body {
+  background: var(--color-mist);
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+}
 .font-latin { font-family: var(--font-latin); }
 
+/* Harmonized inputs in both light and dark themes */
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
+textarea,
+select {
+  background-color: var(--color-surface);
+  color: var(--color-ink);
+  transition: border-color 150ms ease, box-shadow 150ms ease;
+}
+
+/* Subtle architectural grid & hero radial glow */
+.hero-mesh {
+  background:
+    radial-gradient(60% 70% at 80% 20%, rgba(13, 138, 83, 0.24) 0%, rgba(13, 138, 83, 0) 70%),
+    radial-gradient(65% 80% at 15% 15%, rgba(37, 99, 235, 0.35) 0%, rgba(37, 99, 235, 0) 65%),
+    linear-gradient(135deg, #051636 0%, #0B3680 52%, #0E4DA4 100%);
+}
+.bg-grid-pattern {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
 /* Custom scrollbar */
-::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar { width: 9px; height: 9px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: #1E5FB8;
-  border-radius: 8px;
+  background: var(--color-brand);
+  border-radius: 999px;
   border: 2px solid transparent;
   background-clip: content-box;
 }
-.dark ::-webkit-scrollbar-thumb { background: #3D6BB3; border: 2px solid transparent; background-clip: content-box; }
-::-webkit-scrollbar-thumb:hover { background: #0B3D91; background-clip: content-box; }
-* { scrollbar-width: thin; scrollbar-color: #1E5FB8 transparent; }
+* { scrollbar-width: thin; scrollbar-color: var(--color-brand) transparent; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
 }
 
-/* UX Pro Max: focus visibility + pointer + touch targets */
-:focus-visible { outline: 2px solid var(--color-brand-light); outline-offset: 2px; border-radius: 4px; }
+@media print {
+  header, footer, .no-print { display: none !important; }
+  body { background: #FFFFFF !important; color: #000000 !important; }
+}
+
+/* Focus visibility + pointer + touch targets */
+:focus-visible { outline: 2px solid var(--color-brand-light); outline-offset: 2px; border-radius: 6px; }
 a, button, [role="button"], select, input[type="file"] { cursor: pointer; }
-input:not([type="checkbox"]):not([type="radio"]), textarea, select { cursor: text; }
+input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, select { cursor: text; }
 button:disabled { cursor: not-allowed; }

@@ -1,14 +1,22 @@
-import { useState, type FormEvent } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
 import { Nav } from '../components/Nav'
+import { Footer } from '../components/Footer'
 import { useAuth } from '../lib/auth'
 import { db } from '../lib/firebase'
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore'
+import { GRAPH_AGENCIES, GRAPH_KAFILS } from '../lib/rag'
+
+const tierBadge: Record<string, { label: string; cls: string; dot: string }> = {
+  VERIFIED_ACTIVE: { label: 'Green Tier · BMET অনুমোদিত', cls: 'bg-safe/10 text-safe border-safe/30', dot: 'bg-safe' },
+  UNDER_SURVEILLANCE: { label: 'Amber Tier · নজরদারিতে', cls: 'bg-warn/10 text-warn border-warn/30', dot: 'bg-warn' },
+  UNREGISTERED_FRAUD: { label: 'Red Tier · অননুমোদিত দালাল', cls: 'bg-danger/10 text-danger border-danger/30', dot: 'bg-danger' },
+}
 
 const benefits = [
-  'বাল্ক চুক্তি অডিট, প্রতিটি কন্ট্রাক্ট স্বয়ংক্রিয় যাচাই',
-  '"Verified Trust Badge", সৎ এজেন্সিদের জন্য ভেরিফাইড ব্যাজ',
-  'কফিলের অভিযোগ-ইতিহাস রিপোর্ট, গ্রাহক আস্থা বাড়ায়',
-  'মাসিক সাবস্ক্রিপশন, কোনো লুকানো চার্জ নেই',
+  'বাল্ক চুক্তি অডিট — প্রতিটি কন্ট্রাক্ট স্বয়ংক্রিয় AI যাচাই',
+  '"Verified Trust Badge" — সৎ এজেন্সিদের জন্য ডিজিটাল সিল',
+  'কফিলের অভিযোগ-ইতিহাস ও WPS ট্র্যাকিং রিপোর্ট',
+  'BMET কমপ্লায়েন্স ড্যাশবোর্ড ও মাসিক স্বচ্ছতা স্কোর',
 ]
 
 function AgencyForm() {
@@ -25,8 +33,12 @@ function AgencyForm() {
     setBusy(true)
     try {
       await addDoc(collection(db, 'agencyRequests'), {
-        ownerId: user.uid, org: org.trim(), phone: phone.trim(), message: msg.trim(),
-        status: 'new', createdAt: serverTimestamp(),
+        ownerId: user.uid,
+        org: org.trim(),
+        phone: phone.trim(),
+        message: msg.trim(),
+        status: 'new',
+        createdAt: serverTimestamp(),
       })
       setDone('অনুরোধ পাঠানো হয়েছে! আমাদের টিম শীঘ্রই যোগাযোগ করবে।')
       setOrg(''); setPhone(''); setMsg('')
@@ -35,16 +47,16 @@ function AgencyForm() {
   }
 
   if (done) return <div className="mt-4 rounded-xl bg-safe/10 p-4 text-center text-sm font-bold text-safe">{done}</div>
-  if (!user) return <p className="mt-4 text-sm text-ink/60">ফর্ম পূরণ করতে <a href="/login" className="font-bold text-brand">লগইন</a> করুন।</p>
+  if (!user) return <p className="mt-4 text-sm text-ink/65">ফর্ম পূরণ করতে <a href="/login" className="font-bold text-brand hover:underline">লগইন</a> করুন।</p>
   return (
     <form onSubmit={submit} className="mt-4 space-y-3">
-      <input required value={org} onChange={(e) => setOrg(e.target.value)} placeholder="এজেন্সির নাম"
-        className="w-full rounded-lg border border-line px-4 py-2.5 outline-none focus:border-brand" />
+      <input required value={org} onChange={(e) => setOrg(e.target.value)} placeholder="এজেন্সির নাম (যেমন: Green Bengal Overseas, RL-1428)"
+        className="w-full rounded-xl border border-line px-4 py-2.5 text-sm outline-none focus:border-brand" />
       <input value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="যোগাযোগ নম্বর (ঐচ্ছিক)"
-        className="w-full rounded-lg border border-line px-4 py-2.5 outline-none focus:border-brand" />
+        className="w-full rounded-xl border border-line px-4 py-2.5 text-sm outline-none focus:border-brand" />
       <textarea value={msg} onChange={(e) => setMsg(e.target.value)} rows={2} placeholder="বার্তা (ঐচ্ছিক)"
-        className="w-full rounded-lg border border-line px-4 py-2.5 outline-none focus:border-brand" />
-      <button disabled={busy} className="w-full rounded-xl bg-safe py-3 font-bold text-white hover:opacity-90 disabled:opacity-50">
+        className="w-full rounded-xl border border-line px-4 py-2.5 text-sm outline-none focus:border-brand" />
+      <button disabled={busy} className="w-full rounded-xl bg-safe py-3 text-sm font-bold text-white transition hover:opacity-90 disabled:opacity-50">
         {busy ? 'পাঠানো হচ্ছে…' : 'পার্টনারশিপ অনুরোধ পাঠান'}
       </button>
     </form>
@@ -52,38 +64,136 @@ function AgencyForm() {
 }
 
 export default function Agency() {
+  const [queryText, setQueryText] = useState('')
+  const agencies = useMemo(() => {
+    const q = queryText.trim().toLowerCase()
+    return Object.values(GRAPH_AGENCIES).filter((a) =>
+      !q || a.name.toLowerCase().includes(q) || (a.rlNumber ?? '').toLowerCase().includes(q) || a.proprietor.toLowerCase().includes(q))
+  }, [queryText])
+
+  const kafils = useMemo(() => {
+    const q = queryText.trim().toLowerCase()
+    return Object.values(GRAPH_KAFILS).filter((k) =>
+      !q || k.nameEn.toLowerCase().includes(q) || k.crNumber.includes(q) || k.city.toLowerCase().includes(q))
+  }, [queryText])
+
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen flex flex-col">
       <Nav />
-      <main className="mx-auto max-w-3xl px-4 py-10">
-        <h1 className="text-3xl font-bold text-brand">এজেন্সি পার্টনার প্রোগ্রাম</h1>
-        <p className="mt-2 text-ink/70">
-          সৎ রিক্রুটিং এজেন্সিগুলোর জন্য, আপনার কন্ট্রাক্ট যাচাই করে "Verified Trust Badge" পান, প্রতিযোগীদের থেকে এগিয়ে থাকুন।
+      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10">
+        <span className="font-latin inline-block rounded-full bg-safe/10 px-3 py-1 text-xs font-bold text-safe">
+          BMET 3-TIER KNOWLEDGE GRAPH
+        </span>
+        <h1 className="mt-2 text-3xl font-bold text-brand">এজেন্সি ও কফিল যাচাই কেন্দ্র</h1>
+        <p className="mt-1 text-sm text-ink/70">
+          RL নম্বর বা নাম লিখে রিক্রুটিং এজেন্সি ও সৌদি কফিলের ট্রাস্ট স্কোর এবং অভিযোগ ইতিহাস যাচাই করুন।
         </p>
 
-        <div className="mt-8 rounded-2xl border border-line bg-white p-6">
-          <h2 className="text-xl font-bold text-ink">প্ল্যান</h2>
-          <ul className="mt-4 space-y-3">
-            {benefits.map((b) => (
-              <li key={b} className="flex items-start gap-3">
-                <span className="mt-0.5 text-safe">✓</span>
-                <span className="text-ink/80">{b}</span>
-              </li>
-            ))}
-          </ul>
-          <div className="mt-6 rounded-xl bg-mist p-4 text-sm text-ink/70">
-            <span className="font-bold text-ink">মূল্য:</span> মাসিক ৳১৫,০০০-৳৪০,০০০ (ভলিউম অনুযায়ী)
-          </div>
+        {/* Live Graph Search */}
+        <div className="mt-6 rounded-2xl border border-line bg-white p-4">
+          <input
+            value={queryText}
+            onChange={(e) => setQueryText(e.target.value)}
+            placeholder="সার্চ করুন: RL-1428, RL-0892, Hasan Dalal, Al-Bashaer বা CR নম্বর…"
+            className="w-full rounded-xl border border-line px-4 py-3 text-sm outline-none focus:border-brand"
+          />
         </div>
 
-        <div className="mt-6 rounded-2xl border border-line bg-white p-6">
-          <h2 className="text-xl font-bold text-ink">আগ্রহী? যোগাযোগ করুন</h2>
-          <p className="mt-2 text-sm text-ink/60">
-            নিচের ফর্ম পূরণ করুন — আমাদের টিম শীঘ্রই যোগাযোগ করবে।
-          </p>
-          <AgencyForm />
+        {/* Agency Cards */}
+        <h2 className="mt-8 mb-4 text-lg font-bold text-ink">এজেন্সি প্রোফাইল (BMET ৩-স্তর)</h2>
+        <div className="grid gap-4 md:grid-cols-3">
+          {agencies.map((a) => {
+            const badge = tierBadge[a.status]
+            return (
+              <div key={a.id} className="flex flex-col justify-between rounded-2xl border border-line bg-white p-5 shadow-xs">
+                <div>
+                  <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${badge.cls}`}>
+                    <span className={`h-2 w-2 rounded-full ${badge.dot}`} />
+                    {badge.label}
+                  </span>
+                  <h3 className="mt-3 text-base font-bold text-ink">{a.name}</h3>
+                  <p className="mt-0.5 font-latin text-xs text-ink/60">
+                    {a.rlNumber ? `License: ${a.rlNumber}` : 'Unregistered Broker'} · {a.proprietor}
+                  </p>
+                  <p className="mt-3 text-xs leading-relaxed text-ink/75">{a.notesBn}</p>
+                </div>
+                <div className="mt-4 border-t border-line pt-3">
+                  <div className="flex items-center justify-between text-xs font-bold">
+                    <span className="text-ink/60">Trust Score</span>
+                    <span className="font-latin text-ink">{a.trustScore} / 100</span>
+                  </div>
+                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[var(--color-surface-2)]">
+                    <div
+                      className={`h-full rounded-full ${a.trustScore >= 80 ? 'bg-safe' : a.trustScore >= 50 ? 'bg-warn' : 'bg-danger'}`}
+                      style={{ width: `${a.trustScore}%` }}
+                    />
+                  </div>
+                  <div className="mt-2 flex justify-between font-latin text-[11px] text-ink/55">
+                    <span>WPS: {a.wpsComplianceRate}%</span>
+                    <span>Complaints: {a.complaintCount}</span>
+                  </div>
+                </div>
+              </div>
+            )
+          })}
+        </div>
+
+        {/* Kafil Graph Lookup */}
+        <h2 className="mt-10 mb-4 text-lg font-bold text-ink">নিয়োগকর্তা / কফিল নলেজ গ্রাফ (CR Lookup)</h2>
+        <div className="grid gap-4 md:grid-cols-2">
+          {kafils.map((k) => (
+            <div key={k.id} className="rounded-2xl border border-line bg-white p-5">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <div className="font-bold text-ink">{k.nameEn}</div>
+                  <div dir="rtl" className="text-xs text-ink/60">{k.nameAr}</div>
+                  <div className="mt-1 font-latin text-xs text-ink/55">CR: {k.crNumber} · {k.city}</div>
+                </div>
+                <span className={`shrink-0 rounded-full px-3 py-1 font-latin text-xs font-bold ${
+                  k.trustScore < 50 ? 'bg-danger/10 text-danger' : 'bg-safe/10 text-safe'
+                }`}>
+                  {k.trustScore}/100
+                </span>
+              </div>
+              {k.complaintHistory.length > 0 ? (
+                <ul className="mt-3 space-y-1 rounded-xl border border-danger/20 bg-danger/5 p-3 font-latin text-xs text-danger">
+                  {k.complaintHistory.map((c) => <li key={c}>• {c}</li>)}
+                </ul>
+              ) : (
+                <div className="mt-3 rounded-xl border border-safe/20 bg-safe/5 p-3 text-xs font-semibold text-safe">
+                  ✓ কোনো বকেয়া বেতন বা পাসপোর্ট আটকের অভিযোগ নেই
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+
+        {/* Agency Partner Application */}
+        <div className="mt-10 grid gap-6 md:grid-cols-2">
+          <div className="rounded-2xl border border-line bg-white p-6">
+            <h2 className="text-xl font-bold text-ink">এজেন্সি পার্টনার প্রোগ্রাম</h2>
+            <p className="mt-1 text-xs text-ink/60">সৎ রিক্রুটিং এজেন্সিদের জন্য Verified Trust Badge</p>
+            <ul className="mt-4 space-y-3">
+              {benefits.map((b) => (
+                <li key={b} className="flex items-start gap-2.5 text-sm">
+                  <span className="mt-0.5 font-bold text-safe">✓</span>
+                  <span className="text-ink/80">{b}</span>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-6 rounded-xl border border-line bg-[var(--color-surface-2)] p-4 text-sm text-ink/75">
+              <span className="font-bold text-ink">মাসিক প্ল্যান:</span> ৳১৫,০০০ – ৳৪০,০০০ (ভলিউম অনুযায়ী)
+            </div>
+          </div>
+
+          <div className="rounded-2xl border border-line bg-white p-6">
+            <h2 className="text-xl font-bold text-ink">ভেরিফায়েড ব্যাজের জন্য আবেদন করুন</h2>
+            <p className="mt-1 text-xs text-ink/60">নিচের ফর্ম পূরণ করুন — আমাদের টিম যাচাই করে যোগাযোগ করবে।</p>
+            <AgencyForm />
+          </div>
         </div>
       </main>
+      <Footer />
     </div>
   )
 }

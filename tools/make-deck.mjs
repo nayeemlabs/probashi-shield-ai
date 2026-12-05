@@ -1,4 +1,4 @@
-// Generate 3-minute pitch deck PPTX — ProbashiShield AI (Clyber)
+// Generate 3-minute pitch deck PPTX — ProbashiShield AI (Team CLYBo)
 // Usage: node tools/make-deck.mjs  →  docs/ProbashiShield_Pitch_Deck.pptx
 import PptxGenJS from 'pptxgenjs'
 import { writeFileSync } from 'node:fs'
@@ -8,7 +8,7 @@ import { fileURLToPath } from 'node:url'
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const p = new PptxGenJS()
 p.layout = 'LAYOUT_WIDE'
-p.author = 'Clyber — ProbashiShield AI'
+p.author = 'Team CLYBo — ProbashiShield AI'
 
 const NAVY = '0B3D91', BLUE = '1E5FB8', GREEN = '0E7C4A', RED = 'B91C1C', INK = '111827', GREY = '6B7280', LIGHT = 'F7F8FA'
 
@@ -35,7 +35,7 @@ s.background = { color: NAVY }
 s.addText('ProbashiShield AI', { x: 0.8, y: 1.8, w: 11.6, h: 1.2, fontSize: 54, bold: true, color: 'FFFFFF', align: 'center' })
 s.addText('প্রবাসীশিল্ড এআই', { x: 0.8, y: 3.0, w: 11.6, h: 0.8, fontSize: 30, color: '9CC3EE', align: 'center' })
 s.addText('The 24/7 Autonomous AI Guardian for 1.2 Crore Migrant Workers', { x: 0.8, y: 4.0, w: 11.6, h: 0.6, fontSize: 20, color: 'CFE0F5', align: 'center' })
-s.addText('Clyber · International AI Builders Congress 2026 · CloudCamp BD', { x: 0.8, y: 5.2, w: 11.6, h: 0.4, fontSize: 14, color: '8FB4DE', align: 'center' })
+s.addText('Team CLYBo · International AI Builders Congress 2026 · CloudCamp BD', { x: 0.8, y: 5.2, w: 11.6, h: 0.4, fontSize: 14, color: '8FB4DE', align: 'center' })
 
 // 2. Problem
 s = slide('Problem: 1.2 Crore Migrants, Zero Safety Net', '0:00-0:30')
@@ -102,7 +102,7 @@ bullets(s, [
 big(s, 'Every migrant deserves a guardian.', 'Verify before departure. Accompany during contract. Rescue in crisis.', GREEN)
 
 // 9. Team
-s = slide('Team: Clyber', '')
+s = slide('Team CLYBo', '')
 s.addTable([
   ['Name', 'Role'],
   ['Jannatul Nayeem', 'Team Lead'],

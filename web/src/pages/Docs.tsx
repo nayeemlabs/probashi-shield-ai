@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Nav } from '../components/Nav'
+import { Footer } from '../components/Footer'
 import { db } from '../lib/firebase'
 import { doc, getDoc, collection, getDocs, query, orderBy } from 'firebase/firestore'
 
@@ -51,7 +52,9 @@ export default function Docs() {
       <Nav />
       <main className="flex flex-1 items-center justify-center px-4">
         <div className="text-center">
-          <div className="text-5xl"></div>
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-brand/10 text-brand">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-7 w-7"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+          </div>
           <h1 className="mt-4 text-2xl font-bold text-brand">ডকুমেন্টেশন এখন উপলব্ধ নয়</h1>
           <p className="mt-2 text-ink/60">এই সেকশনটি নির্ধারিত সময়ে বা shutdown অবস্থায় আছে।</p>
           <Link to="/" className="mt-6 inline-block rounded-lg bg-brand px-6 py-2.5 font-bold text-white">হোমে ফিরে যান</Link>
@@ -93,8 +96,8 @@ export default function Docs() {
 
         {/* Content */}
         <main className="min-w-0 flex-1 space-y-8 pb-20">
-          <header className="rounded-2xl bg-gradient-to-br from-brand-dark via-brand to-brand-light p-8 text-white">
-            <p className="font-latin text-sm font-semibold text-blue-200">ProbashiShield AI</p>
+          <header className="hero-mesh rounded-2xl p-8 text-white">
+            <p className="font-latin text-sm font-semibold text-emerald-200">ProbashiShield AI</p>
             <h1 className="mt-1 text-3xl font-bold">ডকুমেন্টেশন ও পিচ ডেক</h1>
             <p className="mt-2 text-blue-100">লাইভ, রিয়েল-টাইম সিস্টেম ভিউ, সর্বশেষ আপডেট: {new Date().toLocaleDateString('bn-BD')}</p>
           </header>
@@ -148,11 +151,9 @@ export default function Docs() {
             </section>
           )}
 
-          <footer className="pt-4 text-center text-xs text-ink/40">
-            ProbashiShield AI · International AI Builders Congress 2026 · CloudCamp BD
-          </footer>
         </main>
       </div>
+      <Footer />
     </div>
   )
 }

@@ -111,15 +111,59 @@ function isAdmin(user: FirebaseUser, env: Env): boolean {
   return !!user.email && list.includes(user.email.toLowerCase())
 }
 
-function json(data: unknown, status = 200): Response {
+const ALLOWED_ORIGIN_RE = /^https:\/\/([a-z0-9-]+\.)?probashi-shield\.pages\.dev$|^http:\/\/localhost:(5173|4173|3000)$/i
+
+function resolveOrigin(req: Request): string {
+  const origin = req.headers.get('origin') ?? ''
+  return ALLOWED_ORIGIN_RE.test(origin) ? origin : 'https://probashi-shield.pages.dev'
+}
+
+const SEC_HEADERS: Record<string, string> = {
+  'x-content-type-options': 'nosniff',
+  'x-frame-options': 'DENY',
+  'referrer-policy': 'strict-origin-when-cross-origin',
+}
+
+function json(data: unknown, status = 200, req?: Request): Response {
   return new Response(JSON.stringify(data), {
     status,
     headers: {
+      ...SEC_HEADERS,
       'content-type': 'application/json',
-      'access-control-allow-origin': '*',
+      'cache-control': 'no-store',
+      'access-control-allow-origin': req ? resolveOrigin(req) : 'https://probashi-shield.pages.dev',
       'access-control-allow-headers': 'authorization,content-type,x-file-name',
+      vary: 'Origin',
     },
   })
+}
+
+function hasValidFileMagic(buf: ArrayBuffer, ctype: string): boolean {
+  const b = new Uint8Array(buf.slice(0, 12))
+  if (b.length < 4) return false
+  if (ctype === 'application/pdf') return b[0] === 0x25 && b[1] === 0x50 && b[2] === 0x44 && b[3] === 0x46 // %PDF
+  const isJpeg = b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff
+  const isPng = b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47
+  const isWebp = b.length >= 12 && b[0] === 0x52 && b[1] === 0x49 && b[2] === 0x46 && b[3] === 0x46 && b[8] === 0x57 && b[9] === 0x45 && b[10] === 0x42 && b[11] === 0x50
+  return isJpeg || isPng || isWebp
+}
+
+function isSafeKey(key: string): boolean {
+  return !key.includes('..') && !key.includes('\\') && !key.includes('//')
+}
+
+const rateBuckets = new Map<string, number[]>()
+function allowRate(bucket: string, uid: string, maxPerMin: number): boolean {
+  const now = Date.now()
+  const key = `${bucket}:${uid}`
+  const recent = (rateBuckets.get(key) ?? []).filter((t) => now - t < 60_000)
+  if (recent.length >= maxPerMin) {
+    rateBuckets.set(key, recent)
+    return false
+  }
+  recent.push(now)
+  rateBuckets.set(key, recent)
+  return true
 }
 
 function sanitizeName(name: string): string {
@@ -170,51 +214,63 @@ export default {
   async fetch(req: Request, env: Env): Promise<Response> {
     const url = new URL(req.url)
     const auth = req.headers.get('authorization')?.replace('Bearer ', '') ?? ''
+    const respond = (data: unknown, status = 200) => json(data, status, req)
 
     if (req.method === 'OPTIONS') {
       return new Response(null, {
         headers: {
-          'access-control-allow-origin': '*',
+          ...SEC_HEADERS,
+          'access-control-allow-origin': resolveOrigin(req),
           'access-control-allow-methods': 'GET,POST,OPTIONS',
           'access-control-allow-headers': 'authorization,content-type,x-file-name',
+          vary: 'Origin',
         },
       })
+    }
+
+    if (req.method === 'GET' && url.pathname === '/api/health') {
+      return respond({ ok: true, service: 'probashi-api', auth: 'jwks-rs256', timestamp: new Date().toISOString() })
     }
 
     // POST /api/upload, body = raw file bytes, headers: x-file-name, content-type
     if (req.method === 'POST' && url.pathname === '/api/upload') {
       const user = auth ? await verifyFirebaseToken(auth, env) : null
-      if (!user) return json({ error: 'unauthorized' }, 401)
+      if (!user) return respond({ error: 'unauthorized' }, 401)
+      if (!allowRate('upload', user.uid, 20)) return respond({ error: 'rate limit exceeded' }, 429)
 
       const name = sanitizeName(req.headers.get('x-file-name') ?? 'contract')
       const ctype = req.headers.get('content-type') ?? 'application/octet-stream'
       if (!ctype.startsWith('image/') && ctype !== 'application/pdf') {
-        return json({ error: 'unsupported file type' }, 415)
+        return respond({ error: 'unsupported file type' }, 415)
       }
       const buf = await req.arrayBuffer()
-      if (buf.byteLength > 10 * 1024 * 1024) return json({ error: 'file too large (max 10MB)' }, 413)
-      if (buf.byteLength === 0) return json({ error: 'empty file' }, 400)
+      if (buf.byteLength > 10 * 1024 * 1024) return respond({ error: 'file too large (max 10MB)' }, 413)
+      if (buf.byteLength === 0) return respond({ error: 'empty file' }, 400)
+      if (!hasValidFileMagic(buf, ctype)) return respond({ error: 'invalid file signature' }, 415)
 
       const key = `contracts/${user.uid}/${Date.now()}-${name}`
       await env.CONTRACTS.put(key, buf, { httpMetadata: { contentType: ctype } })
-      return json({ key, size: buf.byteLength }, 200)
+      return respond({ key, size: buf.byteLength }, 200)
     }
 
     // GET /api/file/:key, owner (contracts/{uid}/...) or admin
     if (req.method === 'GET' && url.pathname.startsWith('/api/file/')) {
       const user = auth ? await verifyFirebaseToken(auth, env) : null
-      if (!user) return json({ error: 'unauthorized' }, 401)
+      if (!user) return respond({ error: 'unauthorized' }, 401)
       const key = decodeURIComponent(url.pathname.slice('/api/file/'.length))
+      if (!isSafeKey(key)) return respond({ error: 'invalid key' }, 400)
       const isOwner = key.startsWith(`contracts/${user.uid}/`)
-      if (!isOwner && !isAdmin(user, env)) return json({ error: 'forbidden' }, 403)
+      if (!isOwner && !isAdmin(user, env)) return respond({ error: 'forbidden' }, 403)
       const obj = await env.CONTRACTS.get(key)
-      if (!obj) return json({ error: 'not found' }, 404)
+      if (!obj) return respond({ error: 'not found' }, 404)
       return new Response(obj.body, {
         headers: {
+          ...SEC_HEADERS,
           'content-type': obj.httpMetadata?.contentType ?? 'application/octet-stream',
           'cache-control': 'private, max-age=3600',
-          'access-control-allow-origin': '*',
+          'access-control-allow-origin': resolveOrigin(req),
           'access-control-allow-headers': 'authorization',
+          vary: 'Origin',
         },
       })
     }
@@ -222,11 +278,12 @@ export default {
     // POST /api/analyze, run Workers AI / Gemini / Groq vision on an owned contract image with Triple-RAG
     if (req.method === 'POST' && url.pathname === '/api/analyze') {
       const user = auth ? await verifyFirebaseToken(auth, env) : null
-      if (!user) return json({ error: 'unauthorized' }, 401)
+      if (!user) return respond({ error: 'unauthorized' }, 401)
+      if (!allowRate('analyze', user.uid, 15)) return respond({ error: 'rate limit exceeded' }, 429)
       const { key, ocrText, brokerPromise } = (await req.json()) as { key?: string; ocrText?: string; brokerPromise?: string }
-      if (!key || !key.startsWith(`contracts/${user.uid}/`)) return json({ error: 'forbidden' }, 403)
+      if (!key || !isSafeKey(key) || !key.startsWith(`contracts/${user.uid}/`)) return respond({ error: 'forbidden' }, 403)
       const obj = await env.CONTRACTS.get(key)
-      if (!obj) return json({ error: 'not found' }, 404)
+      if (!obj) return respond({ error: 'not found' }, 404)
       const buf = await obj.arrayBuffer()
       const mime = obj.httpMetadata?.contentType ?? 'image/jpeg'
       const ragKnowledge = `LEGAL KNOWLEDGE BASE (KSA LABOR LAW & BMET):
@@ -296,7 +353,7 @@ Be concise, clear, and direct.`
           const ms = Date.now() - started
           if (g.ok && typeof text === 'string' && text.trim()) {
             record({ engine: 'gemini-2.5-flash', ok: true, status: g.status, ms }, `chars=${text.length} bytes=${buf.byteLength}`)
-            return json({ analysis: text, engine: 'gemini-2.5-flash', engineAttempts: attempts })
+            return respond({ analysis: text, engine: 'gemini-2.5-flash', engineAttempts: attempts })
           }
           record(
             { engine: 'gemini-2.5-flash', ok: false, status: g.status, ms, reason: g.ok ? 'empty_response' : 'http_error' },
@@ -343,7 +400,7 @@ Be concise, clear, and direct.`
             const ms = Date.now() - started
             if (g.ok && typeof text === 'string' && text.trim()) {
               record({ engine: 'groq-llama4-scout', ok: true, status: g.status, ms }, `chars=${text.length} finish=${finish ?? 'n/a'} bodyBytes=${bodyBytes}`)
-              return json({ analysis: text, engine: 'groq-llama4-scout', engineAttempts: attempts })
+              return respond({ analysis: text, engine: 'groq-llama4-scout', engineAttempts: attempts })
             }
             record(
               { engine: 'groq-llama4-scout', ok: false, status: g.status, ms, reason: g.ok ? 'empty_response' : 'http_error' },
@@ -368,18 +425,18 @@ Be concise, clear, and direct.`
         })
         const text = (out as { description?: string })?.description ?? JSON.stringify(out)
         record({ engine: 'llava', ok: true, ms: Date.now() - llavaStarted }, `chars=${text.length} totalMs=${Date.now() - startedAt}`)
-        return json({ analysis: text, engine: 'llava', engineAttempts: attempts })
+        return respond({ analysis: text, engine: 'llava', engineAttempts: attempts })
       } catch (err) {
         record({ engine: 'llava', ok: false, ms: Date.now() - llavaStarted, reason: `exception:${errorText(err)}` }, 'no engine produced a report')
-        return json({ error: 'analysis_failed', engineAttempts: attempts }, 502)
+        return respond({ error: 'analysis_failed', engineAttempts: attempts }, 502)
       }
     }
 
     // GET /api/admin/stats, admin only
     if (req.method === 'GET' && url.pathname === '/api/admin/stats') {
       const user = auth ? await verifyFirebaseToken(auth, env) : null
-      if (!user) return json({ error: 'unauthorized' }, 401)
-      if (!isAdmin(user, env)) return json({ error: 'forbidden' }, 403)
+      if (!user) return respond({ error: 'unauthorized' }, 401)
+      if (!isAdmin(user, env)) return respond({ error: 'forbidden' }, 403)
 
       // R2 usage
       let objects = 0
@@ -392,13 +449,13 @@ Be concise, clear, and direct.`
         cursor = listed.truncated ? listed.cursor : undefined
       } while (cursor)
 
-      return json({
+      return respond({
         r2: { bucket: 'probashi-contracts', objects, totalBytes, totalGB: +(totalBytes / 1e9).toFixed(3) },
         freeTier: { storageGB: 10, usedPct: +((totalBytes / 1e9 / 10) * 100).toFixed(1) },
         timestamp: new Date().toISOString(),
       })
     }
 
-    return json({ error: 'not found' }, 404)
+    return respond({ error: 'not found' }, 404)
   },
 } satisfies ExportedHandler<Env>

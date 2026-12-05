@@ -1,0 +1,33 @@
+import { Link } from 'react-router-dom'
+import { usePrefs } from '../lib/prefs'
+
+export function Footer() {
+  const { t, lang } = usePrefs()
+  return (
+    <footer className="no-print border-t border-line bg-white py-10 text-sm text-ink/70">
+      <div className="mx-auto max-w-6xl px-4">
+        <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
+          <div className="flex items-center gap-3">
+            <img src="/brand/logo-1024.png" alt="ProbashiShield AI" className="h-9 w-9 rounded-lg" />
+            <div>
+              <div className="font-bold text-brand">প্রবাসীশিল্ড এআই · ProbashiShield AI</div>
+              <div className="text-xs text-ink/60">{t('footer.line1')}</div>
+            </div>
+          </div>
+          <div className="flex flex-wrap gap-4 text-xs font-semibold">
+            <Link to="/audit" className="hover:text-brand">{t('nav.audit')}</Link>
+            <Link to="/agency" className="hover:text-brand">{lang === 'bn' ? 'এজেন্সি যাচাই' : 'Agencies'}</Link>
+            <Link to="/laws" className="hover:text-brand">{lang === 'bn' ? 'শ্রম আইন ও হেল্পলাইন' : 'Laws & Hotlines'}</Link>
+            <Link to="/family" className="hover:text-brand">{t('nav.family')}</Link>
+            <Link to="/eoc" className="hover:text-brand">{t('nav.eoc')}</Link>
+            <Link to="/docs" className="hover:text-brand">{lang === 'bn' ? 'ডকস' : 'Docs'}</Link>
+          </div>
+        </div>
+        <div className="mt-6 flex flex-col justify-between gap-2 border-t border-line pt-5 text-xs text-ink/50 sm:flex-row">
+          <p>{t('footer.line2')}</p>
+          <p className="font-latin">Team CLYBo · CloudCamp BD · Zero-Trust JWKS + R2 + Triple-RAG</p>
+        </div>
+      </div>
+    </footer>
+  )
+}

@@ -1,5 +1,6 @@
-import { useState, type ChangeEvent } from 'react'
+import { useEffect, useState, type ChangeEvent } from 'react'
 import { Nav } from '../components/Nav'
+import { Footer } from '../components/Footer'
 import { useAuth } from '../lib/auth'
 import { db } from '../lib/firebase'
 import { collection, addDoc, updateDoc, doc, serverTimestamp, query, where, getDocs, limit } from 'firebase/firestore'
@@ -9,8 +10,72 @@ import { evaluateAuditWithRAG, type FullAuditReport } from '../lib/rag'
 const ENGINE_LABEL: Record<string, string> = {
   'gemini-2.5-flash': 'Gemini 2.5 Flash',
   'groq-llama4-scout': 'Groq Llama 4 Scout',
-  llava: 'LLaVA (fallback — কম নির্ভুল)',
-  'local-rag': 'লোকাল RAG',
+  llava: 'LLaVA (Edge Fallback)',
+  'local-rag': 'Triple-RAG Engine',
+}
+
+interface PastAudit {
+  id: string
+  brokerPromise?: string
+  ragScore?: number
+  ragRisk?: string
+  engine?: string
+  status?: string
+}
+
+async function renderSampleContractFile(kind: 'fraud' | 'clean'): Promise<File> {
+  const c = document.createElement('canvas')
+  c.width = 960
+  c.height = 640
+  const ctx = c.getContext('2d')!
+  ctx.fillStyle = '#FFFFFF'
+  ctx.fillRect(0, 0, c.width, c.height)
+  ctx.strokeStyle = '#1E293B'
+  ctx.lineWidth = 4
+  ctx.strokeRect(24, 24, c.width - 48, c.height - 48)
+
+  ctx.fillStyle = '#0F172A'
+  ctx.font = 'bold 26px sans-serif'
+  ctx.fillText(kind === 'fraud' ? 'EMPLOYMENT CONTRACT - KSA (SAMPLE FRAUD)' : 'EMPLOYMENT CONTRACT - KSA (VERIFIED)', 52, 76)
+  ctx.font = '18px monospace'
+  const lines = kind === 'fraud'
+    ? [
+        'Employer / Kafil: Al-Bashaer General Trading & Contracting Est.',
+        'Agency: Al-Hasan Overseas & Travels (Hasan Dalal)',
+        'CR Number: 1010729381  |  City: Riyadh, KSA',
+        '--------------------------------------------------------------',
+        'Profession (مهنة): Cleaner (عامل نظافة)',
+        'Monthly Basic Salary (راتب): 800 SAR (at employer discretion)',
+        'Leave Policy: No annual leave allowed before 24 months',
+        'Passport Clause: Worker passport retained by Kafil custody',
+        'Duties: Employer may reassign to farm or domestic work',
+        'Recruitment Fee: 3,50,000 BDT collected by agent',
+      ]
+    : [
+        'Employer / Kafil: Al-Madinah Logistics & Transport Co.',
+        'Agency: Green Bengal Overseas (BMET License RL-1428)',
+        'CR Number: 1010349821  |  City: Jeddah, KSA',
+        '--------------------------------------------------------------',
+        'Profession (مهنة): Private Driver (سائق خاص)',
+        'Monthly Salary (WPS): 2500 SAR deposited 1st of every month',
+        'Annual Leave: 30 days paid annual leave + return airfare',
+        'Passport Custody: Retained strictly by employee',
+        'Contract Duration: 24 months compliant with KSA Labor Law',
+      ]
+
+  lines.forEach((l, idx) => ctx.fillText(l, 52, 130 + idx * 42))
+
+  if (kind === 'fraud') {
+    // Simulated whiteout patch so ELA forensics lights up realistically
+    ctx.fillStyle = '#F1F5F9'
+    ctx.fillRect(360, 318, 120, 32)
+    ctx.fillStyle = '#DC2626'
+    ctx.font = 'bold 20px monospace'
+    ctx.fillText('800 SAR', 370, 340)
+  }
+
+  const blob = await new Promise<Blob>((resolve) => c.toBlob((b) => resolve(b!), 'image/jpeg', 0.92))
+  return new File([blob], kind === 'fraud' ? 'sample-fraudulent-contract.jpg' : 'sample-clean-contract.jpg', { type: 'image/jpeg' })
 }
 
 export default function Audit() {
@@ -27,6 +92,14 @@ export default function Audit() {
   const [ocrText, setOcrText] = useState('')
   const [ocrBusy, setOcrBusy] = useState(false)
   const [engine, setEngine] = useState('')
+  const [history, setHistory] = useState<PastAudit[]>([])
+
+  useEffect(() => {
+    if (!user) return
+    getDocs(query(collection(db, 'audits'), where('ownerId', '==', user.uid), limit(5)))
+      .then((snap) => setHistory(snap.docs.map((d) => ({ id: d.id, ...d.data() } as PastAudit))))
+      .catch(() => {})
+  }, [user, state])
 
   function playVoiceSummary(text: string) {
     if (!('speechSynthesis' in window)) return
@@ -45,7 +118,6 @@ export default function Audit() {
     window.speechSynthesis.speak(utterance)
   }
 
-  // Tesseract.js Arabic+English OCR, lazy-loaded, runs fully in browser
   async function runOCR(f: File) {
     setOcrBusy(true)
     try {
@@ -57,8 +129,6 @@ export default function Audit() {
     } catch { setOcrText('') } finally { setOcrBusy(false) }
   }
 
-  // ELA (Error Level Analysis) — open-source photo-forensics technique
-  // Re-save at JPEG q0.9, diff vs original, amplify: edited regions glow.
   async function runELA(f: File) {
     try {
       const bmp = await createImageBitmap(f)
@@ -66,7 +136,6 @@ export default function Audit() {
       const c1 = document.createElement('canvas'); c1.width = w; c1.height = h
       c1.getContext('2d')!.drawImage(bmp, 0, 0)
       const orig = c1.getContext('2d')!.getImageData(0, 0, w, h).data
-      // re-encode at known JPEG quality
       const blob = await new Promise<Blob>((r) => c1.toBlob((b) => r(b!), 'image/jpeg', 0.9))
       const bmp2 = await createImageBitmap(blob)
       const c2 = document.createElement('canvas'); c2.width = w; c2.height = h
@@ -87,12 +156,11 @@ export default function Audit() {
     } catch { setForensics(null) }
   }
 
-  function onPick(e: ChangeEvent<HTMLInputElement>) {
-    const f = e.target.files?.[0]
-    if (!f) return
+  function processFile(f: File) {
     setFile(f)
     setPreview(URL.createObjectURL(f))
     setState('idle')
+    setMsg('')
     setForensics(null)
     setOcrText('')
     setRagReport(null)
@@ -100,6 +168,19 @@ export default function Audit() {
     setEngine('')
     if (f.type === 'image/jpeg' || f.type === 'image/png') runELA(f)
     if (f.type.startsWith('image/')) runOCR(f)
+  }
+
+  function onPick(e: ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files?.[0]
+    if (f) processFile(f)
+  }
+
+  async function loadSample(kind: 'fraud' | 'clean') {
+    const sampleFile = await renderSampleContractFile(kind)
+    setPromise(kind === 'fraud'
+      ? 'ড্রাইভারের কাজ, বেতন ২৫০০ রিয়াল, ৩ লাখ ৫০ হাজার টাকা ফি (Hasan Dalal)'
+      : 'ড্রাইভারের কাজ, বেতন ২৫০০ রিয়াল (Green Bengal Overseas RL-1428)')
+    processFile(sampleFile)
   }
 
   async function submit() {
@@ -142,7 +223,7 @@ export default function Audit() {
           analyzedAt: serverTimestamp(),
         })
         setState('done')
-        setMsg('অডিট সম্পন্ন! নিচে AI ও ট্রিপল-RAG রিপোর্ট দেখুন।')
+        setMsg('অডিট সম্পন্ন! নিচে AI ও ট্রিপল-RAG পূর্ণাঙ্গ রিপোর্ট দেখুন।')
         try {
           const w = await getDocs(query(collection(db, 'workers'), where('ownerId', '==', user.uid), limit(1)))
           if (!w.empty) await updateDoc(doc(db, 'workers', w.docs[0].id), { lastCheckIn: serverTimestamp(), status: 'safe', updatedAt: serverTimestamp() })
@@ -158,120 +239,217 @@ export default function Audit() {
           note: 'Evaluated via ProbashiShield Contextual RAG',
         })
         setState('done')
-        setMsg('অডিট সম্পন্ন (লোকাল নলেজ RAG ইঞ্জিন দ্বারা বিশ্লেষণকৃত)। নিচে রিপোর্ট দেখুন।')
+        setMsg('অডিট সম্পন্ন (ট্রিপল-RAG ইঞ্জিন দ্বারা বিশ্লেষণকৃত)। নিচে রিপোর্ট দেখুন।')
       }
     } catch (err) {
       console.error('[Audit] upload/analyze error:', err)
       setState('error')
-      const msg = String((err as Error)?.message ?? err)
-      setMsg(`আপলোড ব্যর্থ: ${msg.slice(0, 150)}`)
+      const m = String((err as Error)?.message ?? err)
+      setMsg(`আপলোড ব্যর্থ: ${m.slice(0, 150)}`)
     }
   }
 
+  const currentStep = state === 'done' ? 3 : file ? 2 : 1
+  const riskScore = ragReport?.riskScore ?? 0
+  const gaugeColor = riskScore >= 70 ? '#DC2626' : riskScore >= 35 ? '#D97706' : '#0D8A53'
+
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen flex flex-col">
       <Nav />
-      <main className="mx-auto max-w-3xl px-4 py-10">
-        <h1 className="text-3xl font-bold text-brand">চুক্তি ও ভিসা অডিট</h1>
-        <p className="mt-2 text-ink/70">
-          আরবি বা ইংরেজি চুক্তি/ভিসার ছবি তুলুন। AI পড়ে বাংলায় বলে দেবে, আসল পেশা, বেতন, আর লুকানো ঝুঁকি।
-        </p>
+      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-10">
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <span className="font-latin inline-block rounded-full bg-brand/10 px-3 py-1 text-xs font-bold text-brand">
+              AI FORENSIC LAB · ELA + OCR + TRIPLE-RAG
+            </span>
+            <h1 className="mt-2 text-3xl font-bold text-brand">চুক্তি ও ভিসা অডিট</h1>
+            <p className="mt-1 text-sm text-ink/70">
+              আরবি বা ইংরেজি চুক্তির ছবি দিন — AI ও গালফ শ্রম আইন দিয়ে ৩ সেকেন্ডে আসল সত্য যাচাই করুন।
+            </p>
+          </div>
+          {ragReport && (
+            <button
+              onClick={() => window.print()}
+              className="no-print rounded-xl border border-line bg-white px-4 py-2 text-xs font-bold text-ink shadow-xs transition hover:border-brand/40 hover:text-brand"
+            >
+              🖨️ প্রিন্ট / PDF ডসিয়ার
+            </button>
+          )}
+        </div>
+
+        {/* 3-Step Pipeline Indicator */}
+        <div className="no-print mt-6 grid grid-cols-3 gap-2">
+          {[
+            { n: 1, title: '১. ছবি আপলোড' },
+            { n: 2, title: '২. ELA ও OCR স্ক্যান' },
+            { n: 3, title: '৩. AI + আইনি রায়' },
+          ].map((s) => (
+            <div
+              key={s.n}
+              className={`rounded-xl border px-3 py-2.5 text-center text-xs font-bold transition ${
+                currentStep >= s.n
+                  ? 'border-brand/30 bg-brand/10 text-brand'
+                  : 'border-line bg-white text-ink/50'
+              }`}
+            >
+              {s.title}
+            </div>
+          ))}
+        </div>
 
         {!user ? (
           <div className="mt-8 rounded-2xl border border-warn/30 bg-warn/5 p-6 text-center">
             <p className="font-medium text-warn">চালিয়ে যেতে লগইন করুন</p>
           </div>
         ) : (
-          <div className="mt-8 space-y-6">
-            <div className="rounded-2xl border-2 border-dashed border-line bg-white p-8 text-center">
-              {preview ? (
-                <img src={preview} alt="contract" className="mx-auto max-h-64 rounded-lg object-contain" />
-              ) : (
-                <p className="text-ink/50">কন্ট্রাক্ট বা ভিসার ছবি এখানে দিন</p>
-              )}
-              <input type="file" accept="image/*,application/pdf" onChange={onPick} className="mt-4 block w-full text-sm" />
+          <div className="mt-6 space-y-6">
+            {/* Quick Sample Demo Loader */}
+            <div className="no-print flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white px-5 py-3.5">
+              <span className="text-xs font-bold text-ink/70">দ্রুত পরীক্ষা করতে নমুনা কন্ট্রাক্ট লোড করুন:</span>
+              <div className="flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => loadSample('fraud')}
+                  className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-1.5 text-xs font-bold text-danger transition hover:bg-danger/15"
+                >
+                  ⚠️ ভুয়া চুক্তি ডেমো
+                </button>
+                <button
+                  type="button"
+                  onClick={() => loadSample('clean')}
+                  className="rounded-lg border border-safe/30 bg-safe/10 px-3 py-1.5 text-xs font-bold text-safe transition hover:bg-safe/15"
+                >
+                  ✓ বৈধ চুক্তি ডেমো
+                </button>
+              </div>
             </div>
 
-            {ocrBusy && <p className="text-center text-sm text-ink/50">OCR চলছে (عربي + English)…</p>}
+            {/* Upload Dropzone */}
+            <div className="no-print rounded-2xl border-2 border-dashed border-line bg-white p-8 text-center transition hover:border-brand/40">
+              {preview ? (
+                <div className="space-y-2">
+                  <img src={preview} alt="contract" className="mx-auto max-h-64 rounded-xl border border-line object-contain shadow-xs" />
+                  <p className="font-latin text-xs text-ink/55">{file?.name}</p>
+                </div>
+              ) : (
+                <div className="py-4">
+                  <div className="mx-auto mb-3 flex h-12 w-12 items-center justify-center rounded-2xl bg-brand/10 text-brand">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-6 w-6">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                      <polyline points="17 8 12 3 7 8" />
+                      <line x1="12" y1="3" x2="12" y2="15" />
+                    </svg>
+                  </div>
+                  <p className="font-semibold text-ink">কন্ট্রাক্ট বা ভিসার ছবি এখানে আপলোড করুন</p>
+                  <p className="mt-1 text-xs text-ink/50">JPG, PNG বা PDF (সর্বোচ্চ ১০ MB)</p>
+                </div>
+              )}
+              <input type="file" accept="image/*,application/pdf" onChange={onPick} className="mt-4 block w-full text-xs text-ink/60 file:mr-3 file:rounded-lg file:border-0 file:bg-brand/10 file:px-4 file:py-2 file:font-bold file:text-brand hover:file:bg-brand/20" />
+            </div>
+
+            {ocrBusy && (
+              <div className="rounded-xl border border-brand/20 bg-brand/5 p-3 text-center text-sm font-medium text-brand">
+                ব্রাউজারে OCR স্ক্যান চলছে (عربي + English)…
+              </div>
+            )}
+
             {ocrText && (
-              <details className="rounded-2xl border border-line bg-white p-5">
-                <summary className="cursor-pointer font-bold text-ink">OCR টেক্সট (কাঁচা)</summary>
-                <pre className="mt-3 max-h-48 overflow-auto whitespace-pre-wrap text-xs text-ink/70" dir="auto">{ocrText}</pre>
+              <details className="no-print rounded-2xl border border-line bg-white p-5">
+                <summary className="cursor-pointer font-bold text-ink">OCR এক্সট্র্যাক্টেড টেক্সট (কাঁচা)</summary>
+                <pre className="mt-3 max-h-48 overflow-auto whitespace-pre-wrap rounded-xl bg-[var(--color-surface-2)] p-3 font-latin text-xs text-ink/80" dir="auto">{ocrText}</pre>
               </details>
             )}
 
             {forensics && (
               <div className="rounded-2xl border border-line bg-white p-5">
-                <div className="flex items-center justify-between">
-                  <h3 className="font-bold text-ink">ছবি ফরেনসিকস (ELA)</h3>
-                  <span className={`rounded-full px-3 py-1 text-sm font-bold ${forensics.score > 15 ? 'bg-danger/10 text-danger' : forensics.score > 5 ? 'bg-warn/10 text-warn' : 'bg-safe/10 text-safe'}`}>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <h3 className="font-bold text-ink">ছবি ফরেনসিকস (Error Level Analysis)</h3>
+                    <p className="text-xs text-ink/55">হোয়াইটনার, এডিট বা নম্বর বসানো অংশ হিটম্যাপে উজ্জ্বল দেখায়।</p>
+                  </div>
+                  <span className={`rounded-full px-3 py-1 text-xs font-bold ${forensics.score > 15 ? 'bg-danger/10 text-danger' : forensics.score > 5 ? 'bg-warn/10 text-warn' : 'bg-safe/10 text-safe'}`}>
                     {forensics.score > 15 ? 'সন্দেহজনক' : forensics.score > 5 ? 'মাঝারি' : 'পরিষ্কার'} · {forensics.score}%
                   </span>
                 </div>
-                <p className="mt-1 text-xs text-ink/50">এডিট/জাল করা রিজিয়ন লাল-নীল heatmap-এ দেখা যায়।</p>
-                {forensics.heat && <img src={forensics.heat} alt="ELA heatmap" className="mt-3 max-h-48 rounded-lg" />}
+                {forensics.heat && (
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                    {preview && <img src={preview} alt="Original" className="max-h-48 w-full rounded-xl border border-line object-contain bg-[var(--color-surface-2)]" />}
+                    <img src={forensics.heat} alt="ELA heatmap" className="max-h-48 w-full rounded-xl border border-line object-contain bg-black" />
+                  </div>
+                )}
               </div>
             )}
 
-            <div className="rounded-2xl border border-line bg-white p-6">
-              <label className="mb-1 block font-medium text-ink/80">দালাল যা বলেছিল (ঐচ্ছিক)</label>
+            <div className="no-print rounded-2xl border border-line bg-white p-6">
+              <label className="mb-1.5 block font-bold text-ink">দালাল যা বলেছিল (ঐচ্ছিক)</label>
               <textarea
-                value={promise} onChange={(e) => setPromise(e.target.value)} rows={3}
-                placeholder="যেমন: ড্রাইভারের কাজ, বেতন ২৫০০ রিয়াল"
-                className="w-full rounded-lg border border-line px-4 py-2.5 outline-none focus:border-brand"
+                value={promise} onChange={(e) => setPromise(e.target.value)} rows={2}
+                placeholder="যেমন: ড্রাইভারের কাজ, বেতন ২৫০০ রিয়াল, ৩.৫ লাখ টাকা"
+                className="w-full rounded-xl border border-line px-4 py-2.5 text-sm outline-none focus:border-brand"
               />
-              <p className="mt-1 text-xs text-ink/50">এটা দিলে AI প্রতিশ্রুতি আর চুক্তির পার্থক্য দেখাবে।</p>
+              <p className="mt-1.5 text-xs text-ink/55">এটা দিলে AI প্রতিশ্রুতি আর চুক্তির বেতন ও পেশার পার্থক্য বের করে দেবে।</p>
             </div>
 
             <button
               onClick={submit} disabled={!file || state === 'uploading'}
-              className="w-full rounded-xl bg-brand py-4 text-lg font-bold text-white hover:bg-brand-dark disabled:opacity-50"
+              className="no-print w-full rounded-xl bg-brand py-4 text-base font-bold text-white shadow-sm transition hover:bg-brand-dark disabled:opacity-50"
             >
-              {state === 'uploading' ? 'আপলোড হচ্ছে…' : 'ফ্রি অডিট চালান'}
+              {state === 'uploading' ? 'AI ও Triple-RAG বিশ্লেষণ চলছে…' : 'ফ্রি অডিট চালান →'}
             </button>
 
             {msg && (
-              <div className={`rounded-xl p-4 text-center font-medium ${state === 'done' ? 'bg-safe/10 text-safe' : 'bg-danger/10 text-danger'}`}>
+              <div className={`no-print rounded-xl p-4 text-center text-sm font-bold ${state === 'done' ? 'bg-safe/10 text-safe' : 'bg-danger/10 text-danger'}`}>
                 {msg}
               </div>
             )}
 
             {ragReport && (
-              <div className="space-y-4 rounded-2xl border border-line bg-white p-6 shadow-sm">
-                {/* Risk Banner Header */}
-                <div className={`flex flex-wrap items-center justify-between gap-4 rounded-xl p-4 ${ragReport.overallRisk === 'CRITICAL' || ragReport.overallRisk === 'HIGH' ? 'bg-danger/10 border border-danger/30 text-danger' : 'bg-safe/10 border border-safe/30 text-safe'}`}>
-                  <div>
-                    <span className="text-xs font-bold uppercase tracking-wider">রিস্ক স্কোর (Risk Score)</span>
-                    <div className="flex items-baseline gap-2">
-                      <span className="text-3xl font-extrabold">{ragReport.riskScore}</span>
-                      <span className="text-sm font-semibold">/ ১০০ ({ragReport.overallRisk} RISK)</span>
+              <div className="space-y-5 rounded-2xl border border-line bg-white p-6 shadow-xs">
+                {/* Risk Header with Gauge */}
+                <div className={`flex flex-wrap items-center justify-between gap-4 rounded-2xl border p-5 ${
+                  ragReport.overallRisk === 'CRITICAL' || ragReport.overallRisk === 'HIGH'
+                    ? 'border-danger/30 bg-danger/5'
+                    : 'border-safe/30 bg-safe/5'
+                }`}>
+                  <div className="flex items-center gap-4">
+                    <svg className="h-16 w-16 -rotate-90" viewBox="0 0 64 64">
+                      <circle cx="32" cy="32" r="26" fill="none" stroke="currentColor" strokeWidth="6" className="text-ink/10" />
+                      <circle
+                        cx="32" cy="32" r="26" fill="none" stroke={gaugeColor} strokeWidth="6"
+                        strokeDasharray={`${(riskScore / 100) * 163.36} 163.36`} strokeLinecap="round"
+                      />
+                    </svg>
+                    <div>
+                      <span className="font-latin text-xs font-bold uppercase tracking-wider text-ink/60">TRIPLE-RAG RISK SCORE</span>
+                      <div className="flex items-baseline gap-2">
+                        <span className="font-latin text-3xl font-extrabold" style={{ color: gaugeColor }}>{riskScore}</span>
+                        <span className="font-latin text-sm font-bold text-ink/70">/ 100 ({ragReport.overallRisk} RISK)</span>
+                      </div>
                     </div>
                   </div>
                   <button
                     onClick={() => playVoiceSummary(ragReport.banglaVoiceSummary)}
-                    className="flex items-center gap-2 rounded-lg bg-brand px-4 py-2 text-sm font-bold text-white hover:bg-brand-dark transition-all"
+                    className="no-print flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white transition hover:bg-brand-dark"
                   >
                     <span>{speaking ? '⏹️ ভয়েস বন্ধ করুন' : '🔊 বাংলায় শুনুন (Voice)'}</span>
                   </button>
                 </div>
 
-                {/* Discrepancies Grid */}
+                {/* Discrepancy Grid */}
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                  <div className={`rounded-xl p-4 border ${ragReport.discrepancies.professionMismatch ? 'bg-danger/5 border-danger/20' : 'bg-mist border-line'}`}>
-                    <span className="text-xs font-bold text-ink/60 uppercase">আসল পেশা vs প্রতিশ্রুতি</span>
-                    <div className="mt-1 font-bold text-ink">
-                      {ragReport.extractedProfession}
-                    </div>
+                  <div className={`rounded-xl border p-4 ${ragReport.discrepancies.professionMismatch ? 'border-danger/30 bg-danger/5' : 'border-line bg-[var(--color-surface-2)]'}`}>
+                    <span className="text-xs font-bold uppercase text-ink/60">আসল পেশা vs প্রতিশ্রুতি</span>
+                    <div className="mt-1 font-bold text-ink">{ragReport.extractedProfession}</div>
                     {ragReport.discrepancies.professionMismatch && (
                       <span className="mt-1 inline-block text-xs font-semibold text-danger">
-                        ⚠️ প্রতিশ্রুতি ছিল: ড্রাইভার (Driver)
+                        ⚠️ প্রতিশ্রুতি ছিল: {ragReport.discrepancies.promisedProfession ?? 'Driver'}
                       </span>
                     )}
                   </div>
 
-                  <div className={`rounded-xl p-4 border ${ragReport.discrepancies.salaryMismatch ? 'bg-danger/5 border-danger/20' : 'bg-mist border-line'}`}>
-                    <span className="text-xs font-bold text-ink/60 uppercase">মাসিক বেতন (WPS)</span>
-                    <div className="mt-1 font-bold text-ink">
+                  <div className={`rounded-xl border p-4 ${ragReport.discrepancies.salaryMismatch ? 'border-danger/30 bg-danger/5' : 'border-line bg-[var(--color-surface-2)]'}`}>
+                    <span className="text-xs font-bold uppercase text-ink/60">মাসিক বেতন (WPS)</span>
+                    <div className="mt-1 font-latin font-bold text-ink">
                       SAR {ragReport.extractedSalarySAR}
                       {ragReport.discrepancies.salaryMismatch && (
                         <span className="ml-2 text-xs font-semibold text-danger">
@@ -287,11 +465,9 @@ export default function Audit() {
                   </div>
 
                   {ragReport.kafilVerification && (
-                    <div className="rounded-xl p-4 border border-line bg-mist">
-                      <span className="text-xs font-bold text-ink/60 uppercase">কফিল / নিয়োগকর্তা (Graph RAG)</span>
-                      <div className="mt-1 font-bold text-ink text-sm">
-                        {ragReport.kafilVerification.nameEn}
-                      </div>
+                    <div className="rounded-xl border border-line bg-[var(--color-surface-2)] p-4">
+                      <span className="text-xs font-bold uppercase text-ink/60">কফিল / নিয়োগকর্তা (Graph RAG)</span>
+                      <div className="mt-1 text-sm font-bold text-ink">{ragReport.kafilVerification.nameEn}</div>
                       <span className={`text-xs font-semibold ${ragReport.kafilVerification.trustScore < 50 ? 'text-danger' : 'text-safe'}`}>
                         ট্রাস্ট স্কোর: {ragReport.kafilVerification.trustScore}/১০০ ({ragReport.kafilVerification.wageWithholdingRisk} Risk)
                       </span>
@@ -299,11 +475,9 @@ export default function Audit() {
                   )}
 
                   {ragReport.agencyVerification && (
-                    <div className="rounded-xl p-4 border border-line bg-mist">
-                      <span className="text-xs font-bold text-ink/60 uppercase">এজেন্সি স্ট্যাটাস (BMET Registry)</span>
-                      <div className="mt-1 font-bold text-ink text-sm">
-                        {ragReport.agencyVerification.name}
-                      </div>
+                    <div className="rounded-xl border border-line bg-[var(--color-surface-2)] p-4">
+                      <span className="text-xs font-bold uppercase text-ink/60">এজেন্সি স্ট্যাটাস (BMET Registry)</span>
+                      <div className="mt-1 text-sm font-bold text-ink">{ragReport.agencyVerification.name}</div>
                       <span className={`text-xs font-semibold ${ragReport.agencyVerification.status === 'VERIFIED_ACTIVE' ? 'text-safe' : 'text-danger'}`}>
                         {ragReport.agencyVerification.status === 'VERIFIED_ACTIVE' ? '✓ BMET লাইসেন্সধারী অনুমোদিত' : '🚨 অননুমোদিত দালাল'}
                       </span>
@@ -311,18 +485,17 @@ export default function Audit() {
                   )}
                 </div>
 
-                {/* Flagged Clauses List */}
                 {ragReport.findings.length > 0 && (
-                  <div className="mt-4">
-                    <h4 className="font-bold text-ink text-sm mb-2">শনাক্তকৃত আইনি ঝুঁকি ও শর্তসমূহ:</h4>
+                  <div>
+                    <h4 className="mb-2 text-sm font-bold text-ink">শনাক্তকৃত আইনি ঝুঁকি ও শর্তসমূহ:</h4>
                     <div className="space-y-2">
                       {ragReport.findings.map((f, i) => (
-                        <div key={i} className="rounded-lg border border-danger/20 bg-danger/5 p-3 text-sm">
-                          <div className="flex items-center justify-between font-bold text-danger">
+                        <div key={i} className="rounded-xl border border-danger/20 bg-danger/5 p-3.5 text-sm">
+                          <div className="flex flex-wrap items-center justify-between gap-2 font-bold text-danger">
                             <span>{f.titleBn}</span>
-                            <span className="text-xs bg-danger/10 px-2 py-0.5 rounded">{f.citation}</span>
+                            <span className="rounded-md bg-danger/10 px-2 py-0.5 font-latin text-xs">{f.citation}</span>
                           </div>
-                          <p className="mt-1 text-xs text-ink/80">{f.descriptionBn}</p>
+                          <p className="mt-1 text-xs leading-relaxed text-ink/80">{f.descriptionBn}</p>
                         </div>
                       ))}
                     </div>
@@ -332,23 +505,50 @@ export default function Audit() {
             )}
 
             {report && (
-              <div className="rounded-2xl border border-brand/30 bg-brand/5 p-6">
-                <h3 className="mb-2 font-bold text-brand">AI অডিট পূর্ণাঙ্গ রিপোর্ট</h3>
-                {engine && (
-                  <p className="mb-3 inline-block rounded-full border border-line bg-white px-3 py-1 text-xs font-semibold text-ink/60">
-                    বিশ্লেষণ ইঞ্জিন: {ENGINE_LABEL[engine] ?? engine}
-                  </p>
-                )}
+              <div className="rounded-2xl border border-brand/25 bg-white p-6">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="text-lg font-bold text-brand">AI অডিট পূর্ণাঙ্গ রিপোর্ট</h3>
+                  {engine && (
+                    <span className="rounded-full border border-line bg-[var(--color-surface-2)] px-3 py-1 font-latin text-xs font-semibold text-ink/70">
+                      Engine: {ENGINE_LABEL[engine] ?? engine}
+                    </span>
+                  )}
+                </div>
                 <div className="whitespace-pre-wrap text-sm leading-relaxed text-ink/85">{report}</div>
               </div>
             )}
 
+            {/* Past Audits History */}
+            {history.length > 0 && (
+              <div className="no-print rounded-2xl border border-line bg-white p-6">
+                <h3 className="mb-3 text-base font-bold text-ink">সাম্প্রতিক অডিট ইতিহাস</h3>
+                <div className="space-y-2">
+                  {history.map((h) => (
+                    <div key={h.id} className="flex items-center justify-between rounded-xl border border-line bg-[var(--color-surface-2)] px-4 py-2.5 text-xs">
+                      <div className="truncate font-medium text-ink/80">
+                        {h.brokerPromise || 'কন্ট্রাক্ট স্ক্যান'}
+                      </div>
+                      <div className="flex shrink-0 items-center gap-2">
+                        {h.engine && <span className="font-latin text-ink/55">{h.engine}</span>}
+                        {typeof h.ragScore === 'number' && (
+                          <span className={`rounded-full px-2.5 py-0.5 font-latin font-bold ${h.ragScore >= 70 ? 'bg-danger/10 text-danger' : 'bg-safe/10 text-safe'}`}>
+                            {h.ragScore}/100
+                          </span>
+                        )}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+
             <p className="text-center text-xs text-ink/50">
-              এই রিপোর্ট ফ্যাক্ট-বেসড অডিট, আইনি পরামর্শ নয়। ভুয়া চুক্তি শনাক্তে সাহায্য করে, আইনি নিশ্চয়তা দেয় না।
+              এই রিপোর্ট ফ্যাক্ট-বেসড অডিট, আইনি পরামর্শ নয়। ভুয়া চুক্তি শনাক্তে সাহায্য করে।
             </p>
           </div>
         )}
       </main>
+      <Footer />
     </div>
   )
 }

@@ -60,8 +60,8 @@ export function Nav() {
 
   return (
     <header className="no-print sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur-md">
-      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
-        <Link to="/" className="flex shrink-0 items-center gap-2.5" onClick={() => setMenuOpen(false)}>
+      <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4">
+        <Link to="/" className="flex shrink-0 items-center gap-2.5 whitespace-nowrap" onClick={() => setMenuOpen(false)}>
           <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-surface-2)] p-1 ring-1 ring-line">
             <img src="/brand/logo-1024.png" alt="ProbashiShield" className="h-8 w-8 object-contain" />
           </div>
@@ -74,14 +74,14 @@ export function Nav() {
         </Link>
 
         {/* Desktop Links */}
-        <nav className="hidden items-center gap-1 text-sm lg:flex">
+        <nav className="hidden items-center gap-0.5 text-[13px] lg:flex">
           {links.map((l) => {
             const active = pathname === l.to
             return (
               <Link
                 key={l.to}
                 to={l.to}
-                className={`rounded-lg px-3 py-1.5 font-medium transition-colors ${
+                className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 font-medium transition-colors ${
                   active
                     ? 'bg-brand/10 font-bold text-brand'
                     : 'text-ink/75 hover:bg-[var(--color-surface-2)] hover:text-brand'
@@ -94,7 +94,7 @@ export function Nav() {
           {isAdmin && (
             <Link
               to="/admin"
-              className={`rounded-lg px-3 py-1.5 font-latin text-xs font-bold transition-colors ${
+              className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 font-latin text-xs font-bold transition-colors ${
                 pathname === '/admin'
                   ? 'bg-safe/15 text-safe'
                   : 'border border-safe/30 text-safe hover:bg-safe/10'
@@ -106,12 +106,12 @@ export function Nav() {
         </nav>
 
         {/* Actions */}
-        <div className="flex items-center gap-1.5 sm:gap-2">
+        <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
           {user && (
             <button
               onClick={triggerSOS}
               disabled={sosState === 'sending'}
-              className="flex items-center gap-1.5 rounded-lg bg-danger px-3 py-1.5 text-xs font-bold text-white shadow-sm transition hover:opacity-90 sm:text-sm"
+              className="flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-danger px-2.5 py-1.5 text-xs font-bold text-white shadow-sm transition hover:opacity-90 sm:text-sm"
               title="Emergency SOS"
             >
               <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-white" />
@@ -120,38 +120,38 @@ export function Nav() {
           )}
           <button
             onClick={toggleLang}
-            className="rounded-lg border border-line bg-[var(--color-surface)] px-2.5 py-1.5 text-xs font-bold text-ink/75 transition hover:border-brand/40 hover:text-brand"
+            className="whitespace-nowrap rounded-lg border border-line bg-[var(--color-surface)] px-2.5 py-1.5 text-xs font-bold text-ink/75 transition hover:border-brand/40 hover:text-brand"
             aria-label="Toggle language"
           >
             {lang === 'bn' ? 'EN' : 'বাং'}
           </button>
           <button
             onClick={toggleTheme}
-            className="rounded-lg border border-line bg-[var(--color-surface)] px-2.5 py-1.5 text-xs font-bold text-ink/75 transition hover:border-brand/40 hover:text-brand"
+            className="whitespace-nowrap rounded-lg border border-line bg-[var(--color-surface)] px-2.5 py-1.5 text-xs font-bold text-ink/75 transition hover:border-brand/40 hover:text-brand"
             aria-label="Toggle theme"
           >
             {theme === 'dark' ? '☀' : '☾'}
           </button>
           {user && (
-            <Link to="/settings" className="hidden sm:block" title="Profile settings">
+            <Link to="/settings" className="hidden shrink-0 sm:block" title="Profile settings">
               <img
                 src={user.photoURL || '/brand/logo-1024.png'}
                 alt="Profile"
-                className="h-9 w-9 rounded-full border-2 border-brand/20 object-cover transition hover:border-brand"
+                className="h-8 w-8 rounded-full border-2 border-brand/20 object-cover transition hover:border-brand"
               />
             </Link>
           )}
           {loading ? null : user ? (
             <button
               onClick={() => signOut()}
-              className="hidden rounded-lg bg-brand px-3.5 py-1.5 text-sm font-semibold text-white transition hover:bg-brand-dark sm:inline-flex"
+              className="hidden whitespace-nowrap rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-dark sm:inline-flex"
             >
               {t('nav.logout')}
             </button>
           ) : (
             <Link
               to="/login"
-              className="rounded-lg bg-brand px-3.5 py-1.5 text-sm font-semibold text-white transition hover:bg-brand-dark"
+              className="whitespace-nowrap rounded-lg bg-brand px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-dark sm:text-sm"
             >
               {t('nav.login')}
             </Link>

@@ -1,6 +1,10 @@
 import { auth } from './firebase'
 
-const API_URL = import.meta.env.VITE_API_URL as string
+const CONFIGURED_API = ((import.meta.env.VITE_API_URL as string) || '').replace(/\/$/, '')
+const API_URL =
+  typeof window !== 'undefined' && window.location.hostname.endsWith('.pages.dev')
+    ? ''
+    : CONFIGURED_API
 
 /** Long edge for uploaded images: keeps the stored object inside every vision engine's request cap. */
 const MAX_IMAGE_EDGE = 2000

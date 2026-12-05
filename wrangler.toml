@@ -1,0 +1,7 @@
+name = "probashi-shield"
+pages_build_output_dir = "web/dist"
+compatibility_date = "2026-11-01"
+
+[[services]]
+binding = "API"
+service = "probashi-api"

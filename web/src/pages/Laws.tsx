@@ -146,7 +146,8 @@ export default function Laws() {
   const { user } = useAuth()
   const nav = useNavigate()
   const [params] = useSearchParams()
-  const [tab, setTab] = useState<'ai' | 'guide' | 'laws' | 'phrases' | 'calc' | 'remit' | 'qiwa' | 'hotlines'>('ai')
+  const [tab, setTab] = useState<'ai' | 'guide' | 'phrases' | 'calc'>('ai')
+  const [guideSection, setGuideSection] = useState<'laws' | 'countries' | 'qiwa'>('laws')
   const [topic, setTopic] = useState<string>('all')
   const [search, setSearch] = useState('')
   const [bigCard, setBigCard] = useState<PhraseCard | null>(null)
@@ -279,40 +280,36 @@ export default function Laws() {
   return (
     <div className="min-h-screen flex flex-col">
       <Nav />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:py-10">
         <div>
-          <span className="font-latin inline-block rounded-full bg-brand/10 px-3 py-1 text-xs font-bold text-brand">
+          <span className="font-latin inline-block rounded-full border border-brand/20 bg-brand/8 px-3 py-1 text-[11px] font-bold tracking-wider text-brand">
             PROBASHISHIELD LEGAL & SAFETY HUB
           </span>
-          <h1 className="mt-2 text-3xl font-bold text-brand">
+          <h1 className="font-display mt-2.5 text-3xl font-bold text-ink sm:text-4xl">
             {lang === 'bn' ? 'প্রবাসী আইন, আরবি কার্ড ও রেমিট্যান্স টুলকিট' : 'Labor Laws, Arabic Cards & Remittance Hub'}
           </h1>
-          <p className="mt-1 text-sm text-ink/70">
+          <p className="mt-1.5 max-w-2xl text-sm text-ink/70">
             {lang === 'bn'
               ? 'বিদেশে যাওয়ার আগে এবং প্রবাসে থাকাকালীন আইনি অধিকার, আরবি জরুরি ভয়েস ও বৈধ ২.৫% রেমিট্যান্স হিসাব।'
               : 'Statutory Gulf labor rights, Arabic emergency voice cards, and legal 2.5% remittance incentive calculator.'}
           </p>
         </div>
 
-        {/* Tabs */}
-        <div className="mt-6 flex flex-wrap gap-2">
+        {/* Consolidated 4 Primary Tabs */}
+        <div className="mt-6 grid grid-cols-2 gap-2 rounded-2xl border border-line bg-white p-1.5 sm:inline-grid sm:grid-cols-4">
           {[
-            { id: 'ai', label: bi('🤖 AI অভিভাবক (প্রশ্ন করুন)', '🤖 AI Legal Guardian') },
-            { id: 'guide', label: bi('🌍 ৬-দেশীয় ভিসা গাইড', '🌍 6-Country Visa Guide') },
-            { id: 'laws', label: bi('⚖️ গালফ শ্রম আইন', '⚖️ Gulf Labor Laws') },
-            { id: 'phrases', label: bi('🗣️ আরবি ইমার্জেন্সি কার্ড', '🗣️ Arabic Emergency Cards') },
-            { id: 'calc', label: bi('🧮 ফি ও বেতন ঘাটতি', '🧮 Fee & Wage Calculator') },
-            { id: 'remit', label: bi('💸 ২.৫% রেমিট্যান্স ও ঋণ', '💸 2.5% Remittance & Loans') },
-            { id: 'qiwa', label: bi('🛡️ Qiwa ও হুরুব গাইড', '🛡️ Qiwa & Huroob Guide') },
-            { id: 'hotlines', label: bi('📞 দূতাবাস হেল্পলাইন', '📞 Embassy Hotlines') },
+            { id: 'ai', label: bi('🤖 AI অভিভাবক', '🤖 AI Guardian') },
+            { id: 'guide', label: bi('⚖️ দেশ ও শ্রম আইন', '⚖️ Laws & Guides') },
+            { id: 'phrases', label: bi('🗣️ আরবি ও হটলাইন', '🗣️ Arabic & Help') },
+            { id: 'calc', label: bi('🧮 বেতন ও রেমিট্যান্স', '🧮 Pay & Remit') },
           ].map((item) => (
             <button
               key={item.id}
               onClick={() => setTab(item.id as typeof tab)}
               className={`rounded-xl px-4 py-2.5 text-xs font-bold transition sm:text-sm ${
                 tab === item.id
-                  ? 'bg-brand text-white shadow-sm'
-                  : 'border border-line bg-[var(--color-surface-2)] text-ink hover:border-brand/40'
+                  ? 'bg-brand text-white shadow-xs'
+                  : 'bg-transparent text-ink/75 hover:bg-[var(--color-surface-2)] hover:text-ink'
               }`}
             >
               {item.label}
@@ -411,340 +408,375 @@ export default function Laws() {
           </div>
         )}
 
-        {/* Tab: 6-Country Visa & Paper Guide */}
+        {/* Tab 2: Countries, Gulf Labor Law Corpus & Qiwa/Huroob Defense */}
         {tab === 'guide' && (
-          <div className="mt-6 grid gap-4 md:grid-cols-2">
-            {COUNTRY_GUIDES.map((g) => (
-              <article key={g.country} className="flex flex-col justify-between rounded-2xl border border-line bg-white p-6 shadow-xs">
-                <div>
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <h2 className="text-lg font-bold text-brand">{g.country}</h2>
-                    <a
-                      href={g.portalUrl}
-                      target="_blank"
-                      rel="noreferrer"
-                      className="rounded-lg bg-brand/10 px-2.5 py-1 font-latin text-xs font-bold text-brand hover:bg-brand/20"
-                    >
-                      {g.portalName} ↗
-                    </a>
+          <div className="mt-6 space-y-5">
+            {/* Segmented Sub-Navigation */}
+            <div className="flex flex-wrap gap-2 rounded-2xl border border-line bg-white p-2">
+              {[
+                { id: 'laws', label: bi('⚖️ গালফ শ্রম আইন', '⚖️ Gulf Labor Laws') },
+                { id: 'countries', label: bi('🌍 ৬-দেশীয় ভিসা গাইড', '🌍 6-Country Visa Guide') },
+                { id: 'qiwa', label: bi('🛡️ Qiwa ও হুরুব গাইড', '🛡️ Qiwa & Huroob Guide') },
+              ].map((sub) => (
+                <button
+                  key={sub.id}
+                  type="button"
+                  onClick={() => setGuideSection(sub.id as typeof guideSection)}
+                  className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
+                    guideSection === sub.id
+                      ? 'bg-[var(--color-surface-2)] text-brand ring-1 ring-brand/25'
+                      : 'text-ink/70 hover:bg-[var(--color-surface-2)] hover:text-ink'
+                  }`}
+                >
+                  {sub.label}
+                </button>
+              ))}
+            </div>
+
+            {guideSection === 'laws' && (
+              <div className="space-y-5">
+                <div className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
+                  <div className="flex flex-wrap gap-1.5">
+                    {Object.entries(TOPIC_LABEL).map(([k, v]) => (
+                      <button
+                        key={k}
+                        onClick={() => setTopic(k)}
+                        className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                          topic === k ? 'bg-brand text-white' : 'bg-[var(--color-surface-2)] text-ink hover:text-brand'
+                        }`}
+                      >
+                        {v}
+                      </button>
+                    ))}
                   </div>
-                  <div className="mt-3 text-xs font-bold text-ink/60">প্রয়োজনীয় কাগজপত্র:</div>
-                  <ul className="mt-2 flex flex-wrap gap-1.5">
-                    {g.docs.map((d) => (
-                      <li key={d} className="rounded-lg bg-[var(--color-surface-2)] px-2.5 py-1 text-xs font-medium text-ink/85">
-                        ✓ {d}
-                      </li>
+                  <input
+                    value={search}
+                    onChange={(e) => setSearch(e.target.value)}
+                    placeholder={bi('আইন বা ধারা খুঁজুন…', 'Search law or article…')}
+                    className="rounded-lg border border-line bg-[var(--color-surface-2)]/50 px-3.5 py-2 text-sm outline-none focus:border-brand focus:bg-white sm:w-60"
+                  />
+                </div>
+
+                <div className="grid gap-4">
+                  {filteredLaws.map((art) => (
+                    <article key={art.id} className="rounded-2xl border border-line bg-white p-6 shadow-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <span className="font-latin rounded-md bg-brand/10 px-2.5 py-1 text-xs font-bold text-brand">
+                            {art.jurisdiction}
+                          </span>
+                          <span className="font-bold text-ink">{art.lawName} — {art.article}</span>
+                        </div>
+                        <span className={`rounded-full px-3 py-0.5 font-latin text-xs font-bold ${
+                          art.violationSeverity === 'CRITICAL' ? 'bg-danger/10 text-danger' : 'bg-warn/10 text-warn'
+                        }`}>
+                          {art.violationSeverity}
+                        </span>
+                      </div>
+                      <p className="mt-3 text-base font-medium leading-relaxed text-ink">{art.legalTextBn}</p>
+                      <p className="mt-2 font-latin text-xs leading-relaxed text-ink/65">{art.legalTextEn}</p>
+                      {art.legalTextAr && (
+                        <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-line bg-[var(--color-surface-2)] p-3">
+                          <p dir="rtl" className="text-sm text-ink/85">{art.legalTextAr}</p>
+                          <button
+                            onClick={() => speakArabic(art.legalTextAr!)}
+                            className="shrink-0 rounded-lg bg-brand/10 px-3 py-1.5 text-xs font-bold text-brand hover:bg-brand/20"
+                          >
+                            🔊 আরবি
+                          </button>
+                        </div>
+                      )}
+                    </article>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            {guideSection === 'countries' && (
+              <div className="grid gap-4 md:grid-cols-2">
+                {COUNTRY_GUIDES.map((g) => (
+                  <article key={g.country} className="flex flex-col justify-between rounded-2xl border border-line bg-white p-6 shadow-xs">
+                    <div>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h2 className="text-lg font-bold text-brand">{g.country}</h2>
+                        <a
+                          href={g.portalUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="rounded-lg bg-brand/10 px-2.5 py-1 font-latin text-xs font-bold text-brand hover:bg-brand/20"
+                        >
+                          {g.portalName} ↗
+                        </a>
+                      </div>
+                      <div className="mt-3 text-xs font-bold text-ink/60">{bi('প্রয়োজনীয় কাগজপত্র:', 'Required documents:')}</div>
+                      <ul className="mt-2 flex flex-wrap gap-1.5">
+                        {g.docs.map((d) => (
+                          <li key={d} className="rounded-lg bg-[var(--color-surface-2)] px-2.5 py-1 text-xs font-medium text-ink/85">
+                            ✓ {d}
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
+                    <div className="mt-4 rounded-xl border border-warn/25 bg-warn/5 p-3 text-xs leading-relaxed text-warn">
+                      <strong>{bi('সতর্কতা:', 'Warning:')}</strong> {g.warning}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+
+            {guideSection === 'qiwa' && (
+              <div className="grid gap-6 md:grid-cols-2">
+                <div className="rounded-2xl border border-line bg-white p-6">
+                  <span className="font-latin rounded-full bg-brand/10 px-3 py-1 text-xs font-bold text-brand">QIWA & MUSANED DIGITAL CONTRACT</span>
+                  <h2 className="mt-3 text-lg font-bold text-ink">সৌদি Qiwa কন্ট্রাক্ট Accept করার আগে ৫টি চেক</h2>
+                  <ul className="mt-4 space-y-2.5 text-xs leading-relaxed text-ink/80">
+                    {[
+                      '১. আবশার/কিওয়া-তে বাংলা বা ইংরেজিতে লেখা পেশা ও বেতন আপনার মৌখিক কথার সাথে ১০০% মিলছে কিনা দেখুন।',
+                      '২. কন্ট্রাক্টে Notice Period (সাধারণত ৩০-৬০ দিন) ও Probation Period (সর্বোচ্চ ৯০ দিন) পরীক্ষা করুন।',
+                      '৩. অস্পষ্ট "Other duties as assigned" বা বেতন কর্তনের শর্ত থাকলে Accept না করে সরাসরি কফিল বা দূতাবাসকে জানান।',
+                      '৪. একবার Qiwa-তে OTP দিয়ে Accept করলে সেটিই সৌদি শ্রম আদালতে চূড়ান্ত চুক্তি হিসেবে গণ্য হয়।',
+                      '৫. Accept করার পরপরই Qiwa PDF কপি ডাউনলোড করে আপনার প্রবাসীশিল্ড ভল্টে (/vault) সংরক্ষণ করুন।',
+                    ].map((item) => (
+                      <li key={item} className="rounded-xl bg-[var(--color-surface-2)] p-3 font-medium">{item}</li>
                     ))}
                   </ul>
                 </div>
-                <div className="mt-4 rounded-xl border border-warn/25 bg-warn/5 p-3 text-xs leading-relaxed text-warn">
-                  <strong>সতর্কতা:</strong> {g.warning}
+
+                <div className="rounded-2xl border border-danger/25 bg-white p-6">
+                  <span className="font-latin rounded-full bg-danger/10 px-3 py-1 text-xs font-bold text-danger">HUROOB (ABSCONDING) DEFENSE</span>
+                  <h2 className="mt-3 text-lg font-bold text-ink">মিথ্যা “হুরুব” (পলাতক মামলা) লাগলে করণীয়</h2>
+                  <p className="mt-1 text-xs text-ink/65">বেতন না দেওয়ার জন্য বা জিম্মি করতে কফিল মিথ্যা হুরুব দিলে আতঙ্কিত হবেন না:</p>
+                  <ul className="mt-4 space-y-2.5 text-xs leading-relaxed text-ink/80">
+                    {[
+                      '১. হুরুব লাগার ১৫ দিনের মধ্যে Qiwa / Absher-এ “Objection / কৈফিয়ত” আবেদন করার সুযোগ থাকে (প্রথম ৬০ দিনের মধ্যে প্রমাণসহ)।',
+                      '২. প্রমাণ হিসেবে অবশ্যই বেতন না পাওয়ার রেকর্ড (/vault বেতন খাতা), হোয়াটসঅ্যাপ চ্যাট, ও কর্মস্থলের ছবি/লোকেশন জমা দিন।',
+                      '৩. বেতন বকেয়া বা পাসপোর্ট আটকের প্রমাণ থাকলে সৌদি লেবার কোর্ট (MHRSD - 19911) হুরুব বাতিল করে ট্রান্সফারের অনুমতি দেয়।',
+                      '৪. জরুরি অবস্থায় প্রবাসীশিল্ড থেকে GPS লোকেশনসহ SOS পাঠান এবং দূতাবাসের শ্রম উইং-এ যোগাযোগ করুন।',
+                    ].map((item) => (
+                      <li key={item} className="rounded-xl border border-danger/15 bg-danger/5 p-3 font-medium">{item}</li>
+                    ))}
+                  </ul>
                 </div>
-              </article>
-            ))}
-          </div>
-        )}
-
-        {/* Tab 1: Labor Law Corpus */}
-        {tab === 'laws' && (
-          <div className="mt-6 space-y-5">
-            <div className="flex flex-col gap-3 rounded-2xl border border-line bg-white p-4 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex flex-wrap gap-1.5">
-                {Object.entries(TOPIC_LABEL).map(([k, v]) => (
-                  <button
-                    key={k}
-                    onClick={() => setTopic(k)}
-                    className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
-                      topic === k ? 'bg-brand text-white' : 'bg-[var(--color-surface-2)] text-ink/75 hover:text-brand'
-                    }`}
-                  >
-                    {v}
-                  </button>
-                ))}
-              </div>
-              <input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="আইন বা ধারা খুঁজুন…"
-                className="rounded-lg border border-line px-3.5 py-2 text-sm outline-none focus:border-brand sm:w-60"
-              />
-            </div>
-
-            <div className="grid gap-4">
-              {filteredLaws.map((art) => (
-                <article key={art.id} className="rounded-2xl border border-line bg-white p-6 shadow-xs">
-                  <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div className="flex items-center gap-2">
-                      <span className="font-latin rounded-md bg-brand/10 px-2.5 py-1 text-xs font-bold text-brand">
-                        {art.jurisdiction}
-                      </span>
-                      <span className="font-bold text-ink">{art.lawName} — {art.article}</span>
-                    </div>
-                    <span className={`rounded-full px-3 py-0.5 font-latin text-xs font-bold ${
-                      art.violationSeverity === 'CRITICAL' ? 'bg-danger/10 text-danger' : 'bg-warn/10 text-warn'
-                    }`}>
-                      {art.violationSeverity}
-                    </span>
-                  </div>
-                  <p className="mt-3 text-base font-medium leading-relaxed text-ink">{art.legalTextBn}</p>
-                  <p className="mt-2 font-latin text-xs leading-relaxed text-ink/65">{art.legalTextEn}</p>
-                  {art.legalTextAr && (
-                    <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-line bg-[var(--color-surface-2)] p-3">
-                      <p dir="rtl" className="text-sm text-ink/85">{art.legalTextAr}</p>
-                      <button
-                        onClick={() => speakArabic(art.legalTextAr!)}
-                        className="shrink-0 rounded-lg bg-brand/10 px-3 py-1.5 text-xs font-bold text-brand hover:bg-brand/20"
-                      >
-                        🔊 আরবি
-                      </button>
-                    </div>
-                  )}
-                </article>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Tab 2: Arabic Emergency Flashcards */}
-        {tab === 'phrases' && (
-          <div className="mt-6 space-y-4">
-            <div className="rounded-2xl border border-brand/20 bg-brand/5 p-4 text-xs text-ink/80">
-              <span className="font-bold text-brand">ব্যবহারবিধি:</span> পুলিশ, হাসপাতাল বা শ্রম অফিসে কথা বলতে না পারলে নিচের যেকোনো কার্ডে <strong>“🔊 আরবি বাজান”</strong> চাপুন অথবা <strong>“বড় স্ক্রিনে দেখান”</strong> চেপে ফোনটি সামনে ধরুন।
-            </div>
-            {ttsNotice && (
-              <div className="rounded-xl border border-warn/30 bg-warn/10 p-3 text-xs font-semibold text-warn">
-                {ttsNotice}
               </div>
             )}
-            <div className="grid gap-4 md:grid-cols-2">
-              {PHRASE_CARDS.map((card) => (
-                <div key={card.id} className="flex flex-col justify-between rounded-2xl border border-line bg-white p-5 shadow-xs">
-                  <div>
-                    <span className="rounded-full bg-danger/10 px-2.5 py-0.5 text-[11px] font-bold text-danger">{card.cat}</span>
-                    <h3 className="mt-2.5 text-base font-bold text-ink">{card.bn}</h3>
-                    <p dir="rtl" className="mt-3 rounded-xl border border-line bg-[var(--color-surface-2)] p-3 text-lg font-bold text-brand">
-                      {card.ar}
-                    </p>
-                    <p className="mt-2 text-xs text-ink/70"><strong>উচ্চারণ:</strong> {card.pronounceBn}</p>
-                    <p className="mt-1 font-latin text-xs text-ink/55">{card.en}</p>
-                  </div>
-                  <div className="mt-4 flex gap-2 border-t border-line pt-3">
-                    <button
-                      onClick={() => speakArabic(card.ar, card.id)}
-                      className="flex-1 rounded-xl bg-brand py-2 text-xs font-bold text-white hover:bg-brand-dark"
-                    >
-                      {playingCardId === card.id ? '🔊 বাজছে…' : '🔊 আরবি বাজান'}
-                    </button>
-                    <button
-                      onClick={() => setBigCard(card)}
-                      className="rounded-xl border border-line px-3.5 py-2 text-xs font-bold text-ink/80 hover:border-brand/40"
-                    >
-                      বড় স্ক্রিনে দেখান
-                    </button>
-                  </div>
+          </div>
+        )}
+
+        {/* Tab 3: Arabic Emergency Flashcards + Embassy Hotlines */}
+        {tab === 'phrases' && (
+          <div className="mt-6 space-y-8">
+            <div className="space-y-4">
+              <div className="rounded-2xl border border-brand/20 bg-brand/5 p-4 text-xs text-ink/80">
+                <span className="font-bold text-brand">{bi('ব্যবহারবিধি:', 'How to use:')}</span>{' '}
+                {bi(
+                  'পুলিশ, হাসপাতাল বা শ্রম অফিসে কথা বলতে না পারলে নিচের যেকোনো কার্ডে “🔊 আরবি বাজান” চাপুন অথবা “বড় স্ক্রিনে দেখান” চেপে ফোনটি সামনে ধরুন।',
+                  'At police, hospitals, or labor offices, tap “🔊 Play Arabic” or “Show Fullscreen” to present clearly.',
+                )}
+              </div>
+              {ttsNotice && (
+                <div className="rounded-xl border border-warn/30 bg-warn/10 p-3 text-xs font-semibold text-warn">
+                  {ttsNotice}
                 </div>
-              ))}
+              )}
+              <div className="grid gap-4 md:grid-cols-2">
+                {PHRASE_CARDS.map((card) => (
+                  <div key={card.id} className="flex flex-col justify-between rounded-2xl border border-line bg-white p-5 shadow-xs">
+                    <div>
+                      <span className="rounded-full bg-danger/10 px-2.5 py-0.5 text-[11px] font-bold text-danger">{card.cat}</span>
+                      <h3 className="mt-2.5 text-base font-bold text-ink">{card.bn}</h3>
+                      <p dir="rtl" className="mt-3 rounded-xl border border-line bg-[var(--color-surface-2)] p-3 text-lg font-bold text-brand">
+                        {card.ar}
+                      </p>
+                      <p className="mt-2 text-xs text-ink/70"><strong>উচ্চারণ:</strong> {card.pronounceBn}</p>
+                      <p className="mt-1 font-latin text-xs text-ink/55">{card.en}</p>
+                    </div>
+                    <div className="mt-4 flex gap-2 border-t border-line pt-3">
+                      <button
+                        onClick={() => speakArabic(card.ar, card.id)}
+                        className="flex-1 rounded-xl bg-brand py-2 text-xs font-bold text-white hover:bg-brand-dark"
+                      >
+                        {playingCardId === card.id ? bi('🔊 বাজছে…', '🔊 Playing…') : bi('🔊 আরবি বাজান', '🔊 Play Arabic')}
+                      </button>
+                      <button
+                        onClick={() => setBigCard(card)}
+                        className="rounded-xl border border-line px-3.5 py-2 text-xs font-bold text-ink hover:border-brand/40"
+                      >
+                        {bi('বড় স্ক্রিনে দেখান', 'Show Fullscreen')}
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            {/* Embassy & Government Emergency Hotlines */}
+            <div className="border-t border-line pt-6">
+              <div className="mb-4">
+                <span className="font-latin text-[11px] font-bold tracking-wider text-brand">24/7 EMERGENCY HOTLINES</span>
+                <h2 className="mt-1 text-xl font-bold text-ink">
+                  {bi('জরুরি দূতাবাস ও প্রবাসী কল্যাণ হেল্পলাইন', 'Embassy & Expatriate Welfare Hotlines')}
+                </h2>
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+                {HOTLINES.map((h) => (
+                  <div key={h.number} className="flex flex-col justify-between rounded-2xl border border-line bg-white p-5">
+                    <div>
+                      <div className="text-sm font-bold text-ink">{h.country}</div>
+                      <div className="mt-1 text-xs text-ink/65">{h.note}</div>
+                    </div>
+                    <div className="mt-4 flex items-center justify-between border-t border-line pt-3">
+                      <span className="font-latin text-base font-extrabold text-brand">{h.number}</span>
+                      <a
+                        href={`tel:${h.number.replace(/\s+/g, '')}`}
+                        className="rounded-lg bg-safe px-3.5 py-1.5 text-xs font-bold text-white hover:opacity-90"
+                      >
+                        {bi('কল করুন', 'Call')}
+                      </a>
+                    </div>
+                  </div>
+                ))}
+              </div>
             </div>
           </div>
         )}
 
-        {/* Tab 3: Migration Cost & Wage Deficit Calculator */}
+        {/* Tab 4: Fee & Wage Deficit + 2.5% Remittance & Loans Combined */}
         {tab === 'calc' && (
-          <div className="mt-6 grid gap-6 lg:grid-cols-12">
-            <div className="space-y-4 rounded-2xl border border-line bg-white p-6 lg:col-span-6">
-              <h2 className="text-lg font-bold text-ink">হিসাবের তথ্য দিন</h2>
-              <div>
-                <label className="mb-1 block text-xs font-bold text-ink/70">গন্তব্যের মুদ্রা</label>
-                <select
-                  value={currency}
-                  onChange={(e) => setCurrency(e.target.value)}
-                  className="w-full rounded-lg border border-line px-3.5 py-2.5 text-sm outline-none focus:border-brand"
-                >
-                  {Object.entries(CURRENCY_RATE).map(([k, v]) => (
-                    <option key={k} value={k}>{v.label}</option>
-                  ))}
-                </select>
-              </div>
-              <div className="grid grid-cols-2 gap-3">
+          <div className="mt-6 space-y-6">
+            <div className="grid gap-6 lg:grid-cols-12">
+              <div className="space-y-4 rounded-2xl border border-line bg-white p-6 lg:col-span-6">
+                <h2 className="text-lg font-bold text-ink">{bi('হিসাবের তথ্য দিন', 'Fee & Wage Deficit Inputs')}</h2>
                 <div>
-                  <label className="mb-1 block text-xs font-bold text-ink/70">দালালের প্রতিশ্রুত বেতন ({currency})</label>
-                  <input
-                    type="number"
-                    value={promisedWage}
-                    onChange={(e) => setPromisedWage(e.target.value)}
-                    className="w-full rounded-lg border border-line px-3.5 py-2.5 font-latin text-sm outline-none focus:border-brand"
-                  />
-                </div>
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-ink/70">চুক্তিপত্রে লেখা বেতন ({currency})</label>
-                  <input
-                    type="number"
-                    value={contractWage}
-                    onChange={(e) => setContractWage(e.target.value)}
-                    className="w-full rounded-lg border border-line px-3.5 py-2.5 font-latin text-sm outline-none focus:border-brand"
-                  />
-                </div>
-              </div>
-              <div>
-                <label className="mb-1 block text-xs font-bold text-ink/70">দালাল বা এজেন্সি কত টাকা চাইছে? (BDT)</label>
-                <input
-                  type="number"
-                  value={brokerFeeBDT}
-                  onChange={(e) => setBrokerFeeBDT(e.target.value)}
-                  className="w-full rounded-lg border border-line px-3.5 py-2.5 font-latin text-sm outline-none focus:border-brand"
-                />
-                <p className="mt-1 text-xs text-ink/55">সরকারি রেফারেন্স সিলিং: ৳{govCeilingBDT.toLocaleString('en-US')}</p>
-              </div>
-            </div>
-
-            <div className="space-y-4 rounded-2xl border border-line bg-white p-6 lg:col-span-6">
-              <h2 className="text-lg font-bold text-ink">সম্ভাব্য আর্থিক ক্ষতি বিশ্লেষণ</h2>
-              <div className="grid grid-cols-2 gap-3">
-                <div className={`rounded-xl border p-4 ${deficitPct > 0 ? 'border-danger/30 bg-danger/5' : 'border-safe/30 bg-safe/5'}`}>
-                  <div className="text-xs font-semibold text-ink/65">মাসিক বেতন ঘাটতি</div>
-                  <div className={`mt-1 font-latin text-2xl font-extrabold ${deficitPct > 0 ? 'text-danger' : 'text-safe'}`}>
-                    -{deficitPct}%
-                  </div>
-                  <div className="text-xs text-ink/70">মাসে ৳{monthlyLossBDT.toLocaleString('en-US')} কম</div>
-                </div>
-                <div className={`rounded-xl border p-4 ${excessFeeBDT > 0 ? 'border-warn/30 bg-warn/5' : 'border-safe/30 bg-safe/5'}`}>
-                  <div className="text-xs font-semibold text-ink/65">অতিরিক্ত দালাল ফি</div>
-                  <div className={`mt-1 font-latin text-2xl font-extrabold ${excessFeeBDT > 0 ? 'text-warn' : 'text-safe'}`}>
-                    ৳{excessFeeBDT.toLocaleString('en-US')}
-                  </div>
-                  <div className="text-xs text-ink/70">সরকারি সীমার চেয়ে বেশি</div>
-                </div>
-              </div>
-              <div className="rounded-xl border border-brand/20 bg-[var(--color-surface-2)] p-4">
-                <div className="text-xs font-bold text-ink/65">২ বছরের চুক্তিতে মোট ক্ষতি (বেতন ঘাটতি + অতিরিক্ত ফি)</div>
-                <div className="mt-1 font-latin text-3xl font-extrabold text-danger">
-                  ৳{(twoYearLossBDT + excessFeeBDT).toLocaleString('en-US')}
-                </div>
-                <p className="mt-2 text-xs leading-relaxed text-ink/70">
-                  অভিবাসন আইন ২০১৩ (ধারা ১৯-২০) ও সৌদি শ্রম আইন (ধারা ৯০) অনুযায়ী, লিখিত চুক্তির বাইরে কম বেতন ও অতিরিক্ত ফি আদায় বেআইনি।
-                </p>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* Tab 4: 2.5% Legal Remittance & Probashi Kalyan Loan Guide */}
-        {tab === 'remit' && (
-          <div className="mt-6 grid gap-6 lg:grid-cols-12">
-            <div className="space-y-4 rounded-2xl border border-line bg-white p-6 lg:col-span-6">
-              <span className="font-latin rounded-full bg-safe/10 px-3 py-1 text-xs font-bold text-safe">FINSPHERE AI · +2.5% CASH INCENTIVE</span>
-              <h2 className="text-lg font-bold text-ink">বৈধ ব্যাংক/MFS রেমিট্যান্স ক্যালকুলেটর</h2>
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="mb-1 block text-xs font-bold text-ink/70">মুদ্রা</label>
+                  <label className="mb-1 block text-xs font-bold text-ink/70">{bi('গন্তব্যের মুদ্রা', 'Destination Currency')}</label>
                   <select
-                    value={remitCur}
-                    onChange={(e) => setRemitCur(e.target.value)}
-                    className="w-full rounded-lg border border-line px-3 py-2.5 text-sm outline-none focus:border-brand"
+                    value={currency}
+                    onChange={(e) => setCurrency(e.target.value)}
+                    className="w-full rounded-lg border border-line px-3.5 py-2.5 text-sm outline-none focus:border-brand"
                   >
-                    {Object.keys(CURRENCY_RATE).map((k) => <option key={k} value={k}>{k}</option>)}
+                    {Object.entries(CURRENCY_RATE).map(([k, v]) => (
+                      <option key={k} value={k}>{v.label}</option>
+                    ))}
                   </select>
                 </div>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="mb-1 block text-xs font-bold text-ink/70">{bi(`দালালের প্রতিশ্রুত বেতন (${currency})`, `Promised Wage (${currency})`)}</label>
+                    <input
+                      type="number"
+                      value={promisedWage}
+                      onChange={(e) => setPromisedWage(e.target.value)}
+                      className="w-full rounded-lg border border-line px-3.5 py-2.5 font-latin text-sm outline-none focus:border-brand"
+                    />
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-bold text-ink/70">{bi(`চুক্তিপত্রে লেখা বেতন (${currency})`, `Written Wage (${currency})`)}</label>
+                    <input
+                      type="number"
+                      value={contractWage}
+                      onChange={(e) => setContractWage(e.target.value)}
+                      className="w-full rounded-lg border border-line px-3.5 py-2.5 font-latin text-sm outline-none focus:border-brand"
+                    />
+                  </div>
+                </div>
                 <div>
-                  <label className="mb-1 block text-xs font-bold text-ink/70">পাঠানোর পরিমাণ ({remitCur})</label>
+                  <label className="mb-1 block text-xs font-bold text-ink/70">{bi('দালাল বা এজেন্সি কত টাকা চাইছে? (BDT)', 'Fee demanded by broker/agency (BDT)')}</label>
                   <input
                     type="number"
-                    value={remitFx}
-                    onChange={(e) => setRemitFx(e.target.value)}
-                    className="w-full rounded-lg border border-line px-3 py-2.5 font-latin text-sm outline-none focus:border-brand"
+                    value={brokerFeeBDT}
+                    onChange={(e) => setBrokerFeeBDT(e.target.value)}
+                    className="w-full rounded-lg border border-line px-3.5 py-2.5 font-latin text-sm outline-none focus:border-brand"
                   />
+                  <p className="mt-1 text-xs text-ink/55">সরকারি রেফারেন্স সিলিং: ৳{govCeilingBDT.toLocaleString('en-US')}</p>
                 </div>
               </div>
-              <div className="space-y-2 rounded-xl border border-safe/30 bg-safe/5 p-4 text-sm">
-                <div className="flex justify-between"><span className="text-ink/70">মূল টাকা (আনুমানিক রেট ৳{remitRate})</span><span className="font-latin font-bold">৳{baseBdt.toLocaleString('en-US')}</span></div>
-                <div className="flex justify-between text-safe"><span>সরকারি ২.৫% নগদ প্রণোদনা</span><span className="font-latin font-bold">+ ৳{govtBonusBdt.toLocaleString('en-US')}</span></div>
-                <div className="flex justify-between border-t border-safe/20 pt-2 text-base font-extrabold text-brand">
-                  <span>পরিবার মোট পাবে</span>
-                  <span className="font-latin">৳{totalLegalBdt.toLocaleString('en-US')}</span>
+
+              <div className="space-y-4 rounded-2xl border border-line bg-white p-6 lg:col-span-6">
+                <h2 className="text-lg font-bold text-ink">{bi('সম্ভাব্য আর্থিক ক্ষতি বিশ্লেষণ', 'Financial Loss Analysis')}</h2>
+                <div className="grid grid-cols-2 gap-3">
+                  <div className={`rounded-xl border p-4 ${deficitPct > 0 ? 'border-danger/30 bg-danger/5' : 'border-safe/30 bg-safe/5'}`}>
+                    <div className="text-xs font-semibold text-ink/65">মাসিক বেতন ঘাটতি</div>
+                    <div className={`mt-1 font-latin text-2xl font-extrabold ${deficitPct > 0 ? 'text-danger' : 'text-safe'}`}>
+                      -{deficitPct}%
+                    </div>
+                    <div className="text-xs text-ink/70">মাসে ৳{monthlyLossBDT.toLocaleString('en-US')} কম</div>
+                  </div>
+                  <div className={`rounded-xl border p-4 ${excessFeeBDT > 0 ? 'border-warn/30 bg-warn/5' : 'border-safe/30 bg-safe/5'}`}>
+                    <div className="text-xs font-semibold text-ink/65">অতিরিক্ত দালাল ফি</div>
+                    <div className={`mt-1 font-latin text-2xl font-extrabold ${excessFeeBDT > 0 ? 'text-warn' : 'text-safe'}`}>
+                      ৳{excessFeeBDT.toLocaleString('en-US')}
+                    </div>
+                    <div className="text-xs text-ink/70">সরকারি সীমার চেয়ে বেশি</div>
+                  </div>
                 </div>
-              </div>
-              <div className="rounded-xl border border-danger/20 bg-danger/5 p-3 text-xs text-danger">
-                <strong>হুন্ডি সতর্কতা:</strong> অবৈধ হুন্ডিতে ২.৫% বোনাস পাওয়া যায় না, কোনো ব্যাংক রসিদ থাকে না এবং বাংলাদেশে প্রাপকের অ্যাকাউন্ট ফ্রিজ হওয়ার ঝুঁকি থাকে।
+                <div className="rounded-xl border border-brand/20 bg-[var(--color-surface-2)] p-4">
+                  <div className="text-xs font-bold text-ink/65">২ বছরের চুক্তিতে মোট ক্ষতি (বেতন ঘাটতি + অতিরিক্ত ফি)</div>
+                  <div className="mt-1 font-latin text-3xl font-extrabold text-danger">
+                    ৳{(twoYearLossBDT + excessFeeBDT).toLocaleString('en-US')}
+                  </div>
+                  <p className="mt-2 text-xs leading-relaxed text-ink/70">
+                    অভিবাসন আইন ২০১৩ (ধারা ১৯-২০) ও সৌদি শ্রম আইন (ধারা ৯০) অনুযায়ী, লিখিত চুক্তির বাইরে কম বেতন ও অতিরিক্ত ফি আদায় বেআইনি।
+                  </p>
+                </div>
               </div>
             </div>
 
-            <div className="space-y-4 rounded-2xl border border-line bg-white p-6 lg:col-span-6">
-              <span className="font-latin rounded-full bg-brand/10 px-3 py-1 text-xs font-bold text-brand">PROBASHI KALLYAN BANK</span>
-              <h2 className="text-lg font-bold text-ink">দালাল ছাড়া কম সুদে সরকারি অভিবাসন ঋণ</h2>
-              <p className="text-xs leading-relaxed text-ink/70">
-                চড়া সুদে জমি বন্ধক বা এনজিও ঋণ না নিয়ে প্রবাসী কল্যাণ ব্যাংকের শাখায় সরাসরি অভিবাসন ঋণের আবেদন করুন:
-              </p>
-              <ul className="space-y-2.5 text-xs text-ink/85">
-                {[
-                  '১. বৈধ ভিসা ও বিএমইটি (BMET) ডাটাবেজ রেজিস্ট্রেশন সম্পন্ন থাকা',
-                  '২. ProbashiShield (/audit) দিয়ে চুক্তিপত্র যাচাই করে নেওয়া',
-                  '৩. জাতীয় পরিচয়পত্র (NID), পাসপোর্ট ও ১ জন সচ্ছল জামিনদার',
-                  '৪. বিমান টিকিট নিশ্চিত হলে সরাসরি ব্যাংকের মাধ্যমে সরকারি ফি জমা',
-                ].map((step) => (
-                  <li key={step} className="rounded-xl bg-[var(--color-surface-2)] p-3 font-medium">{step}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        )}
-
-        {/* Tab 5: Qiwa & Huroob Prevention Guide */}
-        {tab === 'qiwa' && (
-          <div className="mt-6 grid gap-6 md:grid-cols-2">
-            <div className="rounded-2xl border border-line bg-white p-6">
-              <span className="font-latin rounded-full bg-brand/10 px-3 py-1 text-xs font-bold text-brand">QIWA & MUSANED DIGITAL CONTRACT</span>
-              <h2 className="mt-3 text-lg font-bold text-ink">সৌদি Qiwa কন্ট্রাক্ট Accept করার আগে ৫টি চেক</h2>
-              <ul className="mt-4 space-y-2.5 text-xs leading-relaxed text-ink/80">
-                {[
-                  '১. আবশার/কিওয়া-তে বাংলা বা ইংরেজিতে লেখা পেশা ও বেতন আপনার মৌখিক কথার সাথে ১০০% মিলছে কিনা দেখুন।',
-                  '২. কন্ট্রাক্টে Notice Period (সাধারণত ৩০-৬০ দিন) ও Probation Period (সর্বোচ্চ ৯০ দিন) পরীক্ষা করুন।',
-                  '৩. অস্পষ্ট "Other duties as assigned" বা বেতন কর্তনের শর্ত থাকলে Accept না করে সরাসরি কফিল বা দূতাবাসকে জানান।',
-                  '৪. একবার Qiwa-তে OTP দিয়ে Accept করলে সেটিই সৌদি শ্রম আদালতে চূড়ান্ত চুক্তি হিসেবে গণ্য হয়।',
-                  '৫. Accept করার পরপরই Qiwa PDF কপি ডাউনলোড করে আপনার প্রবাসীশিল্ড ভল্টে (/vault) সংরক্ষণ করুন।',
-                ].map((item) => (
-                  <li key={item} className="rounded-xl bg-[var(--color-surface-2)] p-3 font-medium">{item}</li>
-                ))}
-              </ul>
-            </div>
-
-            <div className="rounded-2xl border border-danger/25 bg-white p-6">
-              <span className="font-latin rounded-full bg-danger/10 px-3 py-1 text-xs font-bold text-danger">HUROOB (ABSCONDING) DEFENSE</span>
-              <h2 className="mt-3 text-lg font-bold text-ink">মিথ্যা “হুরুব” (পলাতক মামলা) লাগলে করণীয়</h2>
-              <p className="mt-1 text-xs text-ink/65">বেতন না দেওয়ার জন্য বা জিম্মি করতে কফিল মিথ্যা হুরুব দিলে আতঙ্কিত হবেন না:</p>
-              <ul className="mt-4 space-y-2.5 text-xs leading-relaxed text-ink/80">
-                {[
-                  '১. হুরুব লাগার ১৫ দিনের মধ্যে Qiwa / Absher-এ “Objection / কৈফিয়ত” আবেদন করার সুযোগ থাকে (প্রথম ৬০ দিনের মধ্যে প্রমাণসহ)।',
-                  '২. প্রমাণ হিসেবে অবশ্যই বেতন না পাওয়ার রেকর্ড (/vault বেতন খাতা), হোয়াটসঅ্যাপ চ্যাট, ও কর্মস্থলের ছবি/লোকেশন জমা দিন।',
-                  '৩. বেতন বকেয়া বা পাসপোর্ট আটকের প্রমাণ থাকলে সৌদি লেবার কোর্ট (MHRSD - 19911) হুরুব বাতিল করে ট্রান্সফারের অনুমতি দেয়।',
-                  '৪. জরুরি অবস্থায় প্রবাসীশিল্ড থেকে GPS লোকেশনসহ SOS পাঠান এবং দূতাবাসের শ্রম উইং-এ যোগাযোগ করুন।',
-                ].map((item) => (
-                  <li key={item} className="rounded-xl border border-danger/15 bg-danger/5 p-3 font-medium">{item}</li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        )}
-
-        {/* Tab 6: Hotlines */}
-        {tab === 'hotlines' && (
-          <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            {HOTLINES.map((h) => (
-              <div key={h.number} className="flex flex-col justify-between rounded-2xl border border-line bg-white p-5">
-                <div>
-                  <div className="text-base font-bold text-ink">{h.country}</div>
-                  <div className="mt-1 text-xs text-ink/65">{h.note}</div>
+            <div className="grid gap-6 border-t border-line pt-6 lg:grid-cols-12">
+              <div className="space-y-4 rounded-2xl border border-line bg-white p-6 lg:col-span-6">
+                <span className="font-latin rounded-full bg-safe/10 px-3 py-1 text-xs font-bold text-safe">FINSPHERE AI · +2.5% CASH INCENTIVE</span>
+                <h2 className="text-lg font-bold text-ink">বৈধ ব্যাংক/MFS রেমিট্যান্স ক্যালকুলেটর</h2>
+                <div className="grid grid-cols-2 gap-3">
+                  <div>
+                    <label className="mb-1 block text-xs font-bold text-ink/70">মুদ্রা</label>
+                    <select
+                      value={remitCur}
+                      onChange={(e) => setRemitCur(e.target.value)}
+                      className="w-full rounded-lg border border-line px-3 py-2.5 text-sm outline-none focus:border-brand"
+                    >
+                      {Object.keys(CURRENCY_RATE).map((k) => <option key={k} value={k}>{k}</option>)}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="mb-1 block text-xs font-bold text-ink/70">পাঠানোর পরিমাণ ({remitCur})</label>
+                    <input
+                      type="number"
+                      value={remitFx}
+                      onChange={(e) => setRemitFx(e.target.value)}
+                      className="w-full rounded-lg border border-line px-3 py-2.5 font-latin text-sm outline-none focus:border-brand"
+                    />
+                  </div>
                 </div>
-                <div className="mt-4 flex items-center justify-between border-t border-line pt-3">
-                  <span className="font-latin text-lg font-extrabold text-brand">{h.number}</span>
-                  <a
-                    href={`tel:${h.number.replace(/\s+/g, '')}`}
-                    className="rounded-lg bg-safe px-3.5 py-1.5 text-xs font-bold text-white hover:opacity-90"
-                  >
-                    কল করুন
-                  </a>
+                <div className="space-y-2 rounded-xl border border-safe/30 bg-safe/5 p-4 text-sm">
+                  <div className="flex justify-between"><span className="text-ink/70">মূল টাকা (আনুমানিক রেট ৳{remitRate})</span><span className="font-latin font-bold">৳{baseBdt.toLocaleString('en-US')}</span></div>
+                  <div className="flex justify-between text-safe"><span>সরকারি ২.৫% নগদ প্রণোদনা</span><span className="font-latin font-bold">+ ৳{govtBonusBdt.toLocaleString('en-US')}</span></div>
+                  <div className="flex justify-between border-t border-safe/20 pt-2 text-base font-extrabold text-brand">
+                    <span>পরিবার মোট পাবে</span>
+                    <span className="font-latin">৳{totalLegalBdt.toLocaleString('en-US')}</span>
+                  </div>
+                </div>
+                <div className="rounded-xl border border-danger/20 bg-danger/5 p-3 text-xs text-danger">
+                  <strong>হুন্ডি সতর্কতা:</strong> অবৈধ হুন্ডিতে ২.৫% বোনাস পাওয়া যায় না, কোনো ব্যাংক রসিদ থাকে না এবং বাংলাদেশে প্রাপকের অ্যাকাউন্ট ফ্রিজ হওয়ার ঝুঁকি থাকে।
                 </div>
               </div>
-            ))}
+
+              <div className="space-y-4 rounded-2xl border border-line bg-white p-6 lg:col-span-6">
+                <span className="font-latin rounded-full bg-brand/10 px-3 py-1 text-xs font-bold text-brand">PROBASHI KALLYAN BANK</span>
+                <h2 className="text-lg font-bold text-ink">দালাল ছাড়া কম সুদে সরকারি অভিবাসন ঋণ</h2>
+                <p className="text-xs leading-relaxed text-ink/70">
+                  চড়া সুদে জমি বন্ধক বা এনজিও ঋণ না নিয়ে প্রবাসী কল্যাণ ব্যাংকের শাখায় সরাসরি অভিবাসন ঋণের আবেদন করুন (৳১,০০,০০০–৩,০০,০০০ পর্যন্ত মাত্র ৯% সরল সুদে / বিশেষ ক্ষেত্রে ৪%):
+                </p>
+                <ul className="space-y-2.5 text-xs text-ink/85">
+                  {[
+                    '১. বৈধ ভিসা ও বিএমইটি (BMET) ডাটাবেজ রেজিস্ট্রেশন সম্পন্ন থাকা',
+                    '২. ProbashiShield (/audit) দিয়ে চুক্তিপত্র যাচাই করে নেওয়া',
+                    '৩. জাতীয় পরিচয়পত্র (NID), পাসপোর্ট ও ১ জন সচ্ছল জামিনদার',
+                    '৪. বিমান টিকিট নিশ্চিত হলে সরাসরি ব্যাংকের মাধ্যমে সরকারি ফি জমা',
+                  ].map((step) => (
+                    <li key={step} className="rounded-xl bg-[var(--color-surface-2)] p-3 font-medium">{step}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
           </div>
         )}
 

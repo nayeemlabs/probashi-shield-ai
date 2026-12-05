@@ -131,11 +131,11 @@ export default function Family() {
   return (
     <div className="min-h-screen flex flex-col">
       <Nav />
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-10">
-        <span className="font-latin inline-block rounded-full bg-brand/10 px-3 py-1 text-xs font-bold text-brand">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:py-10">
+        <span className="font-latin inline-block rounded-full border border-brand/20 bg-brand/8 px-3 py-1 text-[11px] font-bold tracking-wider text-brand">
           24/7 WELFARE TELEMETRY
         </span>
-        <h1 className="mt-2 text-3xl font-bold text-brand">{bi('পরিবার ও নিরাপদ অবস্থান ট্র্যাকিং', 'Family & Safe Telemetry Tracking')}</h1>
+        <h1 className="font-display mt-2.5 text-3xl font-bold text-ink sm:text-4xl">{bi('পরিবার ও নিরাপদ অবস্থান ট্র্যাকিং', 'Family & Safe Telemetry Tracking')}</h1>
         <p className="mt-1 text-sm text-ink/70">{bi('প্রবাসীর মাসিক চেক-ইন, বর্তমান অবস্থা ও তাৎক্ষণিক SOS আপডেট।', 'Monthly check-ins, safety status, and instant SOS alerts for migrant families.')}</p>
 
         {!user ? (

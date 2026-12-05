@@ -12,7 +12,7 @@ const ADMIN_EMAIL = 'jannatulnayeemdev@gmail.com'
 
 export function Nav() {
   const { user, signOut, loading } = useAuth()
-  const { t, lang, toggleLang, theme, toggleTheme } = usePrefs()
+  const { t, lang, bi, toggleLang, theme, toggleTheme } = usePrefs()
   const { pathname } = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
   const [sosOpen, setSosOpen] = useState(false)
@@ -24,13 +24,12 @@ export function Nav() {
   const isAdmin = !!user && (user.email === ADMIN_EMAIL || (user as { admin?: boolean }).admin === true)
 
   const links = [
-    { to: '/audit', label: t('nav.audit') },
-    { to: '/vault', label: lang === 'bn' ? 'ভল্ট ও বেতন' : 'Vault & Wages' },
-    { to: '/agency', label: lang === 'bn' ? 'এজেন্সি যাচাই' : 'Agencies' },
-    { to: '/laws', label: lang === 'bn' ? 'AI ও আইন' : 'AI & Laws' },
-    { to: '/family', label: t('nav.family') },
-    { to: '/eoc', label: t('nav.eoc') },
-    { to: '/docs', label: lang === 'bn' ? 'ডকস' : 'Docs' },
+    { to: '/audit', label: bi('অডিট', 'Audit') },
+    { to: '/vault', label: bi('ভল্ট', 'Vault') },
+    { to: '/agency', label: bi('এজেন্সি', 'Agencies') },
+    { to: '/laws', label: bi('AI ও আইন', 'AI & Laws') },
+    { to: '/family', label: bi('পরিবার', 'Family') },
+    { to: '/eoc', label: 'EOC' },
   ]
 
   function openSosModal() {
@@ -75,44 +74,52 @@ export function Nav() {
   return (
     <>
       <header className="no-print sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4">
+        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
           <Link to="/" className="flex shrink-0 items-center gap-2.5 whitespace-nowrap" onClick={() => setMenuOpen(false)}>
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-surface-2)] p-1 ring-1 ring-line">
-              <img src="/brand/logo-1024.png" alt="ProbashiShield" width={32} height={32} fetchPriority="high" className="h-8 w-8 object-contain" />
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--color-surface-2)] p-1 ring-1 ring-line">
+              <img src="/brand/logo-1024.png" alt="ProbashiShield" width={28} height={28} fetchPriority="high" className="h-7 w-7 object-contain" />
             </div>
             <div className="leading-tight">
-              <div className="text-base font-bold text-brand sm:text-lg">প্রবাসীশিল্ড</div>
-              <div className="font-latin text-[10px] font-semibold tracking-wider text-ink/60">
+              <div className="font-display text-base font-bold text-brand sm:text-lg">প্রবাসীশিল্ড</div>
+              <div className="font-latin text-[10px] font-bold tracking-wider text-ink/55">
                 PROBASHISHIELD <span className="text-safe">AI</span>
               </div>
             </div>
           </Link>
 
-          {/* Desktop Links */}
-          <nav className="hidden items-center gap-0.5 text-[13px] lg:flex">
+          {/* Spacious Desktop Navigation */}
+          <nav className="hidden items-center gap-1 text-sm md:flex">
             {links.map((l) => {
               const active = pathname === l.to
               return (
                 <Link
                   key={l.to}
                   to={l.to}
-                  className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 font-medium transition-colors ${
+                  className={`whitespace-nowrap rounded-xl px-3.5 py-2 font-medium transition-colors ${
                     active
                       ? 'bg-brand/10 font-bold text-brand'
-                      : 'text-ink/75 hover:bg-[var(--color-surface-2)] hover:text-brand'
+                      : 'text-ink/70 hover:bg-[var(--color-surface-2)] hover:text-brand'
                   }`}
                 >
                   {l.label}
                 </Link>
               )
             })}
+            <Link
+              to="/docs"
+              className={`whitespace-nowrap rounded-xl px-3 py-2 font-medium transition-colors ${
+                pathname === '/docs' ? 'bg-brand/10 font-bold text-brand' : 'text-ink/60 hover:bg-[var(--color-surface-2)] hover:text-brand'
+              }`}
+            >
+              {bi('ডকস', 'Docs')}
+            </Link>
             {isAdmin && (
               <Link
                 to="/admin"
-                className={`whitespace-nowrap rounded-lg px-2.5 py-1.5 font-latin text-xs font-bold transition-colors ${
+                className={`whitespace-nowrap rounded-xl px-3 py-1.5 font-latin text-xs font-bold transition-colors ${
                   pathname === '/admin'
-                    ? 'bg-safe/15 text-safe'
-                    : 'border border-safe/30 text-safe hover:bg-safe/10'
+                    ? 'bg-brand text-white'
+                    : 'border border-line text-brand hover:bg-brand/10'
                 }`}
               >
                 ADMIN
@@ -121,11 +128,11 @@ export function Nav() {
           </nav>
 
           {/* Actions */}
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             {user && (
               <button
                 onClick={openSosModal}
-                className="flex items-center gap-1.5 whitespace-nowrap rounded-lg bg-danger px-2.5 py-1.5 text-xs font-bold text-white shadow-sm transition hover:opacity-90 sm:text-sm"
+                className="flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-danger px-3 py-1.5 text-xs font-bold text-white shadow-xs transition hover:opacity-90"
                 title="Emergency SOS"
               >
                 <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-white" />
@@ -134,14 +141,14 @@ export function Nav() {
             )}
             <button
               onClick={toggleLang}
-              className="whitespace-nowrap rounded-lg border border-line bg-[var(--color-surface)] px-2.5 py-1.5 text-xs font-bold text-ink/75 transition hover:border-brand/40 hover:text-brand"
+              className="whitespace-nowrap rounded-xl border border-line bg-[var(--color-surface)] px-2.5 py-1.5 font-latin text-xs font-bold text-ink/75 transition hover:border-brand/40 hover:text-brand"
               aria-label="Toggle language"
             >
               {lang === 'bn' ? 'EN' : 'বাং'}
             </button>
             <button
               onClick={toggleTheme}
-              className="whitespace-nowrap rounded-lg border border-line bg-[var(--color-surface)] px-2.5 py-1.5 text-xs font-bold text-ink/75 transition hover:border-brand/40 hover:text-brand"
+              className="whitespace-nowrap rounded-xl border border-line bg-[var(--color-surface)] px-2.5 py-1.5 text-xs font-bold text-ink/75 transition hover:border-brand/40 hover:text-brand"
               aria-label="Toggle theme"
             >
               {theme === 'dark' ? '☀' : '☾'}
@@ -151,31 +158,31 @@ export function Nav() {
                 <img
                   src={user.photoURL || '/brand/logo-1024.png'}
                   alt="Profile"
-                  className="h-8 w-8 rounded-full border-2 border-brand/20 object-cover transition hover:border-brand"
+                  className="h-8 w-8 rounded-full border border-line object-cover transition hover:border-brand"
                 />
               </Link>
             )}
             {loading ? null : user ? (
               <button
                 onClick={() => signOut()}
-                className="hidden whitespace-nowrap rounded-lg bg-brand px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-dark sm:inline-flex"
+                className="hidden whitespace-nowrap rounded-xl border border-line bg-[var(--color-surface-2)] px-3.5 py-1.5 text-xs font-semibold text-ink transition hover:border-brand/40 sm:inline-flex"
               >
                 {t('nav.logout')}
               </button>
             ) : (
               <Link
                 to="/login"
-                className="whitespace-nowrap rounded-lg bg-brand px-3.5 py-1.5 text-xs font-semibold text-white transition hover:bg-brand-dark sm:text-sm"
+                className="whitespace-nowrap rounded-xl bg-brand px-4 py-2 text-xs font-semibold text-white transition hover:bg-brand-dark sm:text-sm"
               >
                 {t('nav.login')}
               </Link>
             )}
             <button
               onClick={() => setMenuOpen((o) => !o)}
-              className="rounded-lg border border-line p-2 text-ink/80 hover:bg-[var(--color-surface-2)] lg:hidden"
+              className="rounded-xl border border-line p-2 text-ink/80 hover:bg-[var(--color-surface-2)] md:hidden"
               aria-label="Open menu"
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 {menuOpen ? <path d="M18 6L6 18M6 6l12 12" /> : <path d="M3 6h18M3 12h18M3 18h18" />}
               </svg>
             </button>
@@ -184,9 +191,9 @@ export function Nav() {
 
         {/* Mobile Drawer */}
         {menuOpen && (
-          <div className="border-t border-line bg-white px-4 py-4 lg:hidden">
+          <div className="border-t border-line bg-white px-4 py-4 md:hidden">
             <div className="grid grid-cols-2 gap-2">
-              {links.map((l) => {
+              {[...links, { to: '/docs', label: bi('ডকস', 'Docs') }].map((l) => {
                 const active = pathname === l.to
                 return (
                   <Link
@@ -209,14 +216,14 @@ export function Nav() {
                   onClick={() => setMenuOpen(false)}
                   className="rounded-xl border border-line bg-[var(--color-surface-2)] px-3 py-2.5 text-sm font-semibold text-ink/80"
                 >
-                  {lang === 'bn' ? 'প্রোফাইল সেটিংস' : 'Settings'}
+                  {bi('প্রোফাইল সেটিংস', 'Settings')}
                 </Link>
               )}
               {isAdmin && (
                 <Link
                   to="/admin"
                   onClick={() => setMenuOpen(false)}
-                  className="rounded-xl border border-safe/40 bg-safe/10 px-3 py-2.5 text-sm font-bold text-safe"
+                  className="rounded-xl border border-brand/30 bg-brand/10 px-3 py-2.5 text-sm font-bold text-brand"
                 >
                   Admin Portal
                 </Link>
@@ -237,6 +244,32 @@ export function Nav() {
         )}
       </header>
 
+      {/* Mobile Bottom Quick-Action Bar */}
+      <nav className="no-print fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-line bg-white/95 backdrop-blur-md md:hidden">
+        {[
+          { to: '/audit', label: bi('অডিট', 'Audit'), icon: 'M9 12h6M9 16h4M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z' },
+          { to: '/vault', label: bi('ভল্ট', 'Vault'), icon: 'M12 15v2m-6 4h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2zm10-10V7a4 4 0 0 0-8 0v4h8z' },
+          { to: '/laws', label: bi('AI ও আইন', 'AI & Laws'), icon: 'M12 6v6l4 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z' },
+          { to: '/agency', label: bi('এজেন্সি', 'Agency'), icon: 'M9 12l2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0z' },
+        ].map((item) => {
+          const active = pathname === item.to
+          return (
+            <Link
+              key={item.to}
+              to={item.to}
+              className={`flex flex-col items-center justify-center gap-0.5 py-2.5 text-[11px] font-bold ${
+                active ? 'text-brand' : 'text-ink/60'
+              }`}
+            >
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className="h-5 w-5">
+                <path d={item.icon} strokeLinecap="round" strokeLinejoin="round" />
+              </svg>
+              <span>{item.label}</span>
+            </Link>
+          )
+        })}
+      </nav>
+
       {/* In-App SOS Emergency Modal */}
       {sosOpen && (
         <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs">
@@ -244,7 +277,7 @@ export function Nav() {
             <div className="flex items-center justify-between border-b border-line pb-3">
               <div className="flex items-center gap-2">
                 <span className="h-3 w-3 animate-pulse rounded-full bg-danger" />
-                <h2 className="text-lg font-bold text-danger">জরুরি SOS অ্যালার্ট</h2>
+                <h2 className="text-lg font-bold text-danger">{bi('জরুরি SOS অ্যালার্ট', 'Emergency SOS Alert')}</h2>
               </div>
               <button onClick={() => setSosOpen(false)} className="rounded-lg border border-line px-2.5 py-1 text-xs font-bold">✕</button>
             </div>
@@ -252,25 +285,25 @@ export function Nav() {
             {sosState === 'sent' ? (
               <div className="mt-4 space-y-3">
                 <div className="rounded-xl border border-safe/30 bg-safe/10 p-4 text-sm font-bold text-safe">
-                  ✓ SOS পাঠানো হয়েছে! দূতাবাস EOC ও পরিবারকে তাৎক্ষণিক জানানো হয়েছে।
-                  {sosResult?.hasGps && <span className="mt-1 block text-xs font-medium">📍 আপনার GPS লোকেশন যুক্ত হয়েছে।</span>}
+                  ✓ {bi('SOS পাঠানো হয়েছে! দূতাবাস EOC ও পরিবারকে তাৎক্ষণিক জানানো হয়েছে।', 'SOS sent! Embassy EOC & family have been notified.')}
+                  {sosResult?.hasGps && <span className="mt-1 block text-xs font-medium">📍 {bi('আপনার GPS লোকেশন যুক্ত হয়েছে।', 'Your GPS location was attached.')}</span>}
                 </div>
                 {sosResult?.plan && (
                   <div className="rounded-xl border border-line bg-[var(--color-surface-2)] p-3.5 text-xs leading-relaxed text-ink/85">
-                    <span className="font-bold text-brand">AI তাৎক্ষণিক করণীয়:</span> {sosResult.plan}
+                    <span className="font-bold text-brand">{bi('AI তাৎক্ষণিক করণীয়:', 'AI Action Plan:')}</span> {sosResult.plan}
                   </div>
                 )}
                 <button onClick={() => setSosOpen(false)} className="w-full rounded-xl bg-brand py-2.5 text-sm font-bold text-white">
-                  বন্ধ করুন
+                  {bi('বন্ধ করুন', 'Close')}
                 </button>
               </div>
             ) : (
               <div className="mt-4 space-y-3">
                 <p className="text-xs leading-relaxed text-ink/75">
-                  সত্যিই বিপদে পড়লে নিচে সমস্যার কথা লিখুন বা বলুন। এটি দূতাবাস EOC ও পরিবারের কাছে আপনার GPS লোকেশনসহ যাবে।
+                  {bi('সত্যিই বিপদে পড়লে নিচে সমস্যার কথা লিখুন বা বলুন। এটি দূতাবাস EOC ও পরিবারের কাছে আপনার GPS লোকেশনসহ যাবে।', 'Describe your emergency below. Your alert and GPS location will be dispatched to the Embassy EOC and family.')}
                 </p>
                 <div className="flex items-center justify-between">
-                  <label className="text-xs font-bold text-ink/70">কী সমস্যা হচ্ছে? (ঐচ্ছিক)</label>
+                  <label className="text-xs font-bold text-ink/70">{bi('কী সমস্যা হচ্ছে? (ঐচ্ছিক)', 'What is happening? (Optional)')}</label>
                   {supportsVoiceInput() && (
                     <button
                       type="button"
@@ -281,7 +314,7 @@ export function Nav() {
                       }}
                       className={`rounded-lg px-2.5 py-1 text-xs font-bold ${sosListening ? 'bg-danger text-white animate-pulse' : 'bg-brand/10 text-brand'}`}
                     >
-                      {sosListening ? '🎙️ শুনছি…' : '🎙️ মুখে বলুন'}
+                      {sosListening ? bi('🎙️ শুনছি…', '🎙️ Listening…') : bi('🎙️ মুখে বলুন', '🎙️ Speak')}
                     </button>
                   )}
                 </div>
@@ -289,23 +322,23 @@ export function Nav() {
                   rows={3}
                   value={sosNote}
                   onChange={(e) => setSosNote(e.target.value)}
-                  placeholder="যেমন: কফিল পাসপোর্ট আটকে রেখেছে / বেতন দিচ্ছে না"
+                  placeholder={bi('যেমন: কফিল পাসপোর্ট আটকে রেখেছে / বেতন দিচ্ছে না', 'e.g. Sponsor took my passport / unpaid salary')}
                   className="w-full rounded-xl border border-line px-3.5 py-2.5 text-sm outline-none focus:border-danger"
                 />
-                {sosState === 'error' && <p className="text-xs font-bold text-danger">SOS পাঠাতে সমস্যা হয়েছে — আবার চেষ্টা করুন।</p>}
+                {sosState === 'error' && <p className="text-xs font-bold text-danger">{bi('SOS পাঠাতে সমস্যা হয়েছে — আবার চেষ্টা করুন।', 'Failed to send SOS — please try again.')}</p>}
                 <div className="flex gap-2 pt-1">
                   <button
                     onClick={() => setSosOpen(false)}
                     className="flex-1 rounded-xl border border-line py-2.5 text-xs font-bold text-ink/75 hover:bg-[var(--color-surface-2)]"
                   >
-                    বাতিল
+                    {bi('বাতিল', 'Cancel')}
                   </button>
                   <button
                     onClick={sendSos}
                     disabled={sosState === 'sending'}
                     className="flex-1 rounded-xl bg-danger py-2.5 text-xs font-bold text-white hover:opacity-90 disabled:opacity-50"
                   >
-                    {sosState === 'sending' ? 'পাঠানো হচ্ছে…' : 'হ্যাঁ, SOS পাঠান'}
+                    {sosState === 'sending' ? bi('পাঠানো হচ্ছে…', 'Sending…') : bi('হ্যাঁ, SOS পাঠান', 'Yes, Send SOS')}
                   </button>
                 </div>
               </div>

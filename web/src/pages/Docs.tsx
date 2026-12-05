@@ -119,7 +119,7 @@ export default function Docs() {
         <main className="min-w-0 flex-1 space-y-8 pb-20">
           <header className="hero-mesh rounded-2xl p-8 text-white">
             <p className="font-latin text-sm font-semibold text-emerald-200">ProbashiShield AI</p>
-            <h1 className="mt-1 text-3xl font-bold">{bi('ডকুমেন্টেশন ও পিচ ডেক', 'Documentation & Pitch Deck')}</h1>
+            <h1 className="font-display mt-1 text-3xl font-bold sm:text-4xl">{bi('ডকুমেন্টেশন ও পিচ ডেক', 'Documentation & Pitch Deck')}</h1>
             <p className="mt-2 text-blue-100">{bi('লাইভ, রিয়েল-টাইম সিস্টেম ভিউ, সর্বশেষ আপডেট:', 'Live real-time system view, last updated:')} {todayLabel}</p>
           </header>
 

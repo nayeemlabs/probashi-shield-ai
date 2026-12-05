@@ -154,7 +154,7 @@ export default function Vault() {
       `Family: ${card.familyPhone || 'N/A'}`,
       `Embassy: ${card.embassyHotline}`,
     ].join('\n')
-    QRCode.toDataURL(payload, { width: 220, margin: 1, color: { dark: '#071E4A', light: '#FFFFFF' } })
+    QRCode.toDataURL(payload, { width: 220, margin: 1, color: { dark: '#0B3D91', light: '#FFFFFF' } })
       .then(setCardQr)
       .catch(() => {})
   }, [card])
@@ -269,9 +269,9 @@ export default function Vault() {
     c.width = 860
     c.height = 500
     const ctx = c.getContext('2d')!
-    ctx.fillStyle = '#071E4A'
+    ctx.fillStyle = '#072A68'
     ctx.fillRect(0, 0, c.width, c.height)
-    ctx.fillStyle = '#0D8A53'
+    ctx.fillStyle = '#059669'
     ctx.fillRect(0, 0, c.width, 86)
 
     ctx.fillStyle = '#FFFFFF'
@@ -323,13 +323,13 @@ export default function Vault() {
   return (
     <div className="min-h-screen flex flex-col">
       <Nav />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:py-10">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <span className="font-latin inline-block rounded-full bg-safe/10 px-3 py-1 text-xs font-bold text-safe">
+            <span className="font-latin inline-block rounded-full border border-safe/20 bg-safe/10 px-3 py-1 text-[11px] font-bold tracking-wider text-safe">
               PROBASHISHIELD PRIVATE VAULT & WAGE LEDGER
             </span>
-            <h1 className="mt-2 text-3xl font-bold text-brand">
+            <h1 className="font-display mt-2.5 text-3xl font-bold text-ink sm:text-4xl">
               {bi('ডকুমেন্ট ভল্ট, সেফটি কার্ড ও বেতন খাতা', 'Document Vault, Safety Card & Wage Ledger')}
             </h1>
             <p className="mt-1 text-sm text-ink/70">

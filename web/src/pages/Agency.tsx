@@ -85,7 +85,7 @@ export default function Agency() {
   const [reportMsg, setReportMsg] = useState('')
   const [reportBusy, setReportBusy] = useState(false)
   const [qrAgency, setQrAgency] = useState<AgencyNode | null>(null)
-  const [qrDataUrl, setQrDataUrl] = useState('')
+  const [qrData, setQrData] = useState<{ id: string; url: string } | null>(null)
   const [copiedEmbed, setCopiedEmbed] = useState(false)
 
   const tierBadge: Record<string, { label: string; cls: string; dot: string }> = {
@@ -101,12 +101,19 @@ export default function Agency() {
   }, [])
 
   useEffect(() => {
-    if (!qrAgency) { setQrDataUrl(''); return }
+    if (!qrAgency) return
+    let active = true
     const verifyUrl = `https://probashi-shield.pages.dev/agency?q=${encodeURIComponent(qrAgency.rlNumber || qrAgency.name)}`
-    QRCode.toDataURL(verifyUrl, { width: 240, margin: 1, color: { dark: '#071E4A', light: '#FFFFFF' } })
-      .then(setQrDataUrl)
+    QRCode.toDataURL(verifyUrl, { width: 240, margin: 1, color: { dark: '#0B3D91', light: '#FFFFFF' } })
+      .then((url) => {
+        if (active) setQrData({ id: qrAgency.id, url })
+      })
       .catch(() => {})
+    return () => {
+      active = false
+    }
   }, [qrAgency])
+  const qrDataUrl = qrAgency && qrData?.id === qrAgency.id ? qrData.url : ''
 
   async function submitScamReport(e: FormEvent) {
     e.preventDefault()
@@ -145,11 +152,11 @@ export default function Agency() {
   return (
     <div className="min-h-screen flex flex-col">
       <Nav />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10">
-        <span className="font-latin inline-block rounded-full bg-safe/10 px-3 py-1 text-xs font-bold text-safe">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:py-10">
+        <span className="font-latin inline-block rounded-full border border-safe/20 bg-safe/10 px-3 py-1 text-[11px] font-bold tracking-wider text-safe">
           BMET 3-TIER KNOWLEDGE GRAPH
         </span>
-        <h1 className="mt-2 text-3xl font-bold text-brand">{bi('এজেন্সি ও কফিল যাচাই কেন্দ্র', 'Agency & Kafil Verification Hub')}</h1>
+        <h1 className="font-display mt-2.5 text-3xl font-bold text-ink sm:text-4xl">{bi('এজেন্সি ও কফিল যাচাই কেন্দ্র', 'Agency & Kafil Verification Hub')}</h1>
         <p className="mt-1 text-sm text-ink/70">
           {bi('RL নম্বর বা নাম লিখে রিক্রুটিং এজেন্সি ও সৌদি কফিলের ট্রাস্ট স্কোর এবং অভিযোগ ইতিহাস যাচাই করুন।', 'Search by BMET RL number or name to inspect recruiting agency trust scores and Saudi Kafil complaint logs.')}
         </p>

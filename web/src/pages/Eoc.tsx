@@ -70,11 +70,11 @@ export default function Eoc() {
   return (
     <div className="min-h-screen flex flex-col">
       <Nav />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10">
-        <span className="font-latin inline-block rounded-full bg-danger/10 px-3 py-1 text-xs font-bold text-danger">
+      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:py-10">
+        <span className="font-latin inline-block rounded-full border border-danger/20 bg-danger/10 px-3 py-1 text-[11px] font-bold tracking-wider text-danger">
           EMBASSY EMERGENCY OPERATIONS CENTER
         </span>
-        <h1 className="mt-2 text-3xl font-bold text-brand">{bi('জরুরি সেবা কেন্দ্র (EOC)', 'Emergency Operations Center (EOC)')}</h1>
+        <h1 className="font-display mt-2.5 text-3xl font-bold text-ink sm:text-4xl">{bi('জরুরি সেবা কেন্দ্র (EOC)', 'Emergency Operations Center (EOC)')}</h1>
         <p className="mt-1 text-sm text-ink/70">{bi('সক্রিয় SOS ঘটনা, দূতাবাস ও নিয়ন্ত্রণ কক্ষের জন্য রেসকিউ ডসিয়ার ড্যাশবোর্ড।', 'Active SOS queue and rescue dossier dashboard for Bangladesh Embassy welfare wings.')}</p>
 
         {loading ? (

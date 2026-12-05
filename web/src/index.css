@@ -8,11 +8,6 @@
   font-weight: 400; font-style: normal; font-display: swap;
 }
 @font-face {
-  font-family: 'Li Alinur Tatsama Unicode';
-  src: url('/fonts/Li%20Alinur%20Tatsama%20Unicode Italic.ttf') format('truetype');
-  font-weight: 400; font-style: italic; font-display: swap;
-}
-@font-face {
   font-family: 'Inter';
   src: url('/fonts/Inter-400.ttf') format('truetype');
   font-weight: 400; font-display: swap;
@@ -29,48 +24,48 @@
 }
 
 @theme {
-  /* Core brand palette harmonized with ProbashiShield Logo (Cobalt Shield + Emerald Verified Badge) */
-  --color-brand: #0F46A0;
-  --color-brand-dark: #071E4A;
-  --color-brand-light: #2563EB;
-  --color-safe: #0D8A53;
+  /* 60-30-10 Cohesive Civic/Fintech Palette anchored to the ProbashiShield Logo */
+  --color-brand: #0B3D91;
+  --color-brand-dark: #072A68;
+  --color-brand-light: #1D4ED8;
+  --color-safe: #059669;
   --color-warn: #D97706;
   --color-danger: #DC2626;
-  --color-gold: #C89228;
+  --color-gold: #B45309;
 
-  /* Light mode slate-tinted neutrals (eliminates sterile white/gray clash) */
+  /* Crisp neutral surfaces (eliminates rainbow clash & gray muddiness) */
   --color-ink: #0F172A;
-  --color-mist: #F3F6FB;
+  --color-mist: #F8FAFC;
   --color-surface: #FFFFFF;
-  --color-surface-2: #EAEFF8;
-  --color-line: #D8E2F0;
+  --color-surface-2: #F1F5F9;
+  --color-line: #E2E8F0;
 
-  --font-bangla: 'Li Alinur Tatsama Unicode', 'Noto Sans Bengali', sans-serif;
+  --font-bangla: 'Noto Sans Bengali', 'Inter', system-ui, sans-serif;
+  --font-display: 'Li Alinur Tatsama Unicode', 'Noto Sans Bengali', sans-serif;
   --font-latin: 'Inter', system-ui, sans-serif;
 }
 
-/* Dark theme token overrides — cohesive midnight navy elevation */
+/* Dark theme token overrides — cohesive midnight slate elevation */
 .dark {
   color-scheme: dark;
   --color-brand: #3B82F6;
-  --color-brand-dark: #1D4ED8;
+  --color-brand-dark: #2563EB;
   --color-brand-light: #60A5FA;
   --color-safe: #10B981;
   --color-warn: #F59E0B;
   --color-danger: #EF4444;
   --color-gold: #FBBF24;
 
-  --color-mist: #060D1A;
-  --color-surface: #0D182D;
-  --color-surface-2: #14233E;
-  --color-ink: #EDF2FB;
-  --color-line: #1E3356;
+  --color-mist: #080E1A;
+  --color-surface: #0F172A;
+  --color-surface-2: #182338;
+  --color-ink: #F1F5F9;
+  --color-line: #24324D;
 }
 
-/* Map legacy bg-white & translucent nav helpers to semantic surface tokens */
 .bg-white { background-color: var(--color-surface); }
-.bg-white\/90 { background-color: rgba(255, 255, 255, 0.88); }
-.dark .bg-white\/90 { background-color: rgba(13, 24, 45, 0.88); }
+.bg-white\/90 { background-color: rgba(255, 255, 255, 0.92); }
+.dark .bg-white\/90 { background-color: rgba(15, 23, 42, 0.92); }
 
 html {
   font-family: var(--font-bangla);
@@ -80,10 +75,12 @@ body {
   background: var(--color-mist);
   color: var(--color-ink);
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 .font-latin { font-family: var(--font-latin); }
+.font-display { font-family: var(--font-display); }
 
-/* Harmonized inputs in both light and dark themes */
+/* Crisp harmonized form controls in light & dark mode */
 input:not([type="checkbox"]):not([type="radio"]):not([type="file"]),
 textarea,
 select {
@@ -92,30 +89,29 @@ select {
   transition: border-color 150ms ease, box-shadow 150ms ease;
 }
 
-/* Subtle architectural grid & hero radial glow */
+/* Refined unified civic cobalt hero backdrop (no clashing multi-hue blotches) */
 .hero-mesh {
   background:
-    radial-gradient(60% 70% at 80% 20%, rgba(13, 138, 83, 0.24) 0%, rgba(13, 138, 83, 0) 70%),
-    radial-gradient(65% 80% at 15% 15%, rgba(37, 99, 235, 0.35) 0%, rgba(37, 99, 235, 0) 65%),
-    linear-gradient(135deg, #051636 0%, #0B3680 52%, #0E4DA4 100%);
+    radial-gradient(75% 75% at 85% 15%, rgba(37, 99, 235, 0.35) 0%, rgba(37, 99, 235, 0) 65%),
+    radial-gradient(50% 60% at 10% 85%, rgba(5, 150, 105, 0.16) 0%, rgba(5, 150, 105, 0) 65%),
+    linear-gradient(145deg, #051636 0%, #092B6B 55%, #0B3D91 100%);
 }
 .bg-grid-pattern {
   background-image:
-    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
-  background-size: 36px 36px;
+    linear-gradient(to right, rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+  background-size: 40px 40px;
 }
 
 /* Custom scrollbar */
-::-webkit-scrollbar { width: 9px; height: 9px; }
+::-webkit-scrollbar { width: 8px; height: 8px; }
 ::-webkit-scrollbar-track { background: transparent; }
 ::-webkit-scrollbar-thumb {
-  background: var(--color-brand);
+  background: rgba(100, 116, 139, 0.4);
   border-radius: 999px;
-  border: 2px solid transparent;
-  background-clip: content-box;
 }
-* { scrollbar-width: thin; scrollbar-color: var(--color-brand) transparent; }
+::-webkit-scrollbar-thumb:hover { background: var(--color-brand); }
+* { scrollbar-width: thin; scrollbar-color: rgba(100, 116, 139, 0.4) transparent; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
@@ -126,7 +122,6 @@ select {
   body { background: #FFFFFF !important; color: #000000 !important; }
 }
 
-/* Focus visibility + pointer + touch targets */
 :focus-visible { outline: 2px solid var(--color-brand-light); outline-offset: 2px; border-radius: 6px; }
 a, button, [role="button"], select, input[type="file"] { cursor: pointer; }
 input:not([type="checkbox"]):not([type="radio"]):not([type="file"]), textarea, select { cursor: text; }

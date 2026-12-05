@@ -4,7 +4,7 @@ import { usePrefs } from '../lib/prefs'
 export function Footer() {
   const { t, lang } = usePrefs()
   return (
-    <footer className="no-print border-t border-line bg-white py-10 text-sm text-ink/70">
+    <footer className="no-print border-t border-line bg-white pt-10 pb-24 text-sm text-ink/70 md:pb-10">
       <div className="mx-auto max-w-6xl px-4">
         <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
           <div className="flex items-center gap-3">

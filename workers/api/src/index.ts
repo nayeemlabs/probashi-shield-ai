@@ -289,6 +289,7 @@ async function runTextAiMesh(
   return null
 }
 function logEngine(attempt: EngineAttempt, detail: string): void {
+  const line = `[analyze] engine=${attempt.engine} ok=${attempt.ok}`
     + (attempt.status !== undefined ? ` status=${attempt.status}` : '')
     + (attempt.reason ? ` reason=${attempt.reason}` : '')
     + (attempt.ms !== undefined ? ` ms=${attempt.ms}` : '')

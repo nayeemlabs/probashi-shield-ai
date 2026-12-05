@@ -63,6 +63,21 @@ export function fileUrl(key: string): string {
   return `${API_URL}/api/file/${encodeURIComponent(key)}`
 }
 
+/** Fetch a private R2 object with Bearer auth and return a temporary Blob URL. */
+export async function openProtectedFile(key: string): Promise<void> {
+  const user = auth.currentUser
+  if (!user) throw new Error('not-authenticated')
+  const token = await user.getIdToken()
+  const res = await fetch(fileUrl(key), {
+    headers: { authorization: `Bearer ${token}` },
+  })
+  if (!res.ok) throw new Error(`failed to open file (${res.status})`)
+  const blob = await res.blob()
+  const url = URL.createObjectURL(blob)
+  window.open(url, '_blank', 'noopener,noreferrer')
+  setTimeout(() => URL.revokeObjectURL(url), 60_000)
+}
+
 export interface AdminStats {
   r2: { bucket: string; objects: number; totalBytes: number; totalGB: number }
   freeTier: { storageGB: number; usedPct: number }
@@ -89,8 +104,19 @@ export interface EngineAttempt {
   ms?: number
 }
 
+export interface StructuredAnalysis {
+  profession?: string
+  salary?: number
+  currency?: string
+  employer?: string
+  riskScore?: number
+  overallRisk?: string
+  banglaSummary?: string
+}
+
 export interface AnalyzeResult {
   analysis: string
+  structured?: StructuredAnalysis | null
   engine: string
   engineAttempts: EngineAttempt[]
 }
@@ -108,7 +134,51 @@ export async function analyzeContract(key: string, ocrText?: string, brokerPromi
   const data = (await res.json()) as Partial<AnalyzeResult>
   return {
     analysis: data.analysis ?? '',
+    structured: data.structured ?? null,
     engine: data.engine ?? 'unknown',
     engineAttempts: data.engineAttempts ?? [],
   }
+}
+
+export interface ChatTurn {
+  role: 'user' | 'assistant'
+  text: string
+}
+
+export async function askGuardian(
+  question: string,
+  history: ChatTurn[] = [],
+  context?: string,
+): Promise<{ answer: string; engine: string }> {
+  const user = auth.currentUser
+  if (!user) throw new Error('not-authenticated')
+  const token = await user.getIdToken()
+  const res = await fetch(`${API_URL}/api/ask`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ question, history, context }),
+  })
+  if (!res.ok) throw new Error(`ask failed (${res.status})`)
+  return res.json()
+}
+
+export interface SosTriageResult {
+  severity: number
+  category: string
+  urgencyBn: string
+  actionPlanBn: string
+  engine: string
+}
+
+export async function triageSos(message: string, country?: string): Promise<SosTriageResult> {
+  const user = auth.currentUser
+  if (!user) throw new Error('not-authenticated')
+  const token = await user.getIdToken()
+  const res = await fetch(`${API_URL}/api/sos-triage`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ message, country }),
+  })
+  if (!res.ok) throw new Error(`triage failed (${res.status})`)
+  return res.json()
 }

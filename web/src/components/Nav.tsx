@@ -4,6 +4,7 @@ import { useAuth } from '../lib/auth'
 import { usePrefs } from '../lib/prefs'
 import { db } from '../lib/firebase'
 import { collection, addDoc, query, where, getDocs, serverTimestamp } from 'firebase/firestore'
+import { triageSos } from '../lib/api'
 
 const ADMIN_EMAIL = 'jannatulnayeemdev@gmail.com'
 
@@ -18,8 +19,9 @@ export function Nav() {
 
   const links = [
     { to: '/audit', label: t('nav.audit') },
+    { to: '/vault', label: lang === 'bn' ? 'ভল্ট ও বেতন' : 'Vault & Wages' },
     { to: '/agency', label: lang === 'bn' ? 'এজেন্সি যাচাই' : 'Agencies' },
-    { to: '/laws', label: lang === 'bn' ? 'আইন ও ক্যালকুলেটর' : 'Laws & Calc' },
+    { to: '/laws', label: lang === 'bn' ? 'AI ও আইন' : 'AI & Laws' },
     { to: '/family', label: t('nav.family') },
     { to: '/eoc', label: t('nav.eoc') },
     { to: '/docs', label: lang === 'bn' ? 'ডকস' : 'Docs' },
@@ -27,23 +29,29 @@ export function Nav() {
 
   async function triggerSOS() {
     if (!user || sosState === 'sending') return
-    if (!window.confirm('জরুরি SOS পাঠাবেন? নিকটস্থ দূতাবাস ও পরিবারকে তাৎক্ষণিক অ্যালার্ট যাবে।')) return
+    const note = window.prompt('জরুরি SOS পাঠাবেন? কী সমস্যা হচ্ছে সংক্ষেপে লিখুন (ঐচ্ছিক):', '')
+    if (note === null) return
     setSosState('sending')
     try {
       const snap = await getDocs(query(collection(db, 'workers'), where('ownerId', '==', user.uid)))
       const fam = snap.empty ? [] : (snap.docs[0].data().familyIds ?? [])
+      const country = snap.empty ? 'Gulf Corridor' : (snap.docs[0].data().country ?? 'Gulf Corridor')
+      const triaged = note.trim()
+        ? await triageSos(note.trim(), country).catch(() => null)
+        : null
       await addDoc(collection(db, 'sosIncidents'), {
         ownerId: user.uid,
         workerName: user.displayName ?? user.email ?? 'প্রবাসী',
-        country: snap.empty ? 'Gulf Corridor' : (snap.docs[0].data().country ?? 'Gulf Corridor'),
+        country,
+        location: triaged?.urgencyBn ?? (note.trim() || 'তাৎক্ষণিক SOS'),
         familyIds: fam,
-        severity: 85,
+        severity: triaged?.severity ?? 85,
         status: 'active',
         createdAt: serverTimestamp(),
       })
       setSosState('sent')
       setTimeout(() => setSosState('idle'), 3500)
-      alert('SOS পাঠানো হয়েছে! দূতাবাস EOC ও পরিবারকে জানানো হয়েছে।')
+      alert(triaged?.actionPlanBn ? `SOS পাঠানো হয়েছে!\n\nকরণীয়: ${triaged.actionPlanBn}` : 'SOS পাঠানো হয়েছে! দূতাবাস EOC ও পরিবারকে জানানো হয়েছে।')
     } catch {
       setSosState('idle')
       alert('SOS পাঠাতে ব্যর্থ — আবার চেষ্টা করুন')

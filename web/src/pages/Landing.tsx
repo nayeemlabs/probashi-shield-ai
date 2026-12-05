@@ -84,7 +84,7 @@ export default function Landing() {
                   to="/laws"
                   className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-6 py-3.5 text-base font-semibold text-white backdrop-blur-sm transition hover:bg-white/20"
                 >
-                  {lang === 'bn' ? 'আইন ও বেতন ক্যালকুলেটর' : 'Laws & Fee Calculator'}
+                  {lang === 'bn' ? 'AI অভিভাবক ও আইন' : 'AI Guardian & Laws'}
                 </Link>
               </div>
 

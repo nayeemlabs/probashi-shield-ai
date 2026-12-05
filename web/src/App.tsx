@@ -7,6 +7,7 @@ import Family from './pages/Family'
 import Eoc from './pages/Eoc'
 import Agency from './pages/Agency'
 import Laws from './pages/Laws'
+import Vault from './pages/Vault'
 import Admin from './pages/Admin'
 import Docs from './pages/Docs'
 import AdminDocs from './pages/AdminDocs'
@@ -32,6 +33,7 @@ export default function App() {
           <Route path="/eoc" element={<RequireAuth><Eoc /></RequireAuth>} />
           <Route path="/agency" element={<Agency />} />
           <Route path="/laws" element={<Laws />} />
+          <Route path="/vault" element={<RequireAuth><Vault /></RequireAuth>} />
           <Route path="/admin" element={<RequireAuth><Admin /></RequireAuth>} />
           <Route path="/settings" element={<RequireAuth><Settings /></RequireAuth>} />
           <Route path="/admin/docs" element={<RequireAuth><AdminDocs /></RequireAuth>} />

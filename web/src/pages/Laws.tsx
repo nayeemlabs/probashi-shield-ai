@@ -1,8 +1,12 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type FormEvent } from 'react'
+import { Link } from 'react-router-dom'
 import { Nav } from '../components/Nav'
 import { Footer } from '../components/Footer'
 import { GULF_LABOR_LAW_CORPUS, type LaborLawArticle } from '../lib/rag'
 import { usePrefs } from '../lib/prefs'
+import { useAuth } from '../lib/auth'
+import { askGuardian, type ChatTurn } from '../lib/api'
+import { startBanglaVoiceInput, supportsVoiceInput } from '../lib/voice'
 
 const TOPIC_LABEL: Record<string, string> = {
   all: 'সব আইন',
@@ -30,18 +34,91 @@ const HOTLINES = [
   { country: 'মালয়েশিয়া (কুয়ালালামপুর হাইকমিশন)', number: '+60 3 2604 0946', note: 'শ্রমিক সুরক্ষা ও বৈধতা সহায়তা' },
 ]
 
+interface PhraseCard {
+  id: string
+  cat: string
+  bn: string
+  ar: string
+  pronounceBn: string
+  en: string
+}
+
+const PHRASE_CARDS: PhraseCard[] = [
+  {
+    id: 'passport',
+    cat: 'পাসপোর্ট আটক',
+    bn: 'আমার কফিল আমার পাসপোর্ট আটকে রেখেছে, ফেরত দিচ্ছে না।',
+    ar: 'كفيلي يحتجز جواز سفري ويرفض تسليمه لي.',
+    pronounceBn: 'কাফিলি ইয়াহতাজিযু জাওয়াযা সাফারি ওয়া ইয়ারফুদু তাসলিমাহু লি।',
+    en: 'My sponsor is holding my passport and refuses to return it.',
+  },
+  {
+    id: 'wage',
+    cat: 'বকেয়া বেতন',
+    bn: 'আমি ৩ মাস ধরে আমার বেতন পাইনি।',
+    ar: 'لم أستلم راتبي منذ ثلاثة أشهر.',
+    pronounceBn: 'লাম আস্তালিম রাতিবি মুনযু ছালাছাতি আশহুর।',
+    en: 'I have not received my salary for three months.',
+  },
+  {
+    id: 'job',
+    cat: 'কাজ পরিবর্তন',
+    bn: 'আমাকে চুক্তিপত্রের বাইরে অন্য কাজে বাধ্য করা হচ্ছে।',
+    ar: 'يجبرونني على عمل مختلف عن عقد العمل الخاص بي.',
+    pronounceBn: 'ইয়ুজবিরুনানি আলা আমালিন মুখতালিফিন আন আকদিল আমাল।',
+    en: 'They are forcing me to do work different from my contract.',
+  },
+  {
+    id: 'embassy',
+    cat: 'দূতাবাস',
+    bn: 'দয়া করে আমাকে বাংলাদেশ দূতাবাসের সাথে যোগাযোগ করতে দিন।',
+    ar: 'من فضلك، أريد الاتصال بسفارة بنغلاديش فوراً.',
+    pronounceBn: 'মিন ফাদলিক, উরিদু আল-ইত্তিসাল বিসাফারাতি বাংলাদেশ ফাওরান।',
+    en: 'Please let me contact the Bangladesh Embassy immediately.',
+  },
+  {
+    id: 'medical',
+    cat: 'স্বাস্থ্য / জরুরি',
+    bn: 'আমি অসুস্থ, আমার এখনই ডাক্তার ও চিকিৎসা দরকার।',
+    ar: 'أنا مريض وأحتاج إلى طبيب وعلاج فوري.',
+    pronounceBn: 'আনা মারিদুন ওয়া আহতাজু ইলা তাবিবিন ওয়া ইলাজিন ফাওরি।',
+    en: 'I am sick and need a doctor and immediate medical care.',
+  },
+  {
+    id: 'iqama',
+    cat: 'আকামা / পুলিশ',
+    bn: 'আমার বৈধ আকামা আছে, কিন্তু কফিল নবায়ন করছে না।',
+    ar: 'لدي إقامة نظامية ولكن الكفيل يرفض تجديدها.',
+    pronounceBn: 'লাদাইয়া ইকামাতুন নিযামিয়্যা ওয়ালাকিন্নাল কাফিল ইয়ারফুদু তাজদিদাহা।',
+    en: 'I have legal residency, but my sponsor refuses to renew my Iqama.',
+  },
+]
+
 export default function Laws() {
   const { lang } = usePrefs()
-  const [tab, setTab] = useState<'laws' | 'calc' | 'hotlines'>('laws')
+  const { user } = useAuth()
+  const [tab, setTab] = useState<'ai' | 'laws' | 'calc' | 'phrases' | 'remit' | 'hotlines'>('ai')
   const [topic, setTopic] = useState<string>('all')
   const [search, setSearch] = useState('')
+  const [bigCard, setBigCard] = useState<PhraseCard | null>(null)
 
-  // Calculator state
+  // AI Legal Chat state
+  const [chatQ, setChatQ] = useState('')
+  const [chatHistory, setChatHistory] = useState<Array<ChatTurn & { engine?: string }>>([])
+  const [chatBusy, setChatBusy] = useState(false)
+  const [chatErr, setChatErr] = useState('')
+  const [listening, setListening] = useState(false)
+
+  // Fee & Wage Deficit Calculator state
   const [currency, setCurrency] = useState('SAR')
   const [promisedWage, setPromisedWage] = useState('2500')
   const [contractWage, setContractWage] = useState('800')
   const [brokerFeeBDT, setBrokerFeeBDT] = useState('350000')
   const [govCeilingBDT] = useState(165000)
+
+  // Remittance 2.5% Calculator state
+  const [remitFx, setRemitFx] = useState('2000')
+  const [remitCur, setRemitCur] = useState('SAR')
 
   const filteredLaws = useMemo(() => {
     const q = search.trim().toLowerCase()
@@ -57,6 +134,48 @@ export default function Laws() {
     })
   }, [topic, search])
 
+  function speakArabic(text: string) {
+    if (!('speechSynthesis' in window)) return
+    window.speechSynthesis.cancel()
+    const u = new SpeechSynthesisUtterance(text)
+    u.lang = 'ar-SA'
+    u.rate = 0.88
+    window.speechSynthesis.speak(u)
+  }
+
+  function speakBangla(text: string) {
+    if (!('speechSynthesis' in window)) return
+    window.speechSynthesis.cancel()
+    const u = new SpeechSynthesisUtterance(text)
+    u.lang = 'bn-BD'
+    u.rate = 0.95
+    window.speechSynthesis.speak(u)
+  }
+
+  async function sendChat(questionText: string) {
+    const q = questionText.trim()
+    if (!q || chatBusy) return
+    if (!user) { setChatErr('AI অভিভাবক ব্যবহার করতে আগে লগইন করুন।'); return }
+    setChatErr('')
+    setChatBusy(true)
+    const nextHistory = [...chatHistory, { role: 'user' as const, text: q }]
+    setChatHistory(nextHistory)
+    setChatQ('')
+    try {
+      const res = await askGuardian(q, chatHistory.map(({ role, text }) => ({ role, text })))
+      setChatHistory([...nextHistory, { role: 'assistant', text: res.answer, engine: res.engine }])
+    } catch {
+      setChatErr('AI উত্তর আনা যায়নি — কিছুক্ষণ পর আবার চেষ্টা করুন।')
+    } finally {
+      setChatBusy(false)
+    }
+  }
+
+  function onChatSubmit(e: FormEvent) {
+    e.preventDefault()
+    sendChat(chatQ)
+  }
+
   const rate = CURRENCY_RATE[currency]?.bdt ?? 32
   const pWage = Math.max(0, Number(promisedWage) || 0)
   const cWage = Math.max(0, Number(contractWage) || 0)
@@ -67,37 +186,44 @@ export default function Laws() {
   const excessFeeBDT = Math.max(0, fee - govCeilingBDT)
   const deficitPct = pWage > 0 ? Math.round((monthlyLossFX / pWage) * 100) : 0
 
+  const remitRate = CURRENCY_RATE[remitCur]?.bdt ?? 32
+  const remitAmount = Math.max(0, Number(remitFx) || 0)
+  const baseBdt = Math.round(remitAmount * remitRate)
+  const govtBonusBdt = Math.round(baseBdt * 0.025)
+  const totalLegalBdt = baseBdt + govtBonusBdt
+
   return (
     <div className="min-h-screen flex flex-col">
       <Nav />
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10">
-        <div className="flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <span className="font-latin inline-block rounded-full bg-brand/10 px-3 py-1 text-xs font-bold text-brand">
-              PROBASHISHIELD LEGAL & SAFETY HUB
-            </span>
-            <h1 className="mt-2 text-3xl font-bold text-brand">
-              {lang === 'bn' ? 'শ্রম আইন, বেতন ক্যালকুলেটর ও হেল্পলাইন' : 'Labor Laws, Wage Calculator & Hotlines'}
-            </h1>
-            <p className="mt-1 text-sm text-ink/70">
-              {lang === 'bn'
-                ? 'বিদেশে যাওয়ার আগে আইনি অধিকার জানুন, দালালের ফি ও বেতনের আসল হিসাব যাচাই করুন।'
-                : 'Know your statutory Gulf labor rights, calculate wage gaps, and access 24/7 embassy hotlines.'}
-            </p>
-          </div>
+        <div>
+          <span className="font-latin inline-block rounded-full bg-brand/10 px-3 py-1 text-xs font-bold text-brand">
+            PROBASHISHIELD LEGAL & SAFETY HUB
+          </span>
+          <h1 className="mt-2 text-3xl font-bold text-brand">
+            {lang === 'bn' ? 'প্রবাসী আইন, আরবি কার্ড ও রেমিট্যান্স টুলকিট' : 'Labor Laws, Arabic Cards & Remittance Hub'}
+          </h1>
+          <p className="mt-1 text-sm text-ink/70">
+            {lang === 'bn'
+              ? 'বিদেশে যাওয়ার আগে এবং প্রবাসে থাকাকালীন আইনি অধিকার, আরবি জরুরি ভয়েস ও বৈধ ২.৫% রেমিট্যান্স হিসাব।'
+              : 'Statutory Gulf labor rights, Arabic emergency voice cards, and legal 2.5% remittance incentive calculator.'}
+          </p>
         </div>
 
         {/* Tabs */}
         <div className="mt-6 flex flex-wrap gap-2">
           {[
-            { id: 'laws', label: lang === 'bn' ? '⚖️ গালফ শ্রম আইন' : '⚖️ Gulf Labor Laws' },
-            { id: 'calc', label: lang === 'bn' ? '🧮 ফি ও বেতন ক্যালকুলেটর' : '🧮 Fee & Wage Calculator' },
-            { id: 'hotlines', label: lang === 'bn' ? '📞 দূতাবাস হেল্পলাইন' : '📞 Embassy Hotlines' },
+            { id: 'ai', label: '🤖 AI অভিভাবক (প্রশ্ন করুন)' },
+            { id: 'laws', label: '⚖️ গালফ শ্রম আইন' },
+            { id: 'phrases', label: '🗣️ আরবি ইমার্জেন্সি কার্ড' },
+            { id: 'calc', label: '🧮 ফি ও বেতন ঘাটতি' },
+            { id: 'remit', label: '💸 ২.৫% রেমিট্যান্স ও ঋণ' },
+            { id: 'hotlines', label: '📞 দূতাবাস হেল্পলাইন' },
           ].map((item) => (
             <button
               key={item.id}
               onClick={() => setTab(item.id as typeof tab)}
-              className={`rounded-xl px-5 py-2.5 text-sm font-bold transition ${
+              className={`rounded-xl px-4 py-2.5 text-xs font-bold transition sm:text-sm ${
                 tab === item.id
                   ? 'bg-brand text-white shadow-sm'
                   : 'border border-line bg-white text-ink/75 hover:border-brand/40'
@@ -107,6 +233,97 @@ export default function Laws() {
             </button>
           ))}
         </div>
+
+        {/* Tab 0: Live AI Migrant Guardian Chat */}
+        {tab === 'ai' && (
+          <div className="mt-6 rounded-2xl border border-line bg-white p-6 shadow-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-4">
+              <div>
+                <h2 className="text-lg font-bold text-ink">২৪/৭ AI প্রবাসী অভিভাবক (বাংলা + ভয়েস)</h2>
+                <p className="text-xs text-ink/60">গালফ শ্রম আইন ও BMET নিয়ম অনুযায়ী সরাসরি উত্তর পান — টাইপ করুন বা মুখে বলুন।</p>
+              </div>
+              <span className="font-latin rounded-full bg-safe/10 px-3 py-1 text-xs font-bold text-safe">
+                Gemini 2.5 → Groq → Workers AI
+              </span>
+            </div>
+
+            {/* Quick question chips */}
+            <div className="mt-4 flex flex-wrap gap-2">
+              {[
+                'কফিল পাসপোর্ট আটকে রাখলে কী করব?',
+                '৩ মাস বেতন না দিলে অভিযোগ করব কীভাবে?',
+                'প্রবাসী কল্যাণ ব্যাংক থেকে ঋণ পাওয়ার উপায় কী?',
+                'দালাল ৩.৫ লাখ টাকা চাইলে বৈধ কিনা?',
+              ].map((sampleQ) => (
+                <button
+                  key={sampleQ}
+                  type="button"
+                  onClick={() => sendChat(sampleQ)}
+                  className="rounded-xl border border-line bg-[var(--color-surface-2)] px-3 py-1.5 text-xs font-semibold text-ink/80 transition hover:border-brand/40 hover:text-brand"
+                >
+                  {sampleQ}
+                </button>
+              ))}
+            </div>
+
+            {!user && (
+              <div className="mt-4 rounded-xl border border-warn/30 bg-warn/5 p-3 text-xs font-medium text-warn">
+                AI চ্যাট ব্যবহার করতে <Link to="/login" className="font-bold underline">লগইন করুন</Link> (অথবা ১-ক্লিক ডেমো লগইন ব্যবহার করুন)।
+              </div>
+            )}
+
+            {/* Chat Messages */}
+            <div className="mt-4 max-h-96 space-y-3 overflow-y-auto rounded-xl bg-[var(--color-surface-2)] p-4">
+              {chatHistory.length === 0 ? (
+                <p className="py-6 text-center text-xs text-ink/55">যেকোনো প্রশ্ন লিখুন বা উপরের যেকোনো একটি প্রশ্ন ট্যাপ করুন…</p>
+              ) : chatHistory.map((m, idx) => (
+                <div key={idx} className={`rounded-xl p-3.5 text-sm ${m.role === 'user' ? 'ml-8 bg-brand text-white' : 'mr-8 border border-line bg-white text-ink'}`}>
+                  <div className="whitespace-pre-wrap leading-relaxed">{m.text}</div>
+                  {m.role === 'assistant' && (
+                    <div className="mt-2 flex items-center justify-between border-t border-line pt-2 text-[11px] text-ink/55">
+                      <span className="font-latin">Engine: {m.engine ?? 'ai'}</span>
+                      <button type="button" onClick={() => speakBangla(m.text)} className="font-bold text-brand hover:underline">
+                        🔊 বাংলায় শুনুন
+                      </button>
+                    </div>
+                  )}
+                </div>
+              ))}
+              {chatBusy && <div className="text-xs font-semibold text-brand">AI উত্তর তৈরি করছে…</div>}
+            </div>
+
+            {chatErr && <p className="mt-2 text-xs font-bold text-danger">{chatErr}</p>}
+
+            <form onSubmit={onChatSubmit} className="mt-4 flex flex-wrap gap-2">
+              <input
+                value={chatQ}
+                onChange={(e) => setChatQ(e.target.value)}
+                placeholder="আপনার প্রশ্ন বাংলা বা ইংরেজিতে লিখুন…"
+                className="min-w-0 flex-1 rounded-xl border border-line px-4 py-2.5 text-sm outline-none focus:border-brand"
+              />
+              {supportsVoiceInput() && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (listening) return
+                    setListening(true)
+                    startBanglaVoiceInput((txt) => setChatQ((prev) => (prev ? `${prev} ${txt}` : txt)), () => setListening(false))
+                  }}
+                  className={`rounded-xl px-4 py-2.5 text-xs font-bold ${listening ? 'bg-danger text-white animate-pulse' : 'border border-line bg-[var(--color-surface-2)] text-ink'}`}
+                >
+                  {listening ? '🎙️ শুনছি…' : '🎙️ বলুন'}
+                </button>
+              )}
+              <button
+                type="submit"
+                disabled={chatBusy || !chatQ.trim()}
+                className="rounded-xl bg-brand px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-dark disabled:opacity-50"
+              >
+                জিজ্ঞাসা করুন
+              </button>
+            </form>
+          </div>
+        )}
 
         {/* Tab 1: Labor Law Corpus */}
         {tab === 'laws' && (
@@ -152,9 +369,15 @@ export default function Laws() {
                   <p className="mt-3 text-base font-medium leading-relaxed text-ink">{art.legalTextBn}</p>
                   <p className="mt-2 font-latin text-xs leading-relaxed text-ink/65">{art.legalTextEn}</p>
                   {art.legalTextAr && (
-                    <p dir="rtl" className="mt-3 rounded-xl border border-line bg-[var(--color-surface-2)] p-3 text-sm text-ink/85">
-                      {art.legalTextAr}
-                    </p>
+                    <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-line bg-[var(--color-surface-2)] p-3">
+                      <p dir="rtl" className="text-sm text-ink/85">{art.legalTextAr}</p>
+                      <button
+                        onClick={() => speakArabic(art.legalTextAr!)}
+                        className="shrink-0 rounded-lg bg-brand/10 px-3 py-1.5 text-xs font-bold text-brand hover:bg-brand/20"
+                      >
+                        🔊 আরবি
+                      </button>
+                    </div>
                   )}
                 </article>
               ))}
@@ -162,7 +385,45 @@ export default function Laws() {
           </div>
         )}
 
-        {/* Tab 2: Migration Cost & Wage Calculator */}
+        {/* Tab 2: Arabic Emergency Flashcards */}
+        {tab === 'phrases' && (
+          <div className="mt-6 space-y-4">
+            <div className="rounded-2xl border border-brand/20 bg-brand/5 p-4 text-xs text-ink/80">
+              <span className="font-bold text-brand">ব্যবহারবিধি:</span> পুলিশ, হাসপাতাল বা শ্রম অফিসে কথা বলতে না পারলে নিচের যেকোনো কার্ডে <strong>“🔊 আরবি বাজান”</strong> চাপুন অথবা <strong>“বড় স্ক্রিনে দেখান”</strong> চেপে ফোনটি সামনে ধরুন।
+            </div>
+            <div className="grid gap-4 md:grid-cols-2">
+              {PHRASE_CARDS.map((card) => (
+                <div key={card.id} className="flex flex-col justify-between rounded-2xl border border-line bg-white p-5 shadow-xs">
+                  <div>
+                    <span className="rounded-full bg-danger/10 px-2.5 py-0.5 text-[11px] font-bold text-danger">{card.cat}</span>
+                    <h3 className="mt-2.5 text-base font-bold text-ink">{card.bn}</h3>
+                    <p dir="rtl" className="mt-3 rounded-xl border border-line bg-[var(--color-surface-2)] p-3 text-lg font-bold text-brand">
+                      {card.ar}
+                    </p>
+                    <p className="mt-2 text-xs text-ink/70"><strong>উচ্চারণ:</strong> {card.pronounceBn}</p>
+                    <p className="mt-1 font-latin text-xs text-ink/55">{card.en}</p>
+                  </div>
+                  <div className="mt-4 flex gap-2 border-t border-line pt-3">
+                    <button
+                      onClick={() => speakArabic(card.ar)}
+                      className="flex-1 rounded-xl bg-brand py-2 text-xs font-bold text-white hover:bg-brand-dark"
+                    >
+                      🔊 আরবি বাজান
+                    </button>
+                    <button
+                      onClick={() => setBigCard(card)}
+                      className="rounded-xl border border-line px-3.5 py-2 text-xs font-bold text-ink/80 hover:border-brand/40"
+                    >
+                      বড় স্ক্রিনে দেখান
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {/* Tab 3: Migration Cost & Wage Deficit Calculator */}
         {tab === 'calc' && (
           <div className="mt-6 grid gap-6 lg:grid-cols-12">
             <div className="space-y-4 rounded-2xl border border-line bg-white p-6 lg:col-span-6">
@@ -242,7 +503,67 @@ export default function Laws() {
           </div>
         )}
 
-        {/* Tab 3: Hotlines */}
+        {/* Tab 4: 2.5% Legal Remittance & Probashi Kalyan Loan Guide */}
+        {tab === 'remit' && (
+          <div className="mt-6 grid gap-6 lg:grid-cols-12">
+            <div className="space-y-4 rounded-2xl border border-line bg-white p-6 lg:col-span-6">
+              <span className="font-latin rounded-full bg-safe/10 px-3 py-1 text-xs font-bold text-safe">FINSPHERE AI · +2.5% CASH INCENTIVE</span>
+              <h2 className="text-lg font-bold text-ink">বৈধ ব্যাংক/MFS রেমিট্যান্স ক্যালকুলেটর</h2>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="mb-1 block text-xs font-bold text-ink/70">মুদ্রা</label>
+                  <select
+                    value={remitCur}
+                    onChange={(e) => setRemitCur(e.target.value)}
+                    className="w-full rounded-lg border border-line px-3 py-2.5 text-sm outline-none focus:border-brand"
+                  >
+                    {Object.keys(CURRENCY_RATE).map((k) => <option key={k} value={k}>{k}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block text-xs font-bold text-ink/70">পাঠানোর পরিমাণ ({remitCur})</label>
+                  <input
+                    type="number"
+                    value={remitFx}
+                    onChange={(e) => setRemitFx(e.target.value)}
+                    className="w-full rounded-lg border border-line px-3 py-2.5 font-latin text-sm outline-none focus:border-brand"
+                  />
+                </div>
+              </div>
+              <div className="space-y-2 rounded-xl border border-safe/30 bg-safe/5 p-4 text-sm">
+                <div className="flex justify-between"><span className="text-ink/70">মূল টাকা (আনুমানিক রেট ৳{remitRate})</span><span className="font-latin font-bold">৳{baseBdt.toLocaleString('en-US')}</span></div>
+                <div className="flex justify-between text-safe"><span>সরকারি ২.৫% নগদ প্রণোদনা</span><span className="font-latin font-bold">+ ৳{govtBonusBdt.toLocaleString('en-US')}</span></div>
+                <div className="flex justify-between border-t border-safe/20 pt-2 text-base font-extrabold text-brand">
+                  <span>পরিবার মোট পাবে</span>
+                  <span className="font-latin">৳{totalLegalBdt.toLocaleString('en-US')}</span>
+                </div>
+              </div>
+              <div className="rounded-xl border border-danger/20 bg-danger/5 p-3 text-xs text-danger">
+                <strong>হুন্ডি সতর্কতা:</strong> অবৈধ হুন্ডিতে ২.৫% বোনাস পাওয়া যায় না, কোনো ব্যাংক রসিদ থাকে না এবং বাংলাদেশে প্রাপকের অ্যাকাউন্ট ফ্রিজ হওয়ার ঝুঁকি থাকে।
+              </div>
+            </div>
+
+            <div className="space-y-4 rounded-2xl border border-line bg-white p-6 lg:col-span-6">
+              <span className="font-latin rounded-full bg-brand/10 px-3 py-1 text-xs font-bold text-brand">PROBASHI KALLYAN BANK</span>
+              <h2 className="text-lg font-bold text-ink">দালাল ছাড়া কম সুদে সরকারি অভিবাসন ঋণ</h2>
+              <p className="text-xs leading-relaxed text-ink/70">
+                চড়া সুদে জমি বন্ধক বা এনজিও ঋণ না নিয়ে প্রবাসী কল্যাণ ব্যাংকের শাখায় সরাসরি অভিবাসন ঋণের আবেদন করুন:
+              </p>
+              <ul className="space-y-2.5 text-xs text-ink/85">
+                {[
+                  '১. বৈধ ভিসা ও বিএমইটি (BMET) ডাটাবেজ রেজিস্ট্রেশন সম্পন্ন থাকা',
+                  '২. ProbashiShield (/audit) দিয়ে চুক্তিপত্র যাচাই করে নেওয়া',
+                  '৩. জাতীয় পরিচয়পত্র (NID), পাসপোর্ট ও ১ জন সচ্ছল জামিনদার',
+                  '৪. বিমান টিকিট নিশ্চিত হলে সরাসরি ব্যাংকের মাধ্যমে সরকারি ফি জমা',
+                ].map((step) => (
+                  <li key={step} className="rounded-xl bg-[var(--color-surface-2)] p-3 font-medium">{step}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
+
+        {/* Tab 5: Hotlines */}
         {tab === 'hotlines' && (
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             {HOTLINES.map((h) => (
@@ -262,6 +583,34 @@ export default function Laws() {
                 </div>
               </div>
             ))}
+          </div>
+        )}
+
+        {/* Fullscreen Arabic Flashcard Modal */}
+        {bigCard && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs">
+            <div className="w-full max-w-2xl rounded-3xl border border-line bg-white p-8 text-center shadow-2xl">
+              <div className="text-xs font-bold text-danger">{bigCard.cat}</div>
+              <p dir="rtl" className="mt-4 text-3xl font-extrabold leading-relaxed text-brand sm:text-4xl">
+                {bigCard.ar}
+              </p>
+              <p className="mt-5 text-base font-bold text-ink">{bigCard.bn}</p>
+              <p className="mt-1 font-latin text-sm text-ink/60">{bigCard.en}</p>
+              <div className="mt-6 flex justify-center gap-3">
+                <button
+                  onClick={() => speakArabic(bigCard.ar)}
+                  className="rounded-xl bg-brand px-6 py-3 text-sm font-bold text-white hover:bg-brand-dark"
+                >
+                  🔊 আবার শুনুন
+                </button>
+                <button
+                  onClick={() => setBigCard(null)}
+                  className="rounded-xl border border-line px-6 py-3 text-sm font-bold text-ink"
+                >
+                  বন্ধ করুন
+                </button>
+              </div>
+            </div>
           </div>
         )}
       </main>

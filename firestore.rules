@@ -59,6 +59,20 @@ service cloud.firestore {
       allow write: if isEmbassy();
     }
 
+    // Secure Document Vault — strict owner-only access (admin read for stats)
+    match /vaultDocs/{id} {
+      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow read: if isAdmin() || (signedIn() && resource.data.ownerId == request.auth.uid);
+      allow update, delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+    }
+
+    // Monthly Wage & Overtime Ledger — owner CRUD, embassy/admin read for dispute evidence
+    match /wageLogs/{id} {
+      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow read: if isAdmin() || isEmbassy() || (signedIn() && resource.data.ownerId == request.auth.uid);
+      allow update, delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+    }
+
     // /docs system — public read, admin-only write
     match /docsConfig/{id} {
       allow read: if true;

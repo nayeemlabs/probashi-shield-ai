@@ -111,7 +111,7 @@ docs/                PRD, architecture, business model, pitch deck, submission c
 
 ## Key Routes
 
-`/` landing · `/login` auth · `/audit` contract upload & forensics · `/family` family telemetry · `/eoc` embassy SOS dashboard · `/agency` 3-tier agency registry · `/settings` profile · `/admin` super-admin portal · `/admin/docs` docs editor · `/docs` live pitch deck + tech docs
+`/` landing · `/login` auth · `/audit` contract upload & forensics · `/vault` secure doc vault, expiry & wage ledger · `/laws` 24/7 AI legal guardian, Arabic voice cards & remittance calculator · `/family` family telemetry · `/eoc` embassy SOS dashboard · `/agency` 3-tier agency registry · `/settings` profile · `/admin` super-admin portal · `/admin/docs` docs editor · `/docs` live pitch deck + tech docs
 
 ## Security Model
 

@@ -4,8 +4,9 @@ import { Footer } from '../components/Footer'
 import { useAuth } from '../lib/auth'
 import { db } from '../lib/firebase'
 import { collection, addDoc, updateDoc, doc, serverTimestamp, query, where, getDocs, limit } from 'firebase/firestore'
-import { uploadContract, fileUrl, analyzeContract } from '../lib/api'
+import { uploadContract, fileUrl, analyzeContract, type StructuredAnalysis } from '../lib/api'
 import { evaluateAuditWithRAG, type FullAuditReport } from '../lib/rag'
+import { startBanglaVoiceInput, supportsVoiceInput } from '../lib/voice'
 
 const ENGINE_LABEL: Record<string, string> = {
   'gemini-2.5-flash': 'Gemini 2.5 Flash',
@@ -92,6 +93,8 @@ export default function Audit() {
   const [ocrText, setOcrText] = useState('')
   const [ocrBusy, setOcrBusy] = useState(false)
   const [engine, setEngine] = useState('')
+  const [aiStructured, setAiStructured] = useState<StructuredAnalysis | null>(null)
+  const [listening, setListening] = useState(false)
   const [history, setHistory] = useState<PastAudit[]>([])
 
   useEffect(() => {
@@ -166,6 +169,7 @@ export default function Audit() {
     setRagReport(null)
     setReport('')
     setEngine('')
+    setAiStructured(null)
     if (f.type === 'image/jpeg' || f.type === 'image/png') runELA(f)
     if (f.type.startsWith('image/')) runOCR(f)
   }
@@ -206,13 +210,20 @@ export default function Audit() {
       setRagReport(localRag)
 
       try {
-        const { analysis, engine: usedEngine } = await analyzeContract(key, ocrText || undefined, promise || undefined)
+        const { analysis, structured, engine: usedEngine } = await analyzeContract(key, ocrText || undefined, promise || undefined)
         setReport(analysis)
         setEngine(usedEngine)
+        setAiStructured(structured ?? null)
+        const structuredHint = structured
+          ? `${structured.profession ?? ''} ${structured.salary ?? ''} ${structured.currency ?? ''} ${structured.employer ?? ''}`
+          : ''
         const combinedRag = evaluateAuditWithRAG({
-          documentText: `${ocrText} ${analysis}`,
+          documentText: `${ocrText} ${analysis} ${structuredHint}`,
           brokerPromise: promise,
         })
+        if (structured?.riskScore && combinedRag.riskScore === 0) {
+          combinedRag.riskScore = Math.min(100, Math.max(0, Number(structured.riskScore)))
+        }
         setRagReport(combinedRag)
         await updateDoc(doc(db, 'audits', ref.id), {
           aiReport: analysis,
@@ -381,13 +392,33 @@ export default function Audit() {
             )}
 
             <div className="no-print rounded-2xl border border-line bg-white p-6">
-              <label className="mb-1.5 block font-bold text-ink">দালাল যা বলেছিল (ঐচ্ছিক)</label>
+              <div className="mb-1.5 flex items-center justify-between gap-2">
+                <label className="font-bold text-ink">দালাল যা বলেছিল (ঐচ্ছিক)</label>
+                {supportsVoiceInput() && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (listening) return
+                      setListening(true)
+                      startBanglaVoiceInput(
+                        (txt) => setPromise((p) => (p ? `${p} ${txt}` : txt)),
+                        () => setListening(false),
+                      )
+                    }}
+                    className={`rounded-lg px-3 py-1 text-xs font-bold transition ${
+                      listening ? 'bg-danger text-white animate-pulse' : 'bg-brand/10 text-brand hover:bg-brand/20'
+                    }`}
+                  >
+                    {listening ? '🎙️ শুনছি…' : '🎙️ মুখে বলুন (বাংলা)'}
+                  </button>
+                )}
+              </div>
               <textarea
                 value={promise} onChange={(e) => setPromise(e.target.value)} rows={2}
                 placeholder="যেমন: ড্রাইভারের কাজ, বেতন ২৫০০ রিয়াল, ৩.৫ লাখ টাকা"
                 className="w-full rounded-xl border border-line px-4 py-2.5 text-sm outline-none focus:border-brand"
               />
-              <p className="mt-1.5 text-xs text-ink/55">এটা দিলে AI প্রতিশ্রুতি আর চুক্তির বেতন ও পেশার পার্থক্য বের করে দেবে।</p>
+              <p className="mt-1.5 text-xs text-ink/55">টাইপ না করতে পারলে “মুখে বলুন” চেপে বাংলায় বলুন — AI প্রতিশ্রুতি আর চুক্তির পার্থক্য বের করবে।</p>
             </div>
 
             <button
@@ -508,11 +539,18 @@ export default function Audit() {
               <div className="rounded-2xl border border-brand/25 bg-white p-6">
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-lg font-bold text-brand">AI অডিট পূর্ণাঙ্গ রিপোর্ট</h3>
-                  {engine && (
-                    <span className="rounded-full border border-line bg-[var(--color-surface-2)] px-3 py-1 font-latin text-xs font-semibold text-ink/70">
-                      Engine: {ENGINE_LABEL[engine] ?? engine}
-                    </span>
-                  )}
+                  <div className="flex flex-wrap gap-2">
+                    {aiStructured?.employer && (
+                      <span className="rounded-full border border-brand/20 bg-brand/5 px-3 py-1 font-latin text-xs font-semibold text-brand">
+                        AI Extracted: {aiStructured.profession || '—'} · {aiStructured.salary || 0} {aiStructured.currency || 'SAR'}
+                      </span>
+                    )}
+                    {engine && (
+                      <span className="rounded-full border border-line bg-[var(--color-surface-2)] px-3 py-1 font-latin text-xs font-semibold text-ink/70">
+                        Engine: {ENGINE_LABEL[engine] ?? engine}
+                      </span>
+                    )}
+                  </div>
                 </div>
                 <div className="whitespace-pre-wrap text-sm leading-relaxed text-ink/85">{report}</div>
               </div>

@@ -16,8 +16,9 @@ export function Footer() {
           </div>
           <div className="flex flex-wrap gap-4 text-xs font-semibold">
             <Link to="/audit" className="hover:text-brand">{t('nav.audit')}</Link>
+            <Link to="/vault" className="hover:text-brand">{lang === 'bn' ? 'ভল্ট ও বেতন' : 'Vault'}</Link>
             <Link to="/agency" className="hover:text-brand">{lang === 'bn' ? 'এজেন্সি যাচাই' : 'Agencies'}</Link>
-            <Link to="/laws" className="hover:text-brand">{lang === 'bn' ? 'শ্রম আইন ও হেল্পলাইন' : 'Laws & Hotlines'}</Link>
+            <Link to="/laws" className="hover:text-brand">{lang === 'bn' ? 'AI ও আইন' : 'AI & Laws'}</Link>
             <Link to="/family" className="hover:text-brand">{t('nav.family')}</Link>
             <Link to="/eoc" className="hover:text-brand">{t('nav.eoc')}</Link>
             <Link to="/docs" className="hover:text-brand">{lang === 'bn' ? 'ডকস' : 'Docs'}</Link>

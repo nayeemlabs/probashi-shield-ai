@@ -114,6 +114,8 @@ export interface StructuredAnalysis {
   employer?: string
   riskScore?: number
   overallRisk?: string
+  crossDocMismatch?: boolean
+  mismatchReason?: string
   banglaSummary?: string
 }
 
@@ -124,7 +126,12 @@ export interface AnalyzeResult {
   engineAttempts: EngineAttempt[]
 }
 
-export async function analyzeContract(key: string, ocrText?: string, brokerPromise?: string): Promise<AnalyzeResult> {
+export async function analyzeContract(
+  key: string,
+  ocrText?: string,
+  brokerPromise?: string,
+  secondaryKey?: string,
+): Promise<AnalyzeResult> {
   const user = auth.currentUser
   if (!user) throw new Error('not-authenticated')
   const token = await user.getIdToken(true) // force refresh
@@ -134,7 +141,7 @@ export async function analyzeContract(key: string, ocrText?: string, brokerPromi
     const res = await fetch(`${API_URL}/api/analyze`, {
       method: 'POST',
       headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ key, ocrText, brokerPromise }),
+      body: JSON.stringify({ key, secondaryKey, ocrText, brokerPromise }),
       signal: ctrl.signal,
     })
     if (!res.ok) throw new Error(`analysis failed (${res.status})`)

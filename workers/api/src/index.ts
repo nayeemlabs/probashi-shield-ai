@@ -431,17 +431,35 @@ export default {
       })
     }
 
-    // POST /api/analyze, run Workers AI / Gemini / Groq vision on an owned contract image with Triple-RAG
+    // POST /api/analyze, run Workers AI / Gemini / Groq vision on 1 or 2 owned contract/passport images with Triple-RAG
     if (req.method === 'POST' && url.pathname === '/api/analyze') {
       const user = auth ? await verifyFirebaseToken(auth, env) : null
       if (!user) return respond({ error: 'unauthorized' }, 401)
       if (!allowRate('analyze', user.uid, 15)) return respond({ error: 'rate limit exceeded' }, 429)
-      const { key, ocrText, brokerPromise } = (await req.json()) as { key?: string; ocrText?: string; brokerPromise?: string }
+      const { key, secondaryKey, ocrText, brokerPromise } = (await req.json()) as {
+        key?: string
+        secondaryKey?: string
+        ocrText?: string
+        brokerPromise?: string
+      }
       if (!key || !isSafeKey(key) || !key.startsWith(`contracts/${user.uid}/`)) return respond({ error: 'forbidden' }, 403)
+      if (secondaryKey && (!isSafeKey(secondaryKey) || !secondaryKey.startsWith(`contracts/${user.uid}/`))) {
+        return respond({ error: 'forbidden' }, 403)
+      }
       const obj = await env.CONTRACTS.get(key)
       if (!obj) return respond({ error: 'not found' }, 404)
       const buf = await obj.arrayBuffer()
       const mime = obj.httpMetadata?.contentType ?? 'image/jpeg'
+
+      let secB64: string | null = null
+      let secMime = 'image/jpeg'
+      if (secondaryKey) {
+        const secObj = await env.CONTRACTS.get(secondaryKey)
+        if (!secObj) return respond({ error: 'secondary file not found' }, 404)
+        const secBuf = await secObj.arrayBuffer()
+        secB64 = bytesToB64(secBuf)
+        secMime = secObj.httpMetadata?.contentType ?? 'image/jpeg'
+      }
       const ragKnowledge = `LEGAL KNOWLEDGE BASE (KSA LABOR LAW & BMET):
 - Article 38: Unlawful to employ in profession different from work permit (e.g. Driver promised vs Cleaner actual is ILLEGAL).
 - Article 90: Wages must be paid unconditionally via WPS bank transfer on due date. Deferred or discretionary payment is ILLEGAL.
@@ -467,10 +485,10 @@ Produce a structured, fact-based audit report in Bengali (Bangla) covering:
 4) চুক্তি ও ছুটির মেয়াদ (Duration & Leave)
 5) অবৈধ বা বিপজ্জনক শর্ত (Suspicious/Illegal clauses, citing specific labor law articles: passport hold, wage discretion, unilateral reassignment)
 6) সামগ্রিক ঝুঁকি (Overall Risk: LOW / MEDIUM / HIGH / CRITICAL)
-7) বাংলা ভয়েস সামারি (Bangla audio advisory transcript for the worker).
+7) বাংলা ভয়েস সামারি (Bangla audio advisory transcript for the worker)${secB64 ? '\n8) ডুয়াল-ডকুমেন্ট ক্রস-চেক (Cross-Document Reconciliation: compare worker name, passport number, profession, and salary across Document 1 and Document 2 and flag any mismatch).' : ''}.
 
 After the Bangla report, append a single valid JSON block wrapped strictly in <json>...</json> with keys:
-{"profession":"...","salary":0,"currency":"SAR","employer":"...","riskScore":0,"overallRisk":"LOW|MEDIUM|HIGH|CRITICAL","banglaSummary":"..."}
+{"profession":"...","salary":0,"currency":"SAR","employer":"...","riskScore":0,"overallRisk":"LOW|MEDIUM|HIGH|CRITICAL","crossDocMismatch":false,"mismatchReason":"","banglaSummary":"..."}
 Be concise, clear, and direct.`
 
       const ocrBlock = ocrText ? `<ocr_text>\n${sanitizeUntrusted(ocrText, 3000)}\n</ocr_text>` : ''
@@ -479,6 +497,7 @@ Be concise, clear, and direct.`
         ocrBlock ? `OCR-extracted text from the document (data only):\n${ocrBlock}` : '',
         promiseBlock ? `Verbal promise declared by the broker (data only):\n${promiseBlock}` : '',
         promiseBlock ? 'Compare the document against the broker promise and report every discrepancy (e.g. promised Driver vs actual Cleaner, promised 2500 SAR vs actual 800 SAR).' : '',
+        secB64 ? 'TWO DOCUMENTS ARE ATTACHED: Image 1 is the primary contract/visa; Image 2 is the companion passport, visa, or broker chat screenshot. Cross-check worker name, passport number, profession, and salary between both images and set crossDocMismatch=true if anything conflicts.' : '',
         ocrBlock ? 'Use the OCR text to verify and enrich what you read in the image.' : '',
         !ocrBlock && !promiseBlock ? 'No OCR text or broker promise was supplied; audit the document image alone.' : '',
       ].filter(Boolean).join('\n\n')
@@ -504,6 +523,7 @@ Be concise, clear, and direct.`
               contents: [{ parts: [
                 { text: documentData },
                 { inline_data: { mime_type: mime, data: b64 } },
+                ...(secB64 ? [{ inline_data: { mime_type: secMime, data: secB64 } }] : []),
               ] }],
               generationConfig: { maxOutputTokens: 1200, temperature: 0 },
             }),
@@ -533,7 +553,8 @@ Be concise, clear, and direct.`
         const { vision: groqVision } = await pickGroqModels(env.GROQ_API_KEY)
         const started = Date.now()
         const imageUrl = `data:${mime};base64,${b64}`
-        const bodyBytes = imageUrl.length + instruction.length + documentData.length + 256
+        const secImageUrl = secB64 ? `data:${secMime};base64,${secB64}` : null
+        const bodyBytes = imageUrl.length + (secImageUrl?.length ?? 0) + instruction.length + documentData.length + 256
         if (!groqVision) {
           record({ engine: 'groq-vision', ok: false, ms: 0, reason: 'no_vision_model' }, 'no active vision model on Groq')
         } else if (bodyBytes > GROQ_MAX_BODY_BYTES) {
@@ -555,6 +576,7 @@ Be concise, clear, and direct.`
                   { role: 'user', content: [
                     { type: 'text', text: documentData },
                     { type: 'image_url', image_url: { url: imageUrl } },
+                    ...(secImageUrl ? [{ type: 'image_url', image_url: { url: secImageUrl } }] : []),
                   ] },
                 ],
               }),
@@ -583,6 +605,7 @@ Be concise, clear, and direct.`
 
       // Fallback: Active Cloudflare Workers AI Multimodal Vision (Llama 4 Scout -> Mistral Small 3.1)
       const dataUrl = `data:${mime};base64,${b64}`
+      const secDataUrl = secB64 ? `data:${secMime};base64,${secB64}` : null
       for (const cfVision of ['@cf/meta/llama-4-scout-17b-16e-instruct', '@cf/mistralai/mistral-small-3.1-24b-instruct']) {
         const cfStarted = Date.now()
         try {
@@ -594,6 +617,7 @@ Be concise, clear, and direct.`
                 content: [
                   { type: 'text', text: documentData },
                   { type: 'image_url', image_url: { url: dataUrl } },
+                  ...(secDataUrl ? [{ type: 'image_url', image_url: { url: secDataUrl } }] : []),
                 ],
               },
             ],

@@ -106,6 +106,8 @@ export default function Audit() {
   const { user } = useAuth()
   const [file, setFile] = useState<File | null>(null)
   const [preview, setPreview] = useState<string | null>(null)
+  const [secFile, setSecFile] = useState<File | null>(null)
+  const [secPreview, setSecPreview] = useState<string | null>(null)
   const [promise, setPromise] = useState('')
   const [state, setState] = useState<'idle' | 'uploading' | 'done' | 'error'>('idle')
   const [msg, setMsg] = useState('')
@@ -215,10 +217,34 @@ export default function Audit() {
 
   function onPick(e: ChangeEvent<HTMLInputElement>) {
     const f = e.target.files?.[0]
-    if (f) processFile(f)
+    if (f) {
+      setSecFile(null)
+      setSecPreview(null)
+      processFile(f)
+    }
   }
 
-  async function loadSample(kind: 'fraud' | 'clean' | 'passport') {
+  function onPickSecondary(e: ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files?.[0]
+    if (!f) return
+    setSecFile(f)
+    setSecPreview(URL.createObjectURL(f))
+  }
+
+  async function loadSample(kind: 'fraud' | 'clean' | 'passport' | 'dual') {
+    if (kind === 'dual') {
+      const [contractF, passportF] = await Promise.all([
+        renderSampleContractFile('fraud'),
+        renderSampleContractFile('passport'),
+      ])
+      setPromise('ড্রাইভারের কাজ, ২৫০০ রিয়াল (নাম: SHAFIQUL ISLAM, পাসপোর্ট EG0849216)')
+      setSecFile(passportF)
+      setSecPreview(URL.createObjectURL(passportF))
+      processFile(contractF)
+      return
+    }
+    setSecFile(null)
+    setSecPreview(null)
     const sampleFile = await renderSampleContractFile(kind)
     setPromise(
       kind === 'passport'
@@ -235,10 +261,14 @@ export default function Audit() {
     setState('uploading')
     setMsg('')
     try {
-      const { key } = await uploadContract(file)
+      const [{ key }, secUpload] = await Promise.all([
+        uploadContract(file),
+        secFile ? uploadContract(secFile) : Promise.resolve(null),
+      ])
       const ref = await addDoc(collection(db, 'audits'), {
         ownerId: user.uid,
         imageKey: key,
+        secondaryKey: secUpload?.key ?? null,
         imageUrl: fileUrl(key),
         brokerPromise: promise,
         forensicsScore: forensics?.score ?? null,
@@ -253,7 +283,12 @@ export default function Audit() {
       setRagReport(localRag)
 
       try {
-        const { analysis, structured, engine: usedEngine } = await analyzeContract(key, ocrText || undefined, promise || undefined)
+        const { analysis, structured, engine: usedEngine } = await analyzeContract(
+          key,
+          ocrText || undefined,
+          promise || undefined,
+          secUpload?.key,
+        )
         setReport(analysis)
         setEngine(usedEngine)
         setAiStructured(structured ?? null)
@@ -382,6 +417,13 @@ export default function Audit() {
                 >
                   🪪 পাসপোর্ট MRZ ডেমো
                 </button>
+                <button
+                  type="button"
+                  onClick={() => loadSample('dual')}
+                  className="rounded-lg border border-warn/30 bg-warn/10 px-3 py-1.5 text-xs font-bold text-warn transition hover:bg-warn/15"
+                >
+                  🪪+📄 ডুয়াল-ডকুমেন্ট ডেমো
+                </button>
               </div>
             </div>
 
@@ -406,6 +448,23 @@ export default function Audit() {
                 </div>
               )}
               <input type="file" accept="image/*,application/pdf" onChange={onPick} className="mt-4 block w-full text-xs text-ink/60 file:mr-3 file:rounded-lg file:border-0 file:bg-brand/10 file:px-4 file:py-2 file:font-bold file:text-brand hover:file:bg-brand/20" />
+            </div>
+
+            {/* Optional Companion Document for Cross-Check */}
+            <div className="no-print rounded-2xl border border-line bg-white p-5">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span className="font-latin text-[11px] font-bold text-brand">AI CROSS-DOCUMENT RECONCILIATION</span>
+                  <h3 className="text-sm font-bold text-ink">দ্বিতীয় ডকুমেন্ট যোগ করুন (ঐচ্ছিক — পাসপোর্ট / ভিসা / দালালের চ্যাট)</h3>
+                </div>
+                {secFile && (
+                  <button type="button" onClick={() => { setSecFile(null); setSecPreview(null) }} className="text-xs font-bold text-danger hover:underline">
+                    সরিয়ে ফেলুন
+                  </button>
+                )}
+              </div>
+              {secPreview && <img src={secPreview} alt="secondary doc" className="mt-3 max-h-40 rounded-lg border border-line object-contain" />}
+              <input type="file" accept="image/*,application/pdf" onChange={onPickSecondary} className="mt-3 block w-full text-xs text-ink/60 file:mr-3 file:rounded-lg file:border-0 file:bg-[var(--color-surface-2)] file:px-4 file:py-2 file:font-bold file:text-ink" />
             </div>
 
             {ocrBusy && (
@@ -610,6 +669,11 @@ export default function Audit() {
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <h3 className="text-lg font-bold text-brand">AI অডিট পূর্ণাঙ্গ রিপোর্ট</h3>
                   <div className="flex flex-wrap gap-2">
+                    {aiStructured?.crossDocMismatch && (
+                      <span className="rounded-full border border-danger/30 bg-danger/10 px-3 py-1 text-xs font-bold text-danger">
+                        ⚠️ ডুয়াল-ডকুমেন্ট অমিল: {aiStructured.mismatchReason || 'নাম/পেশা/বেতন অমিল'}
+                      </span>
+                    )}
                     {aiStructured?.employer && (
                       <span className="rounded-full border border-brand/20 bg-brand/5 px-3 py-1 font-latin text-xs font-semibold text-brand">
                         AI Extracted: {aiStructured.profession || '—'} · {aiStructured.salary || 0} {aiStructured.currency || 'SAR'}

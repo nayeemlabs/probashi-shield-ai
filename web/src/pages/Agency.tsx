@@ -1,9 +1,9 @@
-import { useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Nav } from '../components/Nav'
 import { Footer } from '../components/Footer'
 import { useAuth } from '../lib/auth'
 import { db } from '../lib/firebase'
-import { collection, addDoc, serverTimestamp } from 'firebase/firestore'
+import { collection, addDoc, getDocs, limit, orderBy, query, serverTimestamp } from 'firebase/firestore'
 import { GRAPH_AGENCIES, GRAPH_KAFILS } from '../lib/rag'
 import { usePageSeo } from '../lib/seo'
 
@@ -64,9 +64,57 @@ function AgencyForm() {
   )
 }
 
+interface ScamReport {
+  id: string
+  targetName: string
+  rlOrPhone?: string
+  country?: string
+  category: string
+  reason: string
+}
+
 export default function Agency() {
-  usePageSeo('BMET এজেন্সি ও কফিল যাচাই', 'RL নম্বর ও কফিল CR নম্বর দিয়ে ৩-স্তরের (Green/Amber/Red) রিক্রুটিং এজেন্সি ট্রাস্ট স্কোর যাচাই করুন।', '/agency')
+  usePageSeo('BMET এজেন্সি, কফিল যাচাই ও প্রতারণা রিপোর্ট', 'RL নম্বর ও কফিল CR নম্বর দিয়ে ৩-স্তরের এজেন্সি ট্রাস্ট স্কোর এবং কমিউনিটি প্রতারণা রিপোর্ট যাচাই করুন।', '/agency')
+  const { user } = useAuth()
   const [queryText, setQueryText] = useState('')
+  const [reports, setReports] = useState<ScamReport[]>([])
+  const [targetName, setTargetName] = useState('')
+  const [rlOrPhone, setRlOrPhone] = useState('')
+  const [reportCountry, setReportCountry] = useState('সৌদি আরব')
+  const [reportCat, setReportCat] = useState('বেতন কম / পেশা পরিবর্তন')
+  const [reason, setReason] = useState('')
+  const [reportMsg, setReportMsg] = useState('')
+  const [reportBusy, setReportBusy] = useState(false)
+
+  useEffect(() => {
+    getDocs(query(collection(db, 'scamReports'), orderBy('createdAt', 'desc'), limit(12)))
+      .then((s) => setReports(s.docs.map((d) => ({ id: d.id, ...d.data() } as ScamReport))))
+      .catch(() => {})
+  }, [])
+
+  async function submitScamReport(e: FormEvent) {
+    e.preventDefault()
+    if (!user || !targetName.trim() || !reason.trim()) return
+    setReportBusy(true); setReportMsg('')
+    try {
+      const ref = await addDoc(collection(db, 'scamReports'), {
+        ownerId: user.uid,
+        targetName: targetName.trim(),
+        rlOrPhone: rlOrPhone.trim(),
+        country: reportCountry,
+        category: reportCat,
+        reason: reason.trim(),
+        createdAt: serverTimestamp(),
+      })
+      setReports((prev) => [{ id: ref.id, targetName: targetName.trim(), rlOrPhone: rlOrPhone.trim(), country: reportCountry, category: reportCat, reason: reason.trim() }, ...prev])
+      setTargetName(''); setRlOrPhone(''); setReason('')
+      setReportMsg('প্রতারণার রিপোর্ট প্রকাশিত হয়েছে — অন্য প্রবাসীরা এখন সতর্ক হতে পারবে ✓')
+    } catch {
+      setReportMsg('রিপোর্ট পাঠানো যায়নি — আবার চেষ্টা করুন')
+    } finally {
+      setReportBusy(false)
+    }
+  }
   const agencies = useMemo(() => {
     const q = queryText.trim().toLowerCase()
     return Object.values(GRAPH_AGENCIES).filter((a) =>
@@ -232,6 +280,55 @@ export default function Agency() {
             <AgencyForm />
           </div>
         </div>
+
+        {/* Community Scam Reports */}
+        <section className="mt-10 grid gap-6 md:grid-cols-12">
+          <div className="rounded-2xl border border-danger/25 bg-white p-6 md:col-span-5">
+            <span className="font-latin rounded-full bg-danger/10 px-3 py-1 text-xs font-bold text-danger">COMMUNITY SCAM REPORT</span>
+            <h2 className="mt-2.5 text-lg font-bold text-ink">দালাল বা প্রতারক এজেন্সি রিপোর্ট করুন</h2>
+            <p className="mt-1 text-xs text-ink/65">ভুয়া ভিসা বা অতিরিক্ত টাকা নিলে অন্য প্রবাসীদের বাঁচাতে রিপোর্ট জমা দিন।</p>
+            {reportMsg && <div className="mt-3 rounded-xl bg-safe/10 p-3 text-xs font-bold text-safe">{reportMsg}</div>}
+            {!user ? (
+              <p className="mt-4 text-xs text-ink/65">রিপোর্ট জমা দিতে <a href="/login" className="font-bold text-brand hover:underline">লগইন</a> করুন।</p>
+            ) : (
+              <form onSubmit={submitScamReport} className="mt-4 space-y-3">
+                <input required minLength={2} value={targetName} onChange={(e) => setTargetName(e.target.value)} placeholder="দালাল বা এজেন্সির নাম" className="w-full rounded-xl border border-line px-3.5 py-2.5 text-sm outline-none focus:border-brand" />
+                <div className="grid grid-cols-2 gap-2">
+                  <input value={rlOrPhone} onChange={(e) => setRlOrPhone(e.target.value)} placeholder="RL নং বা ফোন (ঐচ্ছিক)" className="w-full rounded-xl border border-line px-3 py-2 text-xs outline-none focus:border-brand" />
+                  <select value={reportCountry} onChange={(e) => setReportCountry(e.target.value)} className="w-full rounded-xl border border-line px-3 py-2 text-xs outline-none focus:border-brand">
+                    {['সৌদি আরব', 'সংযুক্ত আরব আমিরাত', 'কাতার', 'ওমান', 'মালয়েশিয়া', 'সিঙ্গাপুর'].map((c) => <option key={c} value={c}>{c}</option>)}
+                  </select>
+                </div>
+                <select value={reportCat} onChange={(e) => setReportCat(e.target.value)} className="w-full rounded-xl border border-line px-3 py-2 text-xs outline-none focus:border-brand">
+                  {['বেতন কম / পেশা পরিবর্তন', 'অতিরিক্ত ফি দাবি', 'ভুয়া ভিসা / এয়ারপোর্ট রিজেক্ট', 'পাসপোর্ট আটক'].map((cat) => <option key={cat} value={cat}>{cat}</option>)}
+                </select>
+                <textarea required rows={2} value={reason} onChange={(e) => setReason(e.target.value)} placeholder="ঘটনার সংক্ষিপ্ত বিবরণ…" className="w-full rounded-xl border border-line px-3.5 py-2 text-sm outline-none focus:border-brand" />
+                <button disabled={reportBusy} className="w-full rounded-xl bg-danger py-2.5 text-xs font-bold text-white hover:opacity-90 disabled:opacity-50">
+                  {reportBusy ? 'জমা হচ্ছে…' : 'সতর্কতা রিপোর্ট পোস্ট করুন'}
+                </button>
+              </form>
+            )}
+          </div>
+
+          <div className="rounded-2xl border border-line bg-white p-6 md:col-span-7">
+            <h2 className="text-lg font-bold text-ink">সাম্প্রতিক কমিউনিটি প্রতারণা সতর্কতা</h2>
+            {reports.length === 0 ? (
+              <p className="mt-4 text-xs text-ink/55">এখনো কোনো কমিউনিটি রিপোর্ট নেই — প্রতারণার তথ্য দিলে এখানে দেখা যাবে।</p>
+            ) : (
+              <div className="mt-4 space-y-3">
+                {reports.map((r) => (
+                  <div key={r.id} className="rounded-xl border border-danger/20 bg-danger/5 p-3.5 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-bold text-danger">{r.targetName} {r.rlOrPhone ? `(${r.rlOrPhone})` : ''}</span>
+                      <span className="rounded-full bg-white px-2.5 py-0.5 font-semibold text-ink/70">{r.country} · {r.category}</span>
+                    </div>
+                    <p className="mt-1.5 leading-relaxed text-ink/80">{r.reason}</p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </section>
       </main>
       <Footer />
     </div>

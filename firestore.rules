@@ -53,6 +53,17 @@ service cloud.firestore {
       allow read, update: if isAdmin();
     }
 
+    // Community Scam Reports — public read, owner-verified create/delete
+    match /scamReports/{id} {
+      allow read: if true;
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.targetName is string
+        && request.resource.data.targetName.size() >= 2
+        && request.resource.data.reason is string;
+      allow delete: if isAdmin() || (signedIn() && resource.data.ownerId == request.auth.uid);
+    }
+
     // Agencies — public read for trust badge lookup, write restricted
     match /agencies/{id} {
       allow read: if true;

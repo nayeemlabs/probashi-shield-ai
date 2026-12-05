@@ -95,13 +95,58 @@ const PHRASE_CARDS: PhraseCard[] = [
   },
 ]
 
+const COUNTRY_GUIDES = [
+  {
+    country: 'সৌদি আরব (KSA)',
+    portalName: 'MOFA Visa / Qiwa / Musaned',
+    portalUrl: 'https://visa.mofa.gov.sa',
+    docs: ['পাসপোর্ট (৬+ মাস)', 'GAMCA মেডিকেল', 'পুলিশ ক্লিয়ারেন্স', 'Musaned / Qiwa ডিজিটাল চুক্তি', 'BMET স্মার্ট কার্ড'],
+    warning: '“ফ্রি ভিসা” নামে কোনো বৈধ সৌদি ভিসা নেই; ড্রাইভার বলে ক্লিনার ভিসা দিলে এয়ারপোর্টেই আটকে যান।',
+  },
+  {
+    country: 'সংযুক্ত আরব আমিরাত (UAE)',
+    portalName: 'ICP Smart Services / MOHRE',
+    portalUrl: 'https://smartservices.icp.gov.ae',
+    docs: ['ভ্যালিড এন্ট্রি পারমিট', 'MOHRE অফার লেটার (বাংলা/ইংরেজি)', 'পুলিশ ক্লিয়ারেন্স', 'BMET ক্লিয়ারেন্স'],
+    warning: 'ভিজিট ভিসায় কাজের কথা বলে নিয়ে গেলে তা অবৈধ — অবশ্যই MOHRE Offer Letter দেখে নিন।',
+  },
+  {
+    country: 'কাতার (Qatar)',
+    portalName: 'MOI Qatar Visa Inquiry',
+    portalUrl: 'https://portal.moi.gov.qa',
+    docs: ['MOI ভিসা নম্বর যাচাই', 'QVC মেডিকেল ও বায়োমেট্রিক', 'পুলিশ ক্লিয়ারেন্স', 'BMET স্মার্ট কার্ড'],
+    warning: 'ঢাকায় Qatar Visa Center (QVC)-এ আঙুলের ছাপ ও চুক্তি সই করার সময় আসল বেতন নিশ্চিত করুন।',
+  },
+  {
+    country: 'ওমান (Oman)',
+    portalName: 'Royal Oman Police eVisa',
+    portalUrl: 'https://evisa.rop.gov.om',
+    docs: ['পাসপোর্ট (৬+ মাস)', 'GAMCA মেডিকেল', 'ROP স্পন্সর ভিসা কপি', 'BMET স্মার্ট কার্ড'],
+    warning: 'স্পন্সরের CR নম্বর ও পূর্বের বেতন বকেয়ার অভিযোগ আছে কি না যাচাই করুন।',
+  },
+  {
+    country: 'মালয়েশিয়া (Malaysia)',
+    portalName: 'FWCMS / MYEG e-Services',
+    portalUrl: 'https://eservices.imi.gov.my',
+    docs: ['Calling Visa (VDR)', 'Bio-Medical ফিটনেস', 'ই-ভিসা (MYVisa)', 'BMET স্মার্ট কার্ড'],
+    warning: 'কলিং ভিসা হাতে পাওয়ার আগে দালালকে সম্পূর্ণ টাকা দেবেন না; নির্ধারিত সরকারি ফি যাচাই করুন।',
+  },
+  {
+    country: 'সিঙ্গাপুর (Singapore)',
+    portalName: 'MOM Work Pass Status',
+    portalUrl: 'https://www.mom.gov.sg',
+    docs: ['IPA (In-Principle Approval) লেটার', 'BCA Skill Certificate (থাকলে)', 'মেডিকেল ও সেফটি কোর্স'],
+    warning: 'IPA লেটারের বেতন ও কোম্পানির নাম MOM পোর্টালে QR/FIN দিয়ে সরাসরি যাচাই করা যায়।',
+  },
+]
+
 export default function Laws() {
   usePageSeo('গালফ শ্রম আইন, আরবি কার্ড ও ২.৫% রেমিট্যান্স', '২৪/৭ AI প্রবাসী অভিভাবক, সৌদি শ্রম আইন, আরবি ইমার্জেন্সি ভয়েস কার্ড, Qiwa/হুরুব গাইড ও ২.৫% রেমিট্যান্স ক্যালকুলেটর।', '/laws')
   const { lang } = usePrefs()
   const { user } = useAuth()
   const nav = useNavigate()
   const [params] = useSearchParams()
-  const [tab, setTab] = useState<'ai' | 'laws' | 'phrases' | 'calc' | 'remit' | 'qiwa' | 'hotlines'>('ai')
+  const [tab, setTab] = useState<'ai' | 'guide' | 'laws' | 'phrases' | 'calc' | 'remit' | 'qiwa' | 'hotlines'>('ai')
   const [topic, setTopic] = useState<string>('all')
   const [search, setSearch] = useState('')
   const [bigCard, setBigCard] = useState<PhraseCard | null>(null)
@@ -251,6 +296,7 @@ export default function Laws() {
         <div className="mt-6 flex flex-wrap gap-2">
           {[
             { id: 'ai', label: '🤖 AI অভিভাবক (প্রশ্ন করুন)' },
+            { id: 'guide', label: '🌍 ৬-দেশীয় ভিসা গাইড' },
             { id: 'laws', label: '⚖️ গালফ শ্রম আইন' },
             { id: 'phrases', label: '🗣️ আরবি ইমার্জেন্সি কার্ড' },
             { id: 'calc', label: '🧮 ফি ও বেতন ঘাটতি' },
@@ -360,6 +406,40 @@ export default function Laws() {
                 জিজ্ঞাসা করুন
               </button>
             </form>
+          </div>
+        )}
+
+        {/* Tab: 6-Country Visa & Paper Guide */}
+        {tab === 'guide' && (
+          <div className="mt-6 grid gap-4 md:grid-cols-2">
+            {COUNTRY_GUIDES.map((g) => (
+              <article key={g.country} className="flex flex-col justify-between rounded-2xl border border-line bg-white p-6 shadow-xs">
+                <div>
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <h2 className="text-lg font-bold text-brand">{g.country}</h2>
+                    <a
+                      href={g.portalUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="rounded-lg bg-brand/10 px-2.5 py-1 font-latin text-xs font-bold text-brand hover:bg-brand/20"
+                    >
+                      {g.portalName} ↗
+                    </a>
+                  </div>
+                  <div className="mt-3 text-xs font-bold text-ink/60">প্রয়োজনীয় কাগজপত্র:</div>
+                  <ul className="mt-2 flex flex-wrap gap-1.5">
+                    {g.docs.map((d) => (
+                      <li key={d} className="rounded-lg bg-[var(--color-surface-2)] px-2.5 py-1 text-xs font-medium text-ink/85">
+                        ✓ {d}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+                <div className="mt-4 rounded-xl border border-warn/25 bg-warn/5 p-3 text-xs leading-relaxed text-warn">
+                  <strong>সতর্কতা:</strong> {g.warning}
+                </div>
+              </article>
+            ))}
           </div>
         )}
 

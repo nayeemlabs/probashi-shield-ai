@@ -147,15 +147,27 @@ export default function Audit() {
 
   async function runOCR(f: File) {
     setOcrBusy(true)
+    let worker: { recognize: (x: File) => Promise<{ data: { text: string } }>; terminate: () => Promise<unknown> } | null = null
     try {
       const { createWorker } = await import('tesseract.js')
-      const worker = await createWorker(['ara', 'eng'])
-      const { data } = await worker.recognize(f)
-      await worker.terminate()
+      worker = await Promise.race([
+        createWorker(['ara', 'eng']),
+        new Promise<never>((_, rej) => setTimeout(() => rej(new Error('ocr_timeout')), 18_000)),
+      ])
+      const { data } = await Promise.race([
+        worker.recognize(f),
+        new Promise<never>((_, rej) => setTimeout(() => rej(new Error('ocr_timeout')), 18_000)),
+      ])
       const txt = data.text.trim()
       setOcrText(txt)
       setMrzResult(parsePassportMrz(txt))
-    } catch { setOcrText(''); setMrzResult(null) } finally { setOcrBusy(false) }
+    } catch {
+      setOcrText('')
+      setMrzResult(null)
+    } finally {
+      await worker?.terminate().catch(() => {})
+      setOcrBusy(false)
+    }
   }
 
   async function runELA(f: File) {

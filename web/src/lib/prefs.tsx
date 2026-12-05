@@ -54,6 +54,7 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark')
+    document.documentElement.style.colorScheme = theme
     document.documentElement.lang = lang
     localStorage.setItem('ps_theme', theme)
     localStorage.setItem('ps_lang', lang)

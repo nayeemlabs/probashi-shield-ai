@@ -78,7 +78,7 @@ export function Nav() {
         <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-2 px-4">
           <Link to="/" className="flex shrink-0 items-center gap-2.5 whitespace-nowrap" onClick={() => setMenuOpen(false)}>
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-surface-2)] p-1 ring-1 ring-line">
-              <img src="/brand/logo-1024.png" alt="ProbashiShield" className="h-8 w-8 object-contain" />
+              <img src="/brand/logo-1024.png" alt="ProbashiShield" width={32} height={32} fetchPriority="high" className="h-8 w-8 object-contain" />
             </div>
             <div className="leading-tight">
               <div className="text-base font-bold text-brand sm:text-lg">প্রবাসীশিল্ড</div>

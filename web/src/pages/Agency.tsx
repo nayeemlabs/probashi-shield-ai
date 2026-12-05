@@ -93,82 +93,120 @@ export default function Agency() {
 
         {/* Live Graph Search */}
         <div className="mt-6 rounded-2xl border border-line bg-white p-4">
-          <input
-            value={queryText}
-            onChange={(e) => setQueryText(e.target.value)}
-            placeholder="সার্চ করুন: RL-1428, RL-0892, Hasan Dalal, Al-Bashaer বা CR নম্বর…"
-            className="w-full rounded-xl border border-line px-4 py-3 text-sm outline-none focus:border-brand"
-          />
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <input
+              value={queryText}
+              onChange={(e) => setQueryText(e.target.value)}
+              placeholder="সার্চ করুন: RL-1428, RL-0892, Hasan Dalal, Al-Bashaer বা CR নম্বর…"
+              className="flex-1 rounded-xl border border-line px-4 py-3 text-sm outline-none focus:border-brand"
+            />
+            {queryText && (
+              <button onClick={() => setQueryText('')} className="rounded-xl border border-line px-4 py-3 text-xs font-bold text-ink/75 hover:border-brand/40">
+                মুছুন
+              </button>
+            )}
+          </div>
+          <div className="mt-2.5 flex items-center justify-between text-xs font-semibold text-ink/65">
+            <span>ফলাফল: এজেন্সি {agencies.length} · কফিল {kafils.length}</span>
+            {queryText && <span className="font-latin">Filter: “{queryText}”</span>}
+          </div>
         </div>
 
         {/* Agency Cards */}
-        <h2 className="mt-8 mb-4 text-lg font-bold text-ink">এজেন্সি প্রোফাইল (BMET ৩-স্তর)</h2>
-        <div className="grid gap-4 md:grid-cols-3">
-          {agencies.map((a) => {
-            const badge = tierBadge[a.status]
-            return (
-              <div key={a.id} className="flex flex-col justify-between rounded-2xl border border-line bg-white p-5 shadow-xs">
-                <div>
-                  <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${badge.cls}`}>
-                    <span className={`h-2 w-2 rounded-full ${badge.dot}`} />
-                    {badge.label}
-                  </span>
-                  <h3 className="mt-3 text-base font-bold text-ink">{a.name}</h3>
-                  <p className="mt-0.5 font-latin text-xs text-ink/60">
-                    {a.rlNumber ? `License: ${a.rlNumber}` : 'Unregistered Broker'} · {a.proprietor}
-                  </p>
-                  <p className="mt-3 text-xs leading-relaxed text-ink/75">{a.notesBn}</p>
-                </div>
-                <div className="mt-4 border-t border-line pt-3">
-                  <div className="flex items-center justify-between text-xs font-bold">
-                    <span className="text-ink/60">Trust Score</span>
-                    <span className="font-latin text-ink">{a.trustScore} / 100</span>
+        {(agencies.length > 0 || !queryText) && (
+          <>
+            <h2 className="mt-8 mb-4 text-lg font-bold text-ink">এজেন্সি প্রোফাইল (BMET ৩-স্তর)</h2>
+            <div className="grid gap-4 md:grid-cols-3">
+              {agencies.map((a) => {
+                const badge = tierBadge[a.status]
+                const cleanSafety = Math.max(0, 100 - a.complaintCount * 5)
+                return (
+                  <div key={a.id} className="flex flex-col justify-between rounded-2xl border border-line bg-white p-5 shadow-xs">
+                    <div>
+                      <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-bold ${badge.cls}`}>
+                        <span className={`h-2 w-2 rounded-full ${badge.dot}`} />
+                        {badge.label}
+                      </span>
+                      <h3 className="mt-3 text-base font-bold text-ink">{a.name}</h3>
+                      <p className="mt-0.5 font-latin text-xs text-ink/60">
+                        {a.rlNumber ? `License: ${a.rlNumber}` : 'Unregistered Broker'} · {a.proprietor}
+                      </p>
+                      <p className="mt-3 text-xs leading-relaxed text-ink/75">{a.notesBn}</p>
+                    </div>
+                    <div className="mt-4 space-y-2.5 border-t border-line pt-3">
+                      {[
+                        { label: 'Trust Score', val: a.trustScore, text: `${a.trustScore}/100`, bar: a.trustScore >= 80 ? 'bg-safe' : a.trustScore >= 50 ? 'bg-warn' : 'bg-danger' },
+                        { label: 'WPS Compliance', val: a.wpsComplianceRate, text: `${a.wpsComplianceRate}%`, bar: a.wpsComplianceRate >= 80 ? 'bg-safe' : a.wpsComplianceRate >= 50 ? 'bg-warn' : 'bg-danger' },
+                        { label: 'Complaint Safety', val: cleanSafety, text: `${a.complaintCount} complaints`, bar: cleanSafety >= 80 ? 'bg-safe' : cleanSafety >= 50 ? 'bg-warn' : 'bg-danger' },
+                      ].map((m) => (
+                        <div key={m.label}>
+                          <div className="flex items-center justify-between text-[11px] font-bold">
+                            <span className="text-ink/60">{m.label}</span>
+                            <span className="font-latin text-ink">{m.text}</span>
+                          </div>
+                          <div
+                            className="trust-bar mt-1 h-1.5 overflow-hidden rounded-full bg-[var(--color-surface-2)]"
+                            role="progressbar"
+                            aria-label={m.label}
+                            aria-valuenow={Math.round(m.val)}
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                          >
+                            <div className={`h-full rounded-full ${m.bar}`} style={{ width: `${Math.min(100, Math.max(4, m.val))}%` }} />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
-                  <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-[var(--color-surface-2)]">
-                    <div
-                      className={`h-full rounded-full ${a.trustScore >= 80 ? 'bg-safe' : a.trustScore >= 50 ? 'bg-warn' : 'bg-danger'}`}
-                      style={{ width: `${a.trustScore}%` }}
-                    />
-                  </div>
-                  <div className="mt-2 flex justify-between font-latin text-[11px] text-ink/55">
-                    <span>WPS: {a.wpsComplianceRate}%</span>
-                    <span>Complaints: {a.complaintCount}</span>
-                  </div>
-                </div>
-              </div>
-            )
-          })}
-        </div>
+                )
+              })}
+            </div>
+          </>
+        )}
+
+        {queryText && agencies.length === 0 && (
+          <div className="mt-6 rounded-2xl border border-line bg-white p-4 text-xs font-medium text-ink/70">
+            “{queryText}”-এর জন্য কোনো রিক্রুটিং এজেন্সি রেকর্ড নেই — {kafils.length > 0 ? 'নিচে কফিল/নিয়োগকর্তা রেকর্ড দেখুন।' : 'অন্য নাম বা RL নম্বর দিয়ে খুঁজুন।'}
+          </div>
+        )}
 
         {/* Kafil Graph Lookup */}
-        <h2 className="mt-10 mb-4 text-lg font-bold text-ink">নিয়োগকর্তা / কফিল নলেজ গ্রাফ (CR Lookup)</h2>
-        <div className="grid gap-4 md:grid-cols-2">
-          {kafils.map((k) => (
-            <div key={k.id} className="rounded-2xl border border-line bg-white p-5">
-              <div className="flex items-start justify-between gap-3">
-                <div>
-                  <div className="font-bold text-ink">{k.nameEn}</div>
-                  <div dir="rtl" className="text-xs text-ink/60">{k.nameAr}</div>
-                  <div className="mt-1 font-latin text-xs text-ink/55">CR: {k.crNumber} · {k.city}</div>
+        {kafils.length > 0 && (
+          <>
+            <h2 className="mt-10 mb-4 text-lg font-bold text-ink">নিয়োগকর্তা / কফিল নলেজ গ্রাফ (CR Lookup)</h2>
+            <div className="grid gap-4 md:grid-cols-2">
+              {kafils.map((k) => (
+                <div key={k.id} className="rounded-2xl border border-line bg-white p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <div className="font-bold text-ink">{k.nameEn}</div>
+                      <div dir="rtl" className="text-xs text-ink/60">{k.nameAr}</div>
+                      <div className="mt-1 font-latin text-xs text-ink/55">CR: {k.crNumber} · {k.city}</div>
+                    </div>
+                    <span className={`shrink-0 rounded-full px-3 py-1 font-latin text-xs font-bold ${
+                      k.trustScore < 50 ? 'bg-danger/10 text-danger' : 'bg-safe/10 text-safe'
+                    }`}>
+                      {k.trustScore}/100
+                    </span>
+                  </div>
+                  {k.complaintHistory.length > 0 ? (
+                    <ul className="mt-3 space-y-1 rounded-xl border border-danger/20 bg-danger/5 p-3 font-latin text-xs text-danger">
+                      {k.complaintHistory.map((c) => <li key={c}>• {c}</li>)}
+                    </ul>
+                  ) : (
+                    <div className="mt-3 rounded-xl border border-safe/20 bg-safe/5 p-3 text-xs font-semibold text-safe">
+                      ✓ কোনো বকেয়া বেতন বা পাসপোর্ট আটকের অভিযোগ নেই
+                    </div>
+                  )}
                 </div>
-                <span className={`shrink-0 rounded-full px-3 py-1 font-latin text-xs font-bold ${
-                  k.trustScore < 50 ? 'bg-danger/10 text-danger' : 'bg-safe/10 text-safe'
-                }`}>
-                  {k.trustScore}/100
-                </span>
-              </div>
-              {k.complaintHistory.length > 0 ? (
-                <ul className="mt-3 space-y-1 rounded-xl border border-danger/20 bg-danger/5 p-3 font-latin text-xs text-danger">
-                  {k.complaintHistory.map((c) => <li key={c}>• {c}</li>)}
-                </ul>
-              ) : (
-                <div className="mt-3 rounded-xl border border-safe/20 bg-safe/5 p-3 text-xs font-semibold text-safe">
-                  ✓ কোনো বকেয়া বেতন বা পাসপোর্ট আটকের অভিযোগ নেই
-                </div>
-              )}
+              ))}
             </div>
-          ))}
-        </div>
+          </>
+        )}
+
+        {queryText && kafils.length === 0 && agencies.length > 0 && (
+          <p className="mt-6 text-xs text-ink/55">“{queryText}”-এর সাথে মিলে এমন কোনো আলাদা কফিল রেকর্ড নেই।</p>
+        )}
 
         {/* Agency Partner Application */}
         <div className="mt-10 grid gap-6 md:grid-cols-2">

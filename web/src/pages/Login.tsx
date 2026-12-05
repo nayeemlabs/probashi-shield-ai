@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Nav } from '../components/Nav'
 import { Footer } from '../components/Footer'
 import { useAuth } from '../lib/auth'
@@ -9,6 +9,12 @@ export default function Login() {
   usePageSeo('লগইন / অ্যাকাউন্ট', 'চুক্তি যাচাই, ডকুমেন্ট ভল্ট, পরিবার ট্র্যাকিং ও SOS সেবার জন্য লগইন করুন।', '/login')
   const { signInEmail, signUpEmail, signInGoogle } = useAuth()
   const nav = useNavigate()
+  const [params] = useSearchParams()
+  const nextRaw = params.get('next')
+  const askRaw = params.get('ask')
+  const postLoginTarget = nextRaw && nextRaw.startsWith('/')
+    ? (askRaw ? `${nextRaw}?ask=${encodeURIComponent(askRaw)}` : nextRaw)
+    : '/audit'
   const [mode, setMode] = useState<'login' | 'signup'>('login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -22,7 +28,7 @@ export default function Login() {
     try {
       if (mode === 'login') await signInEmail(email, password)
       else await signUpEmail(email, password)
-      nav('/audit')
+      nav(postLoginTarget)
     } catch (err: unknown) {
       const m = String((err as { message?: string })?.message ?? '')
       setError(m.includes('auth/') ? 'ইমেইল বা পাসওয়ার্ড সঠিক নয়।' : 'কিছু সমস্যা হয়েছে, আবার চেষ্টা করুন।')
@@ -36,7 +42,7 @@ export default function Login() {
     setBusy(true)
     try {
       await signInGoogle()
-      nav('/audit')
+      nav(postLoginTarget)
     } catch {
       setError('Google লগইন বাতিল হয়েছে বা সমস্যা হয়েছে।')
     } finally {
@@ -49,7 +55,7 @@ export default function Login() {
     setBusy(true)
     try {
       await signInEmail('demo@probashishield.dev', 'Demo2026!')
-      nav('/audit')
+      nav(postLoginTarget)
     } catch {
       setError('ডেমো অ্যাকাউন্ট লগইন করা যায়নি — ইমেইল বা Google দিয়ে চেষ্টা করুন।')
     } finally {

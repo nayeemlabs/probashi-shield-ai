@@ -1,5 +1,5 @@
-const CACHE = 'probashi-shield-v1'
-const OFFLINE_ASSETS = ['/', '/index.html', '/site.webmanifest', '/icons/icon-192.png']
+const CACHE = 'probashi-shield-v2'
+const OFFLINE_ASSETS = ['/', '/site.webmanifest', '/icons/icon-192.png']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -32,6 +32,6 @@ self.addEventListener('fetch', (event) => {
         }
         return res
       })
-      .catch(() => caches.match(req).then((cached) => cached || caches.match('/index.html'))),
+      .catch(() => caches.match(req).then((cached) => cached || caches.match('/'))),
   )
 })

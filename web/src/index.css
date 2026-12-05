@@ -51,6 +51,7 @@
 
 /* Dark theme token overrides — cohesive midnight navy elevation */
 .dark {
+  color-scheme: dark;
   --color-brand: #3B82F6;
   --color-brand-dark: #1D4ED8;
   --color-brand-light: #60A5FA;

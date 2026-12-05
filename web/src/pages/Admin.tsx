@@ -39,12 +39,13 @@ export default function Admin() {
 
   useEffect(() => {
     if (!isAdmin) return
-    loadStats()
+    const timer = setTimeout(() => { loadStats() }, 0)
     Promise.all([
       getDocs(collection(db, 'audits')).catch(() => ({ size: 0 })),
       getDocs(collection(db, 'workers')).catch(() => ({ size: 0 })),
       getDocs(collection(db, 'sosIncidents')).catch(() => ({ size: 0 })),
     ]).then(([a, w, s]) => setCounts({ audits: a.size, workers: w.size, incidents: s.size }))
+    return () => clearTimeout(timer)
   }, [isAdmin])
 
   if (loading) return <div className="flex min-h-screen items-center justify-center text-ink/50">লোড হচ্ছে…</div>

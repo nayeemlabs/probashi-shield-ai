@@ -128,18 +128,25 @@ export async function analyzeContract(key: string, ocrText?: string, brokerPromi
   const user = auth.currentUser
   if (!user) throw new Error('not-authenticated')
   const token = await user.getIdToken(true) // force refresh
-  const res = await fetch(`${API_URL}/api/analyze`, {
-    method: 'POST',
-    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ key, ocrText, brokerPromise }),
-  })
-  if (!res.ok) throw new Error(`analysis failed (${res.status})`)
-  const data = (await res.json()) as Partial<AnalyzeResult>
-  return {
-    analysis: data.analysis ?? '',
-    structured: data.structured ?? null,
-    engine: data.engine ?? 'unknown',
-    engineAttempts: data.engineAttempts ?? [],
+  const ctrl = new AbortController()
+  const timer = setTimeout(() => ctrl.abort(), 25_000)
+  try {
+    const res = await fetch(`${API_URL}/api/analyze`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+      body: JSON.stringify({ key, ocrText, brokerPromise }),
+      signal: ctrl.signal,
+    })
+    if (!res.ok) throw new Error(`analysis failed (${res.status})`)
+    const data = (await res.json()) as Partial<AnalyzeResult>
+    return {
+      analysis: data.analysis ?? '',
+      structured: data.structured ?? null,
+      engine: data.engine ?? 'unknown',
+      engineAttempts: data.engineAttempts ?? [],
+    }
+  } finally {
+    clearTimeout(timer)
   }
 }
 

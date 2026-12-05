@@ -1,5 +1,5 @@
-import { useMemo, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Nav } from '../components/Nav'
 import { Footer } from '../components/Footer'
 import { GULF_LABOR_LAW_CORPUS, type LaborLawArticle } from '../lib/rag'
@@ -99,17 +99,29 @@ export default function Laws() {
   usePageSeo('গালফ শ্রম আইন, আরবি কার্ড ও ২.৫% রেমিট্যান্স', '২৪/৭ AI প্রবাসী অভিভাবক, সৌদি শ্রম আইন, আরবি ইমার্জেন্সি ভয়েস কার্ড, Qiwa/হুরুব গাইড ও ২.৫% রেমিট্যান্স ক্যালকুলেটর।', '/laws')
   const { lang } = usePrefs()
   const { user } = useAuth()
+  const nav = useNavigate()
+  const [params] = useSearchParams()
   const [tab, setTab] = useState<'ai' | 'laws' | 'phrases' | 'calc' | 'remit' | 'qiwa' | 'hotlines'>('ai')
   const [topic, setTopic] = useState<string>('all')
   const [search, setSearch] = useState('')
   const [bigCard, setBigCard] = useState<PhraseCard | null>(null)
+  const [playingCardId, setPlayingCardId] = useState<string | null>(null)
+  const [ttsNotice, setTtsNotice] = useState('')
 
   // AI Legal Chat state
-  const [chatQ, setChatQ] = useState('')
+  const [chatQ, setChatQ] = useState(() => params.get('ask') ?? '')
   const [chatHistory, setChatHistory] = useState<Array<ChatTurn & { engine?: string }>>([])
   const [chatBusy, setChatBusy] = useState(false)
   const [chatErr, setChatErr] = useState('')
   const [listening, setListening] = useState(false)
+
+  useEffect(() => {
+    const prefill = params.get('ask')
+    if (prefill) {
+      setTab('ai')
+      setChatQ(prefill)
+    }
+  }, [params])
 
   // Fee & Wage Deficit Calculator state
   const [currency, setCurrency] = useState('SAR')
@@ -136,13 +148,33 @@ export default function Laws() {
     })
   }, [topic, search])
 
-  function speakArabic(text: string) {
-    if (!('speechSynthesis' in window)) return
-    window.speechSynthesis.cancel()
-    const u = new SpeechSynthesisUtterance(text)
-    u.lang = 'ar-SA'
-    u.rate = 0.88
-    window.speechSynthesis.speak(u)
+  function speakArabic(text: string, cardId?: string) {
+    setTtsNotice('')
+    if (!('speechSynthesis' in window)) {
+      setTtsNotice('এই ব্রাউজারে আরবি ভয়েস প্যাক পাওয়া যায়নি — “বড় স্ক্রিনে দেখান” ব্যবহার করুন।')
+      return
+    }
+    try {
+      window.speechSynthesis.cancel()
+      const voices = window.speechSynthesis.getVoices()
+      const hasArabic = voices.some((v) => v.lang.toLowerCase().startsWith('ar'))
+      const u = new SpeechSynthesisUtterance(text)
+      u.lang = 'ar-SA'
+      u.rate = 0.88
+      if (cardId) setPlayingCardId(cardId)
+      u.onend = () => setPlayingCardId(null)
+      u.onerror = () => {
+        setPlayingCardId(null)
+        setTtsNotice('এই ডিভাইসে আরবি ভয়েস প্যাক পাওয়া যায়নি — “বড় স্ক্রিনে দেখান” ব্যবহার করুন।')
+      }
+      window.speechSynthesis.speak(u)
+      if (voices.length > 0 && !hasArabic) {
+        setTtsNotice('আরবি ভয়েস সাপোর্ট সীমিত হতে পারে — প্রয়োজন হলে “বড় স্ক্রিনে দেখান” সামনে ধরুন।')
+      }
+    } catch {
+      setPlayingCardId(null)
+      setTtsNotice('ভয়েস বাজানো যায়নি — “বড় স্ক্রিনে দেখান” ব্যবহার করুন।')
+    }
   }
 
   function speakBangla(text: string) {
@@ -157,7 +189,10 @@ export default function Laws() {
   async function sendChat(questionText: string) {
     const q = questionText.trim()
     if (!q || chatBusy) return
-    if (!user) { setChatErr('AI অভিভাবক ব্যবহার করতে আগে লগইন করুন।'); return }
+    if (!user) {
+      nav(`/login?next=${encodeURIComponent('/laws')}&ask=${encodeURIComponent(q)}`)
+      return
+    }
     setChatErr('')
     setChatBusy(true)
     const nextHistory = [...chatHistory, { role: 'user' as const, text: q }]
@@ -229,7 +264,7 @@ export default function Laws() {
               className={`rounded-xl px-4 py-2.5 text-xs font-bold transition sm:text-sm ${
                 tab === item.id
                   ? 'bg-brand text-white shadow-sm'
-                  : 'border border-line bg-white text-ink/75 hover:border-brand/40'
+                  : 'border border-line bg-[var(--color-surface-2)] text-ink hover:border-brand/40'
               }`}
             >
               {item.label}
@@ -394,6 +429,11 @@ export default function Laws() {
             <div className="rounded-2xl border border-brand/20 bg-brand/5 p-4 text-xs text-ink/80">
               <span className="font-bold text-brand">ব্যবহারবিধি:</span> পুলিশ, হাসপাতাল বা শ্রম অফিসে কথা বলতে না পারলে নিচের যেকোনো কার্ডে <strong>“🔊 আরবি বাজান”</strong> চাপুন অথবা <strong>“বড় স্ক্রিনে দেখান”</strong> চেপে ফোনটি সামনে ধরুন।
             </div>
+            {ttsNotice && (
+              <div className="rounded-xl border border-warn/30 bg-warn/10 p-3 text-xs font-semibold text-warn">
+                {ttsNotice}
+              </div>
+            )}
             <div className="grid gap-4 md:grid-cols-2">
               {PHRASE_CARDS.map((card) => (
                 <div key={card.id} className="flex flex-col justify-between rounded-2xl border border-line bg-white p-5 shadow-xs">
@@ -408,10 +448,10 @@ export default function Laws() {
                   </div>
                   <div className="mt-4 flex gap-2 border-t border-line pt-3">
                     <button
-                      onClick={() => speakArabic(card.ar)}
+                      onClick={() => speakArabic(card.ar, card.id)}
                       className="flex-1 rounded-xl bg-brand py-2 text-xs font-bold text-white hover:bg-brand-dark"
                     >
-                      🔊 আরবি বাজান
+                      {playingCardId === card.id ? '🔊 বাজছে…' : '🔊 আরবি বাজান'}
                     </button>
                     <button
                       onClick={() => setBigCard(card)}

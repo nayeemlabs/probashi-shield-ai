@@ -13,11 +13,21 @@
     <link rel="alternate" hreflang="en" href="https://probashi-shield.pages.dev/" />
     <link rel="alternate" hreflang="x-default" href="https://probashi-shield.pages.dev/" />
 
+    <link rel="preload" as="image" href="/brand/logo-1024.png" />
+    <link rel="preload" as="image" href="/icons/favicon-32.png" />
     <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
     <meta name="theme-color" content="#0F46A0" />
+    <script>
+      try {
+        if (localStorage.getItem('ps_theme') === 'dark') {
+          document.documentElement.classList.add('dark');
+          document.documentElement.style.colorScheme = 'dark';
+        }
+      } catch (e) {}
+    </script>
 
     <!-- Open Graph -->
     <meta property="og:type" content="website" />

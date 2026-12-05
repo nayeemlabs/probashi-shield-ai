@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Nav } from '../components/Nav'
 import { Footer } from '../components/Footer'
@@ -16,39 +16,55 @@ const statusStyle: Record<string, string> = {
 
 export default function Docs() {
   usePageSeo('ডকুমেন্টেশন ও পিচ ডেক', 'ProbashiShield AI সিস্টেম আর্কিটেকচার, Triple-RAG বেঞ্চমার্ক ও CloudCamp BD পিচ ডেক।', '/docs')
-  const [state, setState] = useState<'loading' | 'off' | 'ok'>('loading')
+  const [state, setState] = useState<'loading' | 'off' | 'ok' | 'timeout'>('loading')
   const [sections, setSections] = useState<Section[]>([])
   const [team, setTeam] = useState<TeamMember[]>([])
   const [features, setFeatures] = useState<Feature[]>([])
   const [q, setQ] = useState('')
   const [active, setActive] = useState('')
+  const [todayLabel] = useState(() => new Date().toLocaleDateString('bn-BD'))
 
-  useEffect(() => {
-    (async () => {
-      const cfgSnap = await getDoc(doc(db, 'docsConfig', 'settings'))
+  const loadDocs = useCallback(async () => {
+    setState('loading')
+    let timedOut = false
+    const timer = setTimeout(() => {
+      timedOut = true
+      setState((prev) => (prev === 'loading' ? 'timeout' : prev))
+    }, 4500)
+
+    try {
+      const [cfgSnap, sec, tm, ft] = await Promise.all([
+        getDoc(doc(db, 'docsConfig', 'settings')),
+        getDocs(query(collection(db, 'docsSections'), orderBy('order'))),
+        getDocs(collection(db, 'team')),
+        getDocs(collection(db, 'features')),
+      ])
+      clearTimeout(timer)
       const cfg = cfgSnap.data() ?? { visible: true, scheduleEnabled: false }
       if (!cfg.visible) return setState('off')
       if (cfg.scheduleEnabled && cfg.startAt && cfg.endAt) {
         const now = Date.now()
         if (now < cfg.startAt || now > cfg.endAt) return setState('off')
       }
-      const [sec, tm, ft] = await Promise.all([
-        getDocs(query(collection(db, 'docsSections'), orderBy('order'))),
-        getDocs(collection(db, 'team')),
-        getDocs(collection(db, 'features')),
-      ])
       setSections(sec.docs.map((d) => ({ id: d.id, ...d.data() } as Section)))
       setTeam(tm.docs.map((d) => ({ id: d.id, ...d.data() } as TeamMember)))
       setFeatures(ft.docs.map((d) => ({ id: d.id, ...d.data() } as Feature)))
-      setState('ok')
-    })().catch(() => setState('off'))
+      if (!timedOut || sec.docs.length > 0) setState('ok')
+    } catch {
+      clearTimeout(timer)
+      setState('timeout')
+    }
   }, [])
+
+  useEffect(() => {
+    const id = setTimeout(() => { void loadDocs() }, 0)
+    return () => clearTimeout(id)
+  }, [loadDocs])
 
   const filtered = useMemo(() =>
     sections.filter((s) => !q || s.title.toLowerCase().includes(q.toLowerCase()) || (s.body ?? '').toLowerCase().includes(q.toLowerCase())),
     [sections, q])
 
-  if (state === 'loading') return <div className="flex min-h-screen items-center justify-center text-ink/50">লোড হচ্ছে…</div>
   if (state === 'off') return (
     <div className="flex min-h-screen flex-col">
       <Nav />
@@ -62,6 +78,7 @@ export default function Docs() {
           <Link to="/" className="mt-6 inline-block rounded-lg bg-brand px-6 py-2.5 font-bold text-white">হোমে ফিরে যান</Link>
         </div>
       </main>
+      <Footer />
     </div>
   )
 
@@ -76,9 +93,9 @@ export default function Docs() {
   }
 
   return (
-    <div className="min-h-screen">
+    <div className="min-h-screen flex flex-col">
       <Nav />
-      <div className="mx-auto flex max-w-7xl gap-8 px-4 py-8">
+      <div className="mx-auto flex w-full max-w-7xl flex-1 gap-8 px-4 py-8">
         {/* Sidebar */}
         <aside className="sticky top-24 hidden h-fit w-64 shrink-0 space-y-4 lg:block">
           <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="সার্চ…"
@@ -86,12 +103,12 @@ export default function Docs() {
           <nav className="space-y-1">
             {filtered.map((s) => (
               <button key={s.id} onClick={() => { setActive(s.id); document.getElementById(`sec-${s.id}`)?.scrollIntoView({ behavior: 'smooth' }) }}
-                className={`block w-full rounded-lg px-3 py-2 text-left text-sm ${active === s.id ? 'bg-brand/10 font-bold text-brand' : 'text-ink/70 hover:bg-mist'}`}>
+                className={`block w-full rounded-lg px-3 py-2 text-left text-sm ${active === s.id ? 'bg-brand/10 font-bold text-brand' : 'text-ink/70 hover:bg-[var(--color-surface-2)]'}`}>
                 {s.kind === 'deck' ? '▸ ' : '# '}{s.title}
               </button>
             ))}
           </nav>
-          <button onClick={exportMd} className="w-full rounded-lg border border-line bg-white px-3 py-2 text-sm font-medium text-ink/70 hover:bg-mist">
+          <button onClick={exportMd} disabled={filtered.length === 0} className="w-full rounded-lg border border-line bg-white px-3 py-2 text-sm font-medium text-ink/70 hover:bg-[var(--color-surface-2)] disabled:opacity-40">
             Markdown এক্সপোর্ট
           </button>
         </aside>
@@ -101,11 +118,36 @@ export default function Docs() {
           <header className="hero-mesh rounded-2xl p-8 text-white">
             <p className="font-latin text-sm font-semibold text-emerald-200">ProbashiShield AI</p>
             <h1 className="mt-1 text-3xl font-bold">ডকুমেন্টেশন ও পিচ ডেক</h1>
-            <p className="mt-2 text-blue-100">লাইভ, রিয়েল-টাইম সিস্টেম ভিউ, সর্বশেষ আপডেট: {new Date().toLocaleDateString('bn-BD')}</p>
+            <p className="mt-2 text-blue-100">লাইভ, রিয়েল-টাইম সিস্টেম ভিউ, সর্বশেষ আপডেট: {todayLabel}</p>
           </header>
 
-          {/* Feature matrix (live) */}
-          {features.length > 0 && (
+          {state === 'loading' && (
+            <div className="space-y-4" aria-busy="true">
+              <div className="rounded-2xl border border-line bg-white p-6">
+                <div className="h-5 w-48 animate-pulse rounded bg-[var(--color-surface-2)]" />
+                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                  {[1, 2, 3, 4].map((n) => (
+                    <div key={n} className="h-16 animate-pulse rounded-xl bg-[var(--color-surface-2)]" />
+                  ))}
+                </div>
+              </div>
+              <div className="h-40 animate-pulse rounded-2xl border border-line bg-white p-6" />
+            </div>
+          )}
+
+          {state === 'timeout' && (
+            <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-warn/30 bg-warn/5 p-6">
+              <div>
+                <div className="font-bold text-warn">এখনো লোড হচ্ছে বা নেটওয়ার্ক ধীর</div>
+                <p className="mt-1 text-xs text-ink/70">ডাটাবেজ থেকে ডকুমেন্টেশন লোড করতে সময় লাগছে, অনুগ্রহ করে পুনরায় চেষ্টা করুন।</p>
+              </div>
+              <button onClick={() => void loadDocs()} className="rounded-xl bg-brand px-4 py-2 text-xs font-bold text-white hover:bg-brand-dark">
+                পুনরায় চেষ্টা করুন
+              </button>
+            </div>
+          )}
+
+          {state === 'ok' && features.length > 0 && (
             <section className="rounded-2xl border border-line bg-white p-6">
               <h2 className="text-xl font-bold text-ink">ফিচার ম্যাট্রিক্স (লাইভ)</h2>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -119,8 +161,7 @@ export default function Docs() {
             </section>
           )}
 
-          {/* Sections */}
-          {filtered.map((s) => (
+          {state === 'ok' && filtered.map((s) => (
             <section key={s.id} id={`sec-${s.id}`} className="scroll-mt-24 rounded-2xl border border-line bg-white p-6">
               <div className="mb-3 flex items-center gap-2">
                 <span className={`rounded px-2 py-0.5 text-xs font-bold ${s.kind === 'deck' ? 'bg-brand/10 text-brand' : 'bg-safe/10 text-safe'}`}>
@@ -132,8 +173,7 @@ export default function Docs() {
             </section>
           ))}
 
-          {/* Team */}
-          {team.length > 0 && (
+          {state === 'ok' && team.length > 0 && (
             <section className="rounded-2xl border border-line bg-white p-6">
               <h2 className="text-xl font-bold text-ink">টিম</h2>
               <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -152,7 +192,6 @@ export default function Docs() {
               </div>
             </section>
           )}
-
         </main>
       </div>
       <Footer />

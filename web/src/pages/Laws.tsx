@@ -7,6 +7,7 @@ import { usePrefs } from '../lib/prefs'
 import { useAuth } from '../lib/auth'
 import { askGuardian, type ChatTurn } from '../lib/api'
 import { startBanglaVoiceInput, supportsVoiceInput } from '../lib/voice'
+import { usePageSeo } from '../lib/seo'
 
 const TOPIC_LABEL: Record<string, string> = {
   all: 'সব আইন',
@@ -95,6 +96,7 @@ const PHRASE_CARDS: PhraseCard[] = [
 ]
 
 export default function Laws() {
+  usePageSeo('গালফ শ্রম আইন, আরবি কার্ড ও ২.৫% রেমিট্যান্স', '২৪/৭ AI প্রবাসী অভিভাবক, সৌদি শ্রম আইন, আরবি ইমার্জেন্সি ভয়েস কার্ড, Qiwa/হুরুব গাইড ও ২.৫% রেমিট্যান্স ক্যালকুলেটর।', '/laws')
   const { lang } = usePrefs()
   const { user } = useAuth()
   const [tab, setTab] = useState<'ai' | 'laws' | 'phrases' | 'calc' | 'remit' | 'qiwa' | 'hotlines'>('ai')

@@ -8,6 +8,7 @@ import { uploadContract, fileUrl, analyzeContract, type StructuredAnalysis } fro
 import { evaluateAuditWithRAG, type FullAuditReport } from '../lib/rag'
 import { startBanglaVoiceInput, supportsVoiceInput } from '../lib/voice'
 import { parsePassportMrz, type PassportMrzResult } from '../lib/mrz'
+import { usePageSeo } from '../lib/seo'
 
 const ENGINE_LABEL: Record<string, string> = {
   'gemini-2.5-flash': 'Gemini 2.5 Flash',
@@ -101,6 +102,7 @@ async function renderSampleContractFile(kind: 'fraud' | 'clean' | 'passport'): P
 }
 
 export default function Audit() {
+  usePageSeo('চুক্তি ও ভিসা ফরেনসিক অডিট', 'আরবি/ইংরেজি চুক্তি ও পাসপোর্ট MRZ যাচাই (ELA + OCR + Triple-RAG + Gemini 2.5 Flash)।', '/audit')
   const { user } = useAuth()
   const [file, setFile] = useState<File | null>(null)
   const [preview, setPreview] = useState<string | null>(null)

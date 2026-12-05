@@ -1,10 +1,9 @@
 import { auth } from './firebase'
 
 const CONFIGURED_API = ((import.meta.env.VITE_API_URL as string) || '').replace(/\/$/, '')
-const API_URL =
-  typeof window !== 'undefined' && window.location.hostname.endsWith('.pages.dev')
-    ? ''
-    : CONFIGURED_API
+const isLocalHost =
+  typeof window !== 'undefined' && /^(localhost|127\.0\.0\.1)$/i.test(window.location.hostname)
+const API_URL = isLocalHost ? CONFIGURED_API : ''
 
 /** Long edge for uploaded images: keeps the stored object inside every vision engine's request cap. */
 const MAX_IMAGE_EDGE = 2000

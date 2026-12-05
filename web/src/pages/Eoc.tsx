@@ -4,6 +4,7 @@ import { Footer } from '../components/Footer'
 import { useAuth } from '../lib/auth'
 import { db } from '../lib/firebase'
 import { collection, query, orderBy, limit, onSnapshot, updateDoc, doc, serverTimestamp } from 'firebase/firestore'
+import { usePageSeo } from '../lib/seo'
 
 interface Incident {
   id: string
@@ -25,6 +26,7 @@ function severityColor(score: number) {
 const statusBn: Record<string, string> = { active: 'সক্রিয়', acknowledged: 'গৃহীত', resolved: 'সমাধান' }
 
 export default function Eoc() {
+  usePageSeo('দূতাবাস জরুরি সেবা কেন্দ্র (EOC)', 'সক্রিয় GPS SOS ঘটনা, তীব্রতা স্কোর এবং ১-ক্লিক প্রিন্টযোগ্য রেসকিউ ডসিয়ার ড্যাশবোর্ড।', '/eoc')
   const { user, loading } = useAuth()
   const [incidents, setIncidents] = useState<Incident[]>([])
   const [loaded, setLoaded] = useState(false)

@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Nav } from '../components/Nav'
 import { Footer } from '../components/Footer'
 import { usePrefs } from '../lib/prefs'
+import { usePageSeo } from '../lib/seo'
 
 const pillars = [
   {
@@ -42,6 +43,11 @@ const pillars = [
 export default function Landing() {
   const { t, lang } = usePrefs()
   const [previewMode, setPreviewMode] = useState<'fraud' | 'clean'>('fraud')
+  usePageSeo(
+    lang === 'bn' ? '২৪/৭ প্রবাসী নিরাপত্তা ও চুক্তি যাচাই' : '24/7 AI Guardian for Migrant Workers',
+    '১.২ কোটি বাংলাদেশি প্রবাসী শ্রমিকের AI আইনি অভিভাবক: আরবি চুক্তি অডিট, BMET এজেন্সি যাচাই, পাসপোর্ট MRZ ও GPS SOS।',
+    '/',
+  )
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -289,6 +295,39 @@ export default function Landing() {
                 </div>
               ))}
             </div>
+          </div>
+        </section>
+
+        {/* Visible GEO FAQ (mirrors JSON-LD FAQPage schema) */}
+        <section className="mx-auto max-w-5xl px-4 pb-6 pt-4">
+          <div className="mb-8 text-center">
+            <span className="font-latin inline-block rounded-full border border-safe/25 bg-safe/10 px-3 py-1 text-xs font-bold text-safe">
+              FAQ · MIGRANT WORKER GUIDE
+            </span>
+            <h2 className="mt-2 text-2xl font-bold text-ink sm:text-3xl">
+              {lang === 'bn' ? 'সাধারণ জিজ্ঞাসা' : 'Frequently Asked Questions'}
+            </h2>
+          </div>
+          <div className="grid gap-4 md:grid-cols-3">
+            {[
+              {
+                q: 'ProbashiShield AI কীভাবে ভুয়া বিদেশি চাকরির চুক্তি ধরে?',
+                a: 'HTML5 Canvas ELA ফরেনসিকস দিয়ে এডিট করা নম্বর ধরে, আরবি/ইংরেজি OCR ও Gemini 2.5 Flash দিয়ে চুক্তি পড়ে এবং Triple-RAG দিয়ে সৌদি শ্রম আইন (ধারা ৩৮, ৯০, ১০৯ ও ডিসিশন ১৬৬) মিলিয়ে বাংলা ভয়েস ও রিস্ক স্কোর দেয়।',
+              },
+              {
+                q: 'কফিল পাসপোর্ট আটকে রাখলে বা বেতন না দিলে কী সাহায্য মেলে?',
+                a: 'পাসপোর্ট আটক সৌদি ডিসিশন ১৬৬ অনুযায়ী অপরাধ। প্রবাসীশিল্ডে রয়েছে ২৪/৭ AI অভিভাবক, আরবি জরুরি ভয়েস কার্ড, বকেয়া বেতন খাতা ও এক-ট্যাপে GPS লোকেশনসহ দূতাবাস EOC-তে SOS পাঠানোর সুবিধা।',
+              },
+              {
+                q: 'এজেন্সির লাইসেন্স (RL নম্বর) কীভাবে যাচাই করব?',
+                a: 'লগইন ছাড়াই /agency পেজে গিয়ে এজেন্সির নাম, RL নম্বর (যেমন RL-1428) অথবা কফিলের CR নম্বর লিখে ট্রাস্ট স্কোর, WPS কমপ্লায়েন্স ও অভিযোগের ইতিহাস দেখতে পারবেন।',
+              },
+            ].map((item) => (
+              <div key={item.q} className="rounded-2xl border border-line bg-white p-5">
+                <h3 className="text-sm font-bold text-brand">{item.q}</h3>
+                <p className="mt-2 text-xs leading-relaxed text-ink/75">{item.a}</p>
+              </div>
+            ))}
           </div>
         </section>
 

@@ -74,32 +74,32 @@ save('logo-dark-1024.png', render(logoDarkSvg, { width: 1024 }), BRAND);
 // ---------- OG images ----------
 const ogBg = `<defs>
   <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0" stop-color="#0A2C6B"/><stop offset="0.55" stop-color="#0B3D91"/><stop offset="1" stop-color="#1E5FB8"/>
+    <stop offset="0" stop-color="#051636"/><stop offset="0.52" stop-color="#0B3680"/><stop offset="1" stop-color="#0E4DA4"/>
   </linearGradient>
-  <radialGradient id="glow" cx="0.78" cy="0.25" r="0.7">
-    <stop offset="0" stop-color="#2E8BD0" stop-opacity="0.5"/><stop offset="1" stop-color="#2E8BD0" stop-opacity="0"/>
+  <radialGradient id="glow" cx="0.82" cy="0.22" r="0.72">
+    <stop offset="0" stop-color="#0D8A53" stop-opacity="0.45"/><stop offset="1" stop-color="#0D8A53" stop-opacity="0"/>
   </radialGradient>
 </defs>
 <rect width="1200" height="630" fill="url(#bg)"/>
 <rect width="1200" height="630" fill="url(#glow)"/>
-<circle cx="1050" cy="520" r="220" fill="#0E7C4A" opacity="0.12"/>
-<circle cx="1050" cy="520" r="140" fill="#0E7C4A" opacity="0.10"/>`;
+<circle cx="180" cy="315" r="128" fill="#FFFFFF" opacity="0.96"/>`;
 
-const chips = ['WhatsApp-Native', 'Live Gov-DB Verification', 'Bangla Voice Reports', '24/7 SOS Guardian']
+const chips = ['ELA + Arabic OCR', 'Triple-RAG Audit', 'Arabic &amp; Bangla Voice', 'GPS SOS + Vault']
   .map((c, i) => {
-    const x = 340 + (i % 2) * 400, y = 470 + Math.floor(i / 2) * 56;
-    return `<rect x="${x}" y="${y}" rx="22" ry="22" width="${c.length * 11 + 36}" height="44" fill="#FFFFFF" opacity="0.10" stroke="#FFFFFF" stroke-opacity="0.35"/>
-    <text x="${x + 18}" y="${y + 29}" font-family="Inter" font-size="20" font-weight="600" fill="#DCE9F7">${c}</text>`;
+    const x = 350 + (i % 2) * 395, y = 455 + Math.floor(i / 2) * 56;
+    return `<rect x="${x}" y="${y}" rx="22" ry="22" width="${c.length * 11 + 42}" height="44" fill="#FFFFFF" opacity="0.12" stroke="#FFFFFF" stroke-opacity="0.35"/>
+    <text x="${x + 20}" y="${y + 29}" font-family="Inter" font-size="20" font-weight="600" fill="#E2EEFA">${c}</text>`;
   }).join('\n');
 
 const ogDefault = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
 ${ogBg}
-${readFileSync(join(BRAND, 'logo.svg'), 'utf8').replace(/<svg[^>]*>/, `<svg x="80" y="215" width="200" height="200" viewBox="0 0 512 512">`).replace('</svg>', '</svg>')}
-<text x="340" y="255" font-family="${BENGALI_FONT}" font-weight="400" font-size="50" fill="#9CC3EE">প্রবাসীশিল্ড</text>
-<text x="338" y="330" font-family="Inter" font-weight="800" font-size="62" fill="#FFFFFF">ProbashiShield AI</text>
-<text x="340" y="385" font-family="Inter" font-weight="400" font-size="25" fill="#CFE0F5">The 24/7 Autonomous AI Guardian for 1.2 Crore Migrant Workers</text>
+${readFileSync(join(BRAND, 'logo.svg'), 'utf8').replace(/<svg[^>]*>/, `<svg x="85" y="220" width="190" height="190" viewBox="0 0 512 512">`).replace('</svg>', '</svg>')}
+<text x="350" y="225" font-family="${BENGALI_FONT}" font-weight="400" font-size="52" fill="#A7F3D0">প্রবাসীশিল্ড এআই</text>
+<text x="348" y="305" font-family="Inter" font-weight="800" font-size="64" fill="#FFFFFF">ProbashiShield AI</text>
+<text x="350" y="365" font-family="Inter" font-weight="400" font-size="25" fill="#D5E5F7">The 24/7 Autonomous AI Guardian for 1.2 Crore Migrant Workers</text>
+<text x="350" y="405" font-family="Inter" font-weight="600" font-size="20" fill="#93C5FD">probashi-shield.pages.dev · probashi-shield.equisaas-bd.com</text>
 ${chips}
-<text x="80" y="600" font-family="Inter" font-weight="600" font-size="18" fill="#8FB4DE">International AI Builders Congress 2026 · CloudCamp BD</text>
+<text x="80" y="595" font-family="Inter" font-weight="600" font-size="18" fill="#93C5FD">Team CLYBo · International AI Builders Congress 2026 · CloudCamp BD</text>
 </svg>`;
 save('og-default.png', render(ogDefault, { width: 1200, height: 630, fontFamily: 'Inter' }), OG);
 
@@ -118,13 +118,14 @@ const ogSquare = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1
 </defs>
 <rect width="1080" height="1080" fill="url(#bg2)"/>
 <rect width="1080" height="1080" fill="url(#glow2)"/>
+<circle cx="540" cy="280" r="185" fill="#FFFFFF" opacity="0.96"/>
 ${sqLogo}
-<text x="540" y="540" text-anchor="middle" font-family="${BENGALI_FONT}" font-weight="400" font-size="62" fill="#9CC3EE">প্রবাসীশিল্ড</text>
+<text x="540" y="540" text-anchor="middle" font-family="${BENGALI_FONT}" font-weight="400" font-size="62" fill="#A7F3D0">প্রবাসীশিল্ড</text>
 <text x="540" y="625" text-anchor="middle" font-family="Inter" font-weight="800" font-size="84" fill="#FFFFFF">ProbashiShield AI</text>
 <text x="540" y="690" text-anchor="middle" font-family="Inter" font-weight="400" font-size="32" fill="#CFE0F5">24/7 AI Guardian for Migrant Workers</text>
-<rect x="330" y="740" rx="30" ry="30" width="420" height="64" fill="#0E7C4A"/>
-<text x="540" y="782" text-anchor="middle" font-family="Inter" font-weight="600" font-size="30" fill="#FFFFFF">Contract Fraud Detection + SOS Rescue</text>
-<text x="540" y="1010" text-anchor="middle" font-family="Inter" font-weight="600" font-size="22" fill="#8FB4DE">International AI Builders Congress 2026 · CloudCamp BD</text>
+<rect x="210" y="740" rx="30" ry="30" width="660" height="64" fill="#0D8A53"/>
+<text x="540" y="782" text-anchor="middle" font-family="Inter" font-weight="600" font-size="28" fill="#FFFFFF">Contract Forensics + Triple-RAG + GPS SOS</text>
+<text x="540" y="1010" text-anchor="middle" font-family="Inter" font-weight="600" font-size="22" fill="#93C5FD">Team CLYBo · CloudCamp BD · 2026</text>
 </svg>`;
 save('og-square-1080.png', render(ogSquare, { width: 1080, fontFamily: 'Inter' }), OG);
 

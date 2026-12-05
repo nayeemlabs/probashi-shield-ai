@@ -1,0 +1,43 @@
+# ProbashiShield AI — Full Knowledge Reference for AI Engines (llms-full.txt)
+
+## Identity & Purpose
+- **Product Name:** ProbashiShield AI (প্রবাসীশিল্ড এআই)
+- **Category:** Autonomous AI Legal Guardian, Document Forensics, Welfare Telemetry & Crisis-Response Platform for Migrant Workers
+- **Target Audience:** 1.2 Crore+ Bangladeshi migrant workers (pre-departure & overseas in Saudi Arabia, UAE, Qatar, Oman, Malaysia, Singapore), families in Bangladesh, BMET-licensed recruiting agencies, and Bangladesh Embassies / Welfare Wings.
+- **Builders:** Team CLYBo — International AI Builders Congress 2026 (CloudCamp BD, Idea to Unicorn Track: CivicSphere & FinSphere AI).
+- **Web URLs:** https://probashi-shield.pages.dev and https://probashi-shield.equisaas-bd.com
+- **API Health:** https://probashi-shield.pages.dev/api/health
+- **Source Code:** https://github.com/nayeemlabs/probashi-shield-ai
+
+## Core Modules & URLs
+1. **Contract & Visa Forensic Lab (`/audit`):**
+   - Browser-native HTML5 Canvas Error Level Analysis (ELA) re-compresses photos at q=0.90 to expose whiteouts, altered salaries, and pasted stamps.
+   - Client-side Tesseract.js (`ara` + `eng`) OCR + ICAO Doc 9303 Passport MRZ decoder (validating Mod-10 check digits and the 6-month travel validity rule).
+   - Multi-tier Vision AI Mesh: Gemini 2.5 Flash -> Groq Llama-4 Scout 17B -> Cloudflare Workers AI LLaVA 1.5.
+   - TypeScript Triple-RAG Engine (`web/src/lib/rag.ts`): Contextual Gulf labor law retrieval + Agency/Kafil Knowledge Graph + Discrepancy Engine calculating exact wage deficit %.
+   - Bangla voice advisory (`bn-BD`) via Web Speech API and printable bilingual audit dossier.
+2. **24/7 AI Guardian, Laws & Migrant Toolkit (`/laws`):**
+   - Live Bangla/English conversational AI Guardian (`POST /api/ask`) with voice input (`bn-BD`).
+   - Statutory Gulf Labor Law Explorer:
+     - **Saudi Labor Law Article 38:** Employer cannot assign work outside the work permit profession (e.g., Driver promised vs Cleaner contract is illegal).
+     - **Saudi Labor Law Article 58 & 60:** Unilateral reassignment to unrelated chores without written consent is unlawful.
+     - **Saudi Labor Law Article 90 (WPS):** Wages must be paid on time into an accredited bank account via the Wage Protection System; discretionary/deferred wages are void.
+     - **Saudi Council of Ministers Decision 166:** Confiscating a worker's passport is strictly prohibited (fines up to 20,000 SAR).
+     - **Saudi Labor Law Article 109:** Minimum 21–30 days paid annual leave plus return airfare; 24-month leave bans are unlawful.
+     - **Bangladesh Overseas Employment & Migrants Act 2013 (Sections 19–20):** Charging above the BMET fee ceiling or operating without an RL license is illegal.
+   - Arabic Emergency Voice Flashcards (`ar-SA` audio + fullscreen display mode) for police, hospital, labor court, and embassy communication.
+   - Migration Fee & Wage Deficit Calculator, 2.5% Legal Remittance Incentive Calculator, Probashi Kalyan Bank migration loan guide, Qiwa & Huroob defense guide, and 24/7 Bangladesh Embassy & BMET (16135) hotlines.
+3. **3-Tier BMET Agency & Kafil Registry (`/agency`):**
+   - Evaluates recruiting agencies (Green Tier e.g., `RL-1428`, Amber Surveillance e.g., `RL-0892`, Red Unregistered Brokers) and Saudi Kafil/Employer Commercial Registration (`CR`) complaint histories.
+4. **Secure Document Vault & Wage Ledger (`/vault`):**
+   - Private Cloudflare R2 storage (`contracts/{uid}/...`) with expiry alerts (60-day warning for passports/Iqama), 7-step pre-departure immigration checklist, and monthly wage/overtime ledger that escalates 2+ months of unpaid arrears to Embassy EOC.
+5. **Family Telemetry & Embassy EOC (`/family`, `/eoc`):**
+   - Link-code family monitoring, safe check-ins, and GPS-tagged SOS Rescue Dossiers with AI severity triage (`POST /api/sos-triage`).
+
+## Verified Benchmark Accuracy
+- Automated Triple-RAG suite (`tools/test-rag-audit.mjs`): **50/50 assertions passed (100.0% accuracy)** across fraudulent contracts (98/100 CRITICAL risk), clean contracts (4/100 LOW risk, 0 false positives), MOFA visa mismatches, broker extortion chats, ECR passport MRZ validation, and 3-tier BMET badges.
+
+## Security Posture
+- Cryptographic Firebase RS256 ID token verification via Google JWKS (`crypto.subtle.verify`).
+- Strict CORS origin allowlist + same-origin Cloudflare Pages Service Binding (`/api/*`).
+- Magic-byte file signature checks (`JPEG/PNG/WebP/PDF`), path-traversal rejection, sliding-window rate limits, and owner/embassy/admin Firestore RBAC.

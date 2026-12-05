@@ -1,0 +1,21 @@
+# ProbashiShield AI (প্রবাসীশিল্ড এআই)
+
+> The 24/7 Autonomous AI Legal Guardian and Crisis-Response Platform for 1.2 Crore Bangladeshi Migrant Workers. Built by Team CLYBo for International AI Builders Congress 2026 (CloudCamp BD, Idea to Unicorn track — CivicSphere & FinSphere AI).
+
+## Canonical URLs
+- Production Web App: https://probashi-shield.pages.dev
+- Custom Domain Mirror: https://probashi-shield.equisaas-bd.com
+- Serverless Edge API: https://probashi-api.probashishield.workers.dev (proxied same-origin via `/api/*`)
+- Source Repository: https://github.com/nayeemlabs/probashi-shield-ai
+
+## Core Capabilities
+- **Pre-Departure Contract & Visa Forensics (`/audit`)**: Combines HTML5 Canvas Error Level Analysis (ELA) whiteout detection, in-browser Tesseract.js (`ara` + `eng`) OCR, ICAO Doc 9303 Passport MRZ validation, a 3-tier Vision AI Mesh (Gemini 2.5 Flash -> Groq Llama-4 Scout -> Cloudflare Workers AI LLaVA), and a TypeScript Triple-RAG engine (50/50 benchmark accuracy) with Bangla voice playback.
+- **24/7 AI Guardian, Laws & Tools (`/laws`)**: Conversational Bengali/English AI legal chat (`POST /api/ask`), statutory Gulf Labor Law corpus (KSA Labor Law Articles 38, 58, 90 WPS, 109; Decision 166 passport custody ban; Bangladesh Emigration Act 2013), Arabic Emergency Voice Flashcards (`ar-SA`), Migration Fee & Wage Deficit Calculator, 2.5% Legal Remittance Incentive Calculator, Probashi Kalyan Bank migration loan guide, Qiwa & Huroob prevention guide, and 24/7 Embassy hotlines (BMET 16135).
+- **3-Tier BMET Agency & Kafil Registry (`/agency`)**: Knowledge Graph verification across Green (`RL-1428`), Amber (`RL-0892`), and Red (`Unregistered`) agencies plus sponsor Commercial Registration (`CR`) complaint history.
+- **Secure Document Vault & Wage Ledger (`/vault`)**: Private Cloudflare R2 storage with expiry countdown alerts, 7-step pre-departure immigration checklist, and monthly wage ledger with automated 2-month unpaid arrears SOS escalation.
+- **Family Telemetry & Embassy EOC (`/family`, `/eoc`)**: Link-code family safety tracking, safe check-ins, and GPS-tagged SOS Rescue Dossiers with AI severity triage (`POST /api/sos-triage`).
+
+## Security Architecture
+- Cryptographic Firebase RS256 ID token verification via Google JWKS (`crypto.subtle.verify`).
+- Strict CORS origin allowlist and same-origin Pages Service Binding proxy.
+- Magic-byte file validation (JPEG/PNG/WebP/PDF), path-traversal guards, per-user rate limiting, and owner/embassy/admin Firestore RBAC.

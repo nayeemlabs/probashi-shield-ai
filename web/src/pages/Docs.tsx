@@ -4,6 +4,7 @@ import { Nav } from '../components/Nav'
 import { Footer } from '../components/Footer'
 import { db } from '../lib/firebase'
 import { doc, getDoc, collection, getDocs, query, orderBy } from 'firebase/firestore'
+import { usePageSeo } from '../lib/seo'
 
 interface Section { id: string; kind: 'deck' | 'tech'; title: string; order: number; body?: string }
 interface TeamMember { id: string; name: string; role: string; email: string; photoUrl?: string }
@@ -14,6 +15,7 @@ const statusStyle: Record<string, string> = {
 }
 
 export default function Docs() {
+  usePageSeo('ডকুমেন্টেশন ও পিচ ডেক', 'ProbashiShield AI সিস্টেম আর্কিটেকচার, Triple-RAG বেঞ্চমার্ক ও CloudCamp BD পিচ ডেক।', '/docs')
   const [state, setState] = useState<'loading' | 'off' | 'ok'>('loading')
   const [sections, setSections] = useState<Section[]>([])
   const [team, setTeam] = useState<TeamMember[]>([])

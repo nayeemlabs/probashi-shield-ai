@@ -5,6 +5,7 @@ import { useAuth } from '../lib/auth'
 import { db } from '../lib/firebase'
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore'
 import { GRAPH_AGENCIES, GRAPH_KAFILS } from '../lib/rag'
+import { usePageSeo } from '../lib/seo'
 
 const tierBadge: Record<string, { label: string; cls: string; dot: string }> = {
   VERIFIED_ACTIVE: { label: 'Green Tier · BMET অনুমোদিত', cls: 'bg-safe/10 text-safe border-safe/30', dot: 'bg-safe' },
@@ -64,6 +65,7 @@ function AgencyForm() {
 }
 
 export default function Agency() {
+  usePageSeo('BMET এজেন্সি ও কফিল যাচাই', 'RL নম্বর ও কফিল CR নম্বর দিয়ে ৩-স্তরের (Green/Amber/Red) রিক্রুটিং এজেন্সি ট্রাস্ট স্কোর যাচাই করুন।', '/agency')
   const [queryText, setQueryText] = useState('')
   const agencies = useMemo(() => {
     const q = queryText.trim().toLowerCase()

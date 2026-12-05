@@ -3,10 +3,8 @@ import { Nav } from '../components/Nav'
 import { Footer } from '../components/Footer'
 import { useAuth } from '../lib/auth'
 import { db } from '../lib/firebase'
-import {
-  collection, getDocs, query, where, addDoc, updateDoc, doc,
-  arrayUnion, serverTimestamp, onSnapshot,
-} from 'firebase/firestore'
+import { collection, getDocs, query, where, addDoc, updateDoc, doc, arrayUnion, serverTimestamp, onSnapshot } from 'firebase/firestore'
+import { usePageSeo } from '../lib/seo'
 
 interface Worker {
   id: string
@@ -37,6 +35,7 @@ function genCode() {
 }
 
 export default function Family() {
+  usePageSeo('পরিবার ও নিরাপদ অবস্থান ট্র্যাকিং', 'দেশে থাকা পরিবারের জন্য প্রবাসীর নিরাপদ চেক-ইন, লিংক কোড এবং তাৎক্ষণিক SOS মনিটরিং।', '/family')
   const { user } = useAuth()
   const [workers, setWorkers] = useState<Worker[]>([])
   const [incidents, setIncidents] = useState<Record<string, Incident[]>>({})

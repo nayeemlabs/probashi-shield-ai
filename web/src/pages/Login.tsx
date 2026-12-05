@@ -3,8 +3,10 @@ import { Link, useNavigate } from 'react-router-dom'
 import { Nav } from '../components/Nav'
 import { Footer } from '../components/Footer'
 import { useAuth } from '../lib/auth'
+import { usePageSeo } from '../lib/seo'
 
 export default function Login() {
+  usePageSeo('লগইন / অ্যাকাউন্ট', 'চুক্তি যাচাই, ডকুমেন্ট ভল্ট, পরিবার ট্র্যাকিং ও SOS সেবার জন্য লগইন করুন।', '/login')
   const { signInEmail, signUpEmail, signInGoogle } = useAuth()
   const nav = useNavigate()
   const [mode, setMode] = useState<'login' | 'signup'>('login')

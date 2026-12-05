@@ -111,7 +111,7 @@ function isAdmin(user: FirebaseUser, env: Env): boolean {
   return !!user.email && list.includes(user.email.toLowerCase())
 }
 
-const ALLOWED_ORIGIN_RE = /^https:\/\/([a-z0-9-]+\.)?probashi-shield\.pages\.dev$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i
+const ALLOWED_ORIGIN_RE = /^https:\/\/(([a-z0-9-]+\.)?probashi-shield\.pages\.dev|([a-z0-9-]+\.)?equisaas-bd\.com)$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i
 
 function resolveOrigin(req: Request): string {
   const origin = req.headers.get('origin') ?? ''

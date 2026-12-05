@@ -8,6 +8,7 @@ import {
 } from 'firebase/firestore'
 import { openProtectedFile, triageSos, uploadContract } from '../lib/api'
 import { captureGeoLocation } from '../lib/geo'
+import { usePageSeo } from '../lib/seo'
 
 interface VaultDoc {
   id: string
@@ -59,6 +60,7 @@ function expiryBadge(expiryDate?: string): { label: string; cls: string } | null
 }
 
 export default function Vault() {
+  usePageSeo('ডকুমেন্ট ভল্ট, চেকলিস্ট ও বেতন খাতা', 'পাসপোর্ট/আকামা মেয়াদ অ্যালার্ট, ৭-ধাপের প্রি-ডিপার্চার চেকলিস্ট এবং মাসিক বেতন ও ওভারটাইম খাতা।', '/vault')
   const { user } = useAuth()
   const [tab, setTab] = useState<'docs' | 'checklist' | 'wages'>('docs')
   const [msg, setMsg] = useState('')

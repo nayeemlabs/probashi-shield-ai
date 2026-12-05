@@ -3,12 +3,14 @@ import { Navigate } from 'react-router-dom'
 import { Nav } from '../components/Nav'
 import { Footer } from '../components/Footer'
 import { useAuth } from '../lib/auth'
+import { usePrefs } from '../lib/prefs'
 import { db } from '../lib/firebase'
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore'
 import { uploadContract } from '../lib/api'
 
 export default function Settings() {
   const { user, loading } = useAuth()
+  const { bi } = usePrefs()
   const [profile, setProfile] = useState<any>({})
   const [msg, setMsg] = useState('')
   const fileRef = useRef<HTMLInputElement>(null)
@@ -44,26 +46,26 @@ export default function Settings() {
     <div className="min-h-screen">
       <Nav />
       <main className="mx-auto w-full max-w-xl flex-1 px-4 py-10">
-        <h1 className="text-3xl font-bold text-brand">প্রোফাইল সেটিংস</h1>
+        <h1 className="text-3xl font-bold text-brand">{bi('প্রোফাইল সেটিংস', 'Profile Settings')}</h1>
         <section className="mt-6 rounded-2xl border border-line bg-white p-6">
-          <h2 className="text-lg font-bold">প্রোফাইল ছবি</h2>
+          <h2 className="text-lg font-bold">{bi('প্রোফাইল ছবি', 'Profile Photo')}</h2>
           <div className="mt-4 flex items-center gap-5">
             {profile.photoURL || user.photoURL
               ? <img src={profile.photoURL || user.photoURL || ''} alt="" className="h-20 w-20 rounded-full object-cover ring-2 ring-brand/20" />
               : <div className="flex h-20 w-20 items-center justify-center rounded-full bg-brand/10 text-2xl font-bold text-brand">{(profile.name || user.email || '?')[0].toUpperCase()}</div>}
             <div>
               <input ref={fileRef} type="file" accept="image/*" className="hidden" onChange={onAvatar} />
-              <button onClick={() => fileRef.current?.click()} className="rounded-xl bg-brand px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-dark">ছবি আপলোড</button>
-              <p className="mt-2 text-xs text-ink/55">ছবি স্বয়ংক্রিয়ভাবে বর্গাকার (২৫৬×২৫৬px JPEG) করে সংরক্ষণ করা হয়।</p>
+              <button onClick={() => fileRef.current?.click()} className="rounded-xl bg-brand px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-dark">{bi('ছবি আপলোড', 'Upload Photo')}</button>
+              <p className="mt-2 text-xs text-ink/55">{bi('ছবি স্বয়ংক্রিয়ভাবে বর্গাকার (২৫৬×২৫৬px JPEG) করে সংরক্ষণ করা হয়।', 'Auto-cropped to 256×256px square JPEG.')}</p>
             </div>
           </div>
           {msg && <p className="mt-3 font-medium text-safe">{msg}</p>}
         </section>
         <section className="mt-6 rounded-2xl border border-line bg-white p-6">
-          <h2 className="text-lg font-bold">অ্যাকাউন্ট</h2>
+          <h2 className="text-lg font-bold">{bi('অ্যাকাউন্ট', 'Account')}</h2>
           <dl className="mt-3 space-y-2 text-sm">
-            <div className="flex justify-between"><dt className="text-ink/60">ইমেইল</dt><dd className="font-medium">{user.email}</dd></div>
-            <div className="flex justify-between"><dt className="text-ink/60">নাম</dt><dd className="font-medium">{profile.name || user.displayName || '—'}</dd></div>
+            <div className="flex justify-between"><dt className="text-ink/60">{bi('ইমেইল', 'Email')}</dt><dd className="font-medium">{user.email}</dd></div>
+            <div className="flex justify-between"><dt className="text-ink/60">{bi('নাম', 'Name')}</dt><dd className="font-medium">{profile.name || user.displayName || '—'}</dd></div>
             <div className="flex justify-between"><dt className="text-ink/60">UID</dt><dd className="font-latin font-medium">{user.uid}</dd></div>
           </dl>
         </section>

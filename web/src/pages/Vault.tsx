@@ -1,7 +1,9 @@
 import { useEffect, useState, type FormEvent } from 'react'
+import QRCode from 'qrcode'
 import { Nav } from '../components/Nav'
 import { Footer } from '../components/Footer'
 import { useAuth } from '../lib/auth'
+import { usePrefs } from '../lib/prefs'
 import { db } from '../lib/firebase'
 import {
   collection, addDoc, deleteDoc, doc, getDoc, getDocs, query, setDoc, where, serverTimestamp,
@@ -29,6 +31,16 @@ interface WageLog {
   note?: string
 }
 
+interface SafetyCard {
+  fullName: string
+  passportNo: string
+  bloodGroup: string
+  country: string
+  medicalNotes: string
+  familyPhone: string
+  embassyHotline: string
+}
+
 const DOC_TYPES = [
   'Passport (পাসপোর্ট)',
   'Visa / Enjaz (ভিসা)',
@@ -41,28 +53,33 @@ const DOC_TYPES = [
 ]
 
 const CHECKLIST_STEPS = [
-  { id: 'passport', title: 'বৈধ পাসপোর্ট (ন্যূনতম ৬ মাস মেয়াদ)', tip: 'মূল পাসপোর্ট কখনো দালাল বা কফিলের স্থায়ী জিম্মায় দেবেন না।' },
-  { id: 'medical', title: 'GAMCA / অনুমোদিত মেডিকেল ফিটনেস', tip: 'রিপোর্ট ও রসিদ ভল্টে সেভ করে রাখুন।' },
-  { id: 'police', title: 'পুলিশ ক্লিয়ারেন্স সার্টিফিকেট', tip: 'অনলাইন QR কোড যাচাই করে নিন।' },
-  { id: 'audit', title: 'ভিসা ও কন্ট্রাক্ট AI অডিট সম্পন্ন (/audit)', tip: 'চুক্তিপত্রে বেতন ও পেশা মুখের কথার সাথে মিলিয়ে নিন।' },
-  { id: 'finger', title: 'BMET ফিঙ্গারপ্রিন্ট ও ডাটাবেজ নিবন্ধন', tip: 'সরকারি ফি-এর বাইরে অতিরিক্ত টাকা দেবেন না।' },
-  { id: 'smartcard', title: 'BMET স্মার্ট কার্ড (ইমিগ্রেশন ক্লিয়ারেন্স)', tip: 'স্মার্ট কার্ড ছাড়া বিমানবন্দর ইমিগ্রেশন পার হওয়া যায় না।' },
-  { id: 'familylink', title: 'পরিবার ট্র্যাকিং লিংক কোড শেয়ার (/family)', tip: 'বিমানে ওঠার আগে দেশে পরিবারের সাথে লিংক কোড শেয়ার করুন।' },
+  { id: 'passport', bn: 'বৈধ পাসপোর্ট (ন্যূনতম ৬ মাস মেয়াদ)', en: 'Valid Passport (minimum 6 months validity)', tipBn: 'মূল পাসপোর্ট কখনো দালাল বা কফিলের স্থায়ী জিম্মায় দেবেন না।', tipEn: 'Never surrender your original passport permanently to a broker or Kafil.' },
+  { id: 'medical', bn: 'GAMCA / অনুমোদিত মেডিকেল ফিটনেস', en: 'GAMCA / Approved Medical Fitness', tipBn: 'রিপোর্ট ও রসিদ ভল্টে সেভ করে রাখুন।', tipEn: 'Save your medical report and receipt inside the Vault.' },
+  { id: 'police', bn: 'পুলিশ ক্লিয়ারেন্স সার্টিফিকেট', en: 'Police Clearance Certificate', tipBn: 'অনলাইন QR কোড যাচাই করে নিন।', tipEn: 'Verify the online QR code before submission.' },
+  { id: 'audit', bn: 'ভিসা ও কন্ট্রাক্ট AI অডিট সম্পন্ন (/audit)', en: 'Visa & Contract AI Audit Complete (/audit)', tipBn: 'চুক্তিপত্রে বেতন ও পেশা মুখের কথার সাথে মিলিয়ে নিন।', tipEn: 'Cross-check written salary and job title against broker promises.' },
+  { id: 'finger', bn: 'BMET ফিঙ্গারপ্রিন্ট ও ডাটাবেজ নিবন্ধন', en: 'BMET Fingerprint & Database Registration', tipBn: 'সরকারি ফি-এর বাইরে অতিরিক্ত টাকা দেবেন না।', tipEn: 'Do not pay illicit fees above the official BMET ceiling.' },
+  { id: 'smartcard', bn: 'BMET স্মার্ট কার্ড (ইমিগ্রেশন ক্লিয়ারেন্স)', en: 'BMET Smart Card (Immigration Clearance)', tipBn: 'স্মার্ট কার্ড ছাড়া বিমানবন্দর ইমিগ্রেশন পার হওয়া যায় না।', tipEn: 'Airport emigration clearance requires a valid BMET Smart Card.' },
+  { id: 'familylink', bn: 'পরিবার ট্র্যাকিং লিংক কোড শেয়ার (/family)', en: 'Share Family Tracking Link Code (/family)', tipBn: 'বিমানে ওঠার আগে দেশে পরিবারের সাথে লিংক কোড শেয়ার করুন।', tipEn: 'Share your tracking link code with your family before boarding.' },
 ]
 
-function expiryBadge(expiryDate?: string): { label: string; cls: string } | null {
+function expiryBadge(expiryDate: string | undefined, bi: (bn: string, en: string) => string): { label: string; cls: string } | null {
   if (!expiryDate) return null
   const diffDays = Math.ceil((new Date(expiryDate).getTime() - Date.now()) / 86_400_000)
   if (Number.isNaN(diffDays)) return null
-  if (diffDays < 0) return { label: `মেয়াদ শেষ (${Math.abs(diffDays)} দিন আগে)`, cls: 'bg-danger/10 text-danger' }
-  if (diffDays <= 60) return { label: `নবায়ন জরুরি (${diffDays} দিন বাকি)`, cls: 'bg-warn/10 text-warn' }
-  return { label: `বৈধ (${diffDays} দিন বাকি)`, cls: 'bg-safe/10 text-safe' }
+  if (diffDays < 0) return { label: bi(`মেয়াদ শেষ (${Math.abs(diffDays)} দিন আগে)`, `Expired (${Math.abs(diffDays)}d ago)`), cls: 'bg-danger/10 text-danger' }
+  if (diffDays <= 60) return { label: bi(`নবায়ন জরুরি (${diffDays} দিন বাকি)`, `Renew Soon (${diffDays}d left)`), cls: 'bg-warn/10 text-warn' }
+  return { label: bi(`বৈধ (${diffDays} দিন বাকি)`, `Valid (${diffDays}d left)`), cls: 'bg-safe/10 text-safe' }
 }
 
 export default function Vault() {
-  usePageSeo('ডকুমেন্ট ভল্ট, চেকলিস্ট ও বেতন খাতা', 'পাসপোর্ট/আকামা মেয়াদ অ্যালার্ট, ৭-ধাপের প্রি-ডিপার্চার চেকলিস্ট এবং মাসিক বেতন ও ওভারটাইম খাতা।', '/vault')
+  const { bi } = usePrefs()
+  usePageSeo(
+    bi('ডকুমেন্ট ভল্ট, চেকলিস্ট, সেফটি কার্ড ও বেতন খাতা', 'Document Vault, Checklist, Safety Card & Wage Ledger'),
+    bi('পাসপোর্ট/আকামা মেয়াদ অ্যালার্ট, সেফটি কার্ড, ৭-ধাপের প্রি-ডিপার্চার চেকলিস্ট এবং মাসিক বেতন খাতা।', 'Passport/Iqama expiry alerts, emergency medical card, 7-step departure checklist, and monthly wage ledger.'),
+    '/vault',
+  )
   const { user } = useAuth()
-  const [tab, setTab] = useState<'docs' | 'checklist' | 'wages'>('docs')
+  const [tab, setTab] = useState<'docs' | 'checklist' | 'wages' | 'card'>('docs')
   const [msg, setMsg] = useState('')
   const [err, setErr] = useState('')
 
@@ -88,13 +105,34 @@ export default function Vault() {
   const [wageNote, setWageNote] = useState('')
   const [wageBusy, setWageBusy] = useState(false)
 
+  // Safety & Medical Card state
+  const [card, setCard] = useState<SafetyCard>({
+    fullName: '',
+    passportNo: '',
+    bloodGroup: 'O+',
+    country: 'Saudi Arabia',
+    medicalNotes: '',
+    familyPhone: '',
+    embassyHotline: '+966 11 419 5300 / BMET 16135',
+  })
+  const [cardQr, setCardQr] = useState('')
+  const [cardBusy, setCardBusy] = useState(false)
+
   useEffect(() => {
     if (!user) return
     getDocs(query(collection(db, 'vaultDocs'), where('ownerId', '==', user.uid)))
       .then((s) => setDocs(s.docs.map((d) => ({ id: d.id, ...d.data() } as VaultDoc))))
       .catch(() => {})
     getDoc(doc(db, 'users', user.uid))
-      .then((s) => setChecked((s.data()?.departureChecklist as Record<string, boolean>) ?? {}))
+      .then((s) => {
+        const data = s.data() ?? {}
+        setChecked((data.departureChecklist as Record<string, boolean>) ?? {})
+        if (data.safetyCard) {
+          setCard((prev) => ({ ...prev, ...(data.safetyCard as Partial<SafetyCard>) }))
+        } else if (user.displayName) {
+          setCard((prev) => ({ ...prev, fullName: prev.fullName || user.displayName || '' }))
+        }
+      })
       .catch(() => {})
     getDocs(query(collection(db, 'wageLogs'), where('ownerId', '==', user.uid)))
       .then((s) => {
@@ -104,6 +142,22 @@ export default function Vault() {
       })
       .catch(() => {})
   }, [user])
+
+  useEffect(() => {
+    const payload = [
+      'PROBASHISHIELD EMERGENCY ID',
+      `Name: ${card.fullName || 'Migrant Worker'}`,
+      `Passport: ${card.passportNo || 'N/A'}`,
+      `Blood: ${card.bloodGroup}`,
+      `Country: ${card.country}`,
+      `Medical: ${card.medicalNotes || 'None'}`,
+      `Family: ${card.familyPhone || 'N/A'}`,
+      `Embassy: ${card.embassyHotline}`,
+    ].join('\n')
+    QRCode.toDataURL(payload, { width: 220, margin: 1, color: { dark: '#071E4A', light: '#FFFFFF' } })
+      .then(setCardQr)
+      .catch(() => {})
+  }, [card])
 
   async function saveVaultDoc(e: FormEvent) {
     e.preventDefault()
@@ -121,9 +175,9 @@ export default function Vault() {
       })
       setDocs((prev) => [{ id: created.id, docType, title: docTitle.trim() || docType, fileKey: key, expiryDate }, ...prev])
       setDocTitle(''); setExpiryDate(''); setDocFile(null)
-      setMsg('ডকুমেন্ট নিরাপদে ভল্টে সংরক্ষিত হয়েছে ✓')
+      setMsg(bi('ডকুমেন্ট নিরাপদে ভল্টে সংরক্ষিত হয়েছে ✓', 'Document securely saved to Vault ✓'))
     } catch (e2) {
-      setErr(`আপলোড ব্যর্থ: ${String((e2 as Error)?.message ?? e2)}`)
+      setErr(`${bi('আপলোড ব্যর্থ', 'Upload failed')}: ${String((e2 as Error)?.message ?? e2)}`)
     } finally {
       setDocBusy(false)
     }
@@ -133,7 +187,7 @@ export default function Vault() {
     try {
       await deleteDoc(doc(db, 'vaultDocs', id))
       setDocs((prev) => prev.filter((d) => d.id !== id))
-    } catch { setErr('মুছে ফেলা যায়নি') }
+    } catch { setErr(bi('মুছে ফেলা যায়নি', 'Could not delete document')) }
   }
 
   async function toggleCheck(id: string) {
@@ -154,22 +208,14 @@ export default function Vault() {
     const ot = Math.max(0, Number(overtimeHrs) || 0)
     try {
       const ref = await addDoc(collection(db, 'wageLogs'), {
-        ownerId: user.uid,
-        month,
-        currency,
-        expected: exp,
-        received: rec,
-        overtimeHrs: ot,
-        status: wageStatus,
-        note: wageNote.trim(),
-        createdAt: serverTimestamp(),
+        ownerId: user.uid, month, currency, expected: exp, received: rec, overtimeHrs: ot, status: wageStatus, note: wageNote.trim(), createdAt: serverTimestamp(),
       })
       const entry: WageLog = { id: ref.id, month, currency, expected: exp, received: rec, overtimeHrs: ot, status: wageStatus, note: wageNote.trim() }
       setWages((prev) => [entry, ...prev].sort((a, b) => b.month.localeCompare(a.month)))
       setWageNote('')
-      setMsg('বেতন রেকর্ড সেভ হয়েছে ✓')
+      setMsg(bi('বেতন রেকর্ড সেভ হয়েছে ✓', 'Wage entry saved ✓'))
     } catch {
-      setErr('বেতন রেকর্ড সেভ করা যায়নি')
+      setErr(bi('বেতন রেকর্ড সেভ করা যায়নি', 'Failed to save wage log'))
     } finally {
       setWageBusy(false)
     }
@@ -183,9 +229,7 @@ export default function Vault() {
     try {
       const [triaged, geo] = await Promise.all([
         triageSos(summary, 'Gulf Corridor').catch(() => ({
-          severity: 82,
-          urgencyBn: summary,
-          actionPlanBn: 'দূতাবাস শ্রম উইং ও WPS অভিযোগ ডেস্কে যোগাযোগ করুন।',
+          severity: 82, urgencyBn: summary, actionPlanBn: 'দূতাবাস শ্রম উইং ও WPS অভিযোগ ডেস্কে যোগাযোগ করুন।',
         })),
         captureGeoLocation(3000),
       ])
@@ -200,10 +244,73 @@ export default function Vault() {
         status: 'active',
         createdAt: serverTimestamp(),
       })
-      setMsg('বকেয়া বেতনের প্রমাণসহ দূতাবাস EOC-তে SOS পাঠানো হয়েছে ✓')
+      setMsg(bi('বকেয়া বেতনের প্রমাণসহ দূতাবাস EOC-তে SOS পাঠানো হয়েছে ✓', 'Unpaid wage evidence SOS sent to Embassy EOC ✓'))
     } catch {
-      setErr('SOS পাঠানো যায়নি')
+      setErr(bi('SOS পাঠানো যায়নি', 'Failed to send SOS'))
     }
+  }
+
+  async function saveSafetyCard(e: FormEvent) {
+    e.preventDefault()
+    if (!user) return
+    setCardBusy(true); setMsg(''); setErr('')
+    try {
+      await setDoc(doc(db, 'users', user.uid), { safetyCard: card, updatedAt: serverTimestamp() }, { merge: true })
+      setMsg(bi('জরুরি সেফটি কার্ড সংরক্ষিত হয়েছে ✓', 'Emergency Safety Card saved ✓'))
+    } catch {
+      setErr(bi('কার্ড সেভ করা যায়নি', 'Failed to save Safety Card'))
+    } finally {
+      setCardBusy(false)
+    }
+  }
+
+  async function downloadSafetyCardPng() {
+    const c = document.createElement('canvas')
+    c.width = 860
+    c.height = 500
+    const ctx = c.getContext('2d')!
+    ctx.fillStyle = '#071E4A'
+    ctx.fillRect(0, 0, c.width, c.height)
+    ctx.fillStyle = '#0D8A53'
+    ctx.fillRect(0, 0, c.width, 86)
+
+    ctx.fillStyle = '#FFFFFF'
+    ctx.font = 'bold 28px sans-serif'
+    ctx.fillText('PROBASHISHIELD AI — WORKER EMERGENCY ID', 32, 54)
+
+    ctx.font = 'bold 30px sans-serif'
+    ctx.fillText(card.fullName || 'Migrant Worker', 32, 150)
+
+    ctx.font = '22px monospace'
+    ctx.fillStyle = '#93C5FD'
+    ctx.fillText(`Passport: ${card.passportNo || 'N/A'}   |   Blood Group: ${card.bloodGroup}`, 32, 198)
+    ctx.fillText(`Country:  ${card.country || 'N/A'}`, 32, 238)
+
+    ctx.fillStyle = '#F8FAFC'
+    ctx.font = '20px sans-serif'
+    ctx.fillText(`Medical / Allergy: ${card.medicalNotes || 'None declared'}`, 32, 294)
+    ctx.fillText(`Family Emergency:  ${card.familyPhone || 'Not set'}`, 32, 338)
+    ctx.fillStyle = '#FCA5A5'
+    ctx.font = 'bold 20px sans-serif'
+    ctx.fillText(`Embassy / BMET:    ${card.embassyHotline}`, 32, 390)
+
+    ctx.fillStyle = '#94A3B8'
+    ctx.font = '16px sans-serif'
+    ctx.fillText('Show this card to Hospital, Police, or Bangladesh Embassy in emergency.', 32, 456)
+
+    if (cardQr) {
+      const img = new Image()
+      img.src = cardQr
+      await new Promise((r) => { img.onload = r; img.onerror = r })
+      ctx.fillStyle = '#FFFFFF'
+      ctx.fillRect(610, 128, 214, 214)
+      ctx.drawImage(img, 618, 136, 198, 198)
+    }
+
+    const a = document.createElement('a')
+    a.href = c.toDataURL('image/png')
+    a.download = 'probashishield-emergency-card.png'
+    a.click()
   }
 
   const doneCount = CHECKLIST_STEPS.filter((s) => checked[s.id]).length
@@ -222,14 +329,16 @@ export default function Vault() {
             <span className="font-latin inline-block rounded-full bg-safe/10 px-3 py-1 text-xs font-bold text-safe">
               PROBASHISHIELD PRIVATE VAULT & WAGE LEDGER
             </span>
-            <h1 className="mt-2 text-3xl font-bold text-brand">ডকুমেন্ট ভল্ট, চেকলিস্ট ও বেতন খাতা</h1>
+            <h1 className="mt-2 text-3xl font-bold text-brand">
+              {bi('ডকুমেন্ট ভল্ট, সেফটি কার্ড ও বেতন খাতা', 'Document Vault, Safety Card & Wage Ledger')}
+            </h1>
             <p className="mt-1 text-sm text-ink/70">
-              গুরুত্বপূর্ণ কাগজপত্র সুরক্ষিত রাখুন, পাসপোর্ট/আকামা মেয়াদ ট্র্যাক করুন এবং মাসিক বেতনের প্রমাণ সংরক্ষণ করুন।
+              {bi('কাগজপত্র সুরক্ষিত রাখুন, মেয়াদ ট্র্যাক করুন, জরুরি মেডিকেল কার্ড সেভ করুন এবং মাসিক বেতনের প্রমাণ রাখুন।', 'Store documents privately in R2, track expiry alerts, save your emergency ID card, and log monthly wages.')}
             </p>
           </div>
-          {tab === 'wages' && wages.length > 0 && (
+          {(tab === 'wages' || tab === 'card') && (
             <button onClick={() => window.print()} className="no-print rounded-xl border border-line bg-white px-4 py-2 text-xs font-bold text-ink hover:border-brand/40">
-              🖨️ বেতন প্রমাণপত্র প্রিন্ট
+              🖨️ {bi('প্রিন্ট করুন', 'Print')}
             </button>
           )}
         </div>
@@ -237,15 +346,16 @@ export default function Vault() {
         {/* Tabs */}
         <div className="no-print mt-6 flex flex-wrap gap-2">
           {[
-            { id: 'docs', label: '🔐 ডকুমেন্ট ভল্ট ও মেয়াদ' },
-            { id: 'checklist', label: `✅ প্রি-ডিপার্চার চেকলিস্ট (${doneCount}/${CHECKLIST_STEPS.length})` },
-            { id: 'wages', label: '📒 মাসিক বেতন খাতা' },
+            { id: 'docs', label: bi('🔐 ডকুমেন্ট ভল্ট ও মেয়াদ', '🔐 Document Vault & Expiry') },
+            { id: 'checklist', label: bi(`✅ প্রি-ডিপার্চার চেকলিস্ট (${doneCount}/${CHECKLIST_STEPS.length})`, `✅ Departure Checklist (${doneCount}/${CHECKLIST_STEPS.length})`) },
+            { id: 'wages', label: bi('📒 মাসিক বেতন খাতা', '📒 Wage Ledger') },
+            { id: 'card', label: bi('🪪 জরুরি সেফটি কার্ড', '🪪 Safety & Medical Card') },
           ].map((tItem) => (
             <button
               key={tItem.id}
               onClick={() => setTab(tItem.id as typeof tab)}
               className={`rounded-xl px-4 py-2.5 text-xs font-bold transition sm:text-sm ${
-                tab === tItem.id ? 'bg-brand text-white shadow-xs' : 'border border-line bg-white text-ink/75 hover:border-brand/40'
+                tab === tItem.id ? 'bg-brand text-white shadow-xs' : 'border border-line bg-[var(--color-surface-2)] text-ink hover:border-brand/40'
               }`}
             >
               {tItem.label}
@@ -260,38 +370,38 @@ export default function Vault() {
         {tab === 'docs' && (
           <div className="mt-6 grid gap-6 lg:grid-cols-12">
             <form onSubmit={saveVaultDoc} className="space-y-4 rounded-2xl border border-line bg-white p-6 lg:col-span-5">
-              <h2 className="text-lg font-bold text-ink">নতুন ডকুমেন্ট যোগ করুন</h2>
+              <h2 className="text-lg font-bold text-ink">{bi('নতুন ডকুমেন্ট যোগ করুন', 'Add New Document')}</h2>
               <div>
-                <label className="mb-1 block text-xs font-bold text-ink/70">ডকুমেন্টের ধরন</label>
+                <label className="mb-1 block text-xs font-bold text-ink/70">{bi('ডকুমেন্টের ধরন', 'Document Type')}</label>
                 <select value={docType} onChange={(e) => setDocType(e.target.value)} className="w-full rounded-xl border border-line px-3 py-2.5 text-sm outline-none focus:border-brand">
                   {DOC_TYPES.map((d) => <option key={d} value={d}>{d}</option>)}
                 </select>
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold text-ink/70">শিরোনাম (ঐচ্ছিক)</label>
-                <input value={docTitle} onChange={(e) => setDocTitle(e.target.value)} placeholder="যেমন: আমার সৌদি ভিসা কপি" className="w-full rounded-xl border border-line px-3 py-2.5 text-sm outline-none focus:border-brand" />
+                <label className="mb-1 block text-xs font-bold text-ink/70">{bi('শিরোনাম (ঐচ্ছিক)', 'Label (Optional)')}</label>
+                <input value={docTitle} onChange={(e) => setDocTitle(e.target.value)} placeholder={bi('যেমন: আমার সৌদি ভিসা কপি', 'e.g. Saudi Work Visa Copy')} className="w-full rounded-xl border border-line px-3 py-2.5 text-sm outline-none focus:border-brand" />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold text-ink/70">মেয়াদ শেষের তারিখ (ঐচ্ছিক — অ্যালার্টের জন্য)</label>
+                <label className="mb-1 block text-xs font-bold text-ink/70">{bi('মেয়াদ শেষের তারিখ (ঐচ্ছিক — অ্যালার্টের জন্য)', 'Expiry Date (Optional — for alerts)')}</label>
                 <input type="date" value={expiryDate} onChange={(e) => setExpiryDate(e.target.value)} className="w-full rounded-xl border border-line px-3 py-2.5 font-latin text-sm outline-none focus:border-brand" />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold text-ink/70">ফাইল (JPG, PNG বা PDF)</label>
+                <label className="mb-1 block text-xs font-bold text-ink/70">{bi('ফাইল (JPG, PNG বা PDF)', 'File (JPG, PNG or PDF)')}</label>
                 <input type="file" required accept="image/*,application/pdf" onChange={(e) => setDocFile(e.target.files?.[0] ?? null)} className="block w-full text-xs text-ink/70 file:mr-3 file:rounded-lg file:border-0 file:bg-brand/10 file:px-3 file:py-2 file:font-bold file:text-brand" />
               </div>
               <button disabled={docBusy || !docFile} className="w-full rounded-xl bg-brand py-3 text-sm font-bold text-white hover:bg-brand-dark disabled:opacity-50">
-                {docBusy ? 'সংরক্ষণ হচ্ছে…' : 'ভল্টে সংরক্ষণ করুন'}
+                {docBusy ? bi('সংরক্ষণ হচ্ছে…', 'Saving…') : bi('ভল্টে সংরক্ষণ করুন', 'Save to Vault')}
               </button>
             </form>
 
             <div className="space-y-3 lg:col-span-7">
               {docs.length === 0 ? (
                 <div className="rounded-2xl border border-line bg-white p-8 text-center">
-                  <p className="font-bold text-ink">আপনার ভল্টে এখনো কোনো ডকুমেন্ট নেই</p>
-                  <p className="mt-1 text-xs text-ink/60">পাসপোর্ট, ভিসা, আকামা বা BMET স্মার্ট কার্ডের কপি প্রাইভেট R2 ভল্টে রাখুন।</p>
+                  <p className="font-bold text-ink">{bi('আপনার ভল্টে এখনো কোনো ডকুমেন্ট নেই', 'No documents in your vault yet')}</p>
+                  <p className="mt-1 text-xs text-ink/60">{bi('পাসপোর্ট, ভিসা, আকামা বা BMET স্মার্ট কার্ডের কপি প্রাইভেট R2 ভল্টে রাখুন।', 'Store copies of your passport, visa, Iqama, or BMET Smart Card in private R2 storage.')}</p>
                 </div>
               ) : docs.map((d) => {
-                const badge = expiryBadge(d.expiryDate)
+                const badge = expiryBadge(d.expiryDate, bi)
                 return (
                   <div key={d.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white p-5">
                     <div>
@@ -305,16 +415,16 @@ export default function Vault() {
                     </div>
                     <div className="flex items-center gap-2">
                       <button
-                        onClick={() => openProtectedFile(d.fileKey).catch(() => setErr('ফাইল খুলতে ব্যর্থ'))}
+                        onClick={() => openProtectedFile(d.fileKey).catch(() => setErr(bi('ফাইল খুলতে ব্যর্থ', 'Failed to open file')))}
                         className="rounded-lg bg-brand/10 px-3 py-1.5 text-xs font-bold text-brand hover:bg-brand/20"
                       >
-                        দেখুন / ডাউনলোড
+                        {bi('দেখুন / ডাউনলোড', 'View / Download')}
                       </button>
                       <button
                         onClick={() => removeVaultDoc(d.id)}
                         className="rounded-lg border border-danger/30 px-2.5 py-1.5 text-xs font-bold text-danger hover:bg-danger/10"
                       >
-                        মুছুন
+                        {bi('মুছুন', 'Delete')}
                       </button>
                     </div>
                   </div>
@@ -329,7 +439,7 @@ export default function Vault() {
           <div className="mt-6 space-y-4">
             <div className="rounded-2xl border border-line bg-white p-6">
               <div className="flex items-center justify-between text-sm font-bold">
-                <span className="text-ink">বিদেশ যাত্রার প্রস্তুতি স্কোর</span>
+                <span className="text-ink">{bi('বিদেশ যাত্রার প্রস্তুতি স্কোর', 'Pre-Departure Readiness Score')}</span>
                 <span className="font-latin text-brand">{doneCount} / {CHECKLIST_STEPS.length} ({pct}%)</span>
               </div>
               <div className="mt-2 h-3 overflow-hidden rounded-full bg-[var(--color-surface-2)]">
@@ -347,15 +457,10 @@ export default function Vault() {
                       isDone ? 'border-safe/40 bg-safe/5' : 'border-line bg-white hover:border-brand/30'
                     }`}
                   >
-                    <input
-                      type="checkbox"
-                      checked={isDone}
-                      onChange={() => toggleCheck(s.id)}
-                      className="mt-1 h-4 w-4 accent-[#0D8A53]"
-                    />
+                    <input type="checkbox" checked={isDone} onChange={() => toggleCheck(s.id)} className="mt-1 h-4 w-4 accent-[#0D8A53]" />
                     <div>
-                      <div className={`text-sm font-bold ${isDone ? 'text-safe line-through' : 'text-ink'}`}>{s.title}</div>
-                      <div className="mt-0.5 text-xs text-ink/65">{s.tip}</div>
+                      <div className={`text-sm font-bold ${isDone ? 'text-safe line-through' : 'text-ink'}`}>{bi(s.bn, s.en)}</div>
+                      <div className="mt-0.5 text-xs text-ink/65">{bi(s.tipBn, s.tipEn)}</div>
                     </div>
                   </label>
                 )
@@ -370,40 +475,40 @@ export default function Vault() {
             <div className="grid grid-cols-3 gap-3">
               <div className="rounded-2xl border border-line bg-white p-4 text-center">
                 <div className="font-latin text-xl font-extrabold text-brand sm:text-2xl">{totalExpected.toLocaleString('en-US')}</div>
-                <div className="text-xs text-ink/60">মোট প্রাপ্য ({currency})</div>
+                <div className="text-xs text-ink/60">{bi(`মোট প্রাপ্য (${currency})`, `Total Expected (${currency})`)}</div>
               </div>
               <div className="rounded-2xl border border-line bg-white p-4 text-center">
                 <div className="font-latin text-xl font-extrabold text-safe sm:text-2xl">{totalReceived.toLocaleString('en-US')}</div>
-                <div className="text-xs text-ink/60">মোট প্রাপ্ত ({currency})</div>
+                <div className="text-xs text-ink/60">{bi(`মোট প্রাপ্ত (${currency})`, `Total Received (${currency})`)}</div>
               </div>
               <div className="rounded-2xl border border-line bg-white p-4 text-center">
                 <div className={`font-latin text-xl font-extrabold sm:text-2xl ${totalArrears > 0 ? 'text-danger' : 'text-ink/50'}`}>{totalArrears.toLocaleString('en-US')}</div>
-                <div className="text-xs text-ink/60">মোট বকেয়া ({currency})</div>
+                <div className="text-xs text-ink/60">{bi(`মোট বকেয়া (${currency})`, `Total Arrears (${currency})`)}</div>
               </div>
             </div>
 
             {unpaidCount >= 2 && (
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger/30 bg-danger/10 p-5">
                 <div>
-                  <div className="font-bold text-danger">⚠️ গুরুতর সতর্কতা: {unpaidCount}টি মাসে বেতন বকেয়া বা আংশিক!</div>
-                  <p className="mt-1 text-xs text-ink/80">WPS শ্রম আইন অনুযায়ী আপনি দূতাবাস EOC-তে তাৎক্ষণিক অভিযোগ পাঠাতে পারেন।</p>
+                  <div className="font-bold text-danger">⚠️ {bi(`গুরুতর সতর্কতা: ${unpaidCount}টি মাসে বেতন বকেয়া বা আংশিক!`, `Critical Alert: ${unpaidCount} months of unpaid/partial wages!`)}</div>
+                  <p className="mt-1 text-xs text-ink/80">{bi('WPS শ্রম আইন অনুযায়ী আপনি দূতাবাস EOC-তে তাৎক্ষণিক অভিযোগ পাঠাতে পারেন।', 'Under WPS labor law, you can immediately escalate wage evidence to the Embassy EOC.')}</p>
                 </div>
                 <button onClick={sendWageDisputeSos} className="no-print rounded-xl bg-danger px-4 py-2.5 text-xs font-bold text-white hover:opacity-90">
-                  🚨 বকেয়া বেতন SOS পাঠান
+                  🚨 {bi('বকেয়া বেতন SOS পাঠান', 'Send Wage Dispute SOS')}
                 </button>
               </div>
             )}
 
             <div className="grid gap-6 lg:grid-cols-12">
               <form onSubmit={addWage} className="no-print space-y-3 rounded-2xl border border-line bg-white p-6 lg:col-span-5">
-                <h2 className="text-base font-bold text-ink">মাসিক বেতন এন্ট্রি যোগ করুন</h2>
+                <h2 className="text-base font-bold text-ink">{bi('মাসিক বেতন এন্ট্রি যোগ করুন', 'Add Monthly Wage Log')}</h2>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
-                    <label className="mb-1 block text-xs font-bold text-ink/70">মাস</label>
+                    <label className="mb-1 block text-xs font-bold text-ink/70">{bi('মাস', 'Month')}</label>
                     <input type="month" required value={month} onChange={(e) => setMonth(e.target.value)} className="w-full rounded-xl border border-line px-3 py-2 font-latin text-sm outline-none focus:border-brand" />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-bold text-ink/70">মুদ্রা</label>
+                    <label className="mb-1 block text-xs font-bold text-ink/70">{bi('মুদ্রা', 'Currency')}</label>
                     <select value={currency} onChange={(e) => setCurrency(e.target.value)} className="w-full rounded-xl border border-line px-3 py-2 font-latin text-sm outline-none focus:border-brand">
                       {['SAR', 'AED', 'QAR', 'OMR', 'MYR'].map((c) => <option key={c} value={c}>{c}</option>)}
                     </select>
@@ -411,54 +516,114 @@ export default function Vault() {
                 </div>
                 <div className="grid grid-cols-3 gap-2">
                   <div>
-                    <label className="mb-1 block text-xs font-bold text-ink/70">প্রাপ্য বেতন</label>
+                    <label className="mb-1 block text-xs font-bold text-ink/70">{bi('প্রাপ্য বেতন', 'Expected')}</label>
                     <input type="number" required value={expected} onChange={(e) => setExpected(e.target.value)} className="w-full rounded-xl border border-line px-3 py-2 font-latin text-sm outline-none focus:border-brand" />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-bold text-ink/70">প্রাপ্ত বেতন</label>
+                    <label className="mb-1 block text-xs font-bold text-ink/70">{bi('প্রাপ্ত বেতন', 'Received')}</label>
                     <input type="number" required value={received} onChange={(e) => setReceived(e.target.value)} className="w-full rounded-xl border border-line px-3 py-2 font-latin text-sm outline-none focus:border-brand" />
                   </div>
                   <div>
-                    <label className="mb-1 block text-xs font-bold text-ink/70">ওভারটাইম (ঘণ্টা)</label>
+                    <label className="mb-1 block text-xs font-bold text-ink/70">{bi('ওভারটাইম (ঘণ্টা)', 'OT (Hrs)')}</label>
                     <input type="number" value={overtimeHrs} onChange={(e) => setOvertimeHrs(e.target.value)} className="w-full rounded-xl border border-line px-3 py-2 font-latin text-sm outline-none focus:border-brand" />
                   </div>
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-bold text-ink/70">অবস্থা</label>
+                  <label className="mb-1 block text-xs font-bold text-ink/70">{bi('অবস্থা', 'Status')}</label>
                   <select value={wageStatus} onChange={(e) => setWageStatus(e.target.value as typeof wageStatus)} className="w-full rounded-xl border border-line px-3 py-2 text-sm outline-none focus:border-brand">
-                    <option value="paid">পূর্ণ বেতন পেয়েছি</option>
-                    <option value="partial">আংশিক পেয়েছি</option>
-                    <option value="unpaid">বেতন পাইনি (বকেয়া)</option>
+                    <option value="paid">{bi('পূর্ণ বেতন পেয়েছি', 'Paid in Full')}</option>
+                    <option value="partial">{bi('আংশিক পেয়েছি', 'Partially Paid')}</option>
+                    <option value="unpaid">{bi('বেতন পাইনি (বকেয়া)', 'Unpaid (Arrears)')}</option>
                   </select>
                 </div>
-                <input value={wageNote} onChange={(e) => setWageNote(e.target.value)} placeholder="নোট (যেমন: কফিল ২ মাস পর দেবে বলেছে)" className="w-full rounded-xl border border-line px-3 py-2 text-sm outline-none focus:border-brand" />
+                <input value={wageNote} onChange={(e) => setWageNote(e.target.value)} placeholder={bi('নোট (যেমন: কফিল ২ মাস পর দেবে বলেছে)', 'Note (e.g. Kafil delayed wages)')} className="w-full rounded-xl border border-line px-3 py-2 text-sm outline-none focus:border-brand" />
                 <button disabled={wageBusy} className="w-full rounded-xl bg-brand py-3 text-sm font-bold text-white hover:bg-brand-dark disabled:opacity-50">
-                  {wageBusy ? 'সেভ হচ্ছে…' : 'বেতন রেকর্ড করুন'}
+                  {wageBusy ? bi('সেভ হচ্ছে…', 'Saving…') : bi('বেতন রেকর্ড করুন', 'Save Wage Log')}
                 </button>
               </form>
 
               <div className="space-y-3 lg:col-span-7">
                 {wages.length === 0 ? (
                   <div className="rounded-2xl border border-line bg-white p-8 text-center">
-                    <p className="font-bold text-ink">এখনো কোনো বেতনের হিসাব নেই</p>
-                    <p className="mt-1 text-xs text-ink/60">প্রতি মাসের বেতন ও ওভারটাইম রেকর্ড রাখলে বকেয়া হলে তাৎক্ষণিক আইনি প্রমাণ হিসেবে ব্যবহার করতে পারবেন।</p>
+                    <p className="font-bold text-ink">{bi('এখনো কোনো বেতনের হিসাব নেই', 'No wage entries recorded yet')}</p>
+                    <p className="mt-1 text-xs text-ink/60">{bi('প্রতি মাসের বেতন ও ওভারটাইম রেকর্ড রাখলে বকেয়া হলে তাৎক্ষণিক আইনি প্রমাণ হিসেবে ব্যবহার করতে পারবেন।', 'Logging monthly pay & overtime builds admissible evidence for wage disputes.')}</p>
                   </div>
                 ) : wages.map((w) => (
                   <div key={w.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white p-4">
                     <div>
                       <div className="font-latin text-sm font-bold text-ink">{w.month} · {w.currency}</div>
                       <div className="text-xs text-ink/65">
-                        প্রাপ্ত: {w.received} / {w.expected} {w.currency} {w.overtimeHrs > 0 ? `· ওভারটাইম: ${w.overtimeHrs} ঘণ্টা` : ''}
+                        {bi(`প্রাপ্ত: ${w.received} / ${w.expected}`, `Received: ${w.received} / ${w.expected}`)} {w.currency} {w.overtimeHrs > 0 ? `· OT: ${w.overtimeHrs}h` : ''}
                       </div>
                       {w.note && <div className="mt-1 text-xs text-ink/55">{w.note}</div>}
                     </div>
                     <span className={`rounded-full px-3 py-1 text-xs font-bold ${
                       w.status === 'paid' ? 'bg-safe/10 text-safe' : w.status === 'partial' ? 'bg-warn/10 text-warn' : 'bg-danger/10 text-danger'
                     }`}>
-                      {w.status === 'paid' ? 'পরিশোধিত' : w.status === 'partial' ? 'আংশিক' : 'বকেয়া'}
+                      {w.status === 'paid' ? bi('পরিশোধিত', 'Paid') : w.status === 'partial' ? bi('আংশিক', 'Partial') : bi('বকেয়া', 'Unpaid')}
                     </span>
                   </div>
                 ))}
+              </div>
+            </div>
+          </div>
+        )}
+
+        {/* Tab 4: Worker Emergency Safety & Medical Card */}
+        {tab === 'card' && (
+          <div className="mt-6 grid gap-6 lg:grid-cols-12">
+            <form onSubmit={saveSafetyCard} className="no-print space-y-3 rounded-2xl border border-line bg-white p-6 lg:col-span-5">
+              <h2 className="text-lg font-bold text-ink">{bi('জরুরি সেফটি ও মেডিকেল কার্ড তৈরি করুন', 'Create Emergency Medical & Safety Card')}</h2>
+              <input required value={card.fullName} onChange={(e) => setCard({ ...card, fullName: e.target.value })} placeholder={bi('পূর্ণ নাম (পাসপোর্ট অনুযায়ী)', 'Full Name (as in Passport)')} className="w-full rounded-xl border border-line px-3.5 py-2.5 text-sm outline-none focus:border-brand" />
+              <div className="grid grid-cols-2 gap-3">
+                <input value={card.passportNo} onChange={(e) => setCard({ ...card, passportNo: e.target.value.toUpperCase() })} placeholder={bi('পাসপোর্ট নং', 'Passport No.')} className="w-full rounded-xl border border-line px-3.5 py-2.5 font-latin text-sm outline-none focus:border-brand" />
+                <select value={card.bloodGroup} onChange={(e) => setCard({ ...card, bloodGroup: e.target.value })} className="w-full rounded-xl border border-line px-3.5 py-2.5 font-latin text-sm outline-none focus:border-brand">
+                  {['A+', 'A-', 'B+', 'B-', 'O+', 'O-', 'AB+', 'AB-'].map((b) => <option key={b} value={b}>{b}</option>)}
+                </select>
+              </div>
+              <input value={card.country} onChange={(e) => setCard({ ...card, country: e.target.value })} placeholder={bi('কর্মরত দেশ', 'Destination Country')} className="w-full rounded-xl border border-line px-3.5 py-2.5 text-sm outline-none focus:border-brand" />
+              <input value={card.medicalNotes} onChange={(e) => setCard({ ...card, medicalNotes: e.target.value })} placeholder={bi('অ্যালার্জি / ওষুধ / অসুস্থতা (যদি থাকে)', 'Allergies / Medical Notes (Optional)')} className="w-full rounded-xl border border-line px-3.5 py-2.5 text-sm outline-none focus:border-brand" />
+              <input value={card.familyPhone} onChange={(e) => setCard({ ...card, familyPhone: e.target.value })} placeholder={bi('পরিবারের জরুরি ফোন (+880...)', 'Family Emergency Phone (+880...)')} className="w-full rounded-xl border border-line px-3.5 py-2.5 font-latin text-sm outline-none focus:border-brand" />
+              <input value={card.embassyHotline} onChange={(e) => setCard({ ...card, embassyHotline: e.target.value })} placeholder={bi('দূতাবাস হটলাইন', 'Embassy Hotline')} className="w-full rounded-xl border border-line px-3.5 py-2.5 font-latin text-sm outline-none focus:border-brand" />
+              <button disabled={cardBusy} className="w-full rounded-xl bg-brand py-3 text-sm font-bold text-white hover:bg-brand-dark disabled:opacity-50">
+                {cardBusy ? bi('সেভ হচ্ছে…', 'Saving…') : bi('কার্ড সংরক্ষণ করুন', 'Save Card')}
+              </button>
+            </form>
+
+            <div className="space-y-4 lg:col-span-7">
+              <div className="hero-mesh overflow-hidden rounded-3xl border border-white/15 p-6 text-white shadow-xl">
+                <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/15 pb-4">
+                  <div>
+                    <div className="font-latin text-xs font-bold tracking-wider text-emerald-200">PROBASHISHIELD WORKER EMERGENCY ID</div>
+                    <h3 className="mt-1 text-2xl font-extrabold">{card.fullName || 'Migrant Worker'}</h3>
+                  </div>
+                  <span className="rounded-xl bg-danger px-3.5 py-1.5 font-latin text-sm font-extrabold text-white">
+                    BLOOD: {card.bloodGroup}
+                  </span>
+                </div>
+
+                <div className="mt-5 grid items-center gap-5 sm:grid-cols-12">
+                  <dl className="space-y-2 text-sm sm:col-span-8">
+                    <div className="flex justify-between gap-2"><dt className="text-blue-200">{bi('পাসপোর্ট:', 'Passport:')}</dt><dd className="font-latin font-bold">{card.passportNo || '—'}</dd></div>
+                    <div className="flex justify-between gap-2"><dt className="text-blue-200">{bi('দেশ:', 'Country:')}</dt><dd className="font-bold">{card.country || '—'}</dd></div>
+                    <div className="flex justify-between gap-2"><dt className="text-blue-200">{bi('মেডিকেল নোট:', 'Medical:')}</dt><dd className="font-medium">{card.medicalNotes || bi('কিছু নেই', 'None')}</dd></div>
+                    <div className="flex justify-between gap-2"><dt className="text-blue-200">{bi('পরিবার:', 'Family:')}</dt><dd className="font-latin font-bold text-emerald-200">{card.familyPhone || '—'}</dd></div>
+                    <div className="flex justify-between gap-2"><dt className="text-blue-200">{bi('দূতাবাস:', 'Embassy:')}</dt><dd className="font-latin font-bold text-amber-200">{card.embassyHotline}</dd></div>
+                  </dl>
+                  <div className="flex justify-center sm:col-span-4">
+                    {cardQr && <img src={cardQr} alt="Emergency QR" className="h-36 w-36 rounded-2xl bg-white p-2 shadow-md" />}
+                  </div>
+                </div>
+              </div>
+
+              <div className="no-print flex flex-wrap gap-3">
+                <button
+                  type="button"
+                  onClick={downloadSafetyCardPng}
+                  className="flex-1 rounded-xl bg-safe py-3 text-sm font-bold text-white shadow-sm hover:opacity-90"
+                >
+                  📥 {bi('লক-স্ক্রিন PNG কার্ড ডাউনলোড করুন', 'Download Lock-Screen PNG Card')}
+                </button>
               </div>
             </div>
           </div>

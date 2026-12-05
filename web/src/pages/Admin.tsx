@@ -3,6 +3,7 @@ import { Navigate } from 'react-router-dom'
 import { Nav } from '../components/Nav'
 import { Footer } from '../components/Footer'
 import { useAuth } from '../lib/auth'
+import { usePrefs } from '../lib/prefs'
 import { getAdminStats, type AdminStats } from '../lib/api'
 import { db } from '../lib/firebase'
 import { collection, getDocs } from 'firebase/firestore'
@@ -11,6 +12,7 @@ const ADMIN_EMAIL = 'jannatulnayeemdev@gmail.com'
 
 export default function Admin() {
   const { user, loading } = useAuth()
+  const { bi } = usePrefs()
   const [stats, setStats] = useState<AdminStats | null>(null)
   const [counts, setCounts] = useState({ audits: 0, workers: 0, incidents: 0 })
   const [err, setErr] = useState('')
@@ -72,8 +74,8 @@ export default function Admin() {
       <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-10">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h1 className="text-3xl font-bold text-brand">অ্যাডমিন পোর্টাল</h1>
-            <p className="mt-1 text-sm text-ink/60">সুপার অ্যাডমিন · {user.email}</p>
+            <h1 className="text-3xl font-bold text-brand">{bi('অ্যাডমিন পোর্টাল', 'Admin Portal')}</h1>
+            <p className="mt-1 text-sm text-ink/60">{bi('সুপার অ্যাডমিন', 'Super Admin')} · {user.email}</p>
           </div>
           <span className="rounded-full bg-brand/10 px-4 py-1.5 font-latin text-xs font-bold text-brand">SUPER ADMIN</span>
         </div>
@@ -93,12 +95,12 @@ export default function Admin() {
         </div>
 
         {/* Platform overview */}
-        <h2 className="mt-8 mb-4 text-lg font-bold text-ink">প্ল্যাটফর্ম ওভারভিউ</h2>
+        <h2 className="mt-8 mb-4 text-lg font-bold text-ink">{bi('প্ল্যাটফর্ম ওভারভিউ', 'Platform Overview')}</h2>
         <div className="grid gap-4 sm:grid-cols-3">
           {[
-            { label: 'মোট অডিট', value: counts.audits, tone: 'text-brand' },
-            { label: 'প্রবাসী ওয়ার্কার', value: counts.workers, tone: 'text-safe' },
-            { label: 'SOS ঘটনা', value: counts.incidents, tone: 'text-danger' },
+            { label: bi('মোট অডিট', 'Total Audits'), value: counts.audits, tone: 'text-brand' },
+            { label: bi('প্রবাসী ওয়ার্কার', 'Migrant Workers'), value: counts.workers, tone: 'text-safe' },
+            { label: bi('SOS ঘটনা', 'SOS Incidents'), value: counts.incidents, tone: 'text-danger' },
           ].map((c) => (
             <div key={c.label} className="rounded-2xl border border-line bg-white p-5">
               <div className={`font-latin text-3xl font-extrabold ${c.tone}`}>{c.value}</div>
@@ -108,7 +110,7 @@ export default function Admin() {
         </div>
 
         {/* R2 storage */}
-        <h2 className="mt-10 mb-4 text-lg font-bold text-ink">Cloudflare R2 স্টোরেজ</h2>
+        <h2 className="mt-10 mb-4 text-lg font-bold text-ink">{bi('Cloudflare R2 স্টোরেজ', 'Cloudflare R2 Storage')}</h2>
         {err ? (
           <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger/30 bg-danger/5 p-6 text-sm text-danger">
             <div>

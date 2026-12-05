@@ -9,6 +9,7 @@ import { evaluateAuditWithRAG, type FullAuditReport } from '../lib/rag'
 import { startBanglaVoiceInput, supportsVoiceInput } from '../lib/voice'
 import { parsePassportMrz, type PassportMrzResult } from '../lib/mrz'
 import { usePageSeo } from '../lib/seo'
+import { usePrefs } from '../lib/prefs'
 
 const ENGINE_LABEL: Record<string, string> = {
   'gemini-2.5-flash': 'Gemini 2.5 Flash',
@@ -102,7 +103,12 @@ async function renderSampleContractFile(kind: 'fraud' | 'clean' | 'passport'): P
 }
 
 export default function Audit() {
-  usePageSeo('চুক্তি ও ভিসা ফরেনসিক অডিট', 'আরবি/ইংরেজি চুক্তি ও পাসপোর্ট MRZ যাচাই (ELA + OCR + Triple-RAG + Gemini 2.5 Flash)।', '/audit')
+  const { bi } = usePrefs()
+  usePageSeo(
+    bi('চুক্তি ও ভিসা ফরেনসিক অডিট', 'Contract & Visa Forensic Audit'),
+    bi('আরবি/ইংরেজি চুক্তি ও পাসপোর্ট MRZ যাচাই (ELA + OCR + Triple-RAG + Gemini Vision)।', 'Audit Arabic/English Gulf contracts and Passport MRZ with ELA Forensics, OCR, and Triple-RAG.'),
+    '/audit',
+  )
   const { user } = useAuth()
   const [file, setFile] = useState<File | null>(null)
   const [preview, setPreview] = useState<string | null>(null)
@@ -338,6 +344,20 @@ export default function Audit() {
     }
   }
 
+  function shareAuditWhatsApp() {
+    if (!ragReport) return
+    const text = [
+      `🛡️ ProbashiShield AI Audit Report`,
+      `Risk Score: ${ragReport.riskScore}/100 (${ragReport.overallRisk})`,
+      `Profession: ${ragReport.extractedProfession}`,
+      `Salary: SAR ${ragReport.extractedSalarySAR}${ragReport.discrepancies.salaryMismatch ? ` (-${ragReport.discrepancies.salaryDeficitPct}% deficit)` : ''}`,
+      aiStructured?.crossDocMismatch ? `Cross-Doc Alert: ${aiStructured.mismatchReason}` : '',
+      ragReport.banglaVoiceSummary,
+      `Verify yours free: https://probashi-shield.pages.dev/audit`,
+    ].filter(Boolean).join('\n')
+    window.open(`https://wa.me/?text=${encodeURIComponent(text)}`, '_blank', 'noopener,noreferrer')
+  }
+
   const currentStep = state === 'done' ? 3 : file ? 2 : 1
   const riskScore = ragReport?.riskScore ?? 0
   const gaugeColor = riskScore >= 70 ? '#DC2626' : riskScore >= 35 ? '#D97706' : '#0D8A53'
@@ -351,27 +371,35 @@ export default function Audit() {
             <span className="font-latin inline-block rounded-full bg-brand/10 px-3 py-1 text-xs font-bold text-brand">
               AI FORENSIC LAB · ELA + OCR + TRIPLE-RAG
             </span>
-            <h1 className="mt-2 text-3xl font-bold text-brand">চুক্তি ও ভিসা অডিট</h1>
+            <h1 className="mt-2 text-3xl font-bold text-brand">{bi('চুক্তি ও ভিসা অডিট', 'Contract & Visa Audit')}</h1>
             <p className="mt-1 text-sm text-ink/70">
-              আরবি বা ইংরেজি চুক্তির ছবি দিন — AI ও গালফ শ্রম আইন দিয়ে ৩ সেকেন্ডে আসল সত্য যাচাই করুন।
+              {bi('আরবি বা ইংরেজি চুক্তির ছবি দিন — AI ও গালফ শ্রম আইন দিয়ে ৩ সেকেন্ডে আসল সত্য যাচাই করুন।', 'Upload an Arabic/English contract or visa — verify real profession, salary, and legal traps in seconds.')}
             </p>
           </div>
           {ragReport && (
-            <button
-              onClick={() => window.print()}
-              className="no-print rounded-xl border border-line bg-white px-4 py-2 text-xs font-bold text-ink shadow-xs transition hover:border-brand/40 hover:text-brand"
-            >
-              🖨️ প্রিন্ট / PDF ডসিয়ার
-            </button>
+            <div className="no-print flex flex-wrap gap-2">
+              <button
+                onClick={shareAuditWhatsApp}
+                className="rounded-xl bg-safe px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:opacity-90"
+              >
+                📲 {bi('WhatsApp-এ সতর্কতা পাঠান', 'Share on WhatsApp')}
+              </button>
+              <button
+                onClick={() => window.print()}
+                className="rounded-xl border border-line bg-white px-4 py-2 text-xs font-bold text-ink shadow-xs transition hover:border-brand/40 hover:text-brand"
+              >
+                🖨️ {bi('প্রিন্ট / PDF ডসিয়ার', 'Print / PDF Dossier')}
+              </button>
+            </div>
           )}
         </div>
 
         {/* 3-Step Pipeline Indicator */}
         <div className="no-print mt-6 grid grid-cols-3 gap-2">
           {[
-            { n: 1, title: '১. ছবি আপলোড' },
-            { n: 2, title: '২. ELA ও OCR স্ক্যান' },
-            { n: 3, title: '৩. AI + আইনি রায়' },
+            { n: 1, title: bi('১. ছবি আপলোড', '1. Upload Photo') },
+            { n: 2, title: bi('২. ELA ও OCR স্ক্যান', '2. ELA & OCR Scan') },
+            { n: 3, title: bi('৩. AI + আইনি রায়', '3. AI + Legal Verdict') },
           ].map((s) => (
             <div
               key={s.n}
@@ -394,35 +422,19 @@ export default function Audit() {
           <div className="mt-6 space-y-6">
             {/* Quick Sample Demo Loader */}
             <div className="no-print flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line bg-white px-5 py-3.5">
-              <span className="text-xs font-bold text-ink/70">দ্রুত পরীক্ষা করতে নমুনা কন্ট্রাক্ট লোড করুন:</span>
+              <span className="text-xs font-bold text-ink/70">{bi('দ্রুত পরীক্ষা করতে নমুনা কন্ট্রাক্ট লোড করুন:', 'Load sample documents for quick test:')}</span>
               <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={() => loadSample('fraud')}
-                  className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-1.5 text-xs font-bold text-danger transition hover:bg-danger/15"
-                >
-                  ⚠️ ভুয়া চুক্তি ডেমো
+                <button type="button" onClick={() => loadSample('fraud')} className="rounded-lg border border-danger/30 bg-danger/10 px-3 py-1.5 text-xs font-bold text-danger transition hover:bg-danger/15">
+                  ⚠️ {bi('ভুয়া চুক্তি ডেমো', 'Fraud Contract')}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => loadSample('clean')}
-                  className="rounded-lg border border-safe/30 bg-safe/10 px-3 py-1.5 text-xs font-bold text-safe transition hover:bg-safe/15"
-                >
-                  ✓ বৈধ চুক্তি ডেমো
+                <button type="button" onClick={() => loadSample('clean')} className="rounded-lg border border-safe/30 bg-safe/10 px-3 py-1.5 text-xs font-bold text-safe transition hover:bg-safe/15">
+                  ✓ {bi('বৈধ চুক্তি ডেমো', 'Clean Contract')}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => loadSample('passport')}
-                  className="rounded-lg border border-brand/30 bg-brand/10 px-3 py-1.5 text-xs font-bold text-brand transition hover:bg-brand/15"
-                >
-                  🪪 পাসপোর্ট MRZ ডেমো
+                <button type="button" onClick={() => loadSample('passport')} className="rounded-lg border border-brand/30 bg-brand/10 px-3 py-1.5 text-xs font-bold text-brand transition hover:bg-brand/15">
+                  🪪 {bi('পাসপোর্ট MRZ ডেমো', 'Passport MRZ')}
                 </button>
-                <button
-                  type="button"
-                  onClick={() => loadSample('dual')}
-                  className="rounded-lg border border-warn/30 bg-warn/10 px-3 py-1.5 text-xs font-bold text-warn transition hover:bg-warn/15"
-                >
-                  🪪+📄 ডুয়াল-ডকুমেন্ট ডেমো
+                <button type="button" onClick={() => loadSample('dual')} className="rounded-lg border border-warn/30 bg-warn/10 px-3 py-1.5 text-xs font-bold text-warn transition hover:bg-warn/15">
+                  🪪+📄 {bi('ডুয়াল-ডকুমেন্ট ডেমো', 'Dual-Doc Mismatch')}
                 </button>
               </div>
             </div>
@@ -443,8 +455,8 @@ export default function Audit() {
                       <line x1="12" y1="3" x2="12" y2="15" />
                     </svg>
                   </div>
-                  <p className="font-semibold text-ink">কন্ট্রাক্ট বা ভিসার ছবি এখানে আপলোড করুন</p>
-                  <p className="mt-1 text-xs text-ink/50">JPG, PNG বা PDF (সর্বোচ্চ ১০ MB)</p>
+                  <p className="font-semibold text-ink">{bi('কন্ট্রাক্ট বা ভিসার ছবি এখানে আপলোড করুন', 'Upload contract or visa photo here')}</p>
+                  <p className="mt-1 text-xs text-ink/50">{bi('JPG, PNG বা PDF (সর্বোচ্চ ১০ MB)', 'JPG, PNG, or PDF (max 10 MB)')}</p>
                 </div>
               )}
               <input type="file" accept="image/*,application/pdf" onChange={onPick} className="mt-4 block w-full text-xs text-ink/60 file:mr-3 file:rounded-lg file:border-0 file:bg-brand/10 file:px-4 file:py-2 file:font-bold file:text-brand hover:file:bg-brand/20" />
@@ -455,7 +467,7 @@ export default function Audit() {
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <span className="font-latin text-[11px] font-bold text-brand">AI CROSS-DOCUMENT RECONCILIATION</span>
-                  <h3 className="text-sm font-bold text-ink">দ্বিতীয় ডকুমেন্ট যোগ করুন (ঐচ্ছিক — পাসপোর্ট / ভিসা / দালালের চ্যাট)</h3>
+                  <h3 className="text-sm font-bold text-ink">{bi('দ্বিতীয় ডকুমেন্ট যোগ করুন (ঐচ্ছিক — পাসপোর্ট / ভিসা / দালালের চ্যাট)', 'Add Companion Document (Optional — Passport / Visa / Broker Chat)')}</h3>
                 </div>
                 {secFile && (
                   <button type="button" onClick={() => { setSecFile(null); setSecPreview(null) }} className="text-xs font-bold text-danger hover:underline">
@@ -522,7 +534,7 @@ export default function Audit() {
 
             <div className="no-print rounded-2xl border border-line bg-white p-6">
               <div className="mb-1.5 flex items-center justify-between gap-2">
-                <label className="font-bold text-ink">দালাল যা বলেছিল (ঐচ্ছিক)</label>
+                <label className="font-bold text-ink">{bi('দালাল যা বলেছিল (ঐচ্ছিক)', 'What the broker promised (Optional)')}</label>
                 {supportsVoiceInput() && (
                   <button
                     type="button"
@@ -554,7 +566,7 @@ export default function Audit() {
               onClick={submit} disabled={!file || state === 'uploading'}
               className="no-print w-full rounded-xl bg-brand py-4 text-base font-bold text-white shadow-sm transition hover:bg-brand-dark disabled:opacity-50"
             >
-              {state === 'uploading' ? 'AI ও Triple-RAG বিশ্লেষণ চলছে…' : 'ফ্রি অডিট চালান →'}
+              {state === 'uploading' ? bi('AI ও Triple-RAG বিশ্লেষণ চলছে…', 'Running AI & Triple-RAG Analysis…') : bi('ফ্রি অডিট চালান →', 'Run Free Audit →')}
             </button>
 
             {msg && (
@@ -587,12 +599,20 @@ export default function Audit() {
                       </div>
                     </div>
                   </div>
-                  <button
-                    onClick={() => playVoiceSummary(ragReport.banglaVoiceSummary)}
-                    className="no-print flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white transition hover:bg-brand-dark"
-                  >
-                    <span>{speaking ? '⏹️ ভয়েস বন্ধ করুন' : '🔊 বাংলায় শুনুন (Voice)'}</span>
-                  </button>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      onClick={() => playVoiceSummary(ragReport.banglaVoiceSummary)}
+                      className="no-print flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white transition hover:bg-brand-dark"
+                    >
+                      <span>{speaking ? bi('⏹️ ভয়েস বন্ধ করুন', '⏹️ Stop Voice') : bi('🔊 বাংলায় শুনুন (Voice)', '🔊 Listen in Bangla')}</span>
+                    </button>
+                    <button
+                      onClick={shareAuditWhatsApp}
+                      className="no-print flex items-center gap-2 rounded-xl bg-safe px-4 py-2.5 text-sm font-bold text-white transition hover:opacity-90"
+                    >
+                      <span>📲 {bi('WhatsApp শেয়ার', 'Share WA')}</span>
+                    </button>
+                  </div>
                 </div>
 
                 {/* Discrepancy Grid */}

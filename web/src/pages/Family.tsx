@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import { Nav } from '../components/Nav'
 import { Footer } from '../components/Footer'
 import { useAuth } from '../lib/auth'
+import { usePrefs } from '../lib/prefs'
 import { db } from '../lib/firebase'
 import { collection, getDocs, query, where, addDoc, updateDoc, doc, arrayUnion, serverTimestamp, onSnapshot } from 'firebase/firestore'
 import { usePageSeo } from '../lib/seo'
@@ -17,17 +18,11 @@ interface Worker {
 }
 interface Incident { id: string; status: string; severity?: number }
 
-const statusStyle: Record<string, { label: string; cls: string }> = {
-  safe: { label: 'সব ঠিক আছে', cls: 'bg-safe/10 text-safe' },
-  attention: { label: 'খোঁজ দরকার', cls: 'bg-warn/10 text-warn' },
-  critical: { label: 'জরুরি', cls: 'bg-danger/10 text-danger' },
-}
-
 const safetyChecklist = [
-  'পাসপোর্ট সর্বদা নিজের হেফাজতে রাখুন (কফিলের কাছে নয়)',
-  'বেতন হাতে নয়, WPS ব্যাংক অ্যাকাউন্টের মাধ্যমে নিন',
-  'BMET স্মার্ট কার্ড ও কন্ট্রাক্টের কপি পরিবারকে দিন',
-  'জরুরি প্রয়োজনে লিংক কোড ও ১৬১৩৫ হেল্পলাইন সংরক্ষণ করুন',
+  { bn: 'পাসপোর্ট সর্বদা নিজের হেফাজতে রাখুন (কফিলের কাছে নয়)', en: 'Keep your passport in your own custody (never surrender to sponsor)' },
+  { bn: 'বেতন হাতে নয়, WPS ব্যাংক অ্যাকাউন্টের মাধ্যমে নিন', en: 'Receive wages through a WPS bank account, not undocumented cash' },
+  { bn: 'BMET স্মার্ট কার্ড ও কন্ট্রাক্টের কপি পরিবারকে দিন', en: 'Share copies of your BMET Smart Card and contract with family' },
+  { bn: 'জরুরি প্রয়োজনে লিংক কোড ও ১৬১৩৫ হেল্পলাইন সংরক্ষণ করুন', en: 'Save your Family Link Code and the 16135 helpline for emergencies' },
 ]
 
 function genCode() {
@@ -35,7 +30,12 @@ function genCode() {
 }
 
 export default function Family() {
-  usePageSeo('পরিবার ও নিরাপদ অবস্থান ট্র্যাকিং', 'দেশে থাকা পরিবারের জন্য প্রবাসীর নিরাপদ চেক-ইন, লিংক কোড এবং তাৎক্ষণিক SOS মনিটরিং।', '/family')
+  const { bi } = usePrefs()
+  usePageSeo(
+    bi('পরিবার ও নিরাপদ অবস্থান ট্র্যাকিং', 'Family & Safe Telemetry Tracking'),
+    bi('দেশে থাকা পরিবারের জন্য প্রবাসীর নিরাপদ চেক-ইন, লিংক কোড এবং তাৎক্ষণিক SOS মনিটরিং।', 'Real-time check-ins, link codes, and instant SOS alerts for migrant families.'),
+    '/family',
+  )
   const { user } = useAuth()
   const [workers, setWorkers] = useState<Worker[]>([])
   const [incidents, setIncidents] = useState<Record<string, Incident[]>>({})
@@ -47,6 +47,12 @@ export default function Family() {
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
   const [copiedId, setCopiedId] = useState('')
+
+  const statusStyle: Record<string, { label: string; cls: string }> = {
+    safe: { label: bi('সব ঠিক আছে', 'All Safe'), cls: 'bg-safe/10 text-safe' },
+    attention: { label: bi('খোঁজ দরকার', 'Needs Check'), cls: 'bg-warn/10 text-warn' },
+    critical: { label: bi('জরুরি', 'Critical'), cls: 'bg-danger/10 text-danger' },
+  }
 
   useEffect(() => {
     if (!user) return
@@ -81,12 +87,12 @@ export default function Family() {
     setBusy(true); setMsg('')
     try {
       await addDoc(collection(db, 'workers'), {
-        ownerId: user.uid, name: name.trim(), country: country.trim() || 'গালফ',
+        ownerId: user.uid, name: name.trim(), country: country.trim() || 'Gulf',
         status: 'safe', familyIds: [], linkCode: genCode(),
         lastCheckIn: serverTimestamp(), createdAt: serverTimestamp(),
       })
-      setName(''); setCountry(''); setTab('track'); setMsg('প্রিয়জন যোগ হয়েছে!')
-    } catch { setMsg('যোগ করতে ব্যর্থ — আবার চেষ্টা করুন') }
+      setName(''); setCountry(''); setTab('track'); setMsg(bi('প্রিয়জন যোগ হয়েছে!', 'Worker profile added!'))
+    } catch { setMsg(bi('যোগ করতে ব্যর্থ — আবার চেষ্টা করুন', 'Failed to add — please try again')) }
     setBusy(false)
   }
 
@@ -96,10 +102,10 @@ export default function Family() {
     setBusy(true); setMsg('')
     try {
       const snap = await getDocs(query(collection(db, 'workers'), where('linkCode', '==', linkCode.trim().toUpperCase())))
-      if (snap.empty) { setMsg('কোড পাওয়া যায়নি'); setBusy(false); return }
+      if (snap.empty) { setMsg(bi('কোড পাওয়া যায়নি', 'Link code not found')); setBusy(false); return }
       await updateDoc(doc(db, 'workers', snap.docs[0].id), { familyIds: arrayUnion(user.uid), updatedAt: serverTimestamp() })
-      setLinkCode(''); setTab('track'); setMsg('লিংক হয়েছে! এখন থেকে ট্র্যাক করতে পারবেন')
-    } catch { setMsg('লিংক করতে ব্যর্থ') }
+      setLinkCode(''); setTab('track'); setMsg(bi('লিংক হয়েছে! এখন থেকে ট্র্যাক করতে পারবেন', 'Linked! You can now track status'))
+    } catch { setMsg(bi('লিংক করতে ব্যর্থ', 'Failed to link')) }
     setBusy(false)
   }
 
@@ -107,9 +113,9 @@ export default function Family() {
     try {
       await updateDoc(doc(db, 'workers', workerId), { lastCheckIn: serverTimestamp(), status: 'safe', updatedAt: serverTimestamp() })
       setWorkers((prev) => prev.map((w) => (w.id === workerId ? { ...w, status: 'safe' } : w)))
-      setMsg('নিরাপদ চেক-ইন আপডেট হয়েছে ✓')
+      setMsg(bi('নিরাপদ চেক-ইন আপডেট হয়েছে ✓', 'Safe check-in updated ✓'))
     } catch {
-      setMsg('চেক-ইন আপডেট করা যায়নি')
+      setMsg(bi('চেক-ইন আপডেট করা যায়নি', 'Failed to update check-in'))
     }
   }
 
@@ -129,33 +135,32 @@ export default function Family() {
         <span className="font-latin inline-block rounded-full bg-brand/10 px-3 py-1 text-xs font-bold text-brand">
           24/7 WELFARE TELEMETRY
         </span>
-        <h1 className="mt-2 text-3xl font-bold text-brand">পরিবার ও নিরাপদ অবস্থান ট্র্যাকিং</h1>
-        <p className="mt-1 text-sm text-ink/70">প্রবাসীর মাসিক চেক-ইন, বর্তমান অবস্থা ও তাৎক্ষণিক SOS আপডেট।</p>
+        <h1 className="mt-2 text-3xl font-bold text-brand">{bi('পরিবার ও নিরাপদ অবস্থান ট্র্যাকিং', 'Family & Safe Telemetry Tracking')}</h1>
+        <p className="mt-1 text-sm text-ink/70">{bi('প্রবাসীর মাসিক চেক-ইন, বর্তমান অবস্থা ও তাৎক্ষণিক SOS আপডেট।', 'Monthly check-ins, safety status, and instant SOS alerts for migrant families.')}</p>
 
         {!user ? (
-          <div className="mt-8 rounded-2xl border border-warn/30 bg-warn/5 p-6 text-center font-medium text-warn">চালিয়ে যেতে লগইন করুন</div>
+          <div className="mt-8 rounded-2xl border border-warn/30 bg-warn/5 p-6 text-center font-medium text-warn">{bi('চালিয়ে যেতে লগইন করুন', 'Please login to continue')}</div>
         ) : (
           <>
-            {/* Summary Telemetry Strip */}
             <div className="mt-6 grid grid-cols-3 gap-3">
               <div className="rounded-2xl border border-line bg-white p-4 text-center">
                 <div className="font-latin text-2xl font-extrabold text-brand">{workers.length}</div>
-                <div className="text-xs text-ink/60">যুক্ত প্রবাসী</div>
+                <div className="text-xs text-ink/60">{bi('যুক্ত প্রবাসী', 'Linked Workers')}</div>
               </div>
               <div className="rounded-2xl border border-line bg-white p-4 text-center">
                 <div className="font-latin text-2xl font-extrabold text-safe">{safeCount}</div>
-                <div className="text-xs text-ink/60">নিরাপদ অবস্থা</div>
+                <div className="text-xs text-ink/60">{bi('নিরাপদ অবস্থা', 'Safe Status')}</div>
               </div>
               <div className="rounded-2xl border border-line bg-white p-4 text-center">
                 <div className={`font-latin text-2xl font-extrabold ${totalSos > 0 ? 'text-danger' : 'text-ink/50'}`}>{totalSos}</div>
-                <div className="text-xs text-ink/60">সক্রিয় SOS</div>
+                <div className="text-xs text-ink/60">{bi('সক্রিয় SOS', 'Active SOS')}</div>
               </div>
             </div>
 
             <div className="mt-6 flex gap-2">
-              {([['track', 'ট্র্যাক করুন'], ['add', 'প্রিয়জন যোগ / লিংক করুন']] as const).map(([k, l]) => (
+              {([['track', bi('ট্র্যাক করুন', 'Track Status')], ['add', bi('প্রিয়জন যোগ / লিংক করুন', 'Add / Link Worker')]] as const).map(([k, l]) => (
                 <button key={k} onClick={() => setTab(k)}
-                  className={`rounded-xl px-5 py-2.5 text-sm font-bold transition ${tab === k ? 'bg-brand text-white shadow-xs' : 'border border-line bg-white text-ink/75 hover:border-brand/40'}`}>
+                  className={`rounded-xl px-5 py-2.5 text-sm font-bold transition ${tab === k ? 'bg-brand text-white shadow-xs' : 'border border-line bg-[var(--color-surface-2)] text-ink hover:border-brand/40'}`}>
                   {l}
                 </button>
               ))}
@@ -166,30 +171,30 @@ export default function Family() {
             {tab === 'add' ? (
               <div className="mt-6 grid gap-4 md:grid-cols-2">
                 <form onSubmit={addWorker} className="space-y-4 rounded-2xl border border-line bg-white p-6">
-                  <h2 className="font-bold text-ink">আপনি নিজে প্রবাসী? প্রোফাইল তৈরি করুন</h2>
-                  <input required value={name} onChange={(e) => setName(e.target.value)} placeholder="আপনার পূর্ণ নাম"
+                  <h2 className="font-bold text-ink">{bi('আপনি নিজে প্রবাসী? প্রোফাইল তৈরি করুন', 'Are you a migrant worker? Add your profile')}</h2>
+                  <input required value={name} onChange={(e) => setName(e.target.value)} placeholder={bi('আপনার পূর্ণ নাম', 'Your full name')}
                     className="w-full rounded-xl border border-line px-4 py-2.5 text-sm outline-none focus:border-brand" />
-                  <input value={country} onChange={(e) => setCountry(e.target.value)} placeholder="দেশ (যেমন: সৌদি আরব)"
+                  <input value={country} onChange={(e) => setCountry(e.target.value)} placeholder={bi('দেশ (যেমন: সৌদি আরব)', 'Country (e.g. Saudi Arabia)')}
                     className="w-full rounded-xl border border-line px-4 py-2.5 text-sm outline-none focus:border-brand" />
                   <button disabled={busy} className="w-full rounded-xl bg-brand py-3 text-sm font-bold text-white hover:bg-brand-dark disabled:opacity-50">
-                    {busy ? 'যোগ হচ্ছে…' : 'প্রোফাইল যোগ করুন'}
+                    {busy ? bi('যোগ হচ্ছে…', 'Adding…') : bi('প্রোফাইল যোগ করুন', 'Add Profile')}
                   </button>
                 </form>
                 <form onSubmit={linkByCode} className="space-y-4 rounded-2xl border border-line bg-white p-6">
-                  <h2 className="font-bold text-ink">পরিবারের সদস্য? লিংক কোড দিয়ে যুক্ত হন</h2>
-                  <input required value={linkCode} onChange={(e) => setLinkCode(e.target.value.toUpperCase())} placeholder="লিংক কোড (যেমন: AB12CD)"
+                  <h2 className="font-bold text-ink">{bi('পরিবারের সদস্য? লিংক কোড দিয়ে যুক্ত হন', 'Family member? Link using code')}</h2>
+                  <input required value={linkCode} onChange={(e) => setLinkCode(e.target.value.toUpperCase())} placeholder={bi('লিংক কোড (যেমন: AB12CD)', 'Link Code (e.g. AB12CD)')}
                     className="w-full rounded-xl border border-line px-4 py-2.5 text-center font-latin text-lg tracking-widest outline-none focus:border-brand" />
                   <button disabled={busy} className="w-full rounded-xl bg-safe py-3 text-sm font-bold text-white hover:opacity-90 disabled:opacity-50">
-                    {busy ? 'লিংক হচ্ছে…' : 'লিংক করুন'}
+                    {busy ? bi('লিংক হচ্ছে…', 'Linking…') : bi('লিংক করুন', 'Link Account')}
                   </button>
                 </form>
               </div>
             ) : !loaded ? (
-              <p className="mt-8 text-center text-ink/50">লোড হচ্ছে…</p>
+              <p className="mt-8 text-center text-ink/50">{bi('লোড হচ্ছে…', 'Loading…')}</p>
             ) : workers.length === 0 ? (
               <div className="mt-6 rounded-2xl border border-line bg-white p-8 text-center">
-                <p className="text-lg font-bold text-ink">এখনো কোনো প্রিয়জন যুক্ত হয়নি</p>
-                <p className="mt-2 text-sm text-ink/60">“প্রিয়জন যোগ / লিংক করুন” ট্যাবে গিয়ে নিজেকে যোগ করুন এবং লিংক কোড পরিবারকে দিন।</p>
+                <p className="text-lg font-bold text-ink">{bi('এখনো কোনো প্রিয়জন যুক্ত হয়নি', 'No linked workers yet')}</p>
+                <p className="mt-2 text-sm text-ink/60">{bi('“প্রিয়জন যোগ / লিংক করুন” ট্যাবে গিয়ে নিজেকে যোগ করুন এবং লিংক কোড পরিবারকে দিন।', 'Open "Add / Link Worker" to register yourself and share the Link Code with your family.')}</p>
               </div>
             ) : (
               <div className="mt-6 space-y-4">
@@ -204,7 +209,7 @@ export default function Family() {
                           <div className="text-lg font-bold text-ink">{w.name}</div>
                           <div className="text-sm text-ink/60">
                             {w.country}
-                            {lc?.toDate ? ` · শেষ চেক-ইন: ${lc.toDate().toLocaleDateString('bn-BD')}` : ''}
+                            {lc?.toDate ? ` · ${bi('শেষ চেক-ইন:', 'Last check-in:')} ${lc.toDate().toLocaleDateString('bn-BD')}` : ''}
                           </div>
                           {w.ownerId === user.uid && w.linkCode && (
                             <div className="mt-2 flex items-center gap-2">
@@ -215,7 +220,7 @@ export default function Family() {
                                 onClick={() => copyCode(w.id, w.linkCode!)}
                                 className="rounded-lg border border-line px-2.5 py-1 text-xs font-semibold text-ink/70 hover:text-brand"
                               >
-                                {copiedId === w.id ? 'কপি হয়েছে ✓' : 'কপি'}
+                                {copiedId === w.id ? bi('কপি হয়েছে ✓', 'Copied ✓') : bi('কপি', 'Copy')}
                               </button>
                             </div>
                           )}
@@ -227,14 +232,14 @@ export default function Family() {
                               onClick={() => checkInSafe(w.id)}
                               className="rounded-lg bg-safe px-3 py-1.5 text-xs font-bold text-white hover:opacity-90"
                             >
-                              ✓ আমি নিরাপদ আছি
+                              ✓ {bi('আমি নিরাপদ আছি', 'I Am Safe')}
                             </button>
                           )}
                         </div>
                       </div>
                       {activeSos > 0 && (
                         <div className="mt-3 rounded-xl bg-danger/10 p-3 text-sm font-bold text-danger">
-                          ⚠️ {activeSos}টি সক্রিয় SOS — দূতাবাসে জরুরি ডসিয়ার পাঠানো হয়েছে
+                          ⚠️ {bi(`${activeSos}টি সক্রিয় SOS — দূতাবাসে জরুরি ডসিয়ার পাঠানো হয়েছে`, `${activeSos} Active SOS — Emergency dossier dispatched to Embassy`)}
                         </div>
                       )}
                     </div>
@@ -243,14 +248,13 @@ export default function Family() {
               </div>
             )}
 
-            {/* Pre-departure safety checklist */}
             <section className="mt-10 rounded-2xl border border-line bg-white p-6">
-              <h2 className="text-base font-bold text-ink">প্রবাসী নিরাপত্তা চেকলিস্ট</h2>
+              <h2 className="text-base font-bold text-ink">{bi('প্রবাসী নিরাপত্তা চেকলিস্ট', 'Migrant Safety Checklist')}</h2>
               <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
                 {safetyChecklist.map((item) => (
-                  <li key={item} className="flex items-start gap-2 rounded-xl bg-[var(--color-surface-2)] p-3 text-xs font-medium text-ink/80">
+                  <li key={item.en} className="flex items-start gap-2 rounded-xl bg-[var(--color-surface-2)] p-3 text-xs font-medium text-ink/80">
                     <span className="font-bold text-safe">✓</span>
-                    <span>{item}</span>
+                    <span>{bi(item.bn, item.en)}</span>
                   </li>
                 ))}
               </ul>

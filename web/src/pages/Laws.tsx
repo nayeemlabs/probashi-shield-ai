@@ -142,7 +142,7 @@ const COUNTRY_GUIDES = [
 
 export default function Laws() {
   usePageSeo('গালফ শ্রম আইন, আরবি কার্ড ও ২.৫% রেমিট্যান্স', '২৪/৭ AI প্রবাসী অভিভাবক, সৌদি শ্রম আইন, আরবি ইমার্জেন্সি ভয়েস কার্ড, Qiwa/হুরুব গাইড ও ২.৫% রেমিট্যান্স ক্যালকুলেটর।', '/laws')
-  const { lang } = usePrefs()
+  const { lang, bi } = usePrefs()
   const { user } = useAuth()
   const nav = useNavigate()
   const [params] = useSearchParams()
@@ -162,10 +162,12 @@ export default function Laws() {
 
   useEffect(() => {
     const prefill = params.get('ask')
-    if (prefill) {
+    if (!prefill) return
+    const id = setTimeout(() => {
       setTab('ai')
       setChatQ(prefill)
-    }
+    }, 0)
+    return () => clearTimeout(id)
   }, [params])
 
   // Fee & Wage Deficit Calculator state
@@ -295,14 +297,14 @@ export default function Laws() {
         {/* Tabs */}
         <div className="mt-6 flex flex-wrap gap-2">
           {[
-            { id: 'ai', label: '🤖 AI অভিভাবক (প্রশ্ন করুন)' },
-            { id: 'guide', label: '🌍 ৬-দেশীয় ভিসা গাইড' },
-            { id: 'laws', label: '⚖️ গালফ শ্রম আইন' },
-            { id: 'phrases', label: '🗣️ আরবি ইমার্জেন্সি কার্ড' },
-            { id: 'calc', label: '🧮 ফি ও বেতন ঘাটতি' },
-            { id: 'remit', label: '💸 ২.৫% রেমিট্যান্স ও ঋণ' },
-            { id: 'qiwa', label: '🛡️ Qiwa ও হুরুব গাইড' },
-            { id: 'hotlines', label: '📞 দূতাবাস হেল্পলাইন' },
+            { id: 'ai', label: bi('🤖 AI অভিভাবক (প্রশ্ন করুন)', '🤖 AI Legal Guardian') },
+            { id: 'guide', label: bi('🌍 ৬-দেশীয় ভিসা গাইড', '🌍 6-Country Visa Guide') },
+            { id: 'laws', label: bi('⚖️ গালফ শ্রম আইন', '⚖️ Gulf Labor Laws') },
+            { id: 'phrases', label: bi('🗣️ আরবি ইমার্জেন্সি কার্ড', '🗣️ Arabic Emergency Cards') },
+            { id: 'calc', label: bi('🧮 ফি ও বেতন ঘাটতি', '🧮 Fee & Wage Calculator') },
+            { id: 'remit', label: bi('💸 ২.৫% রেমিট্যান্স ও ঋণ', '💸 2.5% Remittance & Loans') },
+            { id: 'qiwa', label: bi('🛡️ Qiwa ও হুরুব গাইড', '🛡️ Qiwa & Huroob Guide') },
+            { id: 'hotlines', label: bi('📞 দূতাবাস হেল্পলাইন', '📞 Embassy Hotlines') },
           ].map((item) => (
             <button
               key={item.id}
@@ -323,8 +325,8 @@ export default function Laws() {
           <div className="mt-6 rounded-2xl border border-line bg-white p-6 shadow-xs">
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-4">
               <div>
-                <h2 className="text-lg font-bold text-ink">২৪/৭ AI প্রবাসী অভিভাবক (বাংলা + ভয়েস)</h2>
-                <p className="text-xs text-ink/60">গালফ শ্রম আইন ও BMET নিয়ম অনুযায়ী সরাসরি উত্তর পান — টাইপ করুন বা মুখে বলুন।</p>
+                <h2 className="text-lg font-bold text-ink">{bi('২৪/৭ AI প্রবাসী অভিভাবক (বাংলা + ভয়েস)', '24/7 AI Migrant Guardian (Bangla & English)')}</h2>
+                <p className="text-xs text-ink/60">{bi('গালফ শ্রম আইন ও BMET নিয়ম অনুযায়ী সরাসরি উত্তর পান — টাইপ করুন বা মুখে বলুন।', 'Get answers grounded in Gulf labor law & BMET rules — type or speak.')}</p>
               </div>
               <span className="font-latin rounded-full bg-safe/10 px-3 py-1 text-xs font-bold text-safe">
                 Gemini 2.5 → Groq → Workers AI
@@ -382,7 +384,7 @@ export default function Laws() {
               <input
                 value={chatQ}
                 onChange={(e) => setChatQ(e.target.value)}
-                placeholder="আপনার প্রশ্ন বাংলা বা ইংরেজিতে লিখুন…"
+                placeholder={bi('আপনার প্রশ্ন বাংলা বা ইংরেজিতে লিখুন…', 'Ask any question in English or Bangla…')}
                 className="min-w-0 flex-1 rounded-xl border border-line px-4 py-2.5 text-sm outline-none focus:border-brand"
               />
               {supportsVoiceInput() && (
@@ -395,7 +397,7 @@ export default function Laws() {
                   }}
                   className={`rounded-xl px-4 py-2.5 text-xs font-bold ${listening ? 'bg-danger text-white animate-pulse' : 'border border-line bg-[var(--color-surface-2)] text-ink'}`}
                 >
-                  {listening ? '🎙️ শুনছি…' : '🎙️ বলুন'}
+                  {listening ? bi('🎙️ শুনছি…', '🎙️ Listening…') : bi('🎙️ বলুন', '🎙️ Speak')}
                 </button>
               )}
               <button
@@ -403,7 +405,7 @@ export default function Laws() {
                 disabled={chatBusy || !chatQ.trim()}
                 className="rounded-xl bg-brand px-5 py-2.5 text-sm font-bold text-white hover:bg-brand-dark disabled:opacity-50"
               >
-                জিজ্ঞাসা করুন
+                {bi('জিজ্ঞাসা করুন', 'Ask AI')}
               </button>
             </form>
           </div>

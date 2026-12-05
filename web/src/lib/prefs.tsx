@@ -11,6 +11,7 @@ interface Prefs {
   setTheme: (t: Theme) => void
   toggleTheme: () => void
   t: (key: string) => string
+  bi: (bn: string, en: string) => string
 }
 
 const dict: Record<string, { bn: string; en: string }> = {
@@ -66,6 +67,7 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     toggleLang: () => setLang((l) => (l === 'bn' ? 'en' : 'bn')),
     toggleTheme: () => setTheme((t) => (t === 'dark' ? 'light' : 'dark')),
     t: (key) => dict[key]?.[lang] ?? key,
+    bi: (bn, en) => (lang === 'bn' ? bn : en),
   }
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

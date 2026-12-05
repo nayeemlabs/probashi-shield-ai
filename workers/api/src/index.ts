@@ -26,32 +26,40 @@ interface FirebaseUser {
   admin?: boolean
 }
 
-const CERTS_URL = 'https://www.googleapis.com/robot/v1/metadata/x509/securetoken@system.gserviceaccount.com'
+const JWKS_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'
 
-let certCache: { certs: Record<string, string>; exp: number } | null = null
+let jwkCache: { keys: Map<string, CryptoKey>; exp: number } | null = null
 
-async function getCerts(env: Env): Promise<Record<string, string>> {
-  if (certCache && certCache.exp > Date.now() + 60_000) return certCache.certs
-  const res = await fetch(CERTS_URL)
-  const certs = (await res.json()) as Record<string, string>
-  certCache = { certs, exp: Date.now() + 3600_000 }
-  return certs
+async function fetchJwks(): Promise<Map<string, CryptoKey>> {
+  const res = await fetch(JWKS_URL)
+  if (!res.ok) throw new Error(`JWKS fetch failed: ${res.status}`)
+  const cc = res.headers.get('cache-control') ?? ''
+  const maxAgeMatch = cc.match(/max-age=(\d+)/)
+  const ttlMs = maxAgeMatch ? Number(maxAgeMatch[1]) * 1000 : 3600_000
+  const data = (await res.json()) as { keys?: Array<JsonWebKey & { kid?: string }> }
+  const keys = new Map<string, CryptoKey>()
+  for (const jwk of data.keys ?? []) {
+    if (!jwk.kid) continue
+    const cryptoKey = await crypto.subtle.importKey(
+      'jwk',
+      jwk,
+      { name: 'RSASSA-PKCS1-v1_5', hash: 'SHA-256' },
+      false,
+      ['verify'],
+    )
+    keys.set(jwk.kid, cryptoKey)
+  }
+  jwkCache = { keys, exp: Date.now() + ttlMs }
+  return keys
 }
 
-function pemToDer(pem: string): ArrayBuffer {
-  const b64 = pem
-    .replace(/-----BEGIN CERTIFICATE-----/g, '')
-    .replace(/-----END CERTIFICATE-----/g, '')
-    .replace(/-----BEGIN RSA PUBLIC KEY-----/g, '')
-    .replace(/-----END RSA PUBLIC KEY-----/g, '')
-    .replace(/-----BEGIN PUBLIC KEY-----/g, '')
-    .replace(/-----END PUBLIC KEY-----/g, '')
-    .replace(/[\s\r\n]/g, '')
-  if (!b64) throw new Error('Empty PEM after stripping')
-  const bin = atob(b64)
-  const buf = new Uint8Array(bin.length)
-  for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i)
-  return buf.buffer
+async function getSigningKey(kid: string): Promise<CryptoKey | null> {
+  if (jwkCache && jwkCache.exp > Date.now() + 60_000) {
+    const cached = jwkCache.keys.get(kid)
+    if (cached) return cached
+  }
+  const fresh = await fetchJwks()
+  return fresh.get(kid) ?? null
 }
 
 function b64urlDecode(s: string): Uint8Array {
@@ -72,13 +80,20 @@ async function verifyFirebaseToken(token: string, env: Env): Promise<FirebaseUse
     const now = Math.floor(Date.now() / 1000)
     const expectedIss = `https://securetoken.google.com/${env.FIREBASE_PROJECT_ID}`
 
+    if (header.alg !== 'RS256' || typeof header.kid !== 'string') return null
     if (payload.iss !== expectedIss) return null
     if (payload.aud !== env.FIREBASE_PROJECT_ID) return null
-    if (payload.exp < now) return null
-    if (header.alg !== 'RS256') return null
+    if (typeof payload.sub !== 'string' || !payload.sub) return null
+    if (typeof payload.exp !== 'number' || payload.exp <= now) return null
+    if (typeof payload.iat !== 'number' || payload.iat > now + 300) return null
 
-    // TEMPORARY: Skip signature verification due to Cloudflare Workers crypto SPKI issue
-    // In production, use Firebase Admin SDK or fix the SPKI import
+    const key = await getSigningKey(header.kid)
+    if (!key) return null
+
+    const sigBytes = b64urlDecode(s)
+    const dataBytes = new TextEncoder().encode(`${h}.${p}`)
+    const valid = await crypto.subtle.verify('RSASSA-PKCS1-v1_5', key, sigBytes, dataBytes)
+    if (!valid) return null
 
     return {
       uid: payload.user_id || payload.sub,

@@ -34,8 +34,8 @@
 │                                                                                         │
 │  ┌───────────────────────────────────────────────────────────────────────────────────┐  │
 │  │  Security & Cryptography                                                          │  │
-│  │  • RS256 Firebase JWT verification via WebCrypto subtle subtle.verify             │  │
-│  │  • Google public cert caching (X.509 PEM → DER with 1h TTL)                       │  │
+│  │  • RS256 Firebase JWT verification via WebCrypto crypto.subtle.verify                │  │
+│  │  • Google JWK caching (JWKS endpoint with cache-control TTL)                      │  │
 │  │  • File sanitization & RBAC ownership enforcement                                 │  │
 │  └──────────────────────────────────────┬────────────────────────────────────────────┘  │
 │                                         │                                               │
@@ -85,9 +85,9 @@
 ### 2.2 Serverless Edge API (`workers/api/`)
 - **Runtime:** Cloudflare Workers running V8 isolates at 300+ edge locations worldwide.
 - **Token Verification:**
-  - Fetches and caches Google's public x509 certificates (`securetoken@system.gserviceaccount.com`).
-  - Converts PEM to DER format and verifies RS256 signature using WebCrypto `crypto.subtle.verify`.
-  - Validates `iss` (`https://securetoken.google.com/probashi-shield`), `aud`, and expiration timestamps.
+  - Fetches and caches Google's public JWKs (`https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com`).
+  - Imports the matching `kid` JWK and verifies the RS256 signature using WebCrypto `crypto.subtle.verify`.
+  - Validates `iss` (`https://securetoken.google.com/probashi-shield`), `aud`, `sub`, and expiration timestamps.
 - **Cloudflare R2 Bucket Binding (`probashi-contracts`):**
   - Direct S3-compatible object storage with zero egress fees.
   - Keys partitioned by user UID: `contracts/{uid}/{timestamp}-{filename}`.

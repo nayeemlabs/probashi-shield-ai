@@ -137,7 +137,7 @@ A comprehensive ground-truth test suite (`tools/test-rag-audit.mjs`) validates t
 
 ## 7. Roadmap & Next Steps
 
-- **Current (Phase 0 — Complete):** Live web platform, Cloudflare Worker API, Triple-RAG engine, 100% test benchmark, 180s pitch assets.
-- **Phase 1 (Q2 2026):** WhatsApp Business Cloud API integration for direct zero-install chat interactions.
-- **Phase 2 (Q3 2026):** Expansion to additional labor-sending corridors: Nepal (Nepali), India (Hindi/Tamil), and Philippines (Tagalog).
-- **Phase 3 (Q4 2026):** Institutional API licensing for BMET, Ministry of Foreign Affairs (MoFA), and commercial remittance banks.
+- **Current (Phase 0 — Complete):** Live web platform, Cloudflare Worker API, Triple-RAG engine, 100% test benchmark (50/50), 180s pitch assets.
+- **Phase 1 (Q1 2027):** WhatsApp Business Cloud API integration for direct zero-install chat interactions and voice notes.
+- **Phase 2 (Q2 2027):** Expansion to additional labor-sending corridors: Nepal (Nepali), India (Hindi/Tamil), and Philippines (Tagalog), plus offline embassy edge inference.
+- **Phase 3 (Q3 2027):** Institutional API licensing for BMET, Ministry of Foreign Affairs (MoFA), and commercial remittance banks.

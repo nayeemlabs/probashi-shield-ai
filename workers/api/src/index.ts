@@ -111,7 +111,7 @@ function isAdmin(user: FirebaseUser, env: Env): boolean {
   return !!user.email && list.includes(user.email.toLowerCase())
 }
 
-const ALLOWED_ORIGIN_RE = /^https:\/\/([a-z0-9-]+\.)?probashi-shield\.pages\.dev$|^http:\/\/localhost:(5173|4173|3000)$/i
+const ALLOWED_ORIGIN_RE = /^https:\/\/([a-z0-9-]+\.)?probashi-shield\.pages\.dev$|^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/i
 
 function resolveOrigin(req: Request): string {
   const origin = req.headers.get('origin') ?? ''
@@ -314,9 +314,10 @@ function sanitizeUntrusted(input: string | undefined, max: number): string {
 
 export default {
   async fetch(req: Request, env: Env): Promise<Response> {
+    const respond = (data: unknown, status = 200) => json(data, status, req)
+    try {
     const url = new URL(req.url)
     const auth = req.headers.get('authorization')?.replace('Bearer ', '') ?? ''
-    const respond = (data: unknown, status = 200) => json(data, status, req)
 
     if (req.method === 'OPTIONS') {
       return new Response(null, {
@@ -643,5 +644,9 @@ RULES:
     }
 
     return respond({ error: 'not found' }, 404)
+    } catch (err) {
+      console.error('[worker] unhandled error:', errorText(err))
+      return respond({ error: 'internal_error' }, 500)
+    }
   },
 } satisfies ExportedHandler<Env>

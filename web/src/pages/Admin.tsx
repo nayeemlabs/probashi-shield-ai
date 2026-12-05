@@ -17,9 +17,29 @@ export default function Admin() {
 
   const isAdmin = !!user && (user.email === ADMIN_EMAIL || (user as { admin?: boolean }).admin === true)
 
+  const loadStats = () => {
+    setErr('')
+    getAdminStats()
+      .then(setStats)
+      .catch(async (e) => {
+        if (String(e?.message).includes('Failed to fetch')) {
+          await new Promise((r) => setTimeout(r, 700))
+          try {
+            const retry = await getAdminStats()
+            setStats(retry)
+            return
+          } catch (e2) {
+            setErr(String((e2 as Error)?.message ?? e2))
+            return
+          }
+        }
+        setErr(String(e?.message ?? e))
+      })
+  }
+
   useEffect(() => {
     if (!isAdmin) return
-    getAdminStats().then(setStats).catch((e) => setErr(e.message))
+    loadStats()
     Promise.all([
       getDocs(collection(db, 'audits')).catch(() => ({ size: 0 })),
       getDocs(collection(db, 'workers')).catch(() => ({ size: 0 })),
@@ -89,7 +109,15 @@ export default function Admin() {
         {/* R2 storage */}
         <h2 className="mt-10 mb-4 text-lg font-bold text-ink">Cloudflare R2 স্টোরেজ</h2>
         {err ? (
-          <div className="rounded-2xl border border-danger/30 bg-danger/5 p-6 text-danger">{err}</div>
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger/30 bg-danger/5 p-6 text-sm text-danger">
+            <div>
+              <div className="font-bold">R2 স্টোরেজ স্ট্যাটাস লোড করা যায়নি ({err})</div>
+              <div className="mt-1 text-xs text-ink/65">নেটওয়ার্ক, ব্রাউজার শিল্ড/অ্যাডব্লকার বা লোকাল সার্ভার পোর্ট চেক করে পুনরায় চেষ্টা করুন।</div>
+            </div>
+            <button onClick={loadStats} className="rounded-xl bg-brand px-4 py-2 text-xs font-bold text-white hover:bg-brand-dark">
+              পুনরায় চেষ্টা করুন
+            </button>
+          </div>
         ) : !stats ? (
           <p className="text-ink/50">লোড হচ্ছে…</p>
         ) : (

@@ -5,6 +5,7 @@ import { usePrefs } from '../lib/prefs'
 import { db } from '../lib/firebase'
 import { collection, addDoc, query, where, getDocs, serverTimestamp } from 'firebase/firestore'
 import { triageSos } from '../lib/api'
+import { captureGeoLocation } from '../lib/geo'
 
 const ADMIN_EMAIL = 'jannatulnayeemdev@gmail.com'
 
@@ -33,17 +34,22 @@ export function Nav() {
     if (note === null) return
     setSosState('sending')
     try {
-      const snap = await getDocs(query(collection(db, 'workers'), where('ownerId', '==', user.uid)))
+      const [snap, geo] = await Promise.all([
+        getDocs(query(collection(db, 'workers'), where('ownerId', '==', user.uid))),
+        captureGeoLocation(3500),
+      ])
       const fam = snap.empty ? [] : (snap.docs[0].data().familyIds ?? [])
       const country = snap.empty ? 'Gulf Corridor' : (snap.docs[0].data().country ?? 'Gulf Corridor')
       const triaged = note.trim()
         ? await triageSos(note.trim(), country).catch(() => null)
         : null
+      const locLabel = triaged?.urgencyBn ?? (note.trim() || 'তাৎক্ষণিক SOS')
       await addDoc(collection(db, 'sosIncidents'), {
         ownerId: user.uid,
         workerName: user.displayName ?? user.email ?? 'প্রবাসী',
         country,
-        location: triaged?.urgencyBn ?? (note.trim() || 'তাৎক্ষণিক SOS'),
+        location: geo ? `${locLabel} (GPS: ${geo.lat}, ${geo.lng})` : locLabel,
+        mapsUrl: geo?.mapsUrl ?? null,
         familyIds: fam,
         severity: triaged?.severity ?? 85,
         status: 'active',

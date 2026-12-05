@@ -97,7 +97,7 @@ const PHRASE_CARDS: PhraseCard[] = [
 export default function Laws() {
   const { lang } = usePrefs()
   const { user } = useAuth()
-  const [tab, setTab] = useState<'ai' | 'laws' | 'calc' | 'phrases' | 'remit' | 'hotlines'>('ai')
+  const [tab, setTab] = useState<'ai' | 'laws' | 'phrases' | 'calc' | 'remit' | 'qiwa' | 'hotlines'>('ai')
   const [topic, setTopic] = useState<string>('all')
   const [search, setSearch] = useState('')
   const [bigCard, setBigCard] = useState<PhraseCard | null>(null)
@@ -218,6 +218,7 @@ export default function Laws() {
             { id: 'phrases', label: '🗣️ আরবি ইমার্জেন্সি কার্ড' },
             { id: 'calc', label: '🧮 ফি ও বেতন ঘাটতি' },
             { id: 'remit', label: '💸 ২.৫% রেমিট্যান্স ও ঋণ' },
+            { id: 'qiwa', label: '🛡️ Qiwa ও হুরুব গাইড' },
             { id: 'hotlines', label: '📞 দূতাবাস হেল্পলাইন' },
           ].map((item) => (
             <button
@@ -563,7 +564,44 @@ export default function Laws() {
           </div>
         )}
 
-        {/* Tab 5: Hotlines */}
+        {/* Tab 5: Qiwa & Huroob Prevention Guide */}
+        {tab === 'qiwa' && (
+          <div className="mt-6 grid gap-6 md:grid-cols-2">
+            <div className="rounded-2xl border border-line bg-white p-6">
+              <span className="font-latin rounded-full bg-brand/10 px-3 py-1 text-xs font-bold text-brand">QIWA & MUSANED DIGITAL CONTRACT</span>
+              <h2 className="mt-3 text-lg font-bold text-ink">সৌদি Qiwa কন্ট্রাক্ট Accept করার আগে ৫টি চেক</h2>
+              <ul className="mt-4 space-y-2.5 text-xs leading-relaxed text-ink/80">
+                {[
+                  '১. আবশার/কিওয়া-তে বাংলা বা ইংরেজিতে লেখা পেশা ও বেতন আপনার মৌখিক কথার সাথে ১০০% মিলছে কিনা দেখুন।',
+                  '২. কন্ট্রাক্টে Notice Period (সাধারণত ৩০-৬০ দিন) ও Probation Period (সর্বোচ্চ ৯০ দিন) পরীক্ষা করুন।',
+                  '৩. অস্পষ্ট "Other duties as assigned" বা বেতন কর্তনের শর্ত থাকলে Accept না করে সরাসরি কফিল বা দূতাবাসকে জানান।',
+                  '৪. একবার Qiwa-তে OTP দিয়ে Accept করলে সেটিই সৌদি শ্রম আদালতে চূড়ান্ত চুক্তি হিসেবে গণ্য হয়।',
+                  '৫. Accept করার পরপরই Qiwa PDF কপি ডাউনলোড করে আপনার প্রবাসীশিল্ড ভল্টে (/vault) সংরক্ষণ করুন।',
+                ].map((item) => (
+                  <li key={item} className="rounded-xl bg-[var(--color-surface-2)] p-3 font-medium">{item}</li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="rounded-2xl border border-danger/25 bg-white p-6">
+              <span className="font-latin rounded-full bg-danger/10 px-3 py-1 text-xs font-bold text-danger">HUROOB (ABSCONDING) DEFENSE</span>
+              <h2 className="mt-3 text-lg font-bold text-ink">মিথ্যা “হুরুব” (পলাতক মামলা) লাগলে করণীয়</h2>
+              <p className="mt-1 text-xs text-ink/65">বেতন না দেওয়ার জন্য বা জিম্মি করতে কফিল মিথ্যা হুরুব দিলে আতঙ্কিত হবেন না:</p>
+              <ul className="mt-4 space-y-2.5 text-xs leading-relaxed text-ink/80">
+                {[
+                  '১. হুরুব লাগার ১৫ দিনের মধ্যে Qiwa / Absher-এ “Objection / কৈফিয়ত” আবেদন করার সুযোগ থাকে (প্রথম ৬০ দিনের মধ্যে প্রমাণসহ)।',
+                  '২. প্রমাণ হিসেবে অবশ্যই বেতন না পাওয়ার রেকর্ড (/vault বেতন খাতা), হোয়াটসঅ্যাপ চ্যাট, ও কর্মস্থলের ছবি/লোকেশন জমা দিন।',
+                  '৩. বেতন বকেয়া বা পাসপোর্ট আটকের প্রমাণ থাকলে সৌদি লেবার কোর্ট (MHRSD - 19911) হুরুব বাতিল করে ট্রান্সফারের অনুমতি দেয়।',
+                  '৪. জরুরি অবস্থায় প্রবাসীশিল্ড থেকে GPS লোকেশনসহ SOS পাঠান এবং দূতাবাসের শ্রম উইং-এ যোগাযোগ করুন।',
+                ].map((item) => (
+                  <li key={item} className="rounded-xl border border-danger/15 bg-danger/5 p-3 font-medium">{item}</li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
+
+        {/* Tab 6: Hotlines */}
         {tab === 'hotlines' && (
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
             {HOTLINES.map((h) => (

@@ -7,6 +7,7 @@ import { collection, addDoc, updateDoc, doc, serverTimestamp, query, where, getD
 import { uploadContract, fileUrl, analyzeContract, type StructuredAnalysis } from '../lib/api'
 import { evaluateAuditWithRAG, type FullAuditReport } from '../lib/rag'
 import { startBanglaVoiceInput, supportsVoiceInput } from '../lib/voice'
+import { parsePassportMrz, type PassportMrzResult } from '../lib/mrz'
 
 const ENGINE_LABEL: Record<string, string> = {
   'gemini-2.5-flash': 'Gemini 2.5 Flash',
@@ -24,7 +25,7 @@ interface PastAudit {
   status?: string
 }
 
-async function renderSampleContractFile(kind: 'fraud' | 'clean'): Promise<File> {
+async function renderSampleContractFile(kind: 'fraud' | 'clean' | 'passport'): Promise<File> {
   const c = document.createElement('canvas')
   c.width = 960
   c.height = 640
@@ -37,9 +38,28 @@ async function renderSampleContractFile(kind: 'fraud' | 'clean'): Promise<File> 
 
   ctx.fillStyle = '#0F172A'
   ctx.font = 'bold 26px sans-serif'
-  ctx.fillText(kind === 'fraud' ? 'EMPLOYMENT CONTRACT - KSA (SAMPLE FRAUD)' : 'EMPLOYMENT CONTRACT - KSA (VERIFIED)', 52, 76)
+  ctx.fillText(
+    kind === 'passport'
+      ? 'BANGLADESH PASSPORT BIO PAGE (ECR STAMPED)'
+      : kind === 'fraud'
+      ? 'EMPLOYMENT CONTRACT - KSA (SAMPLE FRAUD)'
+      : 'EMPLOYMENT CONTRACT - KSA (VERIFIED)',
+    52,
+    76,
+  )
   ctx.font = '18px monospace'
-  const lines = kind === 'fraud'
+  const lines = kind === 'passport'
+    ? [
+        'Surname / Given Name: ISLAM / SHAFIQUL',
+        'Passport No: EG0849216   |   Nationality: BANGLADESHI',
+        'Date of Birth: 14 MAR 1993   |   Sex: M',
+        'Date of Expiry: 09 JAN 2032',
+        'BMET Clearance Status: ECR Stamp Verified',
+        '--------------------------------------------------------------',
+        'P<BGDISLAM<<SHAFIQUL<<<<<<<<<<<<<<<<<<<<<<<<',
+        'EG08492166BGD9303140M32010931993269458200<42',
+      ]
+    : kind === 'fraud'
     ? [
         'Employer / Kafil: Al-Bashaer General Trading & Contracting Est.',
         'Agency: Al-Hasan Overseas & Travels (Hasan Dalal)',
@@ -76,7 +96,8 @@ async function renderSampleContractFile(kind: 'fraud' | 'clean'): Promise<File> 
   }
 
   const blob = await new Promise<Blob>((resolve) => c.toBlob((b) => resolve(b!), 'image/jpeg', 0.92))
-  return new File([blob], kind === 'fraud' ? 'sample-fraudulent-contract.jpg' : 'sample-clean-contract.jpg', { type: 'image/jpeg' })
+  const fname = kind === 'passport' ? 'sample-passport-mrz.jpg' : kind === 'fraud' ? 'sample-fraudulent-contract.jpg' : 'sample-clean-contract.jpg'
+  return new File([blob], fname, { type: 'image/jpeg' })
 }
 
 export default function Audit() {
@@ -94,6 +115,7 @@ export default function Audit() {
   const [ocrBusy, setOcrBusy] = useState(false)
   const [engine, setEngine] = useState('')
   const [aiStructured, setAiStructured] = useState<StructuredAnalysis | null>(null)
+  const [mrzResult, setMrzResult] = useState<PassportMrzResult | null>(null)
   const [listening, setListening] = useState(false)
   const [history, setHistory] = useState<PastAudit[]>([])
 
@@ -128,8 +150,10 @@ export default function Audit() {
       const worker = await createWorker(['ara', 'eng'])
       const { data } = await worker.recognize(f)
       await worker.terminate()
-      setOcrText(data.text.trim())
-    } catch { setOcrText('') } finally { setOcrBusy(false) }
+      const txt = data.text.trim()
+      setOcrText(txt)
+      setMrzResult(parsePassportMrz(txt))
+    } catch { setOcrText(''); setMrzResult(null) } finally { setOcrBusy(false) }
   }
 
   async function runELA(f: File) {
@@ -170,6 +194,7 @@ export default function Audit() {
     setReport('')
     setEngine('')
     setAiStructured(null)
+    setMrzResult(null)
     if (f.type === 'image/jpeg' || f.type === 'image/png') runELA(f)
     if (f.type.startsWith('image/')) runOCR(f)
   }
@@ -179,11 +204,15 @@ export default function Audit() {
     if (f) processFile(f)
   }
 
-  async function loadSample(kind: 'fraud' | 'clean') {
+  async function loadSample(kind: 'fraud' | 'clean' | 'passport') {
     const sampleFile = await renderSampleContractFile(kind)
-    setPromise(kind === 'fraud'
-      ? 'ড্রাইভারের কাজ, বেতন ২৫০০ রিয়াল, ৩ লাখ ৫০ হাজার টাকা ফি (Hasan Dalal)'
-      : 'ড্রাইভারের কাজ, বেতন ২৫০০ রিয়াল (Green Bengal Overseas RL-1428)')
+    setPromise(
+      kind === 'passport'
+        ? 'পাসপোর্ট MRZ যাচাই: SHAFIQUL ISLAM (EG0849216)'
+        : kind === 'fraud'
+        ? 'ড্রাইভারের কাজ, বেতন ২৫০০ রিয়াল, ৩ লাখ ৫০ হাজার টাকা ফি (Hasan Dalal)'
+        : 'ড্রাইভারের কাজ, বেতন ২৫০০ রিয়াল (Green Bengal Overseas RL-1428)',
+    )
     processFile(sampleFile)
   }
 
@@ -332,6 +361,13 @@ export default function Audit() {
                 >
                   ✓ বৈধ চুক্তি ডেমো
                 </button>
+                <button
+                  type="button"
+                  onClick={() => loadSample('passport')}
+                  className="rounded-lg border border-brand/30 bg-brand/10 px-3 py-1.5 text-xs font-bold text-brand transition hover:bg-brand/15"
+                >
+                  🪪 পাসপোর্ট MRZ ডেমো
+                </button>
               </div>
             </div>
 
@@ -369,6 +405,26 @@ export default function Audit() {
                 <summary className="cursor-pointer font-bold text-ink">OCR এক্সট্র্যাক্টেড টেক্সট (কাঁচা)</summary>
                 <pre className="mt-3 max-h-48 overflow-auto whitespace-pre-wrap rounded-xl bg-[var(--color-surface-2)] p-3 font-latin text-xs text-ink/80" dir="auto">{ocrText}</pre>
               </details>
+            )}
+
+            {mrzResult && (
+              <div className="rounded-2xl border border-brand/30 bg-white p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span className="font-latin text-xs font-bold text-brand">ICAO DOC 9303 PASSPORT MRZ VERIFIED</span>
+                    <h3 className="text-base font-bold text-ink">পাসপোর্ট MRZ ডিকোডার</h3>
+                  </div>
+                  <span className={`rounded-full px-3 py-1 text-xs font-bold ${mrzResult.checkDigitsValid && mrzResult.sixMonthRuleOk ? 'bg-safe/10 text-safe' : 'bg-danger/10 text-danger'}`}>
+                    {mrzResult.checkDigitsValid ? '✓ চেক ডিজিট বৈধ' : '⚠️ চেক ডিজিট অমিল'} · {mrzResult.sixMonthRuleOk ? '৬+ মাস মেয়াদ আছে' : 'মেয়াদ ৬ মাসের কম!'}
+                  </span>
+                </div>
+                <div className="mt-3 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
+                  <div className="rounded-xl bg-[var(--color-surface-2)] p-3"><div className="text-ink/55">নাম</div><div className="mt-0.5 font-latin font-bold text-ink">{mrzResult.fullName}</div></div>
+                  <div className="rounded-xl bg-[var(--color-surface-2)] p-3"><div className="text-ink/55">পাসপোর্ট নং</div><div className="mt-0.5 font-latin font-bold text-brand">{mrzResult.passportNumber}</div></div>
+                  <div className="rounded-xl bg-[var(--color-surface-2)] p-3"><div className="text-ink/55">জন্মতারিখ</div><div className="mt-0.5 font-latin font-bold text-ink">{mrzResult.birthDate}</div></div>
+                  <div className="rounded-xl bg-[var(--color-surface-2)] p-3"><div className="text-ink/55">মেয়াদ শেষ</div><div className="mt-0.5 font-latin font-bold text-ink">{mrzResult.expiryDate}</div></div>
+                </div>
+              </div>
             )}
 
             {forensics && (

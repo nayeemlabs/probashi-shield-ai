@@ -7,6 +7,7 @@ import {
   collection, addDoc, deleteDoc, doc, getDoc, getDocs, query, setDoc, where, serverTimestamp,
 } from 'firebase/firestore'
 import { openProtectedFile, triageSos, uploadContract } from '../lib/api'
+import { captureGeoLocation } from '../lib/geo'
 
 interface VaultDoc {
   id: string
@@ -178,16 +179,20 @@ export default function Vault() {
     const unpaidMonths = wages.filter((w) => w.status !== 'paid').map((w) => w.month).join(', ')
     const summary = `Unpaid/partial wage arrears for months: ${unpaidMonths}. Total deficit: ${totalArrears} ${currency}.`
     try {
-      const triaged = await triageSos(summary, 'Gulf Corridor').catch(() => ({
-        severity: 82,
-        urgencyBn: summary,
-        actionPlanBn: 'দূতাবাস শ্রম উইং ও WPS অভিযোগ ডেস্কে যোগাযোগ করুন।',
-      }))
+      const [triaged, geo] = await Promise.all([
+        triageSos(summary, 'Gulf Corridor').catch(() => ({
+          severity: 82,
+          urgencyBn: summary,
+          actionPlanBn: 'দূতাবাস শ্রম উইং ও WPS অভিযোগ ডেস্কে যোগাযোগ করুন।',
+        })),
+        captureGeoLocation(3000),
+      ])
       await addDoc(collection(db, 'sosIncidents'), {
         ownerId: user.uid,
         workerName: user.displayName ?? user.email ?? 'প্রবাসী',
         country: 'Gulf Corridor',
-        location: triaged.urgencyBn,
+        location: geo ? `${triaged.urgencyBn} (GPS: ${geo.lat}, ${geo.lng})` : triaged.urgencyBn,
+        mapsUrl: geo?.mapsUrl ?? null,
         familyIds: [],
         severity: triaged.severity,
         status: 'active',

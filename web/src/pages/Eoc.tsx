@@ -12,6 +12,7 @@ interface Incident {
   severity: number
   status: string
   location?: string
+  mapsUrl?: string | null
   createdAt?: { toDate?: () => Date }
 }
 
@@ -139,6 +140,16 @@ export default function Eoc() {
                       >
                         📄 রেসকিউ ডসিয়ার
                       </button>
+                      {i.mapsUrl && (
+                        <a
+                          href={i.mapsUrl}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="rounded-lg border border-safe/30 bg-safe/10 px-3 py-1.5 text-xs font-bold text-safe hover:bg-safe/15"
+                        >
+                          📍 GPS ম্যাপ
+                        </a>
+                      )}
                       {i.status === 'active' && (
                         <button onClick={() => setStatus(i.id, 'acknowledged')} className="rounded-lg bg-brand px-3.5 py-1.5 text-xs font-bold text-white hover:bg-brand-dark">
                           গৃহীত চিহ্নিত করুন
@@ -172,7 +183,10 @@ export default function Eoc() {
                 <div className="flex justify-between"><dt className="text-ink/60">Incident ID</dt><dd className="font-latin font-bold">{dossier.id}</dd></div>
                 <div className="flex justify-between"><dt className="text-ink/60">Country / Corridor</dt><dd className="font-bold">{dossier.country || 'Gulf'}</dd></div>
                 <div className="flex justify-between"><dt className="text-ink/60">Severity Score</dt><dd className={`font-latin font-extrabold ${severityColor(dossier.severity)}`}>{dossier.severity} / 100</dd></div>
-                <div className="flex justify-between"><dt className="text-ink/60">Location</dt><dd className="font-medium">{dossier.location ?? 'GPS Telemetry Pending'}</dd></div>
+                <div className="flex justify-between gap-4"><dt className="text-ink/60">Location</dt><dd className="text-right font-medium">{dossier.location ?? 'GPS Telemetry Pending'}</dd></div>
+                {dossier.mapsUrl && (
+                  <div className="flex justify-between"><dt className="text-ink/60">GPS Map Link</dt><dd><a href={dossier.mapsUrl} target="_blank" rel="noreferrer" className="font-latin font-bold text-brand underline">Open Google Maps ↗</a></dd></div>
+                )}
                 <div className="flex justify-between"><dt className="text-ink/60">Status</dt><dd className="font-bold">{statusBn[dossier.status] ?? dossier.status}</dd></div>
               </dl>
               <div className="mt-4 rounded-xl bg-[var(--color-surface-2)] p-3.5 text-xs leading-relaxed text-ink/80">

@@ -12,6 +12,8 @@ import Admin from './pages/Admin'
 import Docs from './pages/Docs'
 import AdminDocs from './pages/AdminDocs'
 import Settings from './pages/Settings'
+import Workspace from './pages/Workspace'
+import Cases from './pages/Cases'
 import type { ReactNode } from 'react'
 
 function RequireAuth({ children }: { children: ReactNode }) {
@@ -34,6 +36,10 @@ export default function App() {
           <Route path="/agency" element={<Agency />} />
           <Route path="/laws" element={<Laws />} />
           <Route path="/vault" element={<RequireAuth><Vault /></RequireAuth>} />
+          <Route path="/app" element={<RequireAuth><Workspace /></RequireAuth>} />
+          <Route path="/onboarding" element={<RequireAuth><Workspace /></RequireAuth>} />
+          <Route path="/cases" element={<RequireAuth><Cases /></RequireAuth>} />
+          <Route path="/console" element={<RequireAuth><Cases /></RequireAuth>} />
           <Route path="/admin" element={<RequireAuth><Admin /></RequireAuth>} />
           <Route path="/settings" element={<RequireAuth><Settings /></RequireAuth>} />
           <Route path="/admin/docs" element={<RequireAuth><AdminDocs /></RequireAuth>} />

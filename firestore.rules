@@ -93,24 +93,56 @@ service cloud.firestore {
       allow update, delete: if false;
     }
 
-    // Multi-tenant Orgs (read by members/admin; mutations via Worker / Admin)
+    // Multi-tenant Orgs (self-serve create as owner, strict RBAC updates by owner/admin)
     match /orgs/{orgId} {
-      allow read: if isAdmin() || (signedIn() && (
-        request.auth.token.orgId == orgId ||
-        exists(/databases/$(database)/documents/orgs/$(orgId)/members/$(request.auth.uid))
+      allow create: if signedIn()
+        && request.resource.data.ownerUid == request.auth.uid
+        && request.auth.uid in request.resource.data.memberUids
+        && request.resource.data.roles[request.auth.uid] == 'owner';
+      allow read: if isAdmin() || isEmbassy() || (signedIn() && (
+        request.auth.uid in resource.data.memberUids ||
+        request.auth.token.orgId == orgId
       ));
-      allow write: if isAdmin();
+      allow update: if isAdmin() || (signedIn()
+        && request.auth.uid in resource.data.memberUids
+        && resource.data.roles[request.auth.uid] in ['owner', 'admin']
+        && request.resource.data.ownerUid == resource.data.ownerUid);
+      allow delete: if isAdmin();
+
+      match /audits/{auditId} {
+        allow read: if isAdmin() || (signedIn() && request.auth.uid in get(/databases/$(database)/documents/orgs/$(orgId)).data.memberUids);
+        allow create, update: if isAdmin() || (signedIn()
+          && get(/databases/$(database)/documents/orgs/$(orgId)).data.roles[request.auth.uid] in ['owner', 'admin', 'staff']);
+        allow delete: if isAdmin() || (signedIn()
+          && get(/databases/$(database)/documents/orgs/$(orgId)).data.roles[request.auth.uid] in ['owner', 'admin']);
+      }
+
+      match /invites/{inviteId} {
+        allow read: if isAdmin() || (signedIn() && (
+          get(/databases/$(database)/documents/orgs/$(orgId)).data.roles[request.auth.uid] in ['owner', 'admin'] ||
+          (request.auth.token.email != null && resource.data.email == request.auth.token.email)
+        ));
+        allow create, update, delete: if isAdmin() || (signedIn()
+          && get(/databases/$(database)/documents/orgs/$(orgId)).data.roles[request.auth.uid] in ['owner', 'admin']);
+      }
+
       match /members/{uid} {
-        allow read: if isAdmin() || isSelf(uid) || (signedIn() && request.auth.token.orgId == orgId);
-        allow write: if isAdmin();
+        allow read: if isAdmin() || isSelf(uid) || (signedIn() && request.auth.uid in get(/databases/$(database)/documents/orgs/$(orgId)).data.memberUids);
+        allow write: if isAdmin() || (signedIn()
+          && get(/databases/$(database)/documents/orgs/$(orgId)).data.roles[request.auth.uid] in ['owner', 'admin']);
       }
     }
 
     // Legal Aid Cases & Immutable Evidence Chain
     match /cases/{caseId} {
       allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
-      allow read: if isEmbassy() || (signedIn() && resource.data.ownerId == request.auth.uid);
-      allow update: if isEmbassy();
+      allow read: if isEmbassy() || (signedIn() && (
+        resource.data.ownerId == request.auth.uid ||
+        (resource.data.assignedOrgId != null && request.auth.uid in get(/databases/$(database)/documents/orgs/$(resource.data.assignedOrgId)).data.memberUids)
+      ));
+      allow update: if isEmbassy()
+        || (signedIn() && resource.data.ownerId == request.auth.uid && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['notes', 'updatedAt']))
+        || (signedIn() && resource.data.assignedOrgId != null && get(/databases/$(database)/documents/orgs/$(resource.data.assignedOrgId)).data.roles[request.auth.uid] in ['owner', 'admin', 'staff']);
       match /events/{eventId} {
         allow read: if isEmbassy() || (signedIn() && get(/databases/$(database)/documents/cases/$(caseId)).data.ownerId == request.auth.uid);
         allow create: if isEmbassy() || (signedIn() && get(/databases/$(database)/documents/cases/$(caseId)).data.ownerId == request.auth.uid);
@@ -118,7 +150,7 @@ service cloud.firestore {
       }
       match /evidence/{evidenceId} {
         allow read: if isEmbassy() || (signedIn() && get(/databases/$(database)/documents/cases/$(caseId)).data.ownerId == request.auth.uid);
-        allow create: if signedIn() && get(/databases/$(database)/documents/cases/$(caseId)).data.ownerId == request.auth.uid;
+        allow create: if isEmbassy() || (signedIn() && get(/databases/$(database)/documents/cases/$(caseId)).data.ownerId == request.auth.uid);
         allow update, delete: if false;
       }
     }

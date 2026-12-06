@@ -37,6 +37,8 @@ export function Nav() {
     { to: '/vault', label: bi('ভল্ট', 'Vault') },
     { to: '/agency', label: bi('এজেন্সি', 'Agencies') },
     { to: '/laws', label: bi('AI ও আইন', 'AI & Laws') },
+    { to: '/cases', label: bi('মামলা', 'Cases') },
+    { to: '/app', label: bi('ওয়ার্কস্পেস', 'Workspace') },
     { to: '/family', label: bi('পরিবার', 'Family') },
     { to: '/eoc', label: 'EOC' },
   ]
@@ -97,14 +99,14 @@ export function Nav() {
           </Link>
 
           {/* Spacious Desktop Navigation */}
-          <nav className="hidden items-center gap-1 text-sm md:flex">
+          <nav className="hidden items-center gap-0.5 text-xs lg:gap-1 lg:text-sm md:flex">
             {links.map((l) => {
               const active = pathname === l.to
               return (
                 <Link
                   key={l.to}
                   to={l.to}
-                  className={`whitespace-nowrap rounded-xl px-3.5 py-2 font-medium transition-colors ${
+                  className={`whitespace-nowrap rounded-xl px-2.5 py-2 font-medium transition-colors lg:px-3 ${
                     active
                       ? 'bg-brand/10 font-bold text-brand'
                       : 'text-ink/70 hover:bg-[var(--color-surface-2)] hover:text-brand'

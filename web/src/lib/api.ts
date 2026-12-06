@@ -276,6 +276,107 @@ export async function runLegalCopilot(payload: CopilotPayload): Promise<CopilotA
   return res.json()
 }
 
+export interface UsageStatus {
+  scope: string
+  plan: string
+  month: string
+  auditsUsed: number
+  limit: number
+}
+
+export async function getUsageStatus(orgId?: string, plan = 'free'): Promise<UsageStatus> {
+  const user = auth.currentUser
+  if (!user) throw new Error('not-authenticated')
+  const token = await user.getIdToken()
+  const qs = new URLSearchParams()
+  if (orgId) qs.set('orgId', orgId)
+  qs.set('plan', plan)
+  const res = await fetch(`${API_URL}/api/usage?${qs.toString()}`, {
+    headers: { authorization: `Bearer ${token}` },
+  })
+  if (!res.ok) throw new Error(`usage failed (${res.status})`)
+  return res.json()
+}
+
+export interface BulkAuditItemInput {
+  id: string
+  filename: string
+  ocrText?: string
+  brokerPromise?: string
+}
+
+export interface BulkAuditItemResult {
+  id: string
+  filename: string
+  profession: string
+  salary: number
+  currency: string
+  riskScore: number
+  overallRisk: string
+  compliancePass: boolean
+  violations: string[]
+  summaryBn: string
+  engine: string
+}
+
+export interface BulkAuditResponse {
+  orgId: string | null
+  complianceScore: number
+  avgRisk: number
+  results: BulkAuditItemResult[]
+  usage: { month: string; auditsUsed: number; limit: number; plan: string }
+}
+
+export async function runBulkAudit(
+  items: BulkAuditItemInput[],
+  orgId?: string,
+  plan = 'free',
+): Promise<BulkAuditResponse> {
+  const user = auth.currentUser
+  if (!user) throw new Error('not-authenticated')
+  const token = await user.getIdToken()
+  const res = await fetch(`${API_URL}/api/analyze/bulk`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ orgId, plan, items }),
+  })
+  if (!res.ok) {
+    const err = await res.json().catch(() => ({}))
+    throw new Error((err as { error?: string }).error ?? `bulk audit failed (${res.status})`)
+  }
+  return res.json()
+}
+
+export interface CaseDossierResponse {
+  caseSummaryBn: string
+  citedStatutes: string[]
+  custodySummaryBn: string
+  officialNoticeArEn: string
+  recommendedActionBn: string
+  engine: string
+}
+
+export async function generateCaseDossier(payload: {
+  title: string
+  country: string
+  category: string
+  agencyOrKafil: string
+  workerName: string
+  description: string
+  evidence: Array<{ name: string; sha256: string }>
+}): Promise<CaseDossierResponse> {
+  const user = auth.currentUser
+  if (!user) throw new Error('not-authenticated')
+  const token = await user.getIdToken()
+  const res = await fetch(`${API_URL}/api/cases/dossier`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  if (!res.ok) throw new Error(`dossier failed (${res.status})`)
+  return res.json()
+}
+
 export interface SosTriageResult {
   severity: number
   category: string

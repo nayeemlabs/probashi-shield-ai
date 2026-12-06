@@ -75,12 +75,14 @@ export function CommandAi({ open, onClose }: Props) {
   const routes = useMemo(() => {
     const items = [
       { to: '/audit', label: bi('চুক্তি ও ভিসা ফরেনসিক অডিট', 'Contract & Visa Forensic Audit'), tag: 'ELA + OCR' },
+      { to: '/app', label: bi('এজেন্সি ও এনজিও SaaS ওয়ার্কস্পেস', 'Agency & NGO SaaS Workspace'), tag: 'Bulk + RBAC' },
+      { to: '/cases', label: bi('মামলা ব্যবস্থাপনা ও SHA-256 প্রমাণ ভল্ট', 'Case Lifecycle & SHA-256 Locker'), tag: 'Dossier' },
       { to: '/agency', label: bi('BMET এজেন্সি ও কফিল যাচাই', 'BMET Agency & Kafil Lookup'), tag: 'Graph RAG' },
       { to: '/vault', label: bi('ডকুমেন্ট ভল্ট ও বেতন খাতা', 'Document Vault & Wage Ledger'), tag: 'R2 + QR' },
       { to: '/laws', label: bi('গালফ শ্রম আইন, আরবি কার্ড ও ২.৫% রেমিট্যান্স', 'Gulf Laws, Arabic Voice & 2.5% Remit'), tag: 'AI + Calc' },
       { to: '/family', label: bi('পরিবার সেফটি টেলিমেট্রি', 'Family Safety Telemetry'), tag: 'Live' },
     ]
-    if (!qLower) return items.slice(0, 4)
+    if (!qLower) return items.slice(0, 6)
     return items.filter((r) => r.label.toLowerCase().includes(qLower) || r.to.includes(qLower) || r.tag.toLowerCase().includes(qLower))
   }, [bi, qLower])
 

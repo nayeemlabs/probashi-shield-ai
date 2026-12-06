@@ -1,5 +1,6 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
+import { CommandAi } from './CommandAi'
 import { useAuth } from '../lib/auth'
 import { usePrefs } from '../lib/prefs'
 import { db } from '../lib/firebase'
@@ -15,6 +16,18 @@ export function Nav() {
   const { t, lang, bi, toggleLang, theme, toggleTheme } = usePrefs()
   const { pathname } = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [cmdOpen, setCmdOpen] = useState(false)
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault()
+        setCmdOpen((v) => !v)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
   const [sosOpen, setSosOpen] = useState(false)
   const [sosNote, setSosNote] = useState('')
   const [sosListening, setSosListening] = useState(false)
@@ -129,6 +142,15 @@ export function Nav() {
 
           {/* Actions */}
           <div className="flex shrink-0 items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setCmdOpen(true)}
+              className="hidden items-center gap-1.5 whitespace-nowrap rounded-xl border border-line bg-[var(--color-surface-2)] px-2.5 py-1.5 font-latin text-xs font-bold text-ink/75 transition hover:border-brand/40 hover:text-brand sm:inline-flex"
+              title={bi('AI কমান্ড ও দ্রুত অনুসন্ধান (Ctrl+K)', 'AI Command & Search (Ctrl+K)')}
+            >
+              <span className="text-brand">⌘K</span>
+              <span className="hidden lg:inline">AI</span>
+            </button>
             {user && (
               <button
                 onClick={openSosModal}
@@ -192,6 +214,17 @@ export function Nav() {
         {/* Mobile Drawer */}
         {menuOpen && (
           <div className="border-t border-line bg-white px-4 py-4 md:hidden">
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false)
+                setCmdOpen(true)
+              }}
+              className="mb-3 flex w-full items-center justify-between rounded-xl border border-brand/25 bg-brand/8 px-3.5 py-2.5 text-left text-xs font-bold text-brand"
+            >
+              <span>✨ {bi('AI কমান্ড ও তাৎক্ষণিক সার্চ', 'AI Command & Quick Search')}</span>
+              <span className="font-latin text-[10px]">⌘K</span>
+            </button>
             <div className="grid grid-cols-2 gap-2">
               {[...links, { to: '/docs', label: bi('ডকস', 'Docs') }].map((l) => {
                 const active = pathname === l.to
@@ -346,6 +379,7 @@ export function Nav() {
           </div>
         </div>
       )}
+      <CommandAi open={cmdOpen} onClose={() => setCmdOpen(false)} />
     </>
   )
 }

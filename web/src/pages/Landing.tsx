@@ -1,9 +1,10 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Nav } from '../components/Nav'
 import { Footer } from '../components/Footer'
 import { usePrefs } from '../lib/prefs'
 import { usePageSeo } from '../lib/seo'
+import { evaluateAuditWithRAG } from '../lib/rag'
 
 const pillars = [
   {
@@ -42,7 +43,12 @@ const pillars = [
 
 export default function Landing() {
   const { t, lang, bi } = usePrefs()
-  const [previewMode, setPreviewMode] = useState<'fraud' | 'clean'>('fraud')
+  const [previewMode, setPreviewMode] = useState<'fraud' | 'clean' | 'custom'>('fraud')
+  const [customText, setCustomText] = useState('Driver promised 2500 SAR, visa shows Cleaner 800 SAR, Al-Bashaer sponsor, Hasan Dalal fee 350000 BDT')
+  const customRag = useMemo(
+    () => evaluateAuditWithRAG({ documentText: customText, brokerPromise: customText }),
+    [customText],
+  )
   usePageSeo(
     bi('২৪/৭ প্রবাসী নিরাপত্তা ও চুক্তি যাচাই', '24/7 AI Guardian for Migrant Workers'),
     bi('১.২ কোটি বাংলাদেশি প্রবাসী শ্রমিকের AI আইনি অভিভাবক: আরবি চুক্তি অডিট, BMET এজেন্সি যাচাই, পাসপোর্ট MRZ ও GPS SOS।', 'AI legal guardian for Bangladeshi migrant workers: Gulf contract audit, BMET agency verification, Passport MRZ, and GPS SOS.'),
@@ -110,18 +116,24 @@ export default function Landing() {
                       TRIPLE-RAG SIMULATOR
                     </span>
                   </div>
-                  <div className="flex rounded-lg bg-white/10 p-0.5 text-xs font-bold">
+                  <div className="flex rounded-lg bg-white/10 p-0.5 text-[11px] font-bold">
                     <button
                       onClick={() => setPreviewMode('fraud')}
-                      className={`rounded-md px-3 py-1 transition ${previewMode === 'fraud' ? 'bg-danger text-white' : 'text-blue-200 hover:text-white'}`}
+                      className={`rounded-md px-2.5 py-1 transition ${previewMode === 'fraud' ? 'bg-danger text-white' : 'text-blue-200 hover:text-white'}`}
                     >
                       {bi('ভুয়া চুক্তি', 'Fraud')}
                     </button>
                     <button
                       onClick={() => setPreviewMode('clean')}
-                      className={`rounded-md px-3 py-1 transition ${previewMode === 'clean' ? 'bg-safe text-white' : 'text-blue-200 hover:text-white'}`}
+                      className={`rounded-md px-2.5 py-1 transition ${previewMode === 'clean' ? 'bg-safe text-white' : 'text-blue-200 hover:text-white'}`}
                     >
                       {bi('বৈধ চুক্তি', 'Clean')}
+                    </button>
+                    <button
+                      onClick={() => setPreviewMode('custom')}
+                      className={`rounded-md px-2.5 py-1 transition ${previewMode === 'custom' ? 'bg-brand-light text-white' : 'text-blue-200 hover:text-white'}`}
+                    >
+                      {bi('✨ লাইভ টেস্ট', '✨ Try Live')}
                     </button>
                   </div>
                 </div>
@@ -153,7 +165,7 @@ export default function Landing() {
                       <span className="font-bold text-emerald-300">🔊 {bi('বাংলা সতর্কতা:', 'Bangla Voice:')}</span> “{bi('সতর্ক হোন! কন্ট্রাক্টে আপনার কাজ ক্লিনার এবং বেতন মাত্র ৮০০ রিয়াল লেখা আছে…', 'Warning! Your contract lists Cleaner at 800 SAR instead of Driver.')}”
                     </div>
                   </div>
-                ) : (
+                ) : previewMode === 'clean' ? (
                   <div className="mt-4 space-y-3 text-sm">
                     <div className="flex items-center justify-between rounded-xl border border-emerald-400/25 bg-emerald-500/15 px-4 py-3">
                       <div>
@@ -178,6 +190,50 @@ export default function Landing() {
                     </div>
                     <div className="rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-xs text-blue-100">
                       <span className="font-bold text-emerald-300">✓ {bi('নিরাপদ সামারি:', 'Safe Summary:')}</span> “{bi('এই চুক্তিটি নিরাপদ। পাসপোর্ট নিজের কাছে রাখা ও বার্ষিক ছুটির অধিকার সংরক্ষিত আছে।', 'Contract verified. Passport custody and annual leave rights are protected.')}”
+                    </div>
+                  </div>
+                ) : (
+                  <div className="mt-4 space-y-3 text-sm">
+                    <textarea
+                      value={customText}
+                      onChange={(e) => setCustomText(e.target.value)}
+                      rows={2}
+                      placeholder={bi('দালালের বার্তা বা ভিসার তথ্য লিখুন (যেমন: Cleaner 800 SAR Al-Bashaer)…', 'Paste broker offer or visa terms…')}
+                      className="w-full rounded-xl border border-white/20 bg-white/10! px-3 py-2 font-latin text-xs text-white! placeholder:text-blue-200/60 outline-none focus:border-emerald-400"
+                    />
+                    <div className="flex flex-wrap gap-1.5 text-[10px] font-bold">
+                      <button
+                        type="button"
+                        onClick={() => setCustomText('Driver promised 2500 SAR, visa shows Cleaner 800 SAR, Al-Bashaer sponsor, Hasan Dalal fee 350000 BDT')}
+                        className="rounded-md bg-white/10 px-2 py-1 text-blue-100 hover:bg-white/20"
+                      >
+                        ⚠️ {bi('ভুয়া অফার', 'Trap Offer')}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setCustomText('Private Driver 2500 SAR via Green Bengal RL-1428, Al-Madinah Logistics, WPS paid, keep own passport')}
+                        className="rounded-md bg-white/10 px-2 py-1 text-emerald-200 hover:bg-white/20"
+                      >
+                        ✓ {bi('বৈধ অফার', 'Clean Offer')}
+                      </button>
+                    </div>
+                    <div className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 ${customRag.riskScore >= 60 ? 'border-red-400/30 bg-red-500/15' : 'border-emerald-400/30 bg-emerald-500/15'}`}>
+                      <div>
+                        <div className="font-latin text-[10px] font-bold uppercase text-blue-100/80">INSTANT TRIPLE-RAG ENGINE</div>
+                        <div className="font-latin text-xl font-extrabold text-white">
+                          {String(customRag.riskScore).padStart(2, '0')} <span className="text-xs font-semibold">/ 100 {customRag.overallRisk}</span>
+                        </div>
+                      </div>
+                      <span className="font-latin rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-bold text-white">
+                        {customRag.findings.length} {bi('আইন ভঙ্গ', 'Flags')}
+                      </span>
+                    </div>
+                    <div className="rounded-xl border border-white/10 bg-white/5 px-3 py-2 text-[11px] leading-relaxed text-blue-100">
+                      {customRag.findings[0] ? (
+                        <><strong className="text-red-300">{customRag.findings[0].citation}:</strong> {customRag.findings[0].titleBn}</>
+                      ) : (
+                        <span className="text-emerald-300">✓ {bi('তাৎক্ষণিক টেক্সটে কোনো বড় প্রতারণা বা নিষিদ্ধ ধারা মেলেনি।', 'No red-flag clauses detected in input snippet.')}</span>
+                      )}
                     </div>
                   </div>
                 )}

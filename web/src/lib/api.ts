@@ -107,6 +107,14 @@ export interface EngineAttempt {
   ms?: number
 }
 
+export interface RedlineClause {
+  clause: string
+  article: string
+  issueBn: string
+  safeCounterBn: string
+  severity: string
+}
+
 export interface StructuredAnalysis {
   profession?: string
   salary?: number
@@ -117,6 +125,7 @@ export interface StructuredAnalysis {
   crossDocMismatch?: boolean
   mismatchReason?: string
   banglaSummary?: string
+  redlines?: RedlineClause[]
 }
 
 export interface AnalyzeResult {
@@ -176,6 +185,94 @@ export async function askGuardian(
     body: JSON.stringify({ question, history, context }),
   })
   if (!res.ok) throw new Error(`ask failed (${res.status})`)
+  return res.json()
+}
+
+/** Real-time SSE token streaming for AI Migrant Legal Guardian, with clean JSON fallback. */
+export async function askGuardianStream(
+  question: string,
+  history: ChatTurn[] = [],
+  onToken: (partialFullText: string, engine?: string) => void,
+  context?: string,
+): Promise<{ answer: string; engine: string }> {
+  const user = auth.currentUser
+  if (!user) throw new Error('not-authenticated')
+  const token = await user.getIdToken()
+  const res = await fetch(`${API_URL}/api/ask/stream`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ question, history, context }),
+  })
+  if (!res.ok) throw new Error(`ask stream failed (${res.status})`)
+
+  const ctype = res.headers.get('content-type') ?? ''
+  if (!ctype.includes('text/event-stream') || !res.body) {
+    return askGuardian(question, history, context)
+  }
+
+  const reader = res.body.getReader()
+  const dec = new TextDecoder()
+  let buf = ''
+  let full = ''
+  let engine = ''
+
+  while (true) {
+    const { done, value } = await reader.read()
+    if (done) break
+    buf += dec.decode(value, { stream: true })
+    const parts = buf.split('\n')
+    buf = parts.pop() ?? ''
+    for (const rawLine of parts) {
+      if (!rawLine.startsWith('data: ')) continue
+      const payload = rawLine.slice(6).trim()
+      if (!payload) continue
+      try {
+        const evt = JSON.parse(payload) as { token?: string; done?: boolean; engine?: string; error?: string }
+        if (evt.engine) engine = evt.engine
+        if (evt.error) throw new Error(evt.error)
+        if (evt.token) {
+          full += evt.token
+          onToken(full, engine || undefined)
+        }
+      } catch (err) {
+        if (err instanceof Error && err.message === 'ai_unavailable') throw err
+      }
+    }
+  }
+
+  if (!full.trim()) {
+    return askGuardian(question, history, context)
+  }
+  return { answer: full.trim(), engine: engine || 'ai' }
+}
+
+export interface CopilotPayload {
+  action: 'negotiate' | 'complaint_bmet' | 'complaint_ksa' | 'contract_redline'
+  context: string
+  agencyOrKafil?: string
+  promisedTerms?: string
+  contractTerms?: string
+}
+
+export interface CopilotActionResult {
+  titleBn: string
+  whatsappMsgBn: string
+  formalPetitionBn: string
+  arabicEnglishNotice: string
+  nextStepsBn: string[]
+  engine: string
+}
+
+export async function runLegalCopilot(payload: CopilotPayload): Promise<CopilotActionResult> {
+  const user = auth.currentUser
+  if (!user) throw new Error('not-authenticated')
+  const token = await user.getIdToken()
+  const res = await fetch(`${API_URL}/api/copilot`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  if (!res.ok) throw new Error(`copilot failed (${res.status})`)
   return res.json()
 }
 

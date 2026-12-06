@@ -5,9 +5,22 @@ import { Footer } from '../components/Footer'
 import { GULF_LABOR_LAW_CORPUS, type LaborLawArticle } from '../lib/rag'
 import { usePrefs } from '../lib/prefs'
 import { useAuth } from '../lib/auth'
-import { askGuardian, type ChatTurn } from '../lib/api'
+import { askGuardianStream, type ChatTurn } from '../lib/api'
 import { startBanglaVoiceInput, supportsVoiceInput } from '../lib/voice'
 import { usePageSeo } from '../lib/seo'
+
+function extractLegalBadges(text: string): string[] {
+  const patterns: Array<[RegExp, string]> = [
+    [/Article\s*38|ধারা\s*৩৮/i, 'KSA Art. 38'],
+    [/Article\s*90|ধারা\s*৯০|WPS/i, 'KSA Art. 90 (WPS)'],
+    [/Article\s*109|ধারা\s*১০৯/i, 'KSA Art. 109'],
+    [/Decision\s*(?:No\.?)?\s*166|166|১৬৬/i, 'Decision 166'],
+    [/2013|২০১৩|Section\s*19|ধারা\s*১৯/i, 'Emigration Act 2013'],
+    [/16135|১৬১৩৫/, 'BMET 16135'],
+    [/19911|১৯৯১১/, 'MHRSD 19911'],
+  ]
+  return patterns.filter(([re]) => re.test(text)).map(([, label]) => label)
+}
 
 const TOPIC_LABEL: Record<string, string> = {
   all: 'সব আইন',
@@ -243,13 +256,17 @@ export default function Laws() {
     }
     setChatErr('')
     setChatBusy(true)
-    const nextHistory = [...chatHistory, { role: 'user' as const, text: q }]
-    setChatHistory(nextHistory)
+    const historyForApi = chatHistory.map(({ role, text }) => ({ role, text }))
+    const baseHistory = [...chatHistory, { role: 'user' as const, text: q }]
+    setChatHistory([...baseHistory, { role: 'assistant', text: '', engine: 'streaming' }])
     setChatQ('')
     try {
-      const res = await askGuardian(q, chatHistory.map(({ role, text }) => ({ role, text })))
-      setChatHistory([...nextHistory, { role: 'assistant', text: res.answer, engine: res.engine }])
+      const res = await askGuardianStream(q, historyForApi, (partial, usedEngine) => {
+        setChatHistory([...baseHistory, { role: 'assistant', text: partial, engine: usedEngine ?? 'streaming' }])
+      })
+      setChatHistory([...baseHistory, { role: 'assistant', text: res.answer, engine: res.engine }])
     } catch {
+      setChatHistory(baseHistory)
       setChatErr('AI উত্তর আনা যায়নি — কিছুক্ষণ পর আবার চেষ্টা করুন।')
     } finally {
       setChatBusy(false)
@@ -326,7 +343,7 @@ export default function Laws() {
                 <p className="text-xs text-ink/60">{bi('গালফ শ্রম আইন ও BMET নিয়ম অনুযায়ী সরাসরি উত্তর পান — টাইপ করুন বা মুখে বলুন।', 'Get answers grounded in Gulf labor law & BMET rules — type or speak.')}</p>
               </div>
               <span className="font-latin rounded-full bg-safe/10 px-3 py-1 text-xs font-bold text-safe">
-                Gemini 2.5 → Groq → Workers AI
+                Gemini 3.5 → Groq → Llama 4 SSE
               </span>
             </div>
 
@@ -356,23 +373,48 @@ export default function Laws() {
             )}
 
             {/* Chat Messages */}
-            <div className="mt-4 max-h-96 space-y-3 overflow-y-auto rounded-xl bg-[var(--color-surface-2)] p-4">
+            <div className="mt-4 max-h-[28rem] space-y-3 overflow-y-auto rounded-xl bg-[var(--color-surface-2)] p-4">
               {chatHistory.length === 0 ? (
                 <p className="py-6 text-center text-xs text-ink/55">যেকোনো প্রশ্ন লিখুন বা উপরের যেকোনো একটি প্রশ্ন ট্যাপ করুন…</p>
-              ) : chatHistory.map((m, idx) => (
-                <div key={idx} className={`rounded-xl p-3.5 text-sm ${m.role === 'user' ? 'ml-8 bg-brand text-white' : 'mr-8 border border-line bg-white text-ink'}`}>
-                  <div className="whitespace-pre-wrap leading-relaxed">{m.text}</div>
-                  {m.role === 'assistant' && (
-                    <div className="mt-2 flex items-center justify-between border-t border-line pt-2 text-[11px] text-ink/55">
-                      <span className="font-latin">Engine: {m.engine ?? 'ai'}</span>
-                      <button type="button" onClick={() => speakBangla(m.text)} className="font-bold text-brand hover:underline">
-                        🔊 বাংলায় শুনুন
-                      </button>
+              ) : chatHistory.map((m, idx) => {
+                const isLastStreaming = chatBusy && idx === chatHistory.length - 1 && m.role === 'assistant'
+                const citations = m.role === 'assistant' && m.text ? extractLegalBadges(m.text) : []
+                return (
+                  <div key={idx} className={`rounded-xl p-3.5 text-sm ${m.role === 'user' ? 'ml-8 bg-brand text-white' : 'mr-4 border border-line bg-white text-ink sm:mr-8'}`}>
+                    <div className="whitespace-pre-wrap leading-relaxed">
+                      {m.text || (isLastStreaming ? bi('AI স্ট্রিমিং সংযোগ হচ্ছে…', 'Connecting live AI stream…') : '')}
+                      {isLastStreaming && <span className="ml-1 inline-block h-4 w-1.5 animate-pulse bg-brand align-middle" />}
                     </div>
-                  )}
-                </div>
-              ))}
-              {chatBusy && <div className="text-xs font-semibold text-brand">AI উত্তর তৈরি করছে…</div>}
+                    {citations.length > 0 && (
+                      <div className="mt-2.5 flex flex-wrap gap-1.5">
+                        {citations.map((c) => (
+                          <button
+                            key={c}
+                            type="button"
+                            onClick={() => { setTab('guide'); setGuideSection('laws') }}
+                            className="rounded-full border border-brand/25 bg-brand/8 px-2.5 py-0.5 font-latin text-[10px] font-bold text-brand hover:bg-brand/15"
+                          >
+                            ⚖️ {c}
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    {m.role === 'assistant' && !isLastStreaming && m.text && (
+                      <div className="mt-2 flex flex-wrap items-center justify-between gap-2 border-t border-line pt-2 text-[11px] text-ink/55">
+                        <span className="font-latin">Engine: {m.engine ?? 'ai'}</span>
+                        <div className="flex items-center gap-3">
+                          <Link to="/audit" className="font-bold text-safe hover:underline">
+                            📄 {bi('চুক্তি অডিট ও অভিযোগ খসড়া →', 'Audit Contract / Draft Petition →')}
+                          </Link>
+                          <button type="button" onClick={() => speakBangla(m.text)} className="font-bold text-brand hover:underline">
+                            🔊 {bi('বাংলায় শুনুন', 'Listen')}
+                          </button>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                )
+              })}
             </div>
 
             {chatErr && <p className="mt-2 text-xs font-bold text-danger">{chatErr}</p>}

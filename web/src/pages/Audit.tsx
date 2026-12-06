@@ -5,7 +5,15 @@ import { Footer } from '../components/Footer'
 import { useAuth } from '../lib/auth'
 import { db } from '../lib/firebase'
 import { collection, addDoc, updateDoc, doc, serverTimestamp, query, where, getDocs, limit } from 'firebase/firestore'
-import { uploadContract, fileUrl, analyzeContract, type StructuredAnalysis } from '../lib/api'
+import {
+  uploadContract,
+  fileUrl,
+  analyzeContract,
+  runLegalCopilot,
+  type EngineAttempt,
+  type StructuredAnalysis,
+  type CopilotActionResult,
+} from '../lib/api'
 import { evaluateAuditWithRAG, type FullAuditReport } from '../lib/rag'
 import { startBanglaVoiceInput, supportsVoiceInput } from '../lib/voice'
 import { parsePassportMrz, type PassportMrzResult } from '../lib/mrz'
@@ -13,9 +21,11 @@ import { usePageSeo } from '../lib/seo'
 import { usePrefs } from '../lib/prefs'
 
 const ENGINE_LABEL: Record<string, string> = {
+  'gemini-3.5-flash-lite': 'Gemini 3.5 Flash Lite',
+  'gemini-3.6-flash': 'Gemini 3.6 Flash',
   'gemini-2.5-flash': 'Gemini 2.5 Flash',
   'groq-llama4-scout': 'Groq Llama 4 Scout',
-  llava: 'LLaVA (Edge Fallback)',
+  '@cf/meta/llama-4-scout-17b-16e-instruct': 'Llama 4 Scout Vision',
   'local-rag': 'Triple-RAG Engine',
 }
 
@@ -126,10 +136,16 @@ export default function Audit() {
   const [ocrText, setOcrText] = useState('')
   const [ocrBusy, setOcrBusy] = useState(false)
   const [engine, setEngine] = useState('')
+  const [engineAttempts, setEngineAttempts] = useState<EngineAttempt[]>([])
+  const [agentStep, setAgentStep] = useState<0 | 1 | 2 | 3 | 4>(0)
   const [aiStructured, setAiStructured] = useState<StructuredAnalysis | null>(null)
   const [mrzResult, setMrzResult] = useState<PassportMrzResult | null>(null)
   const [listening, setListening] = useState(false)
   const [history, setHistory] = useState<PastAudit[]>([])
+  const [copilotBusy, setCopilotBusy] = useState(false)
+  const [copilotResult, setCopilotResult] = useState<CopilotActionResult | null>(null)
+  const [copilotTab, setCopilotTab] = useState<'wa' | 'bmet' | 'ksa'>('wa')
+  const [copiedField, setCopiedField] = useState('')
 
   useEffect(() => {
     if (!user) return
@@ -267,12 +283,16 @@ export default function Audit() {
   async function submit() {
     if (!user || !file) return
     setState('uploading')
+    setAgentStep(1)
+    setEngineAttempts([])
+    setCopilotResult(null)
     setMsg('')
     try {
       const [{ key }, secUpload] = await Promise.all([
         uploadContract(file),
         secFile ? uploadContract(secFile) : Promise.resolve(null),
       ])
+      setAgentStep(2)
       const ref = await addDoc(collection(db, 'audits'), {
         ownerId: user.uid,
         imageKey: key,
@@ -289,9 +309,10 @@ export default function Audit() {
         brokerPromise: promise,
       })
       setRagReport(localRag)
+      setAgentStep(3)
 
       try {
-        const { analysis, structured, engine: usedEngine } = await analyzeContract(
+        const { analysis, structured, engine: usedEngine, engineAttempts: attempts } = await analyzeContract(
           key,
           ocrText || undefined,
           promise || undefined,
@@ -299,6 +320,7 @@ export default function Audit() {
         )
         setReport(analysis)
         setEngine(usedEngine)
+        setEngineAttempts(attempts ?? [])
         setAiStructured(structured ?? null)
         const structuredHint = structured
           ? `${structured.profession ?? ''} ${structured.salary ?? ''} ${structured.currency ?? ''} ${structured.employer ?? ''}`
@@ -311,6 +333,7 @@ export default function Audit() {
           combinedRag.riskScore = Math.min(100, Math.max(0, Number(structured.riskScore)))
         }
         setRagReport(combinedRag)
+        setAgentStep(4)
         await updateDoc(doc(db, 'audits', ref.id), {
           aiReport: analysis,
           engine: usedEngine,
@@ -320,7 +343,7 @@ export default function Audit() {
           analyzedAt: serverTimestamp(),
         })
         setState('done')
-        setMsg('অডিট সম্পন্ন! নিচে AI ও ট্রিপল-RAG পূর্ণাঙ্গ রিপোর্ট দেখুন।')
+        setMsg('অডিট সম্পন্ন! নিচে AI, ক্লজ রেডলাইনার ও অ্যাকশন কোপাইলট দেখুন।')
         try {
           const w = await getDocs(query(collection(db, 'workers'), where('ownerId', '==', user.uid), limit(1)))
           if (!w.empty) await updateDoc(doc(db, 'workers', w.docs[0].id), { lastCheckIn: serverTimestamp(), status: 'safe', updatedAt: serverTimestamp() })
@@ -328,6 +351,7 @@ export default function Audit() {
       } catch {
         setReport(localRag.factBasedReportMarkdown)
         setEngine('local-rag')
+        setAgentStep(4)
         await updateDoc(doc(db, 'audits', ref.id), {
           aiReport: localRag.factBasedReportMarkdown,
           ragScore: localRag.riskScore,
@@ -336,14 +360,45 @@ export default function Audit() {
           note: 'Evaluated via ProbashiShield Contextual RAG',
         })
         setState('done')
-        setMsg('অডিট সম্পন্ন (ট্রিপল-RAG ইঞ্জিন দ্বারা বিশ্লেষণকৃত)। নিচে রিপোর্ট দেখুন।')
+        setMsg('অডিট সম্পন্ন (ট্রিপল-RAG ইঞ্জিন দ্বারা বিশ্লেষণকৃত)। নিচে রিপোর্ট ও অ্যাকশন কোপাইলট দেখুন।')
       }
     } catch (err) {
       console.error('[Audit] upload/analyze error:', err)
       setState('error')
+      setAgentStep(0)
       const m = String((err as Error)?.message ?? err)
       setMsg(`আপলোড ব্যর্থ: ${m.slice(0, 150)}`)
     }
+  }
+
+  async function triggerCopilot(action: 'negotiate' | 'complaint_bmet' | 'complaint_ksa' | 'contract_redline') {
+    if (!ragReport || copilotBusy) return
+    setCopilotBusy(true)
+    try {
+      const agencyOrKafil = [ragReport.agencyVerification?.name, ragReport.kafilVerification?.nameEn].filter(Boolean).join(' / ')
+      const contractTerms = `Profession: ${ragReport.extractedProfession}, Salary: SAR ${ragReport.extractedSalarySAR}, Risk Score: ${ragReport.riskScore}/100`
+      const context = [
+        report || ragReport.factBasedReportMarkdown,
+        ...ragReport.findings.map((f) => `${f.titleBn} (${f.citation})`),
+      ].join('\n').slice(0, 2200)
+      const res = await runLegalCopilot({
+        action,
+        context,
+        agencyOrKafil: agencyOrKafil || aiStructured?.employer || undefined,
+        promisedTerms: promise || undefined,
+        contractTerms,
+      })
+      setCopilotResult(res)
+      setCopilotTab(action === 'complaint_bmet' ? 'bmet' : action === 'complaint_ksa' ? 'ksa' : 'wa')
+    } finally {
+      setCopilotBusy(false)
+    }
+  }
+
+  function copySnippet(key: string, text: string) {
+    navigator.clipboard?.writeText(text)
+    setCopiedField(key)
+    setTimeout(() => setCopiedField(''), 1800)
   }
 
   function shareAuditWhatsApp() {
@@ -625,6 +680,48 @@ export default function Audit() {
                 </div>
               )}
 
+              {/* Live 4-Agent Forensic Execution Trace */}
+              {(state === 'uploading' || agentStep > 0) && (
+                <div className="no-print rounded-2xl border border-brand/20 bg-white p-4">
+                  <div className="mb-2.5 flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-latin text-[11px] font-bold tracking-wider text-brand">
+                      MULTI-AGENT FORENSIC PIPELINE
+                    </span>
+                    {engineAttempts.filter((a) => a.ok).map((a) => (
+                      <span key={a.engine} className="rounded-full bg-safe/10 px-2.5 py-0.5 font-latin text-[10px] font-bold text-safe">
+                        {ENGINE_LABEL[a.engine] ?? a.engine} · {a.ms ?? 0}ms
+                      </span>
+                    ))}
+                  </div>
+                  <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+                    {[
+                      { s: 1, t: bi('R2 + ELA ভিশন', 'R2 + ELA Vision') },
+                      { s: 2, t: bi('গ্রাফ RAG যাচাই', 'Graph RAG Check') },
+                      { s: 3, t: bi('শ্রম আইন অডিট', 'AI Legal Auditor') },
+                      { s: 4, t: bi('রেডলাইন ও অ্যাকশন', 'Redline & Action') },
+                    ].map((ag) => {
+                      const active = state === 'uploading' && agentStep === ag.s
+                      const done = agentStep > ag.s || state === 'done'
+                      return (
+                        <div
+                          key={ag.s}
+                          className={`flex items-center gap-2 rounded-xl border px-2.5 py-2 text-[11px] font-bold transition ${
+                            done
+                              ? 'border-safe/30 bg-safe/8 text-safe'
+                              : active
+                                ? 'border-brand/40 bg-brand/8 text-brand animate-pulse'
+                                : 'border-line bg-[var(--color-surface-2)] text-ink/50'
+                          }`}
+                        >
+                          <span>{done ? '✓' : active ? '●' : `${ag.s}.`}</span>
+                          <span className="truncate">{ag.t}</span>
+                        </div>
+                      )
+                    })}
+                  </div>
+                </div>
+              )}
+
               {mrzResult && (
                 <div className="rounded-2xl border border-brand/25 bg-white p-5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
@@ -804,6 +901,161 @@ export default function Audit() {
                     </div>
                   </div>
                   <div className="whitespace-pre-wrap text-sm leading-relaxed text-ink/85">{report}</div>
+                </div>
+              )}
+
+              {/* AI Clause Redliner (Side-by-Side Clause vs Legal Remedy) */}
+              {((aiStructured?.redlines && aiStructured.redlines.length > 0) || (ragReport && ragReport.findings.length > 0)) && (
+                <div className="rounded-2xl border border-line bg-white p-6">
+                  <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <span className="font-latin text-[11px] font-bold tracking-wider text-brand">AI CLAUSE REDLINER</span>
+                      <h3 className="text-base font-bold text-ink">{bi('চুক্তির ঝুঁকিপূর্ণ ধারা vs নিরাপদ আইনি সংশোধন', 'Risky Contract Clauses vs Safe Legal Counter-Terms')}</h3>
+                    </div>
+                  </div>
+                  <div className="space-y-3">
+                    {(aiStructured?.redlines && aiStructured.redlines.length > 0
+                      ? aiStructured.redlines
+                      : ragReport!.findings.slice(0, 4).map((f) => ({
+                          clause: f.titleBn,
+                          article: f.citation,
+                          issueBn: f.descriptionBn,
+                          safeCounterBn: bi('চুক্তি সই বা পেমেন্টের আগে লিখিতভাবে পেশা, নির্দিষ্ট WPS বেতন ও পাসপোর্ট নিজ হেফাজতে রাখার ধারা যুক্ত করুন।', 'Require written correction of profession, guaranteed WPS salary, and worker passport retention before signing.'),
+                          severity: f.severity,
+                        }))
+                    ).map((r, idx) => (
+                      <div key={idx} className="grid gap-3 rounded-xl border border-line bg-[var(--color-surface-2)] p-4 sm:grid-cols-2">
+                        <div className="rounded-lg border border-danger/20 bg-danger/5 p-3">
+                          <div className="flex items-center justify-between gap-2">
+                            <span className="font-latin text-[10px] font-bold uppercase text-danger">{r.severity || 'HIGH'} · TRAP DETECTED</span>
+                            <span className="font-latin text-[10px] font-bold text-danger/80">{r.article}</span>
+                          </div>
+                          <div className="mt-1 text-xs font-bold text-ink">{r.clause}</div>
+                          <p className="mt-1 text-[11px] leading-relaxed text-ink/75">{r.issueBn}</p>
+                        </div>
+                        <div className="rounded-lg border border-safe/25 bg-safe/5 p-3">
+                          <span className="font-latin text-[10px] font-bold uppercase text-safe">SAFE COUNTER-TERM / REMEDY</span>
+                          <p className="mt-1 text-xs font-medium leading-relaxed text-ink">{r.safeCounterBn}</p>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Autonomous Legal Action & Negotiation Copilot */}
+              {ragReport && (
+                <div className="no-print rounded-2xl border border-brand/25 bg-white p-6">
+                  <div className="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                      <span className="font-latin text-[11px] font-bold tracking-wider text-brand">AUTONOMOUS ACTION COPILOT</span>
+                      <h3 className="text-base font-bold text-ink">{bi('অডিট অনুযায়ী তাৎক্ষণিক আইনি জবাব ও অভিযোগ খসড়া তৈরি করুন', 'Generate Instant Negotiation Reply & Official Petitions')}</h3>
+                    </div>
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-2">
+                    {[
+                      { action: 'negotiate' as const, label: bi('💬 দালালকে WhatsApp জবাব', '💬 Broker WhatsApp Reply') },
+                      { action: 'complaint_bmet' as const, label: bi('⚖️ BMET অভিযোগপত্র', '⚖️ BMET Petition') },
+                      { action: 'complaint_ksa' as const, label: bi('🇸🇦 সৌদি শ্রম আদালত (AR/EN)', '🇸🇦 KSA Labor Notice (AR/EN)') },
+                    ].map((btn) => (
+                      <button
+                        key={btn.action}
+                        type="button"
+                        disabled={copilotBusy}
+                        onClick={() => void triggerCopilot(btn.action)}
+                        className="rounded-xl border border-line bg-[var(--color-surface-2)] px-3.5 py-2 text-xs font-bold text-ink transition hover:border-brand hover:bg-brand hover:text-white disabled:opacity-50"
+                      >
+                        {copilotBusy ? bi('তৈরি হচ্ছে…', 'Generating…') : btn.label}
+                      </button>
+                    ))}
+                  </div>
+
+                  {copilotResult && (
+                    <div className="mt-4 space-y-3 rounded-xl border border-line bg-[var(--color-surface-2)] p-4">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="text-xs font-bold text-brand">{copilotResult.titleBn}</span>
+                        <span className="font-latin rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold text-ink/60">
+                          {copilotResult.engine}
+                        </span>
+                      </div>
+
+                      <div className="flex gap-1.5">
+                        {[
+                          { id: 'wa' as const, label: bi('WhatsApp জবাব', 'WhatsApp') },
+                          { id: 'bmet' as const, label: bi('BMET অভিযোগ', 'BMET Petition') },
+                          { id: 'ksa' as const, label: bi('Arabic / EN নোটিশ', 'Arabic / EN') },
+                        ].map((tItem) => (
+                          <button
+                            key={tItem.id}
+                            type="button"
+                            onClick={() => setCopilotTab(tItem.id)}
+                            className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                              copilotTab === tItem.id ? 'bg-brand text-white' : 'bg-white text-ink/75'
+                            }`}
+                          >
+                            {tItem.label}
+                          </button>
+                        ))}
+                      </div>
+
+                      {copilotTab === 'wa' && (
+                        <div className="space-y-2 rounded-xl border border-line bg-white p-3.5">
+                          <div className="whitespace-pre-wrap text-xs leading-relaxed text-ink">{copilotResult.whatsappMsgBn}</div>
+                          <div className="flex flex-wrap gap-2 pt-1">
+                            <button
+                              type="button"
+                              onClick={() => copySnippet('wa', copilotResult.whatsappMsgBn)}
+                              className="rounded-lg border border-line px-3 py-1 text-[11px] font-bold text-ink hover:border-brand/40"
+                            >
+                              {copiedField === 'wa' ? bi('কপি হয়েছে ✓', 'Copied ✓') : bi('কপি করুন', 'Copy Text')}
+                            </button>
+                            <a
+                              href={`https://wa.me/?text=${encodeURIComponent(copilotResult.whatsappMsgBn)}`}
+                              target="_blank"
+                              rel="noreferrer"
+                              className="rounded-lg bg-safe px-3 py-1 text-[11px] font-bold text-white"
+                            >
+                              📲 {bi('WhatsApp-এ খুলুন', 'Open WhatsApp')}
+                            </a>
+                          </div>
+                        </div>
+                      )}
+
+                      {copilotTab === 'bmet' && (
+                        <div className="space-y-2 rounded-xl border border-line bg-white p-3.5">
+                          <div className="whitespace-pre-wrap text-xs leading-relaxed text-ink">{copilotResult.formalPetitionBn}</div>
+                          <button
+                            type="button"
+                            onClick={() => copySnippet('bmet', copilotResult.formalPetitionBn)}
+                            className="rounded-lg border border-line px-3 py-1 text-[11px] font-bold text-ink hover:border-brand/40"
+                          >
+                            {copiedField === 'bmet' ? bi('কপি হয়েছে ✓', 'Copied ✓') : bi('আবেদনপত্র কপি করুন', 'Copy Petition')}
+                          </button>
+                        </div>
+                      )}
+
+                      {copilotTab === 'ksa' && (
+                        <div className="space-y-2 rounded-xl border border-line bg-white p-3.5">
+                          <div dir="auto" className="whitespace-pre-wrap font-latin text-xs leading-relaxed text-ink">{copilotResult.arabicEnglishNotice}</div>
+                          <button
+                            type="button"
+                            onClick={() => copySnippet('ksa', copilotResult.arabicEnglishNotice)}
+                            className="rounded-lg border border-line px-3 py-1 text-[11px] font-bold text-ink hover:border-brand/40"
+                          >
+                            {copiedField === 'ksa' ? bi('কপি হয়েছে ✓', 'Copied ✓') : bi('আরবি/ইংরেজি নোটিশ কপি করুন', 'Copy AR/EN Notice')}
+                          </button>
+                        </div>
+                      )}
+
+                      {copilotResult.nextStepsBn.length > 0 && (
+                        <ul className="space-y-1 text-[11px] text-ink/75">
+                          {copilotResult.nextStepsBn.map((s) => (
+                            <li key={s}>{s}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  )}
                 </div>
               )}
 

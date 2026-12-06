@@ -1,0 +1,30 @@
+name: CI — ProbashiShield AI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install web dependencies
+        working-directory: web
+        run: npm ci
+      - name: TypeScript & oxlint & Vite production build
+        working-directory: web
+        run: |
+          npx tsc --noEmit
+          npm run lint
+          npm run build
+      - name: Verify Triple-RAG 50/50 Accuracy Suite
+        run: node --experimental-strip-types tools/test-rag-audit.mjs
+      - name: Verify Worker bundle
+        working-directory: workers/api
+        run: npx wrangler deploy --dry-run

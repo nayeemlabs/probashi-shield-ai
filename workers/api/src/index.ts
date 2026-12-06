@@ -11,11 +11,19 @@
 
 interface Env {
   CONTRACTS: R2Bucket
+  RATE_LIMIT?: KVNamespace
   FIREBASE_PROJECT_ID: string
   ADMIN_EMAILS: string
   AI: any
   GEMINI_API_KEY?: string
   GROQ_API_KEY?: string
+}
+
+async function sha256Hex(buf: ArrayBuffer): Promise<string> {
+  const digest = await crypto.subtle.digest('SHA-256', buf)
+  return Array.from(new Uint8Array(digest))
+    .map((b) => b.toString(16).padStart(2, '0'))
+    .join('')
 }
 
 function bytesToB64(buf: ArrayBuffer): string {
@@ -29,6 +37,10 @@ interface FirebaseUser {
   uid: string
   email?: string
   admin?: boolean
+  embassy?: boolean
+  role?: string
+  orgId?: string
+  orgRole?: string
 }
 
 const JWKS_URL = 'https://www.googleapis.com/service_accounts/v1/jwk/securetoken@system.gserviceaccount.com'
@@ -103,7 +115,11 @@ async function verifyFirebaseToken(token: string, env: Env): Promise<FirebaseUse
     return {
       uid: payload.user_id || payload.sub,
       email: payload.email,
-      admin: payload.admin === true,
+      admin: payload.admin === true || payload.role === 'admin',
+      embassy: payload.embassy === true || payload.role === 'embassy' || payload.admin === true,
+      role: typeof payload.role === 'string' ? payload.role : undefined,
+      orgId: typeof payload.orgId === 'string' ? payload.orgId : undefined,
+      orgRole: typeof payload.orgRole === 'string' ? payload.orgRole : undefined,
     }
   } catch {
     return null
@@ -111,8 +127,8 @@ async function verifyFirebaseToken(token: string, env: Env): Promise<FirebaseUse
 }
 
 function isAdmin(user: FirebaseUser, env: Env): boolean {
-  if (user.admin) return true
-  const list = env.ADMIN_EMAILS.split(',').map((e) => e.trim().toLowerCase())
+  if (user.admin || user.role === 'admin') return true
+  const list = env.ADMIN_EMAILS.split(',').map((e) => e.trim().toLowerCase()).filter(Boolean)
   return !!user.email && list.includes(user.email.toLowerCase())
 }
 
@@ -158,7 +174,17 @@ function isSafeKey(key: string): boolean {
 }
 
 const rateBuckets = new Map<string, number[]>()
-function allowRate(bucket: string, uid: string, maxPerMin: number): boolean {
+async function allowRate(env: Env, bucket: string, uid: string, maxPerMin: number): Promise<boolean> {
+  if (env.RATE_LIMIT) {
+    try {
+      const minuteSlot = Math.floor(Date.now() / 60_000)
+      const kvKey = `rl:${bucket}:${uid}:${minuteSlot}`
+      const cur = Number((await env.RATE_LIMIT.get(kvKey)) ?? '0')
+      if (cur >= maxPerMin) return false
+      await env.RATE_LIMIT.put(kvKey, String(cur + 1), { expirationTtl: 90 })
+      return true
+    } catch { /* fall through to memory guard */ }
+  }
   const now = Date.now()
   const key = `${bucket}:${uid}`
   const recent = (rateBuckets.get(key) ?? []).filter((t) => now - t < 60_000)
@@ -397,7 +423,7 @@ export default {
     if (req.method === 'POST' && url.pathname === '/api/upload') {
       const user = auth ? await verifyFirebaseToken(auth, env) : null
       if (!user) return respond({ error: 'unauthorized' }, 401)
-      if (!allowRate('upload', user.uid, 20)) return respond({ error: 'rate limit exceeded' }, 429)
+      if (!(await allowRate(env, 'upload', user.uid, 20))) return respond({ error: 'rate limit exceeded' }, 429)
 
       const name = sanitizeName(req.headers.get('x-file-name') ?? 'contract')
       const ctype = req.headers.get('content-type') ?? 'application/octet-stream'
@@ -409,9 +435,13 @@ export default {
       if (buf.byteLength === 0) return respond({ error: 'empty file' }, 400)
       if (!hasValidFileMagic(buf, ctype)) return respond({ error: 'invalid file signature' }, 415)
 
+      const sha256 = await sha256Hex(buf)
       const key = `contracts/${user.uid}/${Date.now()}-${name}`
-      await env.CONTRACTS.put(key, buf, { httpMetadata: { contentType: ctype } })
-      return respond({ key, size: buf.byteLength }, 200)
+      await env.CONTRACTS.put(key, buf, {
+        httpMetadata: { contentType: ctype },
+        customMetadata: { sha256, uploadedBy: user.uid },
+      })
+      return respond({ key, size: buf.byteLength, sha256 }, 200)
     }
 
     // GET /api/file/:key, owner (contracts/{uid}/...) or admin
@@ -440,7 +470,7 @@ export default {
     if (req.method === 'POST' && url.pathname === '/api/analyze') {
       const user = auth ? await verifyFirebaseToken(auth, env) : null
       if (!user) return respond({ error: 'unauthorized' }, 401)
-      if (!allowRate('analyze', user.uid, 15)) return respond({ error: 'rate limit exceeded' }, 429)
+      if (!(await allowRate(env, 'analyze', user.uid, 15))) return respond({ error: 'rate limit exceeded' }, 429)
       const { key, secondaryKey, ocrText, brokerPromise } = (await req.json()) as {
         key?: string
         secondaryKey?: string
@@ -647,7 +677,7 @@ Keep redlines concise (max 4 most important items). Be concise, clear, and direc
     if (req.method === 'POST' && url.pathname === '/api/ask') {
       const user = auth ? await verifyFirebaseToken(auth, env) : null
       if (!user) return respond({ error: 'unauthorized' }, 401)
-      if (!allowRate('ask', user.uid, 30)) return respond({ error: 'rate limit exceeded' }, 429)
+      if (!(await allowRate(env, 'ask', user.uid, 30))) return respond({ error: 'rate limit exceeded' }, 429)
 
       const body = (await req.json().catch(() => ({}))) as {
         question?: string
@@ -685,7 +715,7 @@ RULES:
     if (req.method === 'POST' && url.pathname === '/api/ask/stream') {
       const user = auth ? await verifyFirebaseToken(auth, env) : null
       if (!user) return respond({ error: 'unauthorized' }, 401)
-      if (!allowRate('ask', user.uid, 30)) return respond({ error: 'rate limit exceeded' }, 429)
+      if (!(await allowRate(env, 'ask', user.uid, 30))) return respond({ error: 'rate limit exceeded' }, 429)
 
       const body = (await req.json().catch(() => ({}))) as {
         question?: string
@@ -852,7 +882,7 @@ RULES:
     if (req.method === 'POST' && url.pathname === '/api/copilot') {
       const user = auth ? await verifyFirebaseToken(auth, env) : null
       if (!user) return respond({ error: 'unauthorized' }, 401)
-      if (!allowRate('copilot', user.uid, 20)) return respond({ error: 'rate limit exceeded' }, 429)
+      if (!(await allowRate(env, 'copilot', user.uid, 20))) return respond({ error: 'rate limit exceeded' }, 429)
 
       const body = (await req.json().catch(() => ({}))) as {
         action?: string
@@ -931,7 +961,7 @@ Output STRICT JSON ONLY (no markdown fences, no commentary outside JSON):
     if (req.method === 'POST' && url.pathname === '/api/sos-triage') {
       const user = auth ? await verifyFirebaseToken(auth, env) : null
       if (!user) return respond({ error: 'unauthorized' }, 401)
-      if (!allowRate('triage', user.uid, 10)) return respond({ error: 'rate limit exceeded' }, 429)
+      if (!(await allowRate(env, 'triage', user.uid, 10))) return respond({ error: 'rate limit exceeded' }, 429)
 
       const body = (await req.json().catch(() => ({}))) as { message?: string; country?: string }
       const msg = sanitizeUntrusted(body.message, 800)

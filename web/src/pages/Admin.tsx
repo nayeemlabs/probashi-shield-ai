@@ -6,18 +6,57 @@ import { useAuth } from '../lib/auth'
 import { usePrefs } from '../lib/prefs'
 import { getAdminStats, type AdminStats } from '../lib/api'
 import { db } from '../lib/firebase'
-import { collection, getDocs } from 'firebase/firestore'
+import {
+  addDoc,
+  collection,
+  doc,
+  getDocs,
+  limit,
+  orderBy,
+  query,
+  serverTimestamp,
+  setDoc,
+  updateDoc,
+} from 'firebase/firestore'
 
-const ADMIN_EMAIL = 'jannatulnayeemdev@gmail.com'
+interface ModerationReport {
+  id: string
+  targetName: string
+  rlOrPhone?: string
+  country?: string
+  category?: string
+  reason: string
+  status?: 'pending' | 'verified' | 'rejected'
+}
+
+interface AgencyClaim {
+  id: string
+  agencyId: string
+  agencyName: string
+  rlNumber?: string | null
+  phone?: string
+  licenseNote?: string
+  status: 'pending' | 'approved' | 'rejected'
+}
+
+interface AuditLogEntry {
+  id: string
+  action: string
+  targetId: string
+  actorEmail?: string
+  summary: string
+}
 
 export default function Admin() {
-  const { user, loading } = useAuth()
+  const { user, isAdmin, loading } = useAuth()
   const { bi } = usePrefs()
   const [stats, setStats] = useState<AdminStats | null>(null)
   const [counts, setCounts] = useState({ audits: 0, workers: 0, incidents: 0 })
+  const [reports, setReports] = useState<ModerationReport[]>([])
+  const [claims, setClaims] = useState<AgencyClaim[]>([])
+  const [logs, setLogs] = useState<AuditLogEntry[]>([])
+  const [modMsg, setModMsg] = useState('')
   const [err, setErr] = useState('')
-
-  const isAdmin = !!user && (user.email === ADMIN_EMAIL || (user as { admin?: boolean }).admin === true)
 
   const loadStats = () => {
     setErr('')
@@ -46,9 +85,60 @@ export default function Admin() {
       getDocs(collection(db, 'audits')).catch(() => ({ size: 0 })),
       getDocs(collection(db, 'workers')).catch(() => ({ size: 0 })),
       getDocs(collection(db, 'sosIncidents')).catch(() => ({ size: 0 })),
-    ]).then(([a, w, s]) => setCounts({ audits: a.size, workers: w.size, incidents: s.size }))
+      getDocs(query(collection(db, 'scamReports'), orderBy('createdAt', 'desc'), limit(20))).catch(() => null),
+      getDocs(query(collection(db, 'agencyClaims'), orderBy('createdAt', 'desc'), limit(20))).catch(() => null),
+      getDocs(query(collection(db, 'auditLogs'), orderBy('createdAt', 'desc'), limit(12))).catch(() => null),
+    ]).then(([a, w, s, repSnap, clSnap, logSnap]) => {
+      setCounts({ audits: a.size, workers: w.size, incidents: s.size })
+      if (repSnap) setReports(repSnap.docs.map((d) => ({ id: d.id, ...d.data() } as ModerationReport)))
+      if (clSnap) setClaims(clSnap.docs.map((d) => ({ id: d.id, ...d.data() } as AgencyClaim)))
+      if (logSnap) setLogs(logSnap.docs.map((d) => ({ id: d.id, ...d.data() } as AuditLogEntry)))
+    })
     return () => clearTimeout(timer)
   }, [isAdmin])
+
+  async function writeLog(action: string, targetId: string, summary: string) {
+    if (!user) return
+    const entry = {
+      action,
+      targetId,
+      actorUid: user.uid,
+      actorEmail: user.email ?? '',
+      summary,
+      createdAt: serverTimestamp(),
+    }
+    const created = await addDoc(collection(db, 'auditLogs'), entry)
+    setLogs((prev) => [{ id: created.id, action, targetId, actorEmail: user.email ?? '', summary }, ...prev].slice(0, 12))
+  }
+
+  async function moderateReport(r: ModerationReport, status: 'verified' | 'rejected') {
+    await updateDoc(doc(db, 'scamReports', r.id), {
+      status,
+      moderatorUid: user?.uid ?? '',
+      moderatedAt: serverTimestamp(),
+    })
+    setReports((prev) => prev.map((x) => (x.id === r.id ? { ...x, status } : x)))
+    await writeLog(`scamReport.${status}`, r.id, `${status.toUpperCase()} report on ${r.targetName}`)
+    setModMsg(`Report ${status}: ${r.targetName}`)
+  }
+
+  async function resolveClaim(c: AgencyClaim, decision: 'approved' | 'rejected') {
+    await updateDoc(doc(db, 'agencyClaims', c.id), {
+      status: decision,
+      reviewedBy: user?.uid ?? '',
+      reviewedAt: serverTimestamp(),
+    })
+    if (decision === 'approved' && c.agencyId) {
+      await setDoc(
+        doc(db, 'agencies', c.agencyId),
+        { verification: { level: 'documents', verifiedBy: user?.uid ?? '', verifiedAt: serverTimestamp() }, source: 'agency_claimed' },
+        { merge: true },
+      )
+    }
+    setClaims((prev) => prev.map((x) => (x.id === c.id ? { ...x, status: decision } : x)))
+    await writeLog(`agencyClaim.${decision}`, c.id, `${decision.toUpperCase()} RL claim for ${c.agencyName}`)
+    setModMsg(`Agency claim ${decision}: ${c.agencyName}`)
+  }
 
   if (loading) return <div className="flex min-h-screen items-center justify-center text-ink/50">লোড হচ্ছে…</div>
   if (!user) return <Navigate to="/login" replace />
@@ -157,6 +247,92 @@ export default function Admin() {
               <div className="mt-1 text-xs text-ink/50">{r.note}</div>
             </div>
           ))}
+        </div>
+
+        {/* Phase 1 Moderation Queue & Immutable Audit Logs */}
+        {modMsg && <div className="mt-6 rounded-xl bg-safe/10 p-3 text-center text-xs font-bold text-safe">{modMsg}</div>}
+
+        <div className="mt-10 grid gap-6 lg:grid-cols-2">
+          <div className="rounded-2xl border border-line bg-white p-6">
+            <span className="font-latin text-[11px] font-bold tracking-wider text-brand">SCAM MODERATION QUEUE</span>
+            <h2 className="mt-1 text-lg font-bold text-ink">{bi('কমিউনিটি প্রতারণা রিপোর্ট রিভিউ', 'Scam Report Moderation')}</h2>
+            {reports.length === 0 ? (
+              <p className="mt-3 text-xs text-ink/55">{bi('কোনো রিপোর্ট নেই।', 'No reports in queue.')}</p>
+            ) : (
+              <div className="mt-4 space-y-2.5">
+                {reports.map((r) => (
+                  <div key={r.id} className="rounded-xl border border-line bg-[var(--color-surface-2)] p-3.5 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-bold text-ink">{r.targetName} {r.rlOrPhone ? `(${r.rlOrPhone})` : ''}</span>
+                      <span className={`rounded-full px-2 py-0.5 font-latin text-[10px] font-bold ${r.status === 'verified' ? 'bg-safe/15 text-safe' : r.status === 'rejected' ? 'bg-danger/15 text-danger' : 'bg-warn/15 text-warn'}`}>
+                        {(r.status ?? 'pending').toUpperCase()}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-ink/75">{r.reason}</p>
+                    <div className="mt-2.5 flex gap-2">
+                      <button type="button" onClick={() => void moderateReport(r, 'verified')} className="rounded-lg bg-safe px-3 py-1 font-bold text-white">
+                        ✓ Verify
+                      </button>
+                      <button type="button" onClick={() => void moderateReport(r, 'rejected')} className="rounded-lg border border-danger/30 px-3 py-1 font-bold text-danger">
+                        ✕ Reject
+                      </button>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className="rounded-2xl border border-line bg-white p-6">
+            <span className="font-latin text-[11px] font-bold tracking-wider text-brand">AGENCY OWNERSHIP CLAIMS</span>
+            <h2 className="mt-1 text-lg font-bold text-ink">{bi('এজেন্সি প্রোফাইল যাচাই অনুরোধ', 'Agency Profile Claim Requests')}</h2>
+            {claims.length === 0 ? (
+              <p className="mt-3 text-xs text-ink/55">{bi('কোনো এজেন্সি ক্লেইম পেন্ডিং নেই।', 'No agency claims pending.')}</p>
+            ) : (
+              <div className="mt-4 space-y-2.5">
+                {claims.map((c) => (
+                  <div key={c.id} className="rounded-xl border border-line bg-[var(--color-surface-2)] p-3.5 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-bold text-ink">{c.agencyName} ({c.rlNumber || c.agencyId})</span>
+                      <span className={`rounded-full px-2 py-0.5 font-latin text-[10px] font-bold ${c.status === 'approved' ? 'bg-safe/15 text-safe' : c.status === 'rejected' ? 'bg-danger/15 text-danger' : 'bg-warn/15 text-warn'}`}>
+                        {c.status.toUpperCase()}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-ink/70">{c.phone} · {c.licenseNote}</p>
+                    {c.status === 'pending' && (
+                      <div className="mt-2.5 flex gap-2">
+                        <button type="button" onClick={() => void resolveClaim(c, 'approved')} className="rounded-lg bg-brand px-3 py-1 font-bold text-white">
+                          ✓ Approve RL Claim
+                        </button>
+                        <button type="button" onClick={() => void resolveClaim(c, 'rejected')} className="rounded-lg border border-danger/30 px-3 py-1 font-bold text-danger">
+                          ✕ Reject
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+
+        {/* Immutable Audit Trail */}
+        <div className="mt-6 rounded-2xl border border-line bg-white p-6">
+          <span className="font-latin text-[11px] font-bold tracking-wider text-safe">IMMUTABLE AUDIT LOGS</span>
+          <h2 className="mt-1 text-lg font-bold text-ink">{bi('অ্যাডমিন ও মডারেশন অডিট লগ', 'Admin & Moderation Audit Trail')}</h2>
+          {logs.length === 0 ? (
+            <p className="mt-3 text-xs text-ink/55">{bi('কোনো মডারেশন অ্যাকশন এখনো রেকর্ড হয়নি।', 'No moderation actions recorded yet.')}</p>
+          ) : (
+            <div className="mt-3 space-y-1.5">
+              {logs.map((l) => (
+                <div key={l.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-[var(--color-surface-2)] px-3.5 py-2 font-latin text-xs">
+                  <span className="font-bold text-brand">{l.action}</span>
+                  <span className="flex-1 truncate text-ink/80">{l.summary}</span>
+                  <span className="text-ink/50">{l.actorEmail}</span>
+                </div>
+              ))}
+            </div>
+          )}
         </div>
       </main>
       <Footer />

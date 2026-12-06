@@ -4,8 +4,8 @@ service cloud.firestore {
 
     function signedIn() { return request.auth != null; }
     function isSelf(uid) { return signedIn() && request.auth.uid == uid; }
-    function isEmbassy() { return signedIn() && (request.auth.token.embassy == true || request.auth.token.admin == true); }
-    function isAdmin() { return signedIn() && request.auth.token.admin == true; }
+    function isEmbassy() { return signedIn() && (request.auth.token.embassy == true || request.auth.token.role == 'embassy' || isAdmin()); }
+    function isAdmin() { return signedIn() && (request.auth.token.admin == true || request.auth.token.role == 'admin'); }
 
     // User profiles — owner only
     match /users/{uid} {
@@ -53,21 +53,74 @@ service cloud.firestore {
       allow read, update: if isAdmin();
     }
 
-    // Community Scam Reports — public read, owner-verified create/delete
+    // Community Scam Reports — public read, owner-verified create (pending moderation), embassy/admin moderate
     match /scamReports/{id} {
       allow read: if true;
       allow create: if signedIn()
         && request.resource.data.ownerId == request.auth.uid
         && request.resource.data.targetName is string
         && request.resource.data.targetName.size() >= 2
-        && request.resource.data.reason is string;
+        && request.resource.data.reason is string
+        && (!('status' in request.resource.data) || request.resource.data.status == 'pending');
+      allow update: if isEmbassy();
       allow delete: if isAdmin() || (signedIn() && resource.data.ownerId == request.auth.uid);
     }
 
-    // Agencies — public read for trust badge lookup, write restricted
+    // Verified BMET Agencies & Saudi Kafils Knowledge Graph — public read, embassy/admin write
     match /agencies/{id} {
       allow read: if true;
       allow write: if isEmbassy();
+    }
+    match /kafils/{id} {
+      allow read: if true;
+      allow write: if isEmbassy();
+    }
+
+    // Agency Profile Ownership Claims — user creates pending claim, admin verifies
+    match /agencyClaims/{id} {
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.status == 'pending';
+      allow read: if isAdmin() || (signedIn() && resource.data.ownerId == request.auth.uid);
+      allow update: if isAdmin();
+      allow delete: if isAdmin();
+    }
+
+    // Immutable Admin/Embassy Audit Log
+    match /auditLogs/{id} {
+      allow read: if isAdmin();
+      allow create: if isEmbassy();
+      allow update, delete: if false;
+    }
+
+    // Multi-tenant Orgs (read by members/admin; mutations via Worker / Admin)
+    match /orgs/{orgId} {
+      allow read: if isAdmin() || (signedIn() && (
+        request.auth.token.orgId == orgId ||
+        exists(/databases/$(database)/documents/orgs/$(orgId)/members/$(request.auth.uid))
+      ));
+      allow write: if isAdmin();
+      match /members/{uid} {
+        allow read: if isAdmin() || isSelf(uid) || (signedIn() && request.auth.token.orgId == orgId);
+        allow write: if isAdmin();
+      }
+    }
+
+    // Legal Aid Cases & Immutable Evidence Chain
+    match /cases/{caseId} {
+      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow read: if isEmbassy() || (signedIn() && resource.data.ownerId == request.auth.uid);
+      allow update: if isEmbassy();
+      match /events/{eventId} {
+        allow read: if isEmbassy() || (signedIn() && get(/databases/$(database)/documents/cases/$(caseId)).data.ownerId == request.auth.uid);
+        allow create: if isEmbassy() || (signedIn() && get(/databases/$(database)/documents/cases/$(caseId)).data.ownerId == request.auth.uid);
+        allow update, delete: if false;
+      }
+      match /evidence/{evidenceId} {
+        allow read: if isEmbassy() || (signedIn() && get(/databases/$(database)/documents/cases/$(caseId)).data.ownerId == request.auth.uid);
+        allow create: if signedIn() && get(/databases/$(database)/documents/cases/$(caseId)).data.ownerId == request.auth.uid;
+        allow update, delete: if false;
+      }
     }
 
     // Secure Document Vault — strict owner-only access (admin read for stats)

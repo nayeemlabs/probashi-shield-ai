@@ -39,8 +39,8 @@ async function prepareImageUpload(file: File): Promise<File> {
   return new File([blob], `${file.name.replace(/\.[^.]+$/, '')}.jpg`, { type: 'image/jpeg' })
 }
 
-/** Upload a file to R2 via the probashi-api Worker. Returns the object key. */
-export async function uploadContract(file: File): Promise<{ key: string; size: number }> {
+/** Upload a file to R2 via the probashi-api Worker. Returns the object key and SHA-256 fingerprint. */
+export async function uploadContract(file: File): Promise<{ key: string; size: number; sha256?: string }> {
   const user = auth.currentUser
   if (!user) throw new Error('not-authenticated')
   const token = await user.getIdToken(true) // force refresh

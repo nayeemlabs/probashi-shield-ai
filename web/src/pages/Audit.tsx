@@ -136,6 +136,7 @@ export default function Audit() {
   const [ocrText, setOcrText] = useState('')
   const [ocrBusy, setOcrBusy] = useState(false)
   const [engine, setEngine] = useState('')
+  const [evidenceHash, setEvidenceHash] = useState('')
   const [engineAttempts, setEngineAttempts] = useState<EngineAttempt[]>([])
   const [agentStep, setAgentStep] = useState<0 | 1 | 2 | 3 | 4>(0)
   const [aiStructured, setAiStructured] = useState<StructuredAnalysis | null>(null)
@@ -284,20 +285,23 @@ export default function Audit() {
     if (!user || !file) return
     setState('uploading')
     setAgentStep(1)
+    setEvidenceHash('')
     setEngineAttempts([])
     setCopilotResult(null)
     setMsg('')
     try {
-      const [{ key }, secUpload] = await Promise.all([
+      const [{ key, sha256 }, secUpload] = await Promise.all([
         uploadContract(file),
         secFile ? uploadContract(secFile) : Promise.resolve(null),
       ])
+      if (sha256) setEvidenceHash(sha256)
       setAgentStep(2)
       const ref = await addDoc(collection(db, 'audits'), {
         ownerId: user.uid,
         imageKey: key,
         secondaryKey: secUpload?.key ?? null,
         imageUrl: fileUrl(key),
+        sha256: sha256 ?? null,
         brokerPromise: promise,
         forensicsScore: forensics?.score ?? null,
         status: 'analyzing',
@@ -896,6 +900,14 @@ export default function Audit() {
                       {engine && (
                         <span className="rounded-full border border-line bg-[var(--color-surface-2)] px-3 py-1 font-latin text-xs font-semibold text-ink/70">
                           {ENGINE_LABEL[engine] ?? engine}
+                        </span>
+                      )}
+                      {evidenceHash && (
+                        <span
+                          title={`SHA-256 Chain of Custody: ${evidenceHash}`}
+                          className="rounded-full border border-safe/30 bg-safe/10 px-3 py-1 font-latin text-[11px] font-bold text-safe"
+                        >
+                          🔒 SHA-256: {evidenceHash.slice(0, 12)}…
                         </span>
                       )}
                     </div>

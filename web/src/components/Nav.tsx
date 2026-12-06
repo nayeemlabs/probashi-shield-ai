@@ -9,10 +9,8 @@ import { triageSos } from '../lib/api'
 import { captureGeoLocation } from '../lib/geo'
 import { startBanglaVoiceInput, supportsVoiceInput } from '../lib/voice'
 
-const ADMIN_EMAIL = 'jannatulnayeemdev@gmail.com'
-
 export function Nav() {
-  const { user, signOut, loading } = useAuth()
+  const { user, isAdmin, signOut, loading } = useAuth()
   const { t, lang, bi, toggleLang, theme, toggleTheme } = usePrefs()
   const { pathname } = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
@@ -33,8 +31,6 @@ export function Nav() {
   const [sosListening, setSosListening] = useState(false)
   const [sosState, setSosState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
   const [sosResult, setSosResult] = useState<{ plan?: string; hasGps?: boolean } | null>(null)
-
-  const isAdmin = !!user && (user.email === ADMIN_EMAIL || (user as { admin?: boolean }).admin === true)
 
   const links = [
     { to: '/audit', label: bi('অডিট', 'Audit') },

@@ -7,6 +7,10 @@ workers_dev = true
 binding = "CONTRACTS"
 bucket_name = "probashi-contracts"
 
+[[kv_namespaces]]
+binding = "RATE_LIMIT"
+id = "48e5c2b5e46a49fcb37c2e0527f3d0a3"
+
 [vars]
 FIREBASE_PROJECT_ID = "probashi-shield"
 ADMIN_EMAILS = "jannatulnayeemdev@gmail.com"

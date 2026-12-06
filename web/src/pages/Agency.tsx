@@ -7,8 +7,10 @@ import { useAuth } from '../lib/auth'
 import { usePrefs } from '../lib/prefs'
 import { db } from '../lib/firebase'
 import { collection, addDoc, getDocs, limit, orderBy, query, serverTimestamp } from 'firebase/firestore'
-import { GRAPH_AGENCIES, GRAPH_KAFILS, type AgencyNode } from '../lib/rag'
+import { GRAPH_AGENCIES, GRAPH_KAFILS, type AgencyNode, type KafilNode } from '../lib/rag'
 import { usePageSeo } from '../lib/seo'
+
+type AgencyRow = AgencyNode & { source?: string; verification?: { level?: string } }
 
 const benefits = [
   { bn: 'বাল্ক চুক্তি অডিট — প্রতিটি কন্ট্রাক্ট স্বয়ংক্রিয় AI যাচাই', en: 'Bulk contract audits — automated AI verification for every placement' },
@@ -64,6 +66,7 @@ interface ScamReport {
   country?: string
   category: string
   reason: string
+  status?: 'pending' | 'verified' | 'rejected'
 }
 
 export default function Agency() {
@@ -76,6 +79,9 @@ export default function Agency() {
   const { user } = useAuth()
   const [params] = useSearchParams()
   const [queryText, setQueryText] = useState(() => params.get('q') ?? '')
+  const [agencyRows, setAgencyRows] = useState<AgencyRow[]>(() => Object.values(GRAPH_AGENCIES))
+  const [kafilRows, setKafilRows] = useState<KafilNode[]>(() => Object.values(GRAPH_KAFILS))
+  const [dataSourceLabel, setDataSourceLabel] = useState<'cache' | 'live'>('cache')
   const [reports, setReports] = useState<ScamReport[]>([])
   const [targetName, setTargetName] = useState('')
   const [rlOrPhone, setRlOrPhone] = useState('')
@@ -84,9 +90,14 @@ export default function Agency() {
   const [reason, setReason] = useState('')
   const [reportMsg, setReportMsg] = useState('')
   const [reportBusy, setReportBusy] = useState(false)
-  const [qrAgency, setQrAgency] = useState<AgencyNode | null>(null)
+  const [qrAgency, setQrAgency] = useState<AgencyRow | null>(null)
   const [qrData, setQrData] = useState<{ id: string; url: string } | null>(null)
   const [copiedEmbed, setCopiedEmbed] = useState(false)
+  const [claimAgency, setClaimAgency] = useState<AgencyRow | null>(null)
+  const [claimPhone, setClaimPhone] = useState('')
+  const [claimNote, setClaimNote] = useState('')
+  const [claimBusy, setClaimBusy] = useState(false)
+  const [claimMsg, setClaimMsg] = useState('')
 
   const tierBadge: Record<string, { label: string; cls: string; dot: string }> = {
     VERIFIED_ACTIVE: { label: bi('Green Tier · BMET অনুমোদিত', 'Green Tier · BMET Verified'), cls: 'bg-safe/10 text-safe border-safe/30', dot: 'bg-safe' },
@@ -96,8 +107,23 @@ export default function Agency() {
 
   useEffect(() => {
     getDocs(query(collection(db, 'scamReports'), orderBy('createdAt', 'desc'), limit(12)))
-      .then((s) => setReports(s.docs.map((d) => ({ id: d.id, ...d.data() } as ScamReport))))
+      .then((s) => setReports(s.docs.map((d) => ({ id: d.id, ...d.data() } as ScamReport)).filter((r) => r.status !== 'rejected')))
       .catch(() => {})
+    Promise.all([
+      getDocs(collection(db, 'agencies')).catch(() => null),
+      getDocs(collection(db, 'kafils')).catch(() => null),
+    ]).then(([agSnap, kfSnap]) => {
+      let updated = false
+      if (agSnap && !agSnap.empty) {
+        setAgencyRows(agSnap.docs.map((d) => ({ id: d.id, ...d.data() } as AgencyRow)))
+        updated = true
+      }
+      if (kfSnap && !kfSnap.empty) {
+        setKafilRows(kfSnap.docs.map((d) => ({ id: d.id, ...d.data() } as KafilNode)))
+        updated = true
+      }
+      if (updated) setDataSourceLabel('live')
+    })
   }, [])
 
   useEffect(() => {
@@ -121,15 +147,46 @@ export default function Agency() {
     setReportBusy(true); setReportMsg('')
     try {
       const ref = await addDoc(collection(db, 'scamReports'), {
-        ownerId: user.uid, targetName: targetName.trim(), rlOrPhone: rlOrPhone.trim(), country: reportCountry, category: reportCat, reason: reason.trim(), createdAt: serverTimestamp(),
+        ownerId: user.uid,
+        targetName: targetName.trim(),
+        rlOrPhone: rlOrPhone.trim(),
+        country: reportCountry,
+        category: reportCat,
+        reason: reason.trim(),
+        status: 'pending',
+        createdAt: serverTimestamp(),
       })
-      setReports((prev) => [{ id: ref.id, targetName: targetName.trim(), rlOrPhone: rlOrPhone.trim(), country: reportCountry, category: reportCat, reason: reason.trim() }, ...prev])
+      setReports((prev) => [{ id: ref.id, targetName: targetName.trim(), rlOrPhone: rlOrPhone.trim(), country: reportCountry, category: reportCat, reason: reason.trim(), status: 'pending' }, ...prev])
       setTargetName(''); setRlOrPhone(''); setReason('')
-      setReportMsg(bi('প্রতারণার রিপোর্ট প্রকাশিত হয়েছে — অন্য প্রবাসীরা এখন সতর্ক হতে পারবে ✓', 'Scam report published — fellow migrants can now stay alert ✓'))
+      setReportMsg(bi('রিপোর্ট জমা হয়েছে — অ্যাডমিন যাচাইয়ের পর ভেরিফায়েড সতর্কতা হিসেবে দেখাবে ✓', 'Scam report submitted — visible with moderation badge after review ✓'))
     } catch {
       setReportMsg(bi('রিপোর্ট পাঠানো যায়নি — আবার চেষ্টা করুন', 'Failed to submit report — please retry'))
     } finally {
       setReportBusy(false)
+    }
+  }
+
+  async function submitClaim(e: FormEvent) {
+    e.preventDefault()
+    if (!user || !claimAgency) return
+    setClaimBusy(true); setClaimMsg('')
+    try {
+      await addDoc(collection(db, 'agencyClaims'), {
+        ownerId: user.uid,
+        agencyId: claimAgency.id,
+        agencyName: claimAgency.name,
+        rlNumber: claimAgency.rlNumber ?? null,
+        phone: claimPhone.trim(),
+        licenseNote: claimNote.trim(),
+        status: 'pending',
+        createdAt: serverTimestamp(),
+      })
+      setClaimPhone(''); setClaimNote('')
+      setClaimMsg(bi('মালিকানা দাবি জমা হয়েছে — অ্যাডমিন যাচাই করে ব্যাজ সক্রিয় করবেন ✓', 'Ownership claim submitted — an admin will verify your RL documents ✓'))
+    } catch {
+      setClaimMsg(bi('অনুরোধ পাঠানো যায়নি — আবার চেষ্টা করুন', 'Could not submit claim — please retry'))
+    } finally {
+      setClaimBusy(false)
     }
   }
 
@@ -139,15 +196,15 @@ export default function Agency() {
 
   const agencies = useMemo(() => {
     const q = queryText.trim().toLowerCase()
-    return Object.values(GRAPH_AGENCIES).filter((a) =>
+    return agencyRows.filter((a) =>
       !q || a.name.toLowerCase().includes(q) || (a.rlNumber ?? '').toLowerCase().includes(q) || a.proprietor.toLowerCase().includes(q))
-  }, [queryText])
+  }, [agencyRows, queryText])
 
   const kafils = useMemo(() => {
     const q = queryText.trim().toLowerCase()
-    return Object.values(GRAPH_KAFILS).filter((k) =>
+    return kafilRows.filter((k) =>
       !q || k.nameEn.toLowerCase().includes(q) || k.crNumber.includes(q) || k.city.toLowerCase().includes(q))
-  }, [queryText])
+  }, [kafilRows, queryText])
 
   return (
     <div className="min-h-screen flex flex-col">
@@ -178,7 +235,12 @@ export default function Agency() {
           </div>
           <div className="mt-2.5 flex items-center justify-between text-xs font-semibold text-ink/65">
             <span>{bi(`ফলাফল: এজেন্সি ${agencies.length} · কফিল ${kafils.length}`, `Results: Agencies ${agencies.length} · Kafils ${kafils.length}`)}</span>
-            {queryText && <span className="font-latin">Filter: “{queryText}”</span>}
+            <div className="flex items-center gap-2">
+              {queryText && <span className="font-latin">Filter: “{queryText}”</span>}
+              <span className={`font-latin rounded-full px-2 py-0.5 text-[10px] font-bold ${dataSourceLabel === 'live' ? 'bg-safe/10 text-safe' : 'bg-[var(--color-surface-2)] text-ink/60'}`}>
+                {dataSourceLabel === 'live' ? '● Live Firestore Registry' : 'Registry Cache'}
+              </span>
+            </div>
           </div>
         </div>
 
@@ -219,13 +281,22 @@ export default function Agency() {
                           </div>
                         </div>
                       ))}
-                      <div className="flex gap-2 pt-2">
+                      <div className="flex flex-wrap gap-2 pt-2">
                         <button
                           onClick={() => { setCopiedEmbed(false); setQrAgency(a) }}
                           className="flex-1 rounded-lg border border-brand/30 bg-brand/5 py-1.5 text-xs font-bold text-brand hover:bg-brand/10"
                         >
                           🔍 {bi('QR সার্টিফিকেট', 'QR Certificate')}
                         </button>
+                        {a.rlNumber && (
+                          <button
+                            onClick={() => { setClaimMsg(''); setClaimAgency(a) }}
+                            className="rounded-lg border border-line bg-[var(--color-surface-2)] px-2.5 py-1.5 text-xs font-bold text-ink/80 hover:border-brand/40"
+                            title={bi('এজেন্সি মালিকানা দাবি করুন / আপিল', 'Claim or appeal this RL profile')}
+                          >
+                            ✓ {bi('ক্লেইম', 'Claim')}
+                          </button>
+                        )}
                         <button
                           onClick={() => shareWhatsApp(`ProbashiShield AI Agency Check:\n${a.name} (${a.rlNumber || 'Unregistered'})\nTrust Score: ${a.trustScore}/100 | Status: ${a.status}\nCheck live: https://probashi-shield.pages.dev/agency?q=${encodeURIComponent(a.rlNumber || a.name)}`)}
                           className="rounded-lg bg-safe/10 px-2.5 py-1.5 text-xs font-bold text-safe hover:bg-safe/20"
@@ -350,7 +421,10 @@ export default function Agency() {
                   <div key={r.id} className="rounded-xl border border-danger/20 bg-danger/5 p-3.5 text-xs">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <span className="font-bold text-danger">{r.targetName} {r.rlOrPhone ? `(${r.rlOrPhone})` : ''}</span>
-                      <div className="flex items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <span className={`rounded-full px-2 py-0.5 font-latin text-[10px] font-bold ${r.status === 'verified' ? 'bg-safe/15 text-safe' : 'bg-warn/15 text-warn'}`}>
+                          {r.status === 'verified' ? bi('✓ যাচাইকৃত', '✓ Verified') : bi('⏳ রিভিউ চলছে', '⏳ Pending Review')}
+                        </span>
                         <span className="rounded-full bg-white px-2.5 py-0.5 font-semibold text-ink/70">{r.country} · {r.category}</span>
                         <button
                           onClick={() => shareWhatsApp(`⚠️ ProbashiShield Scam Alert:\nTarget: ${r.targetName} (${r.rlOrPhone || 'Unregistered'})\nCountry: ${r.country} | Issue: ${r.category}\nDetails: ${r.reason}\nVerify before paying: https://probashi-shield.pages.dev/agency`)}
@@ -398,6 +472,31 @@ export default function Agency() {
                   🖨️ {bi('প্রিন্ট', 'Print')}
                 </button>
               </div>
+            </div>
+          </div>
+        )}
+        {/* Agency Ownership Claim Modal */}
+        {claimAgency && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs">
+            <div className="w-full max-w-md rounded-3xl border border-line bg-white p-6 shadow-2xl">
+              <div className="flex items-center justify-between border-b border-line pb-3">
+                <span className="font-latin text-xs font-bold text-brand">AGENCY PROFILE CLAIM & RIGHT OF REPLY</span>
+                <button onClick={() => setClaimAgency(null)} className="rounded-lg border border-line px-2.5 py-1 text-xs font-bold">✕</button>
+              </div>
+              <h3 className="mt-4 text-base font-bold text-ink">{claimAgency.name}</h3>
+              <p className="font-latin text-xs text-ink/60">{claimAgency.rlNumber}</p>
+              {claimMsg && <div className="mt-3 rounded-xl bg-safe/10 p-3 text-xs font-bold text-safe">{claimMsg}</div>}
+              {!user ? (
+                <p className="mt-4 text-xs text-ink/65">{bi('প্রোফাইল ক্লেইম করতে', 'Please')} <a href="/login" className="font-bold text-brand underline">{bi('লগইন করুন', 'sign in')}</a>.</p>
+              ) : (
+                <form onSubmit={submitClaim} className="mt-4 space-y-3">
+                  <input required value={claimPhone} onChange={(e) => setClaimPhone(e.target.value)} placeholder={bi('অফিসিয়াল ফোন / ইমেইল', 'Official Phone / Email')} className="w-full rounded-xl border border-line px-3.5 py-2.5 text-sm outline-none focus:border-brand" />
+                  <textarea required rows={2} value={claimNote} onChange={(e) => setClaimNote(e.target.value)} placeholder={bi('BMET লাইসেন্স রেফারেন্স বা আপিলের বিবরণ…', 'BMET RL license details or response to complaints…')} className="w-full rounded-xl border border-line px-3.5 py-2 text-sm outline-none focus:border-brand" />
+                  <button disabled={claimBusy} className="w-full rounded-xl bg-brand py-2.5 text-xs font-bold text-white hover:bg-brand-dark disabled:opacity-50">
+                    {claimBusy ? bi('জমা হচ্ছে…', 'Submitting…') : bi('যাচাই অনুরোধ পাঠান', 'Submit Verification Claim')}
+                  </button>
+                </form>
+              )}
             </div>
           </div>
         )}

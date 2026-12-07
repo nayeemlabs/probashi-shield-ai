@@ -87,6 +87,7 @@ export default function Workspace() {
     bi('মাল্টি-টেন্যান্ট এজেন্সি ও এনজিও ওয়ার্কস্পেস', 'Multi-Tenant Agency & NGO Workspace'),
     bi('BMET এজেন্সি ও এনজিও টিম ওয়ার্কস্পেস: বাল্ক কন্ট্রাক্ট অডিট, কমপ্লায়েন্স স্কোর, রোল ম্যানেজমেন্ট ও গোল্ড ভেরিফায়েড ব্যাজ।', 'B2B Agency & NGO workspace for bulk contract audits, compliance scoring, RBAC team roles, and Verified Badges.'),
     '/app',
+    { noindex: true },
   )
 
   const [orgs, setOrgs] = useState<OrgRecord[]>([])

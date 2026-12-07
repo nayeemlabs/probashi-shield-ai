@@ -30,6 +30,7 @@ export default function Eoc() {
     bi('দূতাবাস জরুরি সেবা কেন্দ্র (EOC)', 'Embassy Emergency Operations Center (EOC)'),
     bi('সক্রিয় GPS SOS ঘটনা, তীব্রতা স্কোর এবং ১-ক্লিক প্রিন্টযোগ্য রেসকিউ ডসিয়ার ড্যাশবোর্ড।', 'Live GPS SOS incidents, AI severity scores, and one-click rescue dossier dashboard.'),
     '/eoc',
+    { noindex: true },
   )
   const { user, loading } = useAuth()
   const [incidents, setIncidents] = useState<Incident[]>([])

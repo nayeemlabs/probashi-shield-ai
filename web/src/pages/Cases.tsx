@@ -86,6 +86,7 @@ export default function Cases() {
     bi('মামলা ব্যবস্থাপনা, SHA-256 প্রমাণ ভল্ট ও কনসোল', 'Case Management, Evidence Locker & Console'),
     bi('শ্রমিকের অভিযোগ ট্র্যাকিং, SHA-256 প্রমাণ চেইন, হুরুব ও পাসপোর্ট ডেডলাইন অ্যালার্ট এবং দূতাবাস কনসোল।', 'Legal aid ticket lifecycle, SHA-256 chain-of-custody evidence vault, deadline engine, and Embassy Fraud Heatmap.'),
     '/cases',
+    { noindex: true },
   )
 
   const [mode, setMode] = useState<'my' | 'console'>(() => (pathname === '/console' ? 'console' : 'my'))

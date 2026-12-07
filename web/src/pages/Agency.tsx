@@ -212,7 +212,7 @@ export default function Agency() {
       <Nav />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:py-10">
         <span className="font-latin inline-block rounded-full border border-safe/20 bg-safe/10 px-3 py-1 text-[11px] font-bold tracking-wider text-safe">
-          BMET 3-TIER KNOWLEDGE GRAPH
+          BMET PILOT + COMMUNITY REGISTRY
         </span>
         <h1 className="font-display mt-2.5 text-3xl font-bold text-ink sm:text-4xl">{bi('এজেন্সি ও কফিল যাচাই কেন্দ্র', 'Agency & Kafil Verification Hub')}</h1>
         <p className="mt-1 text-sm text-ink/70">
@@ -234,12 +234,12 @@ export default function Agency() {
               </button>
             )}
           </div>
-          <div className="mt-2.5 flex items-center justify-between text-xs font-semibold text-ink/65">
-            <span>{bi(`ফলাফল: এজেন্সি ${agencies.length} · কফিল ${kafils.length}`, `Results: Agencies ${agencies.length} · Kafils ${kafils.length}`)}</span>
+          <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-ink/65">
+            <span>{bi(`পাইলট স্যাম্পল ও কমিউনিটি রেজিস্ট্রি: এজেন্সি ${agencies.length} · কফিল ${kafils.length}`, `Pilot Sample + Live Registry: Agencies ${agencies.length} · Kafils ${kafils.length}`)}</span>
             <div className="flex items-center gap-2">
               {queryText && <span className="font-latin">Filter: “{queryText}”</span>}
               <span className={`font-latin rounded-full px-2 py-0.5 text-[10px] font-bold ${dataSourceLabel === 'live' ? 'bg-safe/10 text-safe' : 'bg-[var(--color-surface-2)] text-ink/60'}`}>
-                {dataSourceLabel === 'live' ? '● Live Firestore Registry' : 'Registry Cache'}
+                {dataSourceLabel === 'live' ? '● Live Firestore + Sample Pilot' : 'Sample Pilot Dataset'}
               </span>
             </div>
           </div>
@@ -251,6 +251,7 @@ export default function Agency() {
             <InteractiveBarChart
               title={bi('এজেন্সি ট্রাস্ট স্কোর বনাম WPS কমপ্লায়েন্স তুলনা', 'Agency Trust Score vs WPS Compliance Chart')}
               subtitle={bi('যেকোনো এজেন্সির বারে ক্লিক করলে নিচে ফিল্টার হবে', 'Click any agency bar to filter results below')}
+              headingAs="h2"
               primaryLabel="Trust Score"
               secondaryLabel="WPS %"
               selectedId={agencies.length === 1 ? agencies[0].id : undefined}

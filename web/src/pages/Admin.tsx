@@ -9,6 +9,7 @@ import {
 } from '../components/InteractiveCharts'
 import { useAuth } from '../lib/auth'
 import { usePrefs } from '../lib/prefs'
+import { usePageSeo } from '../lib/seo'
 import { getAdminStats, type AdminStats } from '../lib/api'
 import { db } from '../lib/firebase'
 import {
@@ -115,6 +116,12 @@ const DEFAULT_REVENUE: RevenueCard[] = [
 export default function Admin() {
   const { user, isAdmin, loading } = useAuth()
   const { bi } = usePrefs()
+  usePageSeo(
+    bi('অ্যাডমিন কন্ট্রোল প্যানেল', 'Admin Control Panel'),
+    bi('BMET এজেন্সি রেজিস্ট্রি, মডারেশন ও প্ল্যাটফর্ম অপারেশন।', 'Admin BMET agency registry, moderation, and platform operations.'),
+    '/admin',
+    { noindex: true },
+  )
   const [tab, setTab] = useState<'overview' | 'registry' | 'moderation' | 'platform' | 'logs'>('overview')
   const [stats, setStats] = useState<AdminStats | null>(null)
   const [counts, setCounts] = useState({ audits: 0, workers: 0, incidents: 0, cases: 0 })

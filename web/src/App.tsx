@@ -16,6 +16,9 @@ const AdminDocs = lazy(() => import('./pages/AdminDocs'))
 const Settings = lazy(() => import('./pages/Settings'))
 const Workspace = lazy(() => import('./pages/Workspace'))
 const Cases = lazy(() => import('./pages/Cases'))
+const Privacy = lazy(() => import('./pages/Privacy'))
+const Terms = lazy(() => import('./pages/Terms'))
+const NotFound = lazy(() => import('./pages/NotFound'))
 
 function RouteSkeleton() {
   return (
@@ -63,7 +66,9 @@ export default function App() {
             <Route path="/settings" element={<RequireAuth><Settings /></RequireAuth>} />
             <Route path="/admin/docs" element={<RequireAuth><AdminDocs /></RequireAuth>} />
             <Route path="/docs" element={<Docs />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
+            <Route path="/privacy" element={<Privacy />} />
+            <Route path="/terms" element={<Terms />} />
+            <Route path="*" element={<NotFound />} />
           </Routes>
         </Suspense>
       </BrowserRouter>

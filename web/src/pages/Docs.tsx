@@ -84,10 +84,15 @@ export default function Docs() {
     </div>
   )
 
+  const safeTeamEmail = (email?: string) =>
+    email && !/@(gmail|yahoo|hotmail|outlook)\.com$/i.test(email.trim())
+      ? email
+      : 'contact@probashi-shield.equisaas-bd.com'
+
   function exportMd() {
     const md = ['# ProbashiShield AI, Documentation & Pitch Deck\n',
       ...filtered.map((s) => `## ${s.title}\n\n${s.body ?? ''}\n`),
-      '## Team\n', ...team.map((m) => `- ${m.name}, ${m.role}, ${m.email}`)].join('\n')
+      '## Team\n', ...team.map((m) => `- ${m.name}, ${m.role}, ${safeTeamEmail(m.email)}`)].join('\n')
     const a = document.createElement('a')
     a.href = URL.createObjectURL(new Blob([md], { type: 'text/markdown' }))
     a.download = 'probashishield-docs.md'
@@ -155,7 +160,7 @@ export default function Docs() {
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 {features.map((f) => (
                   <div key={f.id} className="flex items-start justify-between rounded-xl border border-line p-4">
-                    <div><div className="font-bold text-ink">{f.name}</div>{f.desc && <div className="text-sm text-ink/60">{f.desc}</div>}</div>
+                    <div><h3 className="font-bold text-ink">{f.name}</h3>{f.desc && <div className="text-sm text-ink/60">{f.desc}</div>}</div>
                     <span className={`rounded-full px-3 py-1 text-xs font-bold ${statusStyle[f.status]}`}>{f.status}</span>
                   </div>
                 ))}
@@ -163,17 +168,22 @@ export default function Docs() {
             </section>
           )}
 
-          {state === 'ok' && filtered.map((s) => (
-            <section key={s.id} id={`sec-${s.id}`} className="scroll-mt-24 rounded-2xl border border-line bg-white p-6">
-              <div className="mb-3 flex items-center gap-2">
-                <span className={`rounded px-2 py-0.5 text-xs font-bold ${s.kind === 'deck' ? 'bg-brand/10 text-brand' : 'bg-safe/10 text-safe'}`}>
-                  {s.kind === 'deck' ? 'PITCH' : 'TECH'}
-                </span>
-                <h2 className="text-xl font-bold text-ink">{s.title}</h2>
-              </div>
-              <div className="whitespace-pre-wrap text-[15px] leading-relaxed text-ink/80">{s.body}</div>
-            </section>
-          ))}
+          {state === 'ok' && filtered.length > 0 && (
+            <div className="space-y-4">
+              <h2 className="text-xl font-bold text-ink">ডকুমেন্টেশন ও পিচ ডেক বিস্তারিত</h2>
+              {filtered.map((s) => (
+                <section key={s.id} id={`sec-${s.id}`} className="scroll-mt-24 rounded-2xl border border-line bg-white p-6">
+                  <div className="mb-3 flex items-center gap-2">
+                    <span className={`rounded px-2 py-0.5 text-xs font-bold ${s.kind === 'deck' ? 'bg-brand/10 text-brand' : 'bg-safe/10 text-safe'}`}>
+                      {s.kind === 'deck' ? 'PITCH' : 'TECH'}
+                    </span>
+                    <h3 className="text-xl font-bold text-ink">{s.title}</h3>
+                  </div>
+                  <div className="whitespace-pre-wrap text-[15px] leading-relaxed text-ink/80">{s.body}</div>
+                </section>
+              ))}
+            </div>
+          )}
 
           {state === 'ok' && team.length > 0 && (
             <section className="rounded-2xl border border-line bg-white p-6">
@@ -185,9 +195,9 @@ export default function Docs() {
                       ? <img src={m.photoUrl} alt={m.name} className="h-14 w-14 rounded-full object-cover" />
                       : <div className="flex h-14 w-14 items-center justify-center rounded-full bg-brand/10 text-xl font-bold text-brand">{m.name[0]}</div>}
                     <div className="min-w-0">
-                      <div className="truncate font-bold text-ink">{m.name}</div>
+                      <h3 className="truncate font-bold text-ink">{m.name}</h3>
                       <div className="text-sm text-ink/60">{m.role}</div>
-                      <div className="truncate text-xs text-ink/40">{m.email}</div>
+                      <div className="truncate text-xs text-ink/40">{safeTeamEmail(m.email)}</div>
                     </div>
                   </div>
                 ))}

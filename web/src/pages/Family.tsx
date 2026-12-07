@@ -35,6 +35,7 @@ export default function Family() {
     bi('পরিবার ও নিরাপদ অবস্থান ট্র্যাকিং', 'Family & Safe Telemetry Tracking'),
     bi('দেশে থাকা পরিবারের জন্য প্রবাসীর নিরাপদ চেক-ইন, লিংক কোড এবং তাৎক্ষণিক SOS মনিটরিং।', 'Real-time check-ins, link codes, and instant SOS alerts for migrant families.'),
     '/family',
+    { noindex: true },
   )
   const { user } = useAuth()
   const [workers, setWorkers] = useState<Worker[]>([])

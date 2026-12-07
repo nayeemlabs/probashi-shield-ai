@@ -499,6 +499,9 @@ export default function Laws() {
                   />
                 </div>
 
+                <h2 className="text-lg font-bold text-ink">
+                  {bi('যাচাইকৃত গালফ ও বাংলাদেশের শ্রম আইন ধারা', 'Verified Gulf & Bangladesh Labor Law Statutes')}
+                </h2>
                 <div className="grid gap-4">
                   {filteredLaws.map((art) => (
                     <article key={art.id} className="rounded-2xl border border-line bg-white p-6 shadow-xs">
@@ -507,7 +510,7 @@ export default function Laws() {
                           <span className="font-latin rounded-md bg-brand/10 px-2.5 py-1 text-xs font-bold text-brand">
                             {art.jurisdiction}
                           </span>
-                          <span className="font-bold text-ink">{art.lawName} — {art.article}</span>
+                          <h3 className="font-bold text-ink">{art.lawName} — {art.article}</h3>
                         </div>
                         <span className={`rounded-full px-3 py-0.5 font-latin text-xs font-bold ${
                           art.violationSeverity === 'CRITICAL' ? 'bg-danger/10 text-danger' : 'bg-warn/10 text-warn'
@@ -535,12 +538,16 @@ export default function Laws() {
             )}
 
             {guideSection === 'countries' && (
-              <div className="grid gap-4 md:grid-cols-2">
-                {COUNTRY_GUIDES.map((g) => (
-                  <article key={g.country} className="flex flex-col justify-between rounded-2xl border border-line bg-white p-6 shadow-xs">
-                    <div>
-                      <div className="flex flex-wrap items-center justify-between gap-2">
-                        <h2 className="text-lg font-bold text-brand">{g.country}</h2>
+              <div className="space-y-4">
+                <h2 className="text-lg font-bold text-ink">
+                  {bi('গন্তব্য দেশভিত্তিক নিয়ম ও সরকারি পোর্টাল', 'Destination Country Guides & Official Portals')}
+                </h2>
+                <div className="grid gap-4 md:grid-cols-2">
+                  {COUNTRY_GUIDES.map((g) => (
+                    <article key={g.country} className="flex flex-col justify-between rounded-2xl border border-line bg-white p-6 shadow-xs">
+                      <div>
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <h3 className="text-lg font-bold text-brand">{g.country}</h3>
                         <a
                           href={g.portalUrl}
                           target="_blank"
@@ -564,6 +571,7 @@ export default function Laws() {
                     </div>
                   </article>
                 ))}
+                </div>
               </div>
             )}
 
@@ -609,6 +617,9 @@ export default function Laws() {
         {tab === 'phrases' && (
           <div className="mt-6 space-y-8">
             <div className="space-y-4">
+              <h2 className="text-lg font-bold text-ink">
+                {bi('জরুরি আরবি ভয়েস কার্ড (পুলিশ, হাসপাতাল ও শ্রম অফিস)', 'Emergency Arabic Voice Flashcards')}
+              </h2>
               <div className="rounded-2xl border border-brand/20 bg-brand/5 p-4 text-xs text-ink/80">
                 <span className="font-bold text-brand">{bi('ব্যবহারবিধি:', 'How to use:')}</span>{' '}
                 {bi(

@@ -78,6 +78,7 @@ export default function Vault() {
     bi('ডকুমেন্ট ভল্ট, চেকলিস্ট, সেফটি কার্ড ও বেতন খাতা', 'Document Vault, Checklist, Safety Card & Wage Ledger'),
     bi('পাসপোর্ট/আকামা মেয়াদ অ্যালার্ট, সেফটি কার্ড, ৭-ধাপের প্রি-ডিপার্চার চেকলিস্ট এবং মাসিক বেতন খাতা।', 'Passport/Iqama expiry alerts, emergency medical card, 7-step departure checklist, and monthly wage ledger.'),
     '/vault',
+    { noindex: true },
   )
   const { user } = useAuth()
   const [tab, setTab] = useState<'docs' | 'checklist' | 'wages' | 'card'>('docs')

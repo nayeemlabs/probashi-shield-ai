@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { usePrefs } from '../lib/prefs'
 
 export function Footer() {
-  const { t, lang } = usePrefs()
+  const { t, lang, bi } = usePrefs()
   return (
     <footer className="no-print border-t border-line bg-white pt-10 pb-24 text-sm text-ink/70 md:pb-10">
       <div className="mx-auto max-w-6xl px-4">
@@ -19,14 +19,14 @@ export function Footer() {
             <Link to="/vault" className="hover:text-brand">{lang === 'bn' ? 'ভল্ট ও বেতন' : 'Vault'}</Link>
             <Link to="/agency" className="hover:text-brand">{lang === 'bn' ? 'এজেন্সি যাচাই' : 'Agencies'}</Link>
             <Link to="/laws" className="hover:text-brand">{lang === 'bn' ? 'AI ও আইন' : 'AI & Laws'}</Link>
-            <Link to="/family" className="hover:text-brand">{t('nav.family')}</Link>
-            <Link to="/eoc" className="hover:text-brand">{t('nav.eoc')}</Link>
             <Link to="/docs" className="hover:text-brand">{lang === 'bn' ? 'ডকস' : 'Docs'}</Link>
+            <Link to="/privacy" className="hover:text-brand">{bi('গোপনীয়তা', 'Privacy')}</Link>
+            <Link to="/terms" className="hover:text-brand">{bi('শর্তাবলি', 'Terms')}</Link>
           </div>
         </div>
         <div className="mt-6 flex flex-col justify-between gap-2 border-t border-line pt-5 text-xs text-ink/50 sm:flex-row">
           <p>{t('footer.line2')}</p>
-          <p className="font-latin">Team CLYBo · CloudCamp BD · Zero-Trust JWKS + R2 + Triple-RAG</p>
+          <p className="font-latin">Team CLYBo · CloudCamp BD · Privacy-First Migrant Protection</p>
         </div>
       </div>
     </footer>

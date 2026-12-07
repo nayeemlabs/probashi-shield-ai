@@ -4,6 +4,7 @@ import { Nav } from '../components/Nav'
 import { Footer } from '../components/Footer'
 import { useAuth } from '../lib/auth'
 import { usePrefs } from '../lib/prefs'
+import { usePageSeo } from '../lib/seo'
 import { db } from '../lib/firebase'
 import { doc, getDoc, setDoc, serverTimestamp } from 'firebase/firestore'
 
@@ -17,6 +18,12 @@ interface UserProfileDoc {
 export default function Settings() {
   const { user, claims, loading } = useAuth()
   const { bi } = usePrefs()
+  usePageSeo(
+    bi('অ্যাকাউন্ট সেটিংস', 'Account Settings'),
+    bi('ব্যক্তিগত প্রোফাইল ও জরুরি নম্বর সেটিংস।', 'Manage account profile and emergency contact settings.'),
+    '/settings',
+    { noindex: true },
+  )
   const [profile, setProfile] = useState<UserProfileDoc>({})
   const [saving, setSaving] = useState(false)
   const [msg, setMsg] = useState('')

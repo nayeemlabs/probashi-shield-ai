@@ -3,6 +3,7 @@ import {
   onAuthStateChanged,
   signInWithEmailAndPassword,
   createUserWithEmailAndPassword,
+  sendPasswordResetEmail,
   signInWithPopup,
   GoogleAuthProvider,
   signOut as fbSignOut,
@@ -29,6 +30,7 @@ interface AuthCtx {
   loading: boolean
   signInEmail: (email: string, password: string) => Promise<void>
   signUpEmail: (email: string, password: string) => Promise<void>
+  resetPassword: (email: string) => Promise<void>
   signInGoogle: () => Promise<void>
   signOut: () => Promise<void>
   refreshClaims: () => Promise<void>
@@ -36,9 +38,8 @@ interface AuthCtx {
 
 const Ctx = createContext<AuthCtx | null>(null)
 
-function parseClaims(raw: Record<string, unknown>, email?: string | null): UserClaims {
-  const legacyAdmin = Boolean(email && email.toLowerCase() === 'jannatulnayeemdev@gmail.com')
-  const admin = raw.admin === true || raw.role === 'admin' || legacyAdmin
+function parseClaims(raw: Record<string, unknown>): UserClaims {
+  const admin = raw.admin === true || raw.role === 'admin'
   const embassy = admin || raw.embassy === true || raw.role === 'embassy'
   const rawRole = typeof raw.role === 'string' ? raw.role : admin ? 'admin' : embassy ? 'embassy' : 'worker'
   const role = (['admin', 'embassy', 'agency', 'worker'].includes(rawRole) ? rawRole : 'worker') as UserClaims['role']
@@ -60,9 +61,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     try {
       const res = await u.getIdTokenResult(force)
-      setClaims(parseClaims(res.claims, u.email))
+      setClaims(parseClaims(res.claims))
     } catch {
-      setClaims(parseClaims({}, u.email))
+      setClaims(DEFAULT_CLAIMS)
     }
   }
 
@@ -94,6 +95,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     },
     signUpEmail: async (email, password) => {
       await createUserWithEmailAndPassword(auth, email, password)
+    },
+    resetPassword: async (email) => {
+      await sendPasswordResetEmail(auth, email)
     },
     signInGoogle: async () => {
       await signInWithPopup(auth, new GoogleAuthProvider())

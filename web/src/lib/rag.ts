@@ -82,6 +82,28 @@ export const GULF_LABOR_LAW_CORPUS: LaborLawArticle[] = [
     legalTextBn: 'সরকার নির্ধারিত সর্বোচ্চ ব্যয়ের অতিরিক্ত ফি (যেমন ৩.৫ লাখ টাকা) দাবি করা এবং অনুমোদনহীন দালালের মাধ্যমে ভিসা বিক্রি আইনত নিষিদ্ধ।',
     violationSeverity: 'HIGH',
   },
+  {
+    id: 'UAE-LL-14',
+    jurisdiction: 'UAE',
+    lawName: 'UAE Federal Decree-Law No. 33 of 2021',
+    article: 'Article 6 & 14',
+    topic: 'passport',
+    legalTextEn: 'An employer is strictly prohibited from retaining a worker passport or official identity documents, and may not deduct recruitment or visa fees from the worker wages.',
+    legalTextAr: 'يحظر على صاحب العمل حجز جواز سفر العامل أو تحميله رسوم الاستقدام.',
+    legalTextBn: 'সংযুক্ত আরব আমিরাত আইনে মালিকপক্ষ শ্রমিকের পাসপোর্ট আটকে রাখতে পারবে না এবং ভিসা বা রিক্রুটমেন্ট ফি শ্রমিকের বেতন থেকে কাটা অবৈধ।',
+    violationSeverity: 'CRITICAL',
+  },
+  {
+    id: 'QAT-LL-66',
+    jurisdiction: 'Qatar',
+    lawName: 'Qatar Labor Law No. 14 of 2004 (WPS)',
+    article: 'Article 66 & WPS Mandate',
+    topic: 'wage',
+    legalTextEn: 'All wages under Qatari employment contracts must be paid electronically in Qatari Riyals directly into the worker bank account via the Wage Protection System (WPS) without unlawful delays.',
+    legalTextAr: 'تُدفع أجور العمال عبر نظام حماية الأجور الإلكتروني في حساب العامل البنكي دون تأخير غير مشروع.',
+    legalTextBn: 'কাতারের শ্রম আইনে নির্ধারিত সময়ে শ্রমিকের ব্যাংক অ্যাকাউন্টে WPS-এর মাধ্যমে সম্পূর্ণ বেতন পরিশোধ বাধ্যতামূলক।',
+    violationSeverity: 'HIGH',
+  },
 ]
 
 // ==========================================

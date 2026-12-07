@@ -121,6 +121,7 @@ export default function Audit() {
     bi('চুক্তি ও ভিসা ফরেনসিক অডিট', 'Contract & Visa Forensic Audit'),
     bi('আরবি/ইংরেজি চুক্তি ও পাসপোর্ট MRZ যাচাই (ELA + OCR + Triple-RAG + Gemini Vision)।', 'Audit Arabic/English Gulf contracts and Passport MRZ with ELA Forensics, OCR, and Triple-RAG.'),
     '/audit',
+    { noindex: true },
   )
   const { user } = useAuth()
   const [file, setFile] = useState<File | null>(null)

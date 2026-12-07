@@ -1,1 +1,2 @@
-/* /index.html 200
+# Unknown routes fall through to /404.html with an HTTP 404 status.
+# Valid app routes are pre-rendered into static HTML files during build (tools/prerender.mjs).

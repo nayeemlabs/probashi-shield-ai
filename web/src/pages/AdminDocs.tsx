@@ -4,6 +4,7 @@ import { Nav } from '../components/Nav'
 import { Footer } from '../components/Footer'
 import { useAuth } from '../lib/auth'
 import { usePrefs } from '../lib/prefs'
+import { usePageSeo } from '../lib/seo'
 import { db } from '../lib/firebase'
 import { doc, getDoc, setDoc, collection, getDocs, addDoc, deleteDoc, updateDoc } from 'firebase/firestore'
 
@@ -40,6 +41,12 @@ function toLocalDatetimeValue(ms?: number | null): string {
 export default function AdminDocs() {
   const { user, isAdmin, loading } = useAuth()
   const { bi } = usePrefs()
+  usePageSeo(
+    bi('অ্যাডমিন ডকস ও পিচ এডিটর', 'Admin Docs & Pitch Editor'),
+    bi('ডকুমেন্টেশন ও পিচ ডেক কনটেন্ট ম্যানেজার।', 'Documentation and pitch deck content manager.'),
+    '/admin/docs',
+    { noindex: true },
+  )
   const [cfg, setCfg] = useState<DocsCfg>({ visible: true, scheduleEnabled: false, startAt: '', endAt: '' })
   const [sections, setSections] = useState<DocsSec[]>([])
   const [team, setTeam] = useState<TeamRow[]>([])

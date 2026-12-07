@@ -1,4 +1,4 @@
-const CACHE = 'probashi-shield-v3'
+const CACHE = 'probashi-shield-v4'
 const OFFLINE_ASSETS = ['/', '/site.webmanifest', '/icons/icon-192.png', '/brand/logo-1024.png']
 
 self.addEventListener('install', (event) => {

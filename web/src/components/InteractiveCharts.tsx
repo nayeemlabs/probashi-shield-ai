@@ -17,6 +17,7 @@ export function InteractiveBarChart({
   unit = '',
   primaryLabel = 'Primary',
   secondaryLabel = 'Secondary',
+  headingAs = 'h3',
   onSelect,
   selectedId,
 }: {
@@ -26,9 +27,11 @@ export function InteractiveBarChart({
   unit?: string
   primaryLabel?: string
   secondaryLabel?: string
+  headingAs?: 'h2' | 'h3'
   onSelect?: (item: BarDatum) => void
   selectedId?: string
 }) {
+  const Heading = headingAs
   const [hoveredId, setHoveredId] = useState<string | null>(null)
   const activeItem = data.find((d) => d.id === (hoveredId ?? selectedId)) ?? data[0] ?? null
   const maxVal = Math.max(1, ...data.flatMap((d) => [d.value, d.secondaryValue ?? 0]))
@@ -38,7 +41,7 @@ export function InteractiveBarChart({
     <div className="rounded-2xl border border-line bg-white p-5">
       <div className="flex flex-wrap items-start justify-between gap-2">
         <div>
-          <h3 className="text-sm font-bold text-ink">{title}</h3>
+          <Heading className="text-sm font-bold text-ink">{title}</Heading>
           {subtitle && <p className="text-[11px] text-ink/60">{subtitle}</p>}
         </div>
         {activeItem && (

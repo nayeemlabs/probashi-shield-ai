@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState, type ChangeEvent, type FormEvent } from '
 import { Link, useLocation } from 'react-router-dom'
 import { Nav } from '../components/Nav'
 import { Footer } from '../components/Footer'
+import { InteractiveBarChart } from '../components/InteractiveCharts'
 import { useAuth } from '../lib/auth'
 import { usePrefs } from '../lib/prefs'
 import { usePageSeo } from '../lib/seo'
@@ -107,8 +108,10 @@ export default function Cases() {
   // Evidence + Console
   const [evBusy, setEvBusy] = useState(false)
   const [noteInput, setNoteInput] = useState('')
+  const [workerNote, setWorkerNote] = useState('')
   const [filterCountry, setFilterCountry] = useState('ALL')
   const [filterStatus, setFilterStatus] = useState<'ALL' | CaseStatus>('ALL')
+  const [filterEntity, setFilterEntity] = useState('')
   const [dossier, setDossier] = useState<CaseDossierResponse | null>(null)
   const [dossierBusy, setDossierBusy] = useState(false)
 
@@ -180,7 +183,8 @@ export default function Cases() {
     return () => {
       active = false
     }
-  }, [user, mode, isEmbassy, bi])
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user, mode, isEmbassy])
 
   useEffect(() => {
     if (!selectedCase || !user) return
@@ -291,6 +295,26 @@ export default function Cases() {
     }
   }
 
+  async function addWorkerTimelineNote(e: FormEvent) {
+    e.preventDefault()
+    if (!selectedCase || !user || !workerNote.trim()) return
+    const text = workerNote.trim()
+    try {
+      const evRef = await addDoc(collection(db, 'cases', selectedCase.id, 'events'), {
+        type: 'worker.update',
+        note: text,
+        actorEmail: user.email ?? '',
+        createdAt: serverTimestamp(),
+      })
+      setEvents((prev) => [...prev, { id: evRef.id, type: 'worker.update', note: text, actorEmail: user.email ?? '' }])
+      await updateDoc(doc(db, 'cases', selectedCase.id), { notes: text, updatedAt: serverTimestamp() }).catch(() => {})
+      setWorkerNote('')
+      setMsg(bi('মামলার আপডেট যোগ হয়েছে ✓', 'Case update note added ✓'))
+    } catch {
+      setErr(bi('মন্তব্য যোগ করা যায়নি', 'Failed to add update note'))
+    }
+  }
+
   async function buildDossier() {
     if (!selectedCase || dossierBusy) return
     setDossierBusy(true); setErr('')
@@ -317,9 +341,10 @@ export default function Cases() {
       cases.filter((c) => {
         if (filterCountry !== 'ALL' && c.country !== filterCountry) return false
         if (filterStatus !== 'ALL' && c.status !== filterStatus) return false
+        if (filterEntity && c.agencyOrKafil !== filterEntity) return false
         return true
       }),
-    [cases, filterCountry, filterStatus],
+    [cases, filterCountry, filterStatus, filterEntity],
   )
 
   const fraudHeatmap = useMemo(() => {
@@ -398,19 +423,19 @@ export default function Cases() {
             </div>
 
             <div className="lg:col-span-7">
-              <div className="mb-2 font-latin text-[11px] font-bold tracking-wider text-danger">FRAUD HEATMAP (TOP TARGET ENTITIES)</div>
-              {fraudHeatmap.length === 0 ? (
-                <p className="text-xs text-ink/55">No cases aggregated yet.</p>
-              ) : (
-                <div className="grid gap-2 sm:grid-cols-3">
-                  {fraudHeatmap.map((h) => (
-                    <div key={h.name} className="rounded-xl border border-danger/20 bg-danger/5 p-2.5 text-xs">
-                      <div className="truncate font-bold text-ink">{h.name}</div>
-                      <div className="mt-0.5 font-latin text-[11px] font-semibold text-danger">{h.count} cases · Max Sev {h.maxSev}</div>
-                    </div>
-                  ))}
-                </div>
-              )}
+              <InteractiveBarChart
+                title={bi('ফ্রড হিটম্যাপ (ক্লিক করে ফিল্টার করুন)', 'Fraud Heatmap (Click Entity to Filter)')}
+                primaryLabel={bi('মামলা', 'Cases')}
+                selectedId={filterEntity}
+                onSelect={(item) => setFilterEntity((prev) => (prev === item.id ? '' : item.id))}
+                data={fraudHeatmap.map((h) => ({
+                  id: h.name,
+                  label: h.name,
+                  value: h.count,
+                  color: h.maxSev >= 85 ? '#DC2626' : '#D97706',
+                  detail: `Max Severity ${h.maxSev}/100`,
+                }))}
+              />
             </div>
           </div>
         )}
@@ -572,6 +597,12 @@ export default function Cases() {
                       </div>
                     ))}
                   </div>
+                  <form onSubmit={addWorkerTimelineNote} className="mt-3 flex gap-2">
+                    <input value={workerNote} onChange={(e) => setWorkerNote(e.target.value)} placeholder={bi('মামলায় নতুন তথ্য বা আপডেট লিখুন…', 'Add a follow-up update to this case…')} className="min-w-0 flex-1 rounded-xl border border-line px-3 py-2 text-xs outline-none focus:border-brand" />
+                    <button disabled={!workerNote.trim()} className="rounded-xl bg-brand px-4 py-2 text-xs font-bold text-white disabled:opacity-40">
+                      + {bi('নোট যোগ', 'Add Note')}
+                    </button>
+                  </form>
                 </div>
               </>
             )}

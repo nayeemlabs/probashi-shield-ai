@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import QRCode from 'qrcode'
 import { Nav } from '../components/Nav'
 import { Footer } from '../components/Footer'
+import { InteractiveDonutChart } from '../components/InteractiveCharts'
 import { useAuth } from '../lib/auth'
 import { usePrefs } from '../lib/prefs'
 import { usePageSeo } from '../lib/seo'
@@ -307,6 +308,32 @@ export default function Workspace() {
     }
   }
 
+  async function updateMemberRole(targetUid: string, nextRole: OrgRole) {
+    if (!activeOrg || !canManageTeam || targetUid === activeOrg.ownerUid) return
+    try {
+      const nextRoles = { ...activeOrg.roles, [targetUid]: nextRole }
+      await updateDoc(doc(db, 'orgs', activeOrg.id), { roles: nextRoles, updatedAt: serverTimestamp() })
+      setOrgs((prev) => prev.map((o) => (o.id === activeOrg.id ? { ...o, roles: nextRoles } : o)))
+      setMsg(bi('মেম্বারের রোল আপডেট হয়েছে ✓', 'Member role updated ✓'))
+    } catch {
+      setErr(bi('রোল আপডেট করা যায়নি', 'Failed to update role'))
+    }
+  }
+
+  async function removeMember(targetUid: string) {
+    if (!activeOrg || !canManageTeam || targetUid === activeOrg.ownerUid) return
+    try {
+      const nextUids = activeOrg.memberUids.filter((u) => u !== targetUid)
+      const nextRoles = { ...activeOrg.roles }
+      delete nextRoles[targetUid]
+      await updateDoc(doc(db, 'orgs', activeOrg.id), { memberUids: nextUids, roles: nextRoles, updatedAt: serverTimestamp() })
+      setOrgs((prev) => prev.map((o) => (o.id === activeOrg.id ? { ...o, memberUids: nextUids, roles: nextRoles } : o)))
+      setMsg(bi('মেম্বার সরানো হয়েছে ✓', 'Member removed ✓'))
+    } catch {
+      setErr(bi('মেম্বার সরানো যায়নি', 'Failed to remove member'))
+    }
+  }
+
   async function addMemberByUid(e: FormEvent) {
     e.preventDefault()
     if (!activeOrg || !addUid.trim() || !canManageTeam) return
@@ -485,6 +512,17 @@ export default function Workspace() {
                   </div>
                 </div>
 
+                {audits.length > 0 && (
+                  <InteractiveDonutChart
+                    title={bi('বাল্ক অডিট কমপ্লায়েন্স অনুপাত', 'Bulk Audit Compliance Ratio')}
+                    centerLabel={bi('মোট অডিট', 'Total')}
+                    segments={[
+                      { id: 'pass', label: bi('কমপ্লায়েন্ট (PASS)', 'Compliant (PASS)'), value: audits.filter((a) => a.compliancePass).length, color: '#059669' },
+                      { id: 'flag', label: bi('ঝুঁকিপূর্ণ (FLAGGED)', 'Flagged Risk'), value: audits.filter((a) => !a.compliancePass).length, color: '#DC2626' },
+                    ]}
+                  />
+                )}
+
                 {/* Recent Batch Audits */}
                 <div className="rounded-2xl border border-line bg-white p-6">
                   <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
@@ -593,14 +631,36 @@ export default function Workspace() {
                       const role = activeOrg.roles?.[uid] ?? 'viewer'
                       const profile = activeOrg.memberProfiles?.[uid]
                       return (
-                        <div key={uid} className="flex items-center justify-between gap-2 rounded-xl border border-line bg-[var(--color-surface-2)] px-3.5 py-2.5 text-xs">
-                          <div className="min-w-0">
+                        <div key={uid} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-[var(--color-surface-2)] px-3.5 py-2.5 text-xs">
+                          <div className="min-w-0 flex-1">
                             <div className="truncate font-bold text-ink">{profile?.email || uid}</div>
                             <div className="font-latin text-[10px] text-ink/50">UID: {uid.slice(0, 14)}…</div>
                           </div>
-                          <span className="rounded-full bg-brand/10 px-2.5 py-0.5 font-latin text-[11px] font-bold uppercase text-brand">
-                            {role}
-                          </span>
+                          {canManageTeam && uid !== activeOrg.ownerUid ? (
+                            <div className="flex items-center gap-1.5">
+                              <select
+                                value={role}
+                                onChange={(e) => void updateMemberRole(uid, e.target.value as OrgRole)}
+                                className="rounded-lg border border-line px-2 py-1 font-latin text-[11px] font-bold"
+                              >
+                                <option value="admin">ADMIN</option>
+                                <option value="staff">STAFF</option>
+                                <option value="viewer">VIEWER</option>
+                              </select>
+                              <button
+                                type="button"
+                                onClick={() => void removeMember(uid)}
+                                className="rounded-lg border border-danger/30 px-2 py-1 text-[11px] font-bold text-danger hover:bg-danger/10"
+                                title={bi('সরান', 'Remove')}
+                              >
+                                ✕
+                              </button>
+                            </div>
+                          ) : (
+                            <span className="rounded-full bg-brand/10 px-2.5 py-0.5 font-latin text-[11px] font-bold uppercase text-brand">
+                              {role}
+                            </span>
+                          )}
                         </div>
                       )
                     })}

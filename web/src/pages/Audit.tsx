@@ -4,7 +4,7 @@ import { Nav } from '../components/Nav'
 import { Footer } from '../components/Footer'
 import { useAuth } from '../lib/auth'
 import { db } from '../lib/firebase'
-import { collection, addDoc, updateDoc, doc, serverTimestamp, query, where, getDocs, limit } from 'firebase/firestore'
+import { collection, addDoc, deleteDoc, updateDoc, doc, serverTimestamp, query, where, getDocs, limit } from 'firebase/firestore'
 import {
   uploadContract,
   fileUrl,
@@ -36,6 +36,8 @@ interface PastAudit {
   ragRisk?: string
   engine?: string
   status?: string
+  aiReport?: string
+  sha256?: string | null
 }
 
 async function renderSampleContractFile(kind: 'fraud' | 'clean' | 'passport'): Promise<File> {
@@ -1074,20 +1076,47 @@ export default function Audit() {
               {/* Past Audits History */}
               {history.length > 0 && (
                 <div className="no-print rounded-2xl border border-line bg-white p-5">
-                  <h3 className="mb-3 text-sm font-bold text-ink">{bi('সাম্প্রতিক অডিট ইতিহাস', 'Recent Audit History')}</h3>
+                  <h3 className="mb-3 text-sm font-bold text-ink">{bi('সাম্প্রতিক অডিট ইতিহাস (দেখতে ক্লিক করুন)', 'Recent Audit History (Click to View)')}</h3>
                   <div className="space-y-2">
                     {history.map((h) => (
-                      <div key={h.id} className="flex items-center justify-between gap-3 rounded-xl border border-line bg-[var(--color-surface-2)] px-4 py-2.5 text-xs">
-                        <div className="truncate font-medium text-ink/80">
+                      <div key={h.id} className="flex items-center justify-between gap-2 rounded-xl border border-line bg-[var(--color-surface-2)] px-3.5 py-2 text-xs">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            if (h.aiReport) setReport(h.aiReport)
+                            if (h.engine) setEngine(h.engine)
+                            if (h.sha256) setEvidenceHash(h.sha256)
+                            if (h.brokerPromise) setPromise(h.brokerPromise)
+                            setRagReport(
+                              evaluateAuditWithRAG({
+                                documentText: `${h.aiReport ?? ''} ${h.brokerPromise ?? ''}`,
+                                brokerPromise: h.brokerPromise ?? '',
+                              }),
+                            )
+                            setState('done')
+                          }}
+                          className="min-w-0 flex-1 truncate text-left font-medium text-ink/85 hover:text-brand"
+                        >
                           {h.brokerPromise || bi('কন্ট্রাক্ট স্ক্যান', 'Contract Scan')}
-                        </div>
+                        </button>
                         <div className="flex shrink-0 items-center gap-2">
-                          {h.engine && <span className="font-latin text-ink/55">{h.engine}</span>}
+                          {h.engine && <span className="hidden font-latin text-ink/55 sm:inline">{h.engine}</span>}
                           {typeof h.ragScore === 'number' && (
                             <span className={`rounded-full px-2.5 py-0.5 font-latin font-bold ${h.ragScore >= 70 ? 'bg-danger/10 text-danger' : 'bg-safe/10 text-safe'}`}>
                               {h.ragScore}/100
                             </span>
                           )}
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              await deleteDoc(doc(db, 'audits', h.id)).catch(() => {})
+                              setHistory((prev) => prev.filter((x) => x.id !== h.id))
+                            }}
+                            className="rounded-lg border border-danger/25 px-2 py-0.5 text-[11px] font-bold text-danger hover:bg-danger/10"
+                            title={bi('মুছুন', 'Delete')}
+                          >
+                            ✕
+                          </button>
                         </div>
                       </div>
                     ))}

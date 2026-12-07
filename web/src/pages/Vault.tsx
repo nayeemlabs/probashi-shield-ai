@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from 'react'
 import QRCode from 'qrcode'
 import { Nav } from '../components/Nav'
 import { Footer } from '../components/Footer'
+import { InteractiveBarChart } from '../components/InteractiveCharts'
 import { useAuth } from '../lib/auth'
 import { usePrefs } from '../lib/prefs'
 import { db } from '../lib/firebase'
@@ -218,6 +219,16 @@ export default function Vault() {
       setErr(bi('বেতন রেকর্ড সেভ করা যায়নি', 'Failed to save wage log'))
     } finally {
       setWageBusy(false)
+    }
+  }
+
+  async function removeWage(id: string) {
+    try {
+      await deleteDoc(doc(db, 'wageLogs', id))
+      setWages((prev) => prev.filter((w) => w.id !== id))
+      setMsg(bi('বেতন এন্ট্রি মুছে ফেলা হয়েছে ✓', 'Wage entry deleted ✓'))
+    } catch {
+      setErr(bi('মুছে ফেলা যায়নি', 'Could not delete wage entry'))
     }
   }
 
@@ -457,7 +468,7 @@ export default function Vault() {
                       isDone ? 'border-safe/40 bg-safe/5' : 'border-line bg-white hover:border-brand/30'
                     }`}
                   >
-                    <input type="checkbox" checked={isDone} onChange={() => toggleCheck(s.id)} className="mt-1 h-4 w-4 accent-[#0D8A53]" />
+                    <input type="checkbox" checked={isDone} onChange={() => toggleCheck(s.id)} className="mt-1 h-4 w-4 accent-[#059669]" />
                     <div>
                       <div className={`text-sm font-bold ${isDone ? 'text-safe line-through' : 'text-ink'}`}>{bi(s.bn, s.en)}</div>
                       <div className="mt-0.5 text-xs text-ink/65">{bi(s.tipBn, s.tipEn)}</div>
@@ -499,6 +510,25 @@ export default function Vault() {
               </div>
             )}
 
+            {wages.length > 0 && (
+              <InteractiveBarChart
+                title={bi('মাসিক প্রাপ্য vs প্রাপ্ত বেতন গ্রাফ', 'Monthly Expected vs Received Wages')}
+                subtitle={bi('প্রতি মাসে কত টাকা কম পেয়েছেন তা এক নজরে দেখুন', 'Compare promised monthly wages against actual receipts')}
+                primaryLabel={bi('প্রাপ্য', 'Expected')}
+                secondaryLabel={bi('প্রাপ্ত', 'Received')}
+                unit={currency}
+                data={wages.slice(0, 6).reverse().map((w) => ({
+                  id: w.id,
+                  label: w.month,
+                  value: w.expected,
+                  secondaryValue: w.received,
+                  color: '#0B3D91',
+                  secondaryColor: w.status === 'paid' ? '#059669' : '#DC2626',
+                  detail: w.note || undefined,
+                }))}
+              />
+            )}
+
             <div className="grid gap-6 lg:grid-cols-12">
               <form onSubmit={addWage} className="no-print space-y-3 rounded-2xl border border-line bg-white p-6 lg:col-span-5">
                 <h2 className="text-base font-bold text-ink">{bi('মাসিক বেতন এন্ট্রি যোগ করুন', 'Add Monthly Wage Log')}</h2>
@@ -519,10 +549,10 @@ export default function Vault() {
                     <label className="mb-1 block text-xs font-bold text-ink/70">{bi('প্রাপ্য বেতন', 'Expected')}</label>
                     <input type="number" required value={expected} onChange={(e) => setExpected(e.target.value)} className="w-full rounded-xl border border-line px-3 py-2 font-latin text-sm outline-none focus:border-brand" />
                   </div>
-                  <div>
-                    <label className="mb-1 block text-xs font-bold text-ink/70">{bi('প্রাপ্ত বেতন', 'Received')}</label>
-                    <input type="number" required value={received} onChange={(e) => setReceived(e.target.value)} className="w-full rounded-xl border border-line px-3 py-2 font-latin text-sm outline-none focus:border-brand" />
-                  </div>
+                    <div>
+                      <label className="mb-1 block text-xs font-bold text-ink/70">{bi('প্রাপ্ত বেতন', 'Received')}</label>
+                      <input type="number" required disabled={wageStatus === 'unpaid'} value={wageStatus === 'unpaid' ? '0' : received} onChange={(e) => setReceived(e.target.value)} className="w-full rounded-xl border border-line px-3 py-2 font-latin text-sm outline-none focus:border-brand disabled:opacity-50" />
+                    </div>
                   <div>
                     <label className="mb-1 block text-xs font-bold text-ink/70">{bi('ওভারটাইম (ঘণ্টা)', 'OT (Hrs)')}</label>
                     <input type="number" value={overtimeHrs} onChange={(e) => setOvertimeHrs(e.target.value)} className="w-full rounded-xl border border-line px-3 py-2 font-latin text-sm outline-none focus:border-brand" />
@@ -557,11 +587,21 @@ export default function Vault() {
                       </div>
                       {w.note && <div className="mt-1 text-xs text-ink/55">{w.note}</div>}
                     </div>
-                    <span className={`rounded-full px-3 py-1 text-xs font-bold ${
-                      w.status === 'paid' ? 'bg-safe/10 text-safe' : w.status === 'partial' ? 'bg-warn/10 text-warn' : 'bg-danger/10 text-danger'
-                    }`}>
-                      {w.status === 'paid' ? bi('পরিশোধিত', 'Paid') : w.status === 'partial' ? bi('আংশিক', 'Partial') : bi('বকেয়া', 'Unpaid')}
-                    </span>
+                    <div className="flex items-center gap-2">
+                      <span className={`rounded-full px-3 py-1 text-xs font-bold ${
+                        w.status === 'paid' ? 'bg-safe/10 text-safe' : w.status === 'partial' ? 'bg-warn/10 text-warn' : 'bg-danger/10 text-danger'
+                      }`}>
+                        {w.status === 'paid' ? bi('পরিশোধিত', 'Paid') : w.status === 'partial' ? bi('আংশিক', 'Partial') : bi('বকেয়া', 'Unpaid')}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => void removeWage(w.id)}
+                        className="no-print rounded-lg border border-danger/30 px-2 py-1 text-[11px] font-bold text-danger hover:bg-danger/10"
+                        title={bi('মুছুন', 'Delete')}
+                      >
+                        ✕
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>

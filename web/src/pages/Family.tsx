@@ -4,7 +4,7 @@ import { Footer } from '../components/Footer'
 import { useAuth } from '../lib/auth'
 import { usePrefs } from '../lib/prefs'
 import { db } from '../lib/firebase'
-import { collection, getDocs, query, where, addDoc, updateDoc, doc, arrayUnion, serverTimestamp, onSnapshot } from 'firebase/firestore'
+import { collection, deleteDoc, getDoc, getDocs, query, setDoc, where, addDoc, updateDoc, doc, arrayUnion, serverTimestamp, onSnapshot } from 'firebase/firestore'
 import { usePageSeo } from '../lib/seo'
 
 interface Worker {
@@ -85,11 +85,18 @@ export default function Family() {
     e.preventDefault()
     if (!user || !name.trim()) return
     setBusy(true); setMsg('')
+    const code = genCode()
     try {
-      await addDoc(collection(db, 'workers'), {
+      const ref = await addDoc(collection(db, 'workers'), {
         ownerId: user.uid, name: name.trim(), country: country.trim() || 'Gulf',
-        status: 'safe', familyIds: [], linkCode: genCode(),
+        status: 'safe', familyIds: [], linkCode: code,
         lastCheckIn: serverTimestamp(), createdAt: serverTimestamp(),
+      })
+      await setDoc(doc(db, 'workerCodes', code), {
+        workerId: ref.id,
+        ownerId: user.uid,
+        name: name.trim(),
+        createdAt: serverTimestamp(),
       })
       setName(''); setCountry(''); setTab('track'); setMsg(bi('প্রিয়জন যোগ হয়েছে!', 'Worker profile added!'))
     } catch { setMsg(bi('যোগ করতে ব্যর্থ — আবার চেষ্টা করুন', 'Failed to add — please try again')) }
@@ -100,13 +107,31 @@ export default function Family() {
     e.preventDefault()
     if (!user || !linkCode.trim()) return
     setBusy(true); setMsg('')
+    const code = linkCode.trim().toUpperCase()
     try {
-      const snap = await getDocs(query(collection(db, 'workers'), where('linkCode', '==', linkCode.trim().toUpperCase())))
-      if (snap.empty) { setMsg(bi('কোড পাওয়া যায়নি', 'Link code not found')); setBusy(false); return }
-      await updateDoc(doc(db, 'workers', snap.docs[0].id), { familyIds: arrayUnion(user.uid), updatedAt: serverTimestamp() })
+      const codeSnap = await getDoc(doc(db, 'workerCodes', code)).catch(() => null)
+      let workerId = codeSnap?.exists() ? String(codeSnap.data().workerId ?? '') : ''
+      if (!workerId) {
+        const snap = await getDocs(query(collection(db, 'workers'), where('linkCode', '==', code))).catch(() => null)
+        if (snap && !snap.empty) workerId = snap.docs[0].id
+      }
+      if (!workerId) { setMsg(bi('কোড পাওয়া যায়নি', 'Link code not found')); setBusy(false); return }
+      await updateDoc(doc(db, 'workers', workerId), { familyIds: arrayUnion(user.uid), updatedAt: serverTimestamp() })
       setLinkCode(''); setTab('track'); setMsg(bi('লিংক হয়েছে! এখন থেকে ট্র্যাক করতে পারবেন', 'Linked! You can now track status'))
     } catch { setMsg(bi('লিংক করতে ব্যর্থ', 'Failed to link')) }
     setBusy(false)
+  }
+
+  async function removeWorker(w: Worker) {
+    if (!user || w.ownerId !== user.uid) return
+    try {
+      await deleteDoc(doc(db, 'workers', w.id))
+      if (w.linkCode) await deleteDoc(doc(db, 'workerCodes', w.linkCode)).catch(() => {})
+      setWorkers((prev) => prev.filter((x) => x.id !== w.id))
+      setMsg(bi('প্রোফাইল সরানো হয়েছে ✓', 'Worker removed ✓'))
+    } catch {
+      setMsg(bi('সরানো যায়নি', 'Failed to remove'))
+    }
   }
 
   async function checkInSafe(workerId: string) {
@@ -228,12 +253,21 @@ export default function Family() {
                         <div className="flex items-center gap-2">
                           <span className={`rounded-full px-3.5 py-1 text-xs font-bold ${s.cls}`}>{s.label}</span>
                           {w.ownerId === user.uid && (
-                            <button
-                              onClick={() => checkInSafe(w.id)}
-                              className="rounded-lg bg-safe px-3 py-1.5 text-xs font-bold text-white hover:opacity-90"
-                            >
-                              ✓ {bi('আমি নিরাপদ আছি', 'I Am Safe')}
-                            </button>
+                            <>
+                              <button
+                                onClick={() => checkInSafe(w.id)}
+                                className="rounded-lg bg-safe px-3 py-1.5 text-xs font-bold text-white hover:opacity-90"
+                              >
+                                ✓ {bi('আমি নিরাপদ আছি', 'I Am Safe')}
+                              </button>
+                              <button
+                                onClick={() => void removeWorker(w)}
+                                className="rounded-lg border border-danger/30 px-2.5 py-1.5 text-xs font-bold text-danger hover:bg-danger/10"
+                                title="Delete"
+                              >
+                                ✕
+                              </button>
+                            </>
                           )}
                         </div>
                       </div>

@@ -1,5 +1,5 @@
 import { useState, type FormEvent } from 'react'
-import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { Navigate, Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Nav } from '../components/Nav'
 import { Footer } from '../components/Footer'
 import { useAuth } from '../lib/auth'
@@ -9,19 +9,22 @@ import { usePageSeo } from '../lib/seo'
 export default function Login() {
   const { bi } = usePrefs()
   usePageSeo(bi('লগইন / অ্যাকাউন্ট', 'Login / Sign Up'), bi('চুক্তি যাচাই, ডকুমেন্ট ভল্ট, পরিবার ট্র্যাকিং ও SOS সেবার জন্য লগইন করুন।', 'Sign in for contract audit, document vault, family tracking, and SOS services.'), '/login')
-  const { signInEmail, signUpEmail, signInGoogle } = useAuth()
+  const { user, loading, signInEmail, signUpEmail, signInGoogle } = useAuth()
   const nav = useNavigate()
   const [params] = useSearchParams()
   const nextRaw = params.get('next')
   const askRaw = params.get('ask')
+  const sep = nextRaw && nextRaw.includes('?') ? '&' : '?'
   const postLoginTarget = nextRaw && nextRaw.startsWith('/')
-    ? (askRaw ? `${nextRaw}?ask=${encodeURIComponent(askRaw)}` : nextRaw)
+    ? (askRaw ? `${nextRaw}${sep}ask=${encodeURIComponent(askRaw)}` : nextRaw)
     : '/audit'
   const [mode, setMode] = useState<'login' | 'signup'>('login')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+
+  if (!loading && user) return <Navigate to={postLoginTarget} replace />
 
   async function submit(e: FormEvent) {
     e.preventDefault()

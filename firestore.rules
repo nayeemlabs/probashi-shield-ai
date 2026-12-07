@@ -37,6 +37,14 @@ service cloud.firestore {
       allow delete: if isAdmin() || (signedIn() && resource.data.ownerId == request.auth.uid);
     }
 
+    // Worker 6-char Family Link Code directory — single doc get for linking, no collection scan
+    match /workerCodes/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow delete: if isAdmin() || (signedIn() && resource.data.ownerId == request.auth.uid);
+    }
+
     // SOS incidents — owner + linked family + embassy/admin role
     match /sosIncidents/{id} {
       allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid && request.resource.data.status == 'active';
@@ -47,10 +55,10 @@ service cloud.firestore {
       allow update: if isEmbassy();
     }
 
-    // Agency partnership requests — owner-verified create, admin reads/updates
+    // Agency partnership requests — owner-verified create, admin reads/updates/deletes
     match /agencyRequests/{id} {
       allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
-      allow read, update: if isAdmin();
+      allow read, update, delete: if isAdmin();
     }
 
     // Community Scam Reports — public read, owner-verified create (pending moderation), embassy/admin moderate
@@ -63,6 +71,14 @@ service cloud.firestore {
         && request.resource.data.reason is string
         && (!('status' in request.resource.data) || request.resource.data.status == 'pending');
       allow update: if isEmbassy();
+      allow delete: if isAdmin() || (signedIn() && resource.data.ownerId == request.auth.uid);
+    }
+
+    // Worker 6-char Family Link Code directory — single doc get for linking, no collection scan
+    match /workerCodes/{code} {
+      allow get: if signedIn();
+      allow list: if false;
+      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
       allow delete: if isAdmin() || (signedIn() && resource.data.ownerId == request.auth.uid);
     }
 

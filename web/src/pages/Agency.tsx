@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import QRCode from 'qrcode'
 import { Nav } from '../components/Nav'
 import { Footer } from '../components/Footer'
+import { InteractiveBarChart } from '../components/InteractiveCharts'
 import { useAuth } from '../lib/auth'
 import { usePrefs } from '../lib/prefs'
 import { db } from '../lib/firebase'
@@ -243,6 +244,32 @@ export default function Agency() {
             </div>
           </div>
         </div>
+
+        {/* Interactive Trust Comparison Bar Chart */}
+        {agencyRows.length > 0 && (
+          <div className="mt-6">
+            <InteractiveBarChart
+              title={bi('এজেন্সি ট্রাস্ট স্কোর বনাম WPS কমপ্লায়েন্স তুলনা', 'Agency Trust Score vs WPS Compliance Chart')}
+              subtitle={bi('যেকোনো এজেন্সির বারে ক্লিক করলে নিচে ফিল্টার হবে', 'Click any agency bar to filter results below')}
+              primaryLabel="Trust Score"
+              secondaryLabel="WPS %"
+              selectedId={agencies.length === 1 ? agencies[0].id : undefined}
+              onSelect={(item) => {
+                const match = agencyRows.find((a) => a.id === item.id)
+                if (match) setQueryText(match.rlNumber || match.name)
+              }}
+              data={agencyRows.map((a) => ({
+                id: a.id,
+                label: a.rlNumber ? `${a.name} (${a.rlNumber})` : a.name,
+                value: a.trustScore,
+                secondaryValue: a.wpsComplianceRate,
+                color: a.trustScore >= 80 ? '#059669' : a.trustScore >= 50 ? '#D97706' : '#DC2626',
+                secondaryColor: '#0B3D91',
+                detail: `${a.complaintCount} complaints`,
+              }))}
+            />
+          </div>
+        )}
 
         {/* Agency Cards */}
         {(agencies.length > 0 || !queryText) && (

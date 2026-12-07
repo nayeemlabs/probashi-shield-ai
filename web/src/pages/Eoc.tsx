@@ -88,18 +88,18 @@ export default function Eoc() {
           <p className="mt-8 text-center text-ink/50">{bi('লোড হচ্ছে…', 'Loading…')}</p>
         ) : (
           <>
-            <div className="mt-6 grid grid-cols-3 gap-3">
-              <div className="rounded-2xl border border-line bg-white p-4 text-center">
-                <div className="font-latin text-2xl font-extrabold text-danger">{activeCount}</div>
-                <div className="text-xs text-ink/60">{bi('সক্রিয় SOS', 'Active SOS')}</div>
+            <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
+              <div className="rounded-2xl border border-line bg-white p-3 text-center sm:p-4">
+                <div className="font-latin text-xl font-extrabold text-danger sm:text-2xl">{activeCount}</div>
+                <div className="text-[11px] text-ink/60 sm:text-xs">{bi('সক্রিয় SOS', 'Active SOS')}</div>
               </div>
-              <div className="rounded-2xl border border-line bg-white p-4 text-center">
-                <div className="font-latin text-2xl font-extrabold text-warn">{ackCount}</div>
-                <div className="text-xs text-ink/60">{bi('গৃহীত (চলমান)', 'Acknowledged')}</div>
+              <div className="rounded-2xl border border-line bg-white p-3 text-center sm:p-4">
+                <div className="font-latin text-xl font-extrabold text-warn sm:text-2xl">{ackCount}</div>
+                <div className="text-[11px] text-ink/60 sm:text-xs">{bi('গৃহীত (চলমান)', 'Acknowledged')}</div>
               </div>
-              <div className="rounded-2xl border border-line bg-white p-4 text-center">
-                <div className="font-latin text-2xl font-extrabold text-safe">{resolvedCount}</div>
-                <div className="text-xs text-ink/60">{bi('সমাধানকৃত', 'Resolved')}</div>
+              <div className="rounded-2xl border border-line bg-white p-3 text-center sm:p-4">
+                <div className="font-latin text-xl font-extrabold text-safe sm:text-2xl">{resolvedCount}</div>
+                <div className="text-[11px] text-ink/60 sm:text-xs">{bi('সমাধানকৃত', 'Resolved')}</div>
               </div>
             </div>
 
@@ -175,7 +175,7 @@ export default function Eoc() {
 
         {dossier && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-xs">
-            <div className="w-full max-w-lg rounded-2xl border border-line bg-white p-6 shadow-2xl">
+            <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-line bg-white p-6 shadow-2xl">
               <div className="flex items-center justify-between border-b border-line pb-3">
                 <div>
                   <span className="font-latin text-xs font-bold text-danger">EMBASSY RESCUE DOSSIER</span>

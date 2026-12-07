@@ -1,5 +1,5 @@
-const CACHE = 'probashi-shield-v2'
-const OFFLINE_ASSETS = ['/', '/site.webmanifest', '/icons/icon-192.png']
+const CACHE = 'probashi-shield-v3'
+const OFFLINE_ASSETS = ['/', '/site.webmanifest', '/icons/icon-192.png', '/brand/logo-1024.png']
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -26,7 +26,7 @@ self.addEventListener('fetch', (event) => {
   event.respondWith(
     fetch(req)
       .then((res) => {
-        if (res.ok) {
+        if (res.ok && res.type === 'basic') {
           const copy = res.clone()
           caches.open(CACHE).then((c) => c.put(req, copy))
         }

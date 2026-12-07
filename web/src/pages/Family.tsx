@@ -167,18 +167,18 @@ export default function Family() {
           <div className="mt-8 rounded-2xl border border-warn/30 bg-warn/5 p-6 text-center font-medium text-warn">{bi('চালিয়ে যেতে লগইন করুন', 'Please login to continue')}</div>
         ) : (
           <>
-            <div className="mt-6 grid grid-cols-3 gap-3">
-              <div className="rounded-2xl border border-line bg-white p-4 text-center">
-                <div className="font-latin text-2xl font-extrabold text-brand">{workers.length}</div>
-                <div className="text-xs text-ink/60">{bi('যুক্ত প্রবাসী', 'Linked Workers')}</div>
+            <div className="mt-6 grid grid-cols-3 gap-2 sm:gap-3">
+              <div className="rounded-2xl border border-line bg-white p-3 text-center sm:p-4">
+                <div className="font-latin text-xl font-extrabold text-brand sm:text-2xl">{workers.length}</div>
+                <div className="text-[11px] text-ink/60 sm:text-xs">{bi('যুক্ত প্রবাসী', 'Linked Workers')}</div>
               </div>
-              <div className="rounded-2xl border border-line bg-white p-4 text-center">
-                <div className="font-latin text-2xl font-extrabold text-safe">{safeCount}</div>
-                <div className="text-xs text-ink/60">{bi('নিরাপদ অবস্থা', 'Safe Status')}</div>
+              <div className="rounded-2xl border border-line bg-white p-3 text-center sm:p-4">
+                <div className="font-latin text-xl font-extrabold text-safe sm:text-2xl">{safeCount}</div>
+                <div className="text-[11px] text-ink/60 sm:text-xs">{bi('নিরাপদ অবস্থা', 'Safe Status')}</div>
               </div>
-              <div className="rounded-2xl border border-line bg-white p-4 text-center">
-                <div className={`font-latin text-2xl font-extrabold ${totalSos > 0 ? 'text-danger' : 'text-ink/50'}`}>{totalSos}</div>
-                <div className="text-xs text-ink/60">{bi('সক্রিয় SOS', 'Active SOS')}</div>
+              <div className="rounded-2xl border border-line bg-white p-3 text-center sm:p-4">
+                <div className={`font-latin text-xl font-extrabold sm:text-2xl ${totalSos > 0 ? 'text-danger' : 'text-ink/50'}`}>{totalSos}</div>
+                <div className="text-[11px] text-ink/60 sm:text-xs">{bi('সক্রিয় SOS', 'Active SOS')}</div>
               </div>
             </div>
 

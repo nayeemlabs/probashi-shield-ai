@@ -464,7 +464,7 @@ export default function Audit() {
         </div>
 
         {/* 3-Step Pipeline Indicator */}
-        <div className="no-print mt-6 grid grid-cols-3 gap-2.5">
+        <div className="no-print mt-6 grid grid-cols-3 gap-1.5 sm:gap-2.5">
           {[
             { n: 1, title: bi('১. ছবি আপলোড', '1. Upload Photo') },
             { n: 2, title: bi('২. ELA ও OCR স্ক্যান', '2. ELA & OCR Scan') },
@@ -472,7 +472,7 @@ export default function Audit() {
           ].map((s) => (
             <div
               key={s.n}
-              className={`rounded-xl border px-3 py-2.5 text-center text-xs font-bold transition ${
+              className={`rounded-xl border px-2 py-2 text-center text-[11px] font-bold transition sm:px-3 sm:py-2.5 sm:text-xs ${
                 currentStep >= s.n
                   ? 'border-brand/30 bg-brand/8 text-brand'
                   : 'border-line bg-white text-ink/50'

@@ -72,10 +72,13 @@
 html {
   font-family: var(--font-bangla);
   scroll-behavior: smooth;
+  overflow-x: clip;
+  -webkit-tap-highlight-color: transparent;
 }
 body {
   background: var(--color-mist);
   color: var(--color-ink);
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }

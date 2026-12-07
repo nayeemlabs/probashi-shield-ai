@@ -1,24 +1,42 @@
+import { lazy, Suspense, type ReactNode } from 'react'
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import { AuthProvider, useAuth } from './lib/auth'
 import Landing from './pages/Landing'
-import Login from './pages/Login'
-import Audit from './pages/Audit'
-import Family from './pages/Family'
-import Eoc from './pages/Eoc'
-import Agency from './pages/Agency'
-import Laws from './pages/Laws'
-import Vault from './pages/Vault'
-import Admin from './pages/Admin'
-import Docs from './pages/Docs'
-import AdminDocs from './pages/AdminDocs'
-import Settings from './pages/Settings'
-import Workspace from './pages/Workspace'
-import Cases from './pages/Cases'
-import type { ReactNode } from 'react'
+
+const Login = lazy(() => import('./pages/Login'))
+const Audit = lazy(() => import('./pages/Audit'))
+const Family = lazy(() => import('./pages/Family'))
+const Eoc = lazy(() => import('./pages/Eoc'))
+const Agency = lazy(() => import('./pages/Agency'))
+const Laws = lazy(() => import('./pages/Laws'))
+const Vault = lazy(() => import('./pages/Vault'))
+const Admin = lazy(() => import('./pages/Admin'))
+const Docs = lazy(() => import('./pages/Docs'))
+const AdminDocs = lazy(() => import('./pages/AdminDocs'))
+const Settings = lazy(() => import('./pages/Settings'))
+const Workspace = lazy(() => import('./pages/Workspace'))
+const Cases = lazy(() => import('./pages/Cases'))
+
+function RouteSkeleton() {
+  return (
+    <div className="min-h-screen bg-[var(--color-mist)]">
+      <div className="h-16 border-b border-[var(--color-line)] bg-[var(--color-surface)]" />
+      <div className="mx-auto max-w-6xl space-y-5 px-4 py-10">
+        <div className="h-8 w-64 animate-pulse rounded-xl bg-[var(--color-surface-2)]" />
+        <div className="h-4 w-96 max-w-full animate-pulse rounded-lg bg-[var(--color-surface-2)]" />
+        <div className="grid gap-4 pt-2 sm:grid-cols-3">
+          {[1, 2, 3].map((k) => (
+            <div key={k} className="h-32 animate-pulse rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)]" />
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
 
 function RequireAuth({ children }: { children: ReactNode }) {
   const { user, loading } = useAuth()
-  if (loading) return <div className="flex min-h-screen items-center justify-center text-ink/50">লোড হচ্ছে…</div>
+  if (loading) return <RouteSkeleton />
   if (!user) return <Navigate to="/login" replace />
   return <>{children}</>
 }
@@ -27,25 +45,27 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Landing />} />
-          <Route path="/login" element={<Login />} />
-          <Route path="/audit" element={<RequireAuth><Audit /></RequireAuth>} />
-          <Route path="/family" element={<RequireAuth><Family /></RequireAuth>} />
-          <Route path="/eoc" element={<RequireAuth><Eoc /></RequireAuth>} />
-          <Route path="/agency" element={<Agency />} />
-          <Route path="/laws" element={<Laws />} />
-          <Route path="/vault" element={<RequireAuth><Vault /></RequireAuth>} />
-          <Route path="/app" element={<RequireAuth><Workspace /></RequireAuth>} />
-          <Route path="/onboarding" element={<RequireAuth><Workspace /></RequireAuth>} />
-          <Route path="/cases" element={<RequireAuth><Cases /></RequireAuth>} />
-          <Route path="/console" element={<RequireAuth><Cases /></RequireAuth>} />
-          <Route path="/admin" element={<RequireAuth><Admin /></RequireAuth>} />
-          <Route path="/settings" element={<RequireAuth><Settings /></RequireAuth>} />
-          <Route path="/admin/docs" element={<RequireAuth><AdminDocs /></RequireAuth>} />
-          <Route path="/docs" element={<Docs />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+        <Suspense fallback={<RouteSkeleton />}>
+          <Routes>
+            <Route path="/" element={<Landing />} />
+            <Route path="/login" element={<Login />} />
+            <Route path="/audit" element={<RequireAuth><Audit /></RequireAuth>} />
+            <Route path="/family" element={<RequireAuth><Family /></RequireAuth>} />
+            <Route path="/eoc" element={<RequireAuth><Eoc /></RequireAuth>} />
+            <Route path="/agency" element={<Agency />} />
+            <Route path="/laws" element={<Laws />} />
+            <Route path="/vault" element={<RequireAuth><Vault /></RequireAuth>} />
+            <Route path="/app" element={<RequireAuth><Workspace /></RequireAuth>} />
+            <Route path="/onboarding" element={<RequireAuth><Workspace /></RequireAuth>} />
+            <Route path="/cases" element={<RequireAuth><Cases /></RequireAuth>} />
+            <Route path="/console" element={<RequireAuth><Cases /></RequireAuth>} />
+            <Route path="/admin" element={<RequireAuth><Admin /></RequireAuth>} />
+            <Route path="/settings" element={<RequireAuth><Settings /></RequireAuth>} />
+            <Route path="/admin/docs" element={<RequireAuth><AdminDocs /></RequireAuth>} />
+            <Route path="/docs" element={<Docs />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
       </BrowserRouter>
     </AuthProvider>
   )

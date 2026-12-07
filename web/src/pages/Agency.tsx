@@ -472,7 +472,7 @@ export default function Agency() {
         {/* QR Trust Certificate Modal */}
         {qrAgency && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs">
-            <div className="w-full max-w-md rounded-3xl border border-line bg-white p-6 text-center shadow-2xl">
+            <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl border border-line bg-white p-6 text-center shadow-2xl">
               <div className="flex items-center justify-between border-b border-line pb-3">
                 <span className="font-latin text-xs font-bold text-brand">PROBASHISHIELD QR TRUST CERTIFICATE</span>
                 <button onClick={() => setQrAgency(null)} className="rounded-lg border border-line px-2.5 py-1 text-xs font-bold">✕</button>
@@ -505,7 +505,7 @@ export default function Agency() {
         {/* Agency Ownership Claim Modal */}
         {claimAgency && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs">
-            <div className="w-full max-w-md rounded-3xl border border-line bg-white p-6 shadow-2xl">
+            <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl border border-line bg-white p-6 shadow-2xl">
               <div className="flex items-center justify-between border-b border-line pb-3">
                 <span className="font-latin text-xs font-bold text-brand">AGENCY PROFILE CLAIM & RIGHT OF REPLY</span>
                 <button onClick={() => setClaimAgency(null)} className="rounded-lg border border-line px-2.5 py-1 text-xs font-bold">✕</button>

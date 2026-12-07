@@ -139,7 +139,7 @@ export function Nav() {
           </nav>
 
           {/* Actions */}
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             <button
               type="button"
               onClick={() => setCmdOpen(true)}
@@ -276,26 +276,27 @@ export function Nav() {
       </header>
 
       {/* Mobile Bottom Quick-Action Bar */}
-      <nav className="no-print fixed inset-x-0 bottom-0 z-40 grid grid-cols-4 border-t border-line bg-white/95 backdrop-blur-md md:hidden">
+      <nav className="no-print fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden">
         {[
           { to: '/audit', label: bi('অডিট', 'Audit'), icon: 'M9 12h6M9 16h4M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z' },
-          { to: '/vault', label: bi('ভল্ট', 'Vault'), icon: 'M12 15v2m-6 4h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2zm10-10V7a4 4 0 0 0-8 0v4h8z' },
-          { to: '/laws', label: bi('AI ও আইন', 'AI & Laws'), icon: 'M12 6v6l4 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z' },
+          { to: '/cases', label: bi('মামলা', 'Cases'), icon: 'M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2' },
+          { to: '/laws', label: bi('AI ও আইন', 'AI'), icon: 'M12 6v6l4 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z' },
           { to: '/agency', label: bi('এজেন্সি', 'Agency'), icon: 'M9 12l2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0z' },
+          { to: '/vault', label: bi('ভল্ট', 'Vault'), icon: 'M12 15v2m-6 4h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2zm10-10V7a4 4 0 0 0-8 0v4h8z' },
         ].map((item) => {
           const active = pathname === item.to
           return (
             <Link
               key={item.to}
               to={item.to}
-              className={`flex flex-col items-center justify-center gap-0.5 py-2.5 text-[11px] font-bold ${
+              className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-bold sm:text-[11px] ${
                 active ? 'text-brand' : 'text-ink/60'
               }`}
             >
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className="h-5 w-5">
                 <path d={item.icon} strokeLinecap="round" strokeLinejoin="round" />
               </svg>
-              <span>{item.label}</span>
+              <span className="truncate">{item.label}</span>
             </Link>
           )
         })}
@@ -304,7 +305,7 @@ export function Nav() {
       {/* In-App SOS Emergency Modal */}
       {sosOpen && (
         <div className="no-print fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-xs">
-          <div className="w-full max-w-md rounded-2xl border border-danger/30 bg-white p-6 shadow-2xl">
+          <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-2xl border border-danger/30 bg-white p-6 shadow-2xl">
             <div className="flex items-center justify-between border-b border-line pb-3">
               <div className="flex items-center gap-2">
                 <span className="h-3 w-3 animate-pulse rounded-full bg-danger" />

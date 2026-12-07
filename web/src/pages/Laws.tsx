@@ -380,7 +380,7 @@ export default function Laws() {
                 const isLastStreaming = chatBusy && idx === chatHistory.length - 1 && m.role === 'assistant'
                 const citations = m.role === 'assistant' && m.text ? extractLegalBadges(m.text) : []
                 return (
-                  <div key={idx} className={`rounded-xl p-3.5 text-sm ${m.role === 'user' ? 'ml-8 bg-brand text-white' : 'mr-4 border border-line bg-white text-ink sm:mr-8'}`}>
+                  <div key={idx} className={`rounded-xl p-3.5 text-sm ${m.role === 'user' ? 'ml-4 bg-brand text-white sm:ml-8' : 'mr-2 border border-line bg-white text-ink sm:mr-8'}`}>
                     <div className="whitespace-pre-wrap leading-relaxed">
                       {m.text || (isLastStreaming ? bi('AI স্ট্রিমিং সংযোগ হচ্ছে…', 'Connecting live AI stream…') : '')}
                       {isLastStreaming && <span className="ml-1 inline-block h-4 w-1.5 animate-pulse bg-brand align-middle" />}
@@ -825,7 +825,7 @@ export default function Laws() {
         {/* Fullscreen Arabic Flashcard Modal */}
         {bigCard && (
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs">
-            <div className="w-full max-w-2xl rounded-3xl border border-line bg-white p-8 text-center shadow-2xl">
+            <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-line bg-white p-6 text-center shadow-2xl sm:p-8">
               <div className="text-xs font-bold text-danger">{bigCard.cat}</div>
               <p dir="rtl" className="mt-4 text-3xl font-extrabold leading-relaxed text-brand sm:text-4xl">
                 {bigCard.ar}

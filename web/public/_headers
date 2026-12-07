@@ -3,9 +3,11 @@
   X-Content-Type-Options: nosniff
   X-Frame-Options: DENY
   Referrer-Policy: strict-origin-when-cross-origin
-  Permissions-Policy: camera=(self), microphone=(self), geolocation=(self)
+  Permissions-Policy: camera=(self), microphone=(self), geolocation=(self), payment=(), usb=()
   Cross-Origin-Opener-Policy: same-origin-allow-popups
-  Strict-Transport-Security: max-age=31536000; includeSubDomains
+  Cross-Origin-Resource-Policy: same-origin
+  Strict-Transport-Security: max-age=31536000; includeSubDomains; preload
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://apis.google.com https://www.googletagmanager.com https://cdn.jsdelivr.net; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.googleusercontent.com https://probashi-shield.pages.dev https://probashi-shield.equisaas-bd.com; connect-src 'self' https://*.googleapis.com https://*.firebaseio.com https://*.firebaseapp.com https://*.cloudfunctions.net https://probashi-api.probashishield.workers.dev https://probashi-shield.pages.dev https://probashi-shield.equisaas-bd.com https://cdn.jsdelivr.net https://tessdata.projectnaptha.com wss://*.firebaseio.com; worker-src 'self' blob: https://cdn.jsdelivr.net; frame-src 'self' https://probashi-shield.firebaseapp.com https://accounts.google.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'
 /sw.js
   Cache-Control: no-cache, no-store, must-revalidate
 /assets/*

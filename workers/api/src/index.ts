@@ -143,6 +143,9 @@ const SEC_HEADERS: Record<string, string> = {
   'x-content-type-options': 'nosniff',
   'x-frame-options': 'DENY',
   'referrer-policy': 'strict-origin-when-cross-origin',
+  'permissions-policy': 'geolocation=(), camera=(), microphone=()',
+  'cross-origin-resource-policy': 'same-origin',
+  'content-security-policy': "default-src 'none'; frame-ancestors 'none'",
 }
 
 function json(data: unknown, status = 200, req?: Request): Response {
@@ -436,6 +439,11 @@ export default {
       return respond({ ok: true, service: 'probashi-api', auth: 'jwks-rs256', timestamp: new Date().toISOString() })
     }
 
+    if (req.method === 'POST' && url.pathname !== '/api/upload') {
+      const len = Number(req.headers.get('content-length') ?? '0')
+      if (len > 262_144) return respond({ error: 'json payload too large (max 256KB)' }, 413)
+    }
+
     // POST /api/upload, body = raw file bytes, headers: x-file-name, content-type
     if (req.method === 'POST' && url.pathname === '/api/upload') {
       const user = auth ? await verifyFirebaseToken(auth, env) : null
@@ -474,6 +482,8 @@ export default {
       return new Response(obj.body, {
         headers: {
           ...SEC_HEADERS,
+          'content-security-policy': 'sandbox',
+          'content-disposition': 'inline',
           'content-type': obj.httpMetadata?.contentType ?? 'application/octet-stream',
           'cache-control': 'private, max-age=3600',
           'access-control-allow-origin': resolveOrigin(req),

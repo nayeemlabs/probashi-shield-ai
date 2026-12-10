@@ -847,7 +847,18 @@ export default function Laws() {
                   {bi('যাচাইকৃত গালফ ও বাংলাদেশের শ্রম আইন ধারা', 'Verified Gulf & Bangladesh Labor Law Statutes')}
                 </h2>
                 <div className="grid gap-4">
-                  {filteredLaws.map((art) => (
+                  {filteredLaws.length === 0 ? (
+                    <div className="rounded-2xl border border-line bg-white p-8 text-center">
+                      <p className="text-sm font-bold text-ink">{bi('এই ফিল্টারে কোনো আইন পাওয়া যায়নি', 'No matching labor law statutes found')}</p>
+                      <button
+                        type="button"
+                        onClick={() => { setTopic('all'); setSearch('') }}
+                        className="mt-3 rounded-xl bg-brand px-4 py-2 text-xs font-bold text-white hover:bg-brand-dark"
+                      >
+                        {bi('সব ফিল্টার মুছুন', 'Reset Filters')}
+                      </button>
+                    </div>
+                  ) : filteredLaws.map((art) => (
                     <article key={art.id} className="rounded-2xl border border-line bg-white p-6 shadow-xs">
                       <div className="flex flex-wrap items-center justify-between gap-2">
                         <div className="flex items-center gap-2">
@@ -1632,7 +1643,7 @@ export default function Laws() {
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/80 p-4 backdrop-blur-xs">
             <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-line bg-white p-6 text-center shadow-2xl sm:p-8">
               <div className="text-xs font-bold text-danger">{bigCard.cat}</div>
-              <p dir="rtl" className="mt-4 text-3xl font-extrabold leading-relaxed text-brand sm:text-4xl">
+              <p dir="rtl" className="mt-4 text-3xl font-extrabold leading-relaxed text-brand dark:text-blue-200 sm:text-4xl">
                 {bigCard.ar}
               </p>
               <p className="mt-5 text-base font-bold text-ink">{bigCard.bn}</p>

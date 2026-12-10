@@ -288,11 +288,13 @@ export async function runGlobalOsintSearch(rawQuery: string, explicitDomain?: st
   const checkedDomain = extractSafeDomain(explicitDomain) ?? extractSafeDomain(query)
   const entityQuery = checkedDomain && query === checkedDomain ? checkedDomain.split('.')[0] : query
 
+  const isBmetRlCode = /^rl[- ]?\d{2,6}$/i.test(entityQuery) || /^\d{2,6}$/.test(entityQuery)
+
   const [domainRes, gleifRes, wikiRes, osmRes] = await Promise.allSettled([
     checkedDomain ? inspectDomain(checkedDomain) : Promise.resolve(null),
-    entityQuery.length >= 2 ? searchGleif(entityQuery) : Promise.resolve([]),
-    entityQuery.length >= 2 ? searchWikidataAndWiki(entityQuery) : Promise.resolve([]),
-    entityQuery.length >= 3 ? searchOsmPlace(entityQuery) : Promise.resolve([]),
+    !isBmetRlCode && entityQuery.length >= 2 ? searchGleif(entityQuery) : Promise.resolve([]),
+    !isBmetRlCode && entityQuery.length >= 2 ? searchWikidataAndWiki(entityQuery) : Promise.resolve([]),
+    !isBmetRlCode && entityQuery.length >= 3 ? searchOsmPlace(entityQuery) : Promise.resolve([]),
   ])
 
   return {
@@ -306,10 +308,7 @@ export async function runGlobalOsintSearch(rawQuery: string, explicitDomain?: st
     places: osmRes.status === 'fulfilled' ? osmRes.value : [],
     sourcesQueried: [
       ...(checkedDomain ? ['RDAP WHOIS', 'Cloudflare DoH DNS'] : []),
-      'GLEIF Global LEI',
-      'Wikidata',
-      'Wikipedia',
-      'OpenStreetMap Nominatim',
+      ...(!isBmetRlCode ? ['GLEIF Global LEI', 'Wikidata', 'Wikipedia', 'OpenStreetMap Nominatim'] : []),
     ],
   }
 }
@@ -495,7 +494,7 @@ export async function checkSuspiciousUrl(rawUrl: string): Promise<UrlCheckReport
     reasonsBn.push(`সরকারি পোর্টালের নামের মতো নকল ডোমেইন (${hostname}) — ফিশিং ঝুঁকি অত্যন্ত বেশি!`)
     reasonsEn.push(`Lookalike domain mimicking official visa/labor portal (${hostname}) — high phishing risk!`)
   }
-  if (domainReport) {
+  if (domainReport && !isOfficialPortal) {
     reasonsBn.push(...domainReport.flagsBn)
     reasonsEn.push(...domainReport.flagsEn)
   }

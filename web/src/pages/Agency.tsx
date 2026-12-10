@@ -473,6 +473,7 @@ export default function Agency() {
                 if (!u || urlBusy) return
                 setUrlBusy(true)
                 setUrlErr('')
+                setUrlResult(null)
                 try {
                   setUrlResult(await checkVisaUrl(u))
                 } catch (err) {

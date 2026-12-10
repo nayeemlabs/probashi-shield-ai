@@ -55,6 +55,7 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="/login" element={<Login />} />
+            <Route path="/auth" element={<Navigate to="/login" replace />} />
             <Route path="/register" element={<Login />} />
             <Route path="/demo" element={<Demo />} />
             <Route path="/business-model" element={<BusinessModel />} />

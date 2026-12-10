@@ -473,7 +473,7 @@ export default function Laws() {
                   </select>
                 </label>
                 <span className="font-latin rounded-full bg-safe/10 px-3 py-1 text-xs font-bold text-safe">
-                  12-Model AI Failover
+                  9 Chat · 13-Model Mesh
                 </span>
               </div>
             </div>
@@ -499,7 +499,7 @@ export default function Laws() {
 
             {!user && (
               <div className="mt-4 rounded-xl border border-warn/30 bg-warn/5 p-3 text-xs font-medium text-warn">
-                AI চ্যাট ব্যবহার করতে <Link to="/login" className="font-bold underline">লগইন করুন</Link> (অথবা ১-ক্লিক ডেমো লগইন ব্যবহার করুন)।
+                AI চ্যাট ব্যবহার করতে <Link to="/login" className="font-bold underline">লগইন করুন</Link> অথবা লগইন ছাড়াই <Link to="/demo" className="font-bold underline">৬০-সেকেন্ড ডেমো (/demo)</Link> দেখুন।
               </div>
             )}
 
@@ -653,7 +653,7 @@ export default function Laws() {
                   disabled={ivBusy}
                   onClick={async () => {
                     if (!user) {
-                      nav('/auth?redirect=/laws')
+                      nav('/login?next=/laws')
                       return
                     }
                     setIvBusy(true)
@@ -1577,7 +1577,7 @@ export default function Laws() {
                   primaryColor="#0E8F5B"
                   secondaryColor="#0B3D91"
                   points={salaryRows.map((s) => ({
-                    label: `${s.city.slice(0, 5)} (${s.currency})`,
+                    label: `${s.city.slice(0, 3)}·${s.trade.split(' ')[0].slice(0, 4)}`,
                     primary: s.median,
                     secondary: s.min,
                     note: `${s.trade} · Top 25%: ${s.p75} ${s.currency}`,

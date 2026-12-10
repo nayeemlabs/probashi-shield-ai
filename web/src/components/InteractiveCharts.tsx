@@ -292,7 +292,7 @@ export function InteractiveRadarChart({
       </div>
 
       <div className="mt-3 flex flex-col items-center gap-4 sm:flex-row">
-        <svg viewBox={`0 0 ${size} ${size}`} className="h-52 w-52 shrink-0 overflow-visible">
+        <svg viewBox={`-26 -10 ${size + 52} ${size + 20}`} className="h-56 w-56 shrink-0 overflow-visible">
           {[0.33, 0.66, 1].map((r) => (
             <polygon
               key={r}
@@ -317,9 +317,10 @@ export function InteractiveRadarChart({
                   y={lbl.y}
                   textAnchor="middle"
                   dominantBaseline="middle"
-                  fontSize="9.5"
+                  fontSize="10.5"
                   fontWeight="700"
-                  fill={activeId === a.id ? color : '#475569'}
+                  fill={activeId === a.id ? color : 'currentColor'}
+                  className={activeId === a.id ? '' : 'text-ink/80'}
                 >
                   {a.label}
                 </text>

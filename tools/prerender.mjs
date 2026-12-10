@@ -117,9 +117,9 @@ const ROUTES = [
     canonical: `${SITE}/agency`,
     noindex: false,
     shell: {
-      badge: 'BMET PILOT + COMMUNITY REGISTRY',
-      h1: 'এজেন্সি ও কফিল যাচাই কেন্দ্র (Agency & Kafil Verification Hub)',
-      lead: 'RL নম্বর বা নাম লিখে রিক্রুটিং এজেন্সি ও সৌদি কফিলের ট্রাস্ট স্কোর এবং অভিযোগ ইতিহাস যাচাই করুন। পাইলট স্যাম্পল বেঞ্চমার্কের সাথে অনুমোদিত কমিউনিটি রিপোর্ট যুক্ত থাকে।',
+      badge: 'LIVE GLOBAL OSINT + BMET REGISTRY',
+      h1: 'গ্লোবাল এজেন্সি, নিয়োগকর্তা ও ডোমেইন যাচাই কেন্দ্র',
+      lead: 'যেকোনো আন্তর্জাতিক কোম্পানি, ওয়েবসাইট ডোমেইন, BMET RL নম্বর বা কফিলের নাম লিখে ৬টি লাইভ পাবলিক রেজিস্ট্রি (GLEIF, RDAP, DNS, Wikidata, Wikipedia, OpenStreetMap) ও পাইলট রেকর্ড একসাথে যাচাই করুন।',
       sections: [
         {
           h2: 'এজেন্সি ট্রাস্ট স্কোর বনাম WPS কমপ্লায়েন্স',
@@ -181,6 +181,30 @@ const ROUTES = [
         {
           h2: 'প্রাতিষ্ঠানিক যোগাযোগ ও টিম (Contact)',
           body: 'যেকোনো এনজিও, বিএমইটি পার্টনার বা প্রযুক্তিগত অনুসন্ধানের জন্য যোগাযোগ করুন: contact@probashi-shield.equisaas-bd.com।',
+        },
+      ],
+    },
+  },
+  {
+    routePath: '/opensource',
+    file: 'opensource.html',
+    title: 'ওপেন-সোর্স (MIT) ও লাইভ API স্যান্ডবক্স — ProbashiShield AI',
+    description:
+      'ProbashiShield AI MIT ওপেন-সোর্স কোড, লাইভ ৬-সোর্স OSINT API প্লেগ্রাউন্ড, ILO সূচক ও ডাউনলোডযোগ্য আইন রুলপ্যাক।',
+    canonical: `${SITE}/opensource`,
+    noindex: false,
+    shell: {
+      badge: 'MIT LICENSED · OPEN-SOURCE CORE',
+      h1: 'ওপেন-সোর্স কোড, লাইভ OSINT API ও জাজিং ব্লুপ্রিন্ট',
+      lead: 'ProbashiShield AI একটি MIT-লাইসেন্সকৃত ওপেন-সোর্স প্ল্যাটফর্ম যা ১৯০+ দেশের কর্মী, এনজিও ও সাপ্লাই-চেইন অডিটরদের জন্য লাইভ পাবলিক রেজিস্ট্রি ও আইনি যাচাই সেবা দেয়।',
+      sections: [
+        {
+          h2: 'লাইভ ওপেন-সোর্স API প্লেগ্রাউন্ড ও JSON রুলপ্যাক',
+          body: 'GLEIF, RDAP ডোমেইন এজ, Cloudflare DNS, Wikidata, Wikipedia, OpenStreetMap, World Bank ও লাইভ FX API বিনামূল্যে টেস্ট করুন এবং ১২+ ILO/জাতীয় শ্রম আইন রুলপ্যাক ডাউনলোড করুন।',
+        },
+        {
+          h2: 'গ্লোবাল রেডিনেস ও এথিক্যাল AI আর্কিটেকচার',
+          body: 'শ্রমিকদের জন্য ১০০% ফ্রি ওপেন-কোর, B2B সাপ্লাই-চেইন কমপ্লায়েন্স SaaS, ব্যাখ্যাযোগ্য আইনি উদ্ধৃতি এবং ব্রাউজার-ফার্স্ট গোপনীয়তা সুরক্ষা।',
         },
       ],
     },

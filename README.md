@@ -1,9 +1,16 @@
-# ProbashiShield AI — প্রবাসীশিল্ড এআই
+# ProbashiShield AI (v2.0) — Open-Source Global Workforce & Entity Trust OS
 
-**The 24/7 Autonomous AI Guardian for 1.2 Crore Migrant Workers.**
-Browser-native contract forensics, Triple-RAG legal verification, family welfare telemetry, and embassy crisis-response platform for Bangladeshi migrant workers. **Team CLYBo** — International AI Builders Congress 2026 (CloudCamp BD), CivicSphere & FinSphere AI, Idea to Unicorn track.
+**MIT-Licensed Open-Source Forensic Contract Verification, Live 6-Source OSINT Search & Cross-Border Worker Protection Platform.**
+Built on Cloudflare Edge + Firebase + Multi-Tier Multimodal AI, expanding from Bangladesh's migration & RMG corridors to **190+ origin/destination countries worldwide**. **Team CLYBo** — MIT Open-Source Core + B2B Supply-Chain Compliance SaaS.
 
-Live: https://probashi-shield.pages.dev · API: https://probashi-api.probashishield.workers.dev · Docs: https://probashi-shield.pages.dev/docs · Repo: https://github.com/nayeemlabs/probashi-shield-ai
+Live: https://probashi-shield.pages.dev · Open-Source Hub: https://probashi-shield.pages.dev/opensource · Docs: https://probashi-shield.pages.dev/docs · Repo: https://github.com/nayeemlabs/probashi-shield-ai
+
+## Open-Source & Five-Pillar Capabilities
+
+- **Live Multi-Source OSINT Search (`/api/osint/search`, `/agency`):** Queries **GLEIF Global LEI Registry** (`2.5M+` corporate entities), **RDAP Domain Age & Cloudflare DoH MX/SPF/DMARC**, **Wikidata**, **Wikipedia**, **OpenStreetMap Nominatim**, **World Bank Macro Indicators**, and live FX parity (`open.er-api.com`) with Cloudflare KV edge caching.
+- **Multimodal Forensic Contract Studio (`/audit`):** Client-side Canvas Pixel Error-Level Analysis (ELA), Arabic/English Tesseract OCR, ICAO Passport MRZ decoding, Domain Spoof verification, **ILO + GCC + EU Labor Statutory RAG (`50/50` accuracy)**, and side-by-side clause redlining.
+- **Open-Source Developer Hub (`/opensource`):** MIT License, downloadable JSON country statute rulepacks (`KSA`, `UAE`, `Qatar`, `Malaysia`, `Singapore`, `Bangladesh`, `ILO Global`), live interactive OSINT & RAG API playground, and self-hosting blueprint.
+- **B2B Supply-Chain & Agency Governance (`/app`, `/cases`, `/eoc`):** Multi-tenant RBAC workspaces, bulk compliance screening, SHA-256 chain-of-custody evidence vault, and GPS-linked Embassy EOC triage.
 
 ---
 
@@ -111,7 +118,7 @@ docs/                PRD, architecture, business model, pitch deck, submission c
 
 ## Key Routes
 
-`/` landing · `/login` auth · `/audit` contract upload & forensics · `/vault` secure doc vault, expiry & wage ledger · `/laws` 24/7 AI legal guardian, Arabic voice cards & remittance calculator · `/family` family telemetry · `/eoc` embassy SOS dashboard · `/agency` 3-tier agency registry · `/settings` profile · `/admin` super-admin portal · `/admin/docs` docs editor · `/docs` live pitch deck + tech docs
+`/` landing & instant global search · `/agency` live OSINT + BMET 3-tier verification · `/laws` ILO & global labor law + live FX calculator · `/opensource` MIT open-source API hub & JSON rulepacks · `/audit` forensic contract studio & domain check · `/vault` encrypted doc vault & wage ledger · `/cases` SHA-256 case locker · `/app` multi-tenant B2B compliance workspace · `/family` family check-ins · `/eoc` emergency EOC · `/privacy` privacy policy · `/terms` terms of service · `/docs` pitch deck & docs
 
 ## Security Model
 

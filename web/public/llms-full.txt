@@ -1,21 +1,21 @@
-# ProbashiShield AI — Public Platform Guide (llms-full.txt)
+# ProbashiShield AI (v2.0) — Public Platform Guide (llms-full.txt)
 
 ## Overview
 - **Product Name:** ProbashiShield AI (প্রবাসীশিল্ড এআই)
-- **Purpose:** Helps Bangladeshi migrant workers, families, ethical recruiting agencies, and welfare organizations understand Gulf employment rights, detect contract discrepancies before departure, and prepare organized legal documentation.
+- **License Model:** MIT Open-Source Core + B2B Supply-Chain & Agency Compliance Workspace
+- **Purpose:** Helps migrant workers, global remote employees, families, ethical recruiting agencies, and supply-chain auditors verify employment rights, check counterparty entities and domains in real time, and organize evidence.
 - **Languages:** Bengali (`bn`) and English (`en`), with Arabic (`ar`) emergency flashcards.
 - **Public Access URL:** https://probashi-shield.pages.dev (mirror: https://probashi-shield.equisaas-bd.com)
 
 ## Public Resources & Tools
-1. **Home (`/`)**: Bilingual overview, FAQ, and an interactive contract risk preview simulator.
-2. **Labor Laws, Arabic Voice & Financial Hub (`/laws`)**:
-   - Conversational migrant legal assistant (account required for live AI chat).
-   - Statutory labor law summaries covering profession protections, timely bank wage rules, passport retention bans, and annual leave rights.
+1. **Home (`/`)**: Interactive risk simulator, real-time global company/domain search bar, and bilingual platform guide.
+2. **Labor Laws, ILO Indicators & Financial Hub (`/laws`)**:
+   - Statutory summaries covering ILO conventions (No. 29 & No. 181), Saudi Arabia, UAE, Qatar, Malaysia, Singapore, and Bangladesh migration law.
    - Arabic emergency voice flashcards (`ar-SA`) with full-screen display for hospitals, police, and labor offices.
-   - Migration Fee & Wage Deficit Calculator, 2.5% Remittance Cash Incentive Calculator, Probashi Kalyan Bank migration loan guide, Qiwa & Huroob guidance, and official Embassy / BMET (`16135`) hotlines.
-3. **Recruiting Agency & Sponsor Lookup (`/agency`)**:
-   - Trust score cards, complaint indicators, agency verification request form, and moderated community scam alerts.
-4. **Documentation (`/docs`)**:
-   - Product overview, milestone progress, and feature availability matrix.
-5. **Legal & Compliance (`/privacy`, `/terms`)**:
-   - Data handling commitments, account controls, and AI fact-based disclaimer (guidance only, not formal legal representation).
+   - Live exchange-rate Wage Deficit & 2.5% Remittance Calculator, World Bank macro indicators, and official Embassy / BMET (`16135`) hotlines.
+3. **Global Agency, Employer & Domain Hub (`/agency`)**:
+   - Real-time multi-source lookup across public corporate identifiers (GLEIF LEI), domain age & DNS email integrity checks, Wikidata/Wikipedia, OpenStreetMap places, plus pilot BMET records and moderated community alerts.
+4. **Open-Source Hub (`/opensource`)**:
+   - MIT open-source overview, downloadable JSON statute rulepacks, ILO Forced Labour indicators matrix, and public lookup sandbox.
+5. **Documentation (`/docs`) & Legal (`/privacy`, `/terms`)**:
+   - Platform feature availability, data privacy protections, and fact-based audit disclaimer (informational guidance, not formal legal representation).

@@ -5,6 +5,8 @@ import { Footer } from '../components/Footer'
 import { usePrefs } from '../lib/prefs'
 import { usePageSeo } from '../lib/seo'
 import { evaluateAuditWithRAG } from '../lib/rag'
+import { searchGlobalOsint, type OsintSearchResponse } from '../lib/api'
+import { LiveOsintPanel } from '../components/LiveOsintPanel'
 
 const pillars = [
   {
@@ -44,11 +46,30 @@ const pillars = [
 export default function Landing() {
   const { t, lang, bi } = usePrefs()
   const [previewMode, setPreviewMode] = useState<'fraud' | 'clean' | 'custom'>('fraud')
+  const [liveQuery, setLiveQuery] = useState('')
+  const [liveBusy, setLiveBusy] = useState(false)
+  const [liveOsint, setLiveOsint] = useState<OsintSearchResponse | null>(null)
+  const [liveErr, setLiveErr] = useState('')
   const [customText, setCustomText] = useState('Driver promised 2500 SAR, visa shows Cleaner 800 SAR, Al-Bashaer sponsor, Hasan Dalal fee 350000 BDT')
   const customRag = useMemo(
     () => evaluateAuditWithRAG({ documentText: customText, brokerPromise: customText }),
     [customText],
   )
+
+  async function runLandingSearch(queryText: string) {
+    const q = queryText.trim()
+    if (!q || liveBusy) return
+    setLiveBusy(true)
+    setLiveErr('')
+    try {
+      const res = await searchGlobalOsint(q)
+      setLiveOsint(res)
+    } catch {
+      setLiveErr(bi('লাইভ OSINT অনুসন্ধান ব্যর্থ হয়েছে — আবার চেষ্টা করুন।', 'Live OSINT lookup failed — please retry.'))
+    } finally {
+      setLiveBusy(false)
+    }
+  }
   usePageSeo(
     bi('২৪/৭ প্রবাসী নিরাপত্তা ও চুক্তি যাচাই', '24/7 AI Guardian for Migrant Workers'),
     bi('১.২ কোটি বাংলাদেশি প্রবাসী শ্রমিকের AI আইনি অভিভাবক: আরবি চুক্তি অডিট, BMET এজেন্সি যাচাই, পাসপোর্ট MRZ ও GPS SOS।', 'AI legal guardian for Bangladeshi migrant workers: Gulf contract audit, BMET agency verification, Passport MRZ, and GPS SOS.'),
@@ -69,7 +90,7 @@ export default function Landing() {
                   <img src="/brand/logo-1024.png" alt="" className="h-5 w-5 object-contain" />
                 </span>
                 <span className="font-latin text-xs font-semibold tracking-wide text-blue-100">
-                  ProbashiShield AI · CivicSphere &amp; FinSphere
+                  ProbashiShield AI v2.0 · Open-Source (MIT) Global Workforce OS
                 </span>
               </div>
 
@@ -253,12 +274,12 @@ export default function Landing() {
         <section className="border-b border-line bg-white">
           <div className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-4 py-8 text-center lg:grid-cols-4">
             <div>
-              <div className="text-2xl font-extrabold text-brand sm:text-3xl">{bi('১.২ কোটি+', '12M+')}</div>
-              <div className="mt-1 text-xs font-medium text-ink/65 sm:text-sm">{t('stats.migrants')}</div>
+              <div className="text-2xl font-extrabold text-brand sm:text-3xl">{bi('১৯০+ দেশ', '190+ Countries')}</div>
+              <div className="mt-1 text-xs font-medium text-ink/65 sm:text-sm">{bi('গ্লোবাল সাপ্লাই-চেইন ও প্রবাসী সুরক্ষা', 'Global Workforce & RMG Readiness')}</div>
             </div>
             <div>
-              <div className="text-2xl font-extrabold text-safe sm:text-3xl">{bi('৩ সেকেন্ড', '3 Seconds')}</div>
-              <div className="mt-1 text-xs font-medium text-ink/65 sm:text-sm">{t('stats.audit')}</div>
+              <div className="text-2xl font-extrabold text-safe sm:text-3xl">{bi('৬টি লাইভ API', '6 Live APIs')}</div>
+              <div className="mt-1 text-xs font-medium text-ink/65 sm:text-sm">{bi('GLEIF · RDAP · DNS · Wikidata · OSM', 'Real-Time Public OSINT Search')}</div>
             </div>
             <div>
               <div className="font-latin text-2xl font-extrabold text-brand sm:text-3xl">50 / 50</div>
@@ -267,8 +288,71 @@ export default function Landing() {
               </div>
             </div>
             <div>
-              <div className="text-2xl font-extrabold text-safe sm:text-3xl">{bi('২৪/৭', '24/7')}</div>
-              <div className="mt-1 text-xs font-medium text-ink/65 sm:text-sm">{t('stats.guardian')}</div>
+              <div className="text-2xl font-extrabold text-safe sm:text-3xl">{bi('MIT ওপেন-সোর্স', 'MIT Open Core')}</div>
+              <div className="mt-1 text-xs font-medium text-ink/65 sm:text-sm">{bi('শ্রমিকের জন্য ১০০% ফ্রি + B2B API', 'Free Worker Shield + B2B SaaS')}</div>
+            </div>
+          </div>
+        </section>
+
+        {/* Instant Realistic Multi-Source Global Search Bar */}
+        <section className="border-b border-line bg-[var(--color-surface-2)]/60 py-10">
+          <div className="mx-auto max-w-5xl px-4">
+            <div className="rounded-3xl border border-brand/20 bg-white p-6 shadow-xs sm:p-8">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span className="font-latin rounded-full bg-brand/10 px-3 py-1 text-[11px] font-bold tracking-wider text-brand">
+                    REAL-TIME GLOBAL ENTITY &amp; DOMAIN SEARCH
+                  </span>
+                  <h2 className="mt-2 text-xl font-bold text-ink sm:text-2xl">
+                    {bi('যেকোনো বিদেশি কোম্পানি, এজেন্সি বা ওয়েবসাইট ডোমেইন যাচাই করুন', 'Verify Any Global Employer, Agency, or Offer Domain Live')}
+                  </h2>
+                </div>
+                <Link to="/opensource" className="font-latin text-xs font-bold text-safe hover:underline">
+                  API Docs &amp; Open-Source Hub →
+                </Link>
+              </div>
+              <form
+                onSubmit={(e) => {
+                  e.preventDefault()
+                  void runLandingSearch(liveQuery)
+                }}
+                className="mt-4 flex flex-col gap-2 sm:flex-row"
+              >
+                <input
+                  value={liveQuery}
+                  onChange={(e) => setLiveQuery(e.target.value)}
+                  placeholder={bi('লিখুন: Qatar Airways, aramco.com, Almarai অথবা hr@visa-agency.xyz…', 'Try: Qatar Airways, aramco.com, Almarai, or hr@visa-agency.xyz…')}
+                  className="flex-1 rounded-xl border border-line bg-[var(--color-surface-2)]/40 px-4 py-3 text-sm outline-none focus:border-brand focus:bg-white"
+                />
+                <button
+                  type="submit"
+                  disabled={liveBusy || !liveQuery.trim()}
+                  className="rounded-xl bg-brand px-6 py-3 text-sm font-bold text-white transition hover:bg-brand-dark disabled:opacity-50"
+                >
+                  {liveBusy ? bi('খোঁজা হচ্ছে…', 'Searching…') : bi('লাইভ যাচাই করুন →', 'Verify Live →')}
+                </button>
+              </form>
+              <div className="mt-3 flex flex-wrap items-center gap-2 font-latin text-xs">
+                <span className="text-ink/55">{bi('দ্রুত টেস্ট:', 'Try live:')}</span>
+                {['Qatar Airways', 'aramco.com', 'Almarai', 'Bangladesh BMET'].map((sample) => (
+                  <button
+                    key={sample}
+                    type="button"
+                    onClick={() => {
+                      setLiveQuery(sample)
+                      void runLandingSearch(sample)
+                    }}
+                    className="rounded-lg border border-line bg-[var(--color-surface-2)] px-2.5 py-1 font-semibold text-ink/80 hover:border-brand/40 hover:text-brand"
+                  >
+                    {sample}
+                  </button>
+                ))}
+                <Link to={liveQuery ? `/agency?q=${encodeURIComponent(liveQuery)}` : '/agency'} className="ml-auto font-bold text-brand hover:underline">
+                  {bi('পূর্ণাঙ্গ এজেন্সি হাব খুলুন ↗', 'Full Directory + BMET Graph ↗')}
+                </Link>
+              </div>
+              {liveErr && <p className="mt-3 text-xs font-bold text-danger">{liveErr}</p>}
+              <LiveOsintPanel result={liveOsint} loading={liveBusy} compact />
             </div>
           </div>
         </section>
@@ -397,7 +481,10 @@ export default function Landing() {
                 {t('cta.btn')}
               </Link>
               <Link to="/agency" className="rounded-xl border border-line bg-[var(--color-surface-2)] px-6 py-3.5 font-bold text-ink transition hover:border-brand/40">
-                {bi('এজেন্সি যাচাই করুন', 'Verify Agency (BMET)')}
+                {bi('লাইভ OSINT ও BMET যাচাই', 'Live OSINT & Agency Hub')}
+              </Link>
+              <Link to="/opensource" className="rounded-xl border border-safe/30 bg-safe/10 px-6 py-3.5 font-bold text-safe transition hover:bg-safe/15">
+                {bi('ওপেন-সোর্স (MIT) ও API', 'Open-Source Hub (MIT)')}
               </Link>
             </div>
           </div>

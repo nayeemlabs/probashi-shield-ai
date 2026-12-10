@@ -10,6 +10,8 @@ import { db } from '../lib/firebase'
 import { collection, addDoc, getDocs, limit, orderBy, query, serverTimestamp } from 'firebase/firestore'
 import { GRAPH_AGENCIES, GRAPH_KAFILS, type AgencyNode, type KafilNode } from '../lib/rag'
 import { usePageSeo } from '../lib/seo'
+import { searchGlobalOsint, type OsintSearchResponse } from '../lib/api'
+import { LiveOsintPanel } from '../components/LiveOsintPanel'
 
 type AgencyRow = AgencyNode & { source?: string; verification?: { level?: string } }
 
@@ -79,7 +81,12 @@ export default function Agency() {
   )
   const { user } = useAuth()
   const [params] = useSearchParams()
-  const [queryText, setQueryText] = useState(() => params.get('q') ?? '')
+  const initialQ = (params.get('q') ?? '').trim()
+  const [queryText, setQueryText] = useState(() => initialQ)
+  const [domainInput, setDomainInput] = useState('')
+  const [osintResult, setOsintResult] = useState<OsintSearchResponse | null>(null)
+  const [osintBusy, setOsintBusy] = useState(false)
+  const [osintErr, setOsintErr] = useState('')
   const [agencyRows, setAgencyRows] = useState<AgencyRow[]>(() => Object.values(GRAPH_AGENCIES))
   const [kafilRows, setKafilRows] = useState<KafilNode[]>(() => Object.values(GRAPH_KAFILS))
   const [dataSourceLabel, setDataSourceLabel] = useState<'cache' | 'live'>('cache')
@@ -105,6 +112,26 @@ export default function Agency() {
     UNDER_SURVEILLANCE: { label: bi('Amber Tier · নজরদারিতে', 'Amber Tier · Surveillance'), cls: 'bg-warn/10 text-warn border-warn/30', dot: 'bg-warn' },
     UNREGISTERED_FRAUD: { label: bi('Red Tier · অননুমোদিত দালাল', 'Red Tier · Unregistered Broker'), cls: 'bg-danger/10 text-danger border-danger/30', dot: 'bg-danger' },
   }
+
+  useEffect(() => {
+    if (!initialQ) return
+    let active = true
+    void Promise.resolve()
+      .then(() => {
+        if (active) setOsintBusy(true)
+        return searchGlobalOsint(initialQ)
+      })
+      .then((res) => {
+        if (active) setOsintResult(res)
+      })
+      .catch(() => {})
+      .finally(() => {
+        if (active) setOsintBusy(false)
+      })
+    return () => {
+      active = false
+    }
+  }, [initialQ])
 
   useEffect(() => {
     getDocs(query(collection(db, 'scamReports'), orderBy('createdAt', 'desc'), limit(12)))
@@ -212,38 +239,116 @@ export default function Agency() {
       <Nav />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:py-10">
         <span className="font-latin inline-block rounded-full border border-safe/20 bg-safe/10 px-3 py-1 text-[11px] font-bold tracking-wider text-safe">
-          BMET PILOT + COMMUNITY REGISTRY
+          LIVE GLOBAL OSINT + BMET REGISTRY
         </span>
-        <h1 className="font-display mt-2.5 text-3xl font-bold text-ink sm:text-4xl">{bi('এজেন্সি ও কফিল যাচাই কেন্দ্র', 'Agency & Kafil Verification Hub')}</h1>
+        <h1 className="font-display mt-2.5 text-3xl font-bold text-ink sm:text-4xl">{bi('গ্লোবাল এজেন্সি, নিয়োগকর্তা ও ডোমেইন যাচাই কেন্দ্র', 'Global Agency, Employer & Domain Intelligence Hub')}</h1>
         <p className="mt-1 text-sm text-ink/70">
-          {bi('RL নম্বর বা নাম লিখে রিক্রুটিং এজেন্সি ও সৌদি কফিলের ট্রাস্ট স্কোর এবং অভিযোগ ইতিহাস যাচাই করুন।', 'Search by BMET RL number or name to inspect recruiting agency trust scores and Saudi Kafil complaint logs.')}
+          {bi('যেকোনো আন্তর্জাতিক কোম্পানি, ওয়েবসাইট ডোমেইন, BMET RL নম্বর বা কফিলের নাম লিখে ৬টি লাইভ পাবলিক রেজিস্ট্রি ও কমিউনিটি রেকর্ড একসাথে যাচাই করুন।', 'Search any global company, offer domain, BMET RL number, or Kafil across 6 live open-source public registries and local safety records.')}
         </p>
 
-        {/* Live Graph Search */}
+        {/* Live Graph + Open-Source OSINT Search */}
         <div className="mt-6 rounded-2xl border border-line bg-white p-4">
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <form
+            onSubmit={async (e) => {
+              e.preventDefault()
+              const q = queryText.trim()
+              const d = domainInput.trim()
+              if ((!q && !d) || osintBusy) return
+              setOsintBusy(true)
+              setOsintErr('')
+              try {
+                const res = await searchGlobalOsint(q || d, d || undefined)
+                setOsintResult(res)
+              } catch {
+                setOsintErr(bi('লাইভ রেজিস্ট্রি অনুসন্ধান ব্যর্থ হয়েছে — আবার চেষ্টা করুন।', 'Live OSINT lookup failed — please retry.'))
+              } finally {
+                setOsintBusy(false)
+              }
+            }}
+            className="flex flex-col gap-2 lg:flex-row lg:items-center"
+          >
             <input
               value={queryText}
               onChange={(e) => setQueryText(e.target.value)}
-              placeholder={bi('সার্চ করুন: RL-1428, RL-0892, Hasan Dalal, Al-Bashaer বা CR নম্বর…', 'Search: RL-1428, RL-0892, Hasan Dalal, Al-Bashaer, or CR number…')}
+              placeholder={bi('কোম্পানি, RL-1428, Al-Bashaer বা Qatar Airways লিখুন…', 'Company, RL-1428, Al-Bashaer, or Qatar Airways…')}
               className="flex-1 rounded-xl border border-line px-4 py-3 text-sm outline-none focus:border-brand"
             />
-            {queryText && (
-              <button onClick={() => setQueryText('')} className="rounded-xl border border-line px-4 py-3 text-xs font-bold text-ink/75 hover:border-brand/40">
-                {bi('মুছুন', 'Clear')}
+            <input
+              value={domainInput}
+              onChange={(e) => setDomainInput(e.target.value)}
+              placeholder={bi('ডোমেইন/ইমেইল (ঐচ্ছিক: aramco.com)', 'Offer domain / email (optional)')}
+              className="rounded-xl border border-line px-3.5 py-3 font-latin text-sm outline-none focus:border-brand lg:w-64"
+            />
+            <div className="flex gap-2">
+              <button
+                type="submit"
+                disabled={osintBusy || (!queryText.trim() && !domainInput.trim())}
+                className="rounded-xl bg-brand px-5 py-3 text-xs font-bold text-white transition hover:bg-brand-dark disabled:opacity-50"
+              >
+                {osintBusy ? bi('খোঁজা হচ্ছে…', 'Searching…') : bi('🔍 লাইভ OSINT সার্চ', '🔍 Live OSINT Search')}
               </button>
-            )}
+              {(queryText || domainInput || osintResult) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setQueryText('')
+                    setDomainInput('')
+                    setOsintResult(null)
+                    setOsintErr('')
+                  }}
+                  className="rounded-xl border border-line px-4 py-3 text-xs font-bold text-ink/75 hover:border-brand/40"
+                >
+                  {bi('মুছুন', 'Clear')}
+                </button>
+              )}
+            </div>
+          </form>
+
+          <div className="mt-3 flex flex-wrap items-center gap-1.5 font-latin text-[11px]">
+            <span className="font-semibold text-ink/55">{bi('দ্রুত স্যাম্পল:', 'Quick tests:')}</span>
+            {[
+              { q: 'Qatar Airways', d: 'qatarairways.com' },
+              { q: 'Saudi Aramco', d: 'aramco.com' },
+              { q: 'Almarai', d: 'almarai.com' },
+              { q: 'RL-1428', d: '' },
+              { q: 'Al-Bashaer', d: '' },
+            ].map((item) => (
+              <button
+                key={item.q}
+                type="button"
+                onClick={async () => {
+                  setQueryText(item.q)
+                  setDomainInput(item.d)
+                  setOsintBusy(true)
+                  setOsintErr('')
+                  try {
+                    setOsintResult(await searchGlobalOsint(item.q, item.d || undefined))
+                  } catch {
+                    setOsintErr(bi('লাইভ অনুসন্ধান ব্যর্থ', 'Live search failed'))
+                  } finally {
+                    setOsintBusy(false)
+                  }
+                }}
+                className="rounded-lg border border-line bg-[var(--color-surface-2)] px-2.5 py-1 font-semibold text-ink/80 hover:border-brand/40 hover:text-brand"
+              >
+                {item.q}{item.d ? ` (${item.d})` : ''}
+              </button>
+            ))}
           </div>
+
           <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-ink/65">
             <span>{bi(`পাইলট স্যাম্পল ও কমিউনিটি রেজিস্ট্রি: এজেন্সি ${agencies.length} · কফিল ${kafils.length}`, `Pilot Sample + Live Registry: Agencies ${agencies.length} · Kafils ${kafils.length}`)}</span>
             <div className="flex items-center gap-2">
               {queryText && <span className="font-latin">Filter: “{queryText}”</span>}
               <span className={`font-latin rounded-full px-2 py-0.5 text-[10px] font-bold ${dataSourceLabel === 'live' ? 'bg-safe/10 text-safe' : 'bg-[var(--color-surface-2)] text-ink/60'}`}>
-                {dataSourceLabel === 'live' ? '● Live Firestore + Sample Pilot' : 'Sample Pilot Dataset'}
+                {dataSourceLabel === 'live' ? '● Live Firestore + 6 OSINT APIs' : 'Pilot Dataset + Live OSINT APIs'}
               </span>
             </div>
           </div>
+          {osintErr && <p className="mt-2 text-xs font-bold text-danger">{osintErr}</p>}
         </div>
+
+        <LiveOsintPanel result={osintResult} loading={osintBusy} />
 
         {/* Interactive Trust Comparison Bar Chart */}
         {agencyRows.length > 0 && (

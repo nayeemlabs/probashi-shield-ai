@@ -128,9 +128,101 @@ export interface StructuredAnalysis {
   redlines?: RedlineClause[]
 }
 
+export interface DomainAuditReport {
+  domain: string
+  registeredAt: string | null
+  expiresAt: string | null
+  domainAgeDays: number | null
+  registrar: string | null
+  statuses: string[]
+  hasMx: boolean
+  mxHosts: string[]
+  hasSpf: boolean
+  hasDmarc: boolean
+  riskLevel: 'LOW' | 'WARN' | 'HIGH'
+  flagsBn: string[]
+  flagsEn: string[]
+}
+
+export interface GleifRecord {
+  lei: string
+  legalName: string
+  status: string
+  country: string
+  city: string
+  registeredAt: string | null
+  verifyUrl: string
+}
+
+export interface WikiEntityHit {
+  source: 'wikidata' | 'wikipedia'
+  id: string
+  title: string
+  snippet: string
+  url: string
+}
+
+export interface OsmPlaceHit {
+  displayName: string
+  category: string
+  lat: string
+  lon: string
+  mapUrl: string
+}
+
+export interface OsintSearchResponse {
+  query: string
+  checkedDomain: string | null
+  cached: boolean
+  elapsedMs: number
+  domainReport: DomainAuditReport | null
+  gleif: GleifRecord[]
+  knowledge: WikiEntityHit[]
+  places: OsmPlaceHit[]
+  sourcesQueried: string[]
+}
+
+export interface LiveFxResponse {
+  base: 'BDT'
+  source: string
+  updatedAt: string
+  ratesToBdt: Record<string, number>
+}
+
+export interface WorldBankMacroResponse {
+  countryCode: string
+  countryName: string
+  gdpPerCapitaUsd: number | null
+  remittancePctGdp: number | null
+  year: string | null
+  source: string
+}
+
+export async function searchGlobalOsint(q: string, domain?: string): Promise<OsintSearchResponse> {
+  const qs = new URLSearchParams()
+  if (q.trim()) qs.set('q', q.trim())
+  if (domain?.trim()) qs.set('domain', domain.trim())
+  const res = await fetch(`${API_URL}/api/osint/search?${qs.toString()}`)
+  if (!res.ok) throw new Error(`osint search failed (${res.status})`)
+  return res.json()
+}
+
+export async function getLiveFxRates(): Promise<LiveFxResponse> {
+  const res = await fetch(`${API_URL}/api/osint/fx`)
+  if (!res.ok) throw new Error(`fx fetch failed (${res.status})`)
+  return res.json()
+}
+
+export async function getCountryMacroStats(countryCode: string): Promise<WorldBankMacroResponse> {
+  const res = await fetch(`${API_URL}/api/osint/macro?country=${encodeURIComponent(countryCode)}`)
+  if (!res.ok) throw new Error(`macro fetch failed (${res.status})`)
+  return res.json()
+}
+
 export interface AnalyzeResult {
   analysis: string
   structured?: StructuredAnalysis | null
+  domainAudit?: DomainAuditReport | null
   engine: string
   engineAttempts: EngineAttempt[]
 }
@@ -140,6 +232,7 @@ export async function analyzeContract(
   ocrText?: string,
   brokerPromise?: string,
   secondaryKey?: string,
+  senderDomain?: string,
 ): Promise<AnalyzeResult> {
   const user = auth.currentUser
   if (!user) throw new Error('not-authenticated')
@@ -150,7 +243,7 @@ export async function analyzeContract(
     const res = await fetch(`${API_URL}/api/analyze`, {
       method: 'POST',
       headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ key, secondaryKey, ocrText, brokerPromise }),
+      body: JSON.stringify({ key, secondaryKey, ocrText, brokerPromise, senderDomain }),
       signal: ctrl.signal,
     })
     if (!res.ok) throw new Error(`analysis failed (${res.status})`)
@@ -158,6 +251,7 @@ export async function analyzeContract(
     return {
       analysis: data.analysis ?? '',
       structured: data.structured ?? null,
+      domainAudit: data.domainAudit ?? null,
       engine: data.engine ?? 'unknown',
       engineAttempts: data.engineAttempts ?? [],
     }

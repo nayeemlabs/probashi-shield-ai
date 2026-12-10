@@ -28,9 +28,15 @@
   </url>
   <url>
     <loc>https://probashi-shield.pages.dev/docs</loc>
-    <lastmod>2026-12-07</lastmod>
+    <lastmod>2026-12-10</lastmod>
     <changefreq>weekly</changefreq>
     <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://probashi-shield.pages.dev/opensource</loc>
+    <lastmod>2026-12-10</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
   </url>
   <url>
     <loc>https://probashi-shield.pages.dev/privacy</loc>

@@ -20,6 +20,7 @@ export function Footer() {
             <Link to="/agency" className="hover:text-brand">{lang === 'bn' ? 'এজেন্সি যাচাই' : 'Agencies'}</Link>
             <Link to="/laws" className="hover:text-brand">{lang === 'bn' ? 'AI ও আইন' : 'AI & Laws'}</Link>
             <Link to="/docs" className="hover:text-brand">{lang === 'bn' ? 'ডকস' : 'Docs'}</Link>
+            <Link to="/opensource" className="hover:text-brand">{bi('ওপেন-সোর্স API', 'Open Source')}</Link>
             <Link to="/privacy" className="hover:text-brand">{bi('গোপনীয়তা', 'Privacy')}</Link>
             <Link to="/terms" className="hover:text-brand">{bi('শর্তাবলি', 'Terms')}</Link>
           </div>

@@ -1,11 +1,12 @@
 # ProbashiShield AI (প্রবাসীশিল্ড এআই)
 
-> Bilingual AI legal guidance, contract risk verification, and safety platform for Bangladeshi migrant workers and recruiting agencies.
+> MIT-licensed open-source global workforce protection, live 6-source public OSINT verification, and contract risk auditing platform.
 
 ## Public Pages
-- Home & Live Simulator: https://probashi-shield.pages.dev/
-- Gulf Labor Laws, Arabic Emergency Cards & Calculators: https://probashi-shield.pages.dev/laws
-- Recruiting Agency & Sponsor Trust Directory: https://probashi-shield.pages.dev/agency
+- Home & Live Global Search: https://probashi-shield.pages.dev/
+- Labor Laws, ILO Indicators & Live FX Calculators: https://probashi-shield.pages.dev/laws
+- Global Agency, Employer & Domain OSINT Hub: https://probashi-shield.pages.dev/agency
+- Open-Source Hub (MIT) & Live API Sandbox: https://probashi-shield.pages.dev/opensource
 - Documentation & Feature Matrix: https://probashi-shield.pages.dev/docs
 - Privacy Policy: https://probashi-shield.pages.dev/privacy
 - Terms of Service: https://probashi-shield.pages.dev/terms
@@ -14,4 +15,4 @@
 - Pre-departure employment contract & passport check tools (login required for personal uploads)
 - Gulf labor law guidance (Saudi Arabia, UAE, Qatar, Oman, Malaysia, Singapore) and Arabic emergency voice cards
 - Migration fee & wage deficit calculator, 2.5% legal remittance calculator, and BMET/Embassy helplines (16135)
-- Recruiting agency trust scores and moderated community scam alerts
+- Recruiting agency trust scores, live GLEIF corporate lookup, RDAP/DNS domain age checks, and moderated community alerts

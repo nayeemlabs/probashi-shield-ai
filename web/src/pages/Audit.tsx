@@ -10,11 +10,12 @@ import {
   fileUrl,
   analyzeContract,
   runLegalCopilot,
+  type DomainAuditReport,
   type EngineAttempt,
   type StructuredAnalysis,
   type CopilotActionResult,
 } from '../lib/api'
-import { evaluateAuditWithRAG, type FullAuditReport } from '../lib/rag'
+import { evaluateAuditWithRAG, extractDomainsFromText, type FullAuditReport } from '../lib/rag'
 import { startBanglaVoiceInput, supportsVoiceInput } from '../lib/voice'
 import { parsePassportMrz, type PassportMrzResult } from '../lib/mrz'
 import { usePageSeo } from '../lib/seo'
@@ -143,6 +144,8 @@ export default function Audit() {
   const [engineAttempts, setEngineAttempts] = useState<EngineAttempt[]>([])
   const [agentStep, setAgentStep] = useState<0 | 1 | 2 | 3 | 4>(0)
   const [aiStructured, setAiStructured] = useState<StructuredAnalysis | null>(null)
+  const [senderDomain, setSenderDomain] = useState('')
+  const [domainAudit, setDomainAudit] = useState<DomainAuditReport | null>(null)
   const [mrzResult, setMrzResult] = useState<PassportMrzResult | null>(null)
   const [listening, setListening] = useState(false)
   const [history, setHistory] = useState<PastAudit[]>([])
@@ -191,6 +194,8 @@ export default function Audit() {
       const txt = data.text.trim()
       setOcrText(txt)
       setMrzResult(parsePassportMrz(txt))
+      const foundDomains = extractDomainsFromText(txt)
+      if (foundDomains[0]) setSenderDomain((prev) => prev || foundDomains[0])
     } catch {
       setOcrText('')
       setMrzResult(null)
@@ -238,6 +243,7 @@ export default function Audit() {
     setReport('')
     setEngine('')
     setAiStructured(null)
+    setDomainAudit(null)
     setMrzResult(null)
     if (f.type === 'image/jpeg' || f.type === 'image/png') runELA(f)
     if (f.type.startsWith('image/')) runOCR(f)
@@ -319,16 +325,18 @@ export default function Audit() {
       setAgentStep(3)
 
       try {
-        const { analysis, structured, engine: usedEngine, engineAttempts: attempts } = await analyzeContract(
+        const { analysis, structured, domainAudit: domAudit, engine: usedEngine, engineAttempts: attempts } = await analyzeContract(
           key,
           ocrText || undefined,
           promise || undefined,
           secUpload?.key,
+          senderDomain.trim() || undefined,
         )
         setReport(analysis)
         setEngine(usedEngine)
         setEngineAttempts(attempts ?? [])
         setAiStructured(structured ?? null)
+        setDomainAudit(domAudit ?? null)
         const structuredHint = structured
           ? `${structured.profession ?? ''} ${structured.salary ?? ''} ${structured.currency ?? ''} ${structured.employer ?? ''}`
           : ''
@@ -459,6 +467,34 @@ export default function Audit() {
                 className="rounded-xl border border-line bg-white px-4 py-2 text-xs font-bold text-ink shadow-xs transition hover:border-brand/40 hover:text-brand"
               >
                 🖨️ {bi('প্রিন্ট / PDF', 'Print / PDF')}
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  const blob = new Blob([
+                    JSON.stringify(
+                      {
+                        platform: 'ProbashiShield AI v2.0 (Open-Source MIT)',
+                        exportedAt: new Date().toISOString(),
+                        evidenceSha256: evidenceHash || null,
+                        engine,
+                        domainAudit,
+                        structured: aiStructured,
+                        ragReport,
+                        notice: 'Automated audit dossier for informational & evidence preservation support.',
+                      },
+                      null,
+                      2,
+                    ),
+                  ], { type: 'application/json' })
+                  const a = document.createElement('a')
+                  a.href = URL.createObjectURL(blob)
+                  a.download = `probashishield-audit-${Date.now()}.json`
+                  a.click()
+                }}
+                className="rounded-xl border border-brand/25 bg-brand/5 px-4 py-2 font-latin text-xs font-bold text-brand transition hover:bg-brand/10"
+              >
+                ⬇ JSON Dossier
               </button>
             </div>
           )}
@@ -634,6 +670,22 @@ export default function Audit() {
                 />
                 <p className="mt-1.5 text-[11px] text-ink/55">
                   {bi('টাইপ না করতে পারলে মুখে বলুন — AI প্রতিশ্রুতি ও আসল চুক্তির অমিল ধরবে।', 'Or speak in Bangla — AI compares spoken promises against written contract terms.')}
+                </p>
+              </div>
+
+              {/* Optional Domain / Website Anti-Spoof Input */}
+              <div className="rounded-2xl border border-line bg-white p-4">
+                <label className="mb-1.5 block text-xs font-bold text-ink">
+                  {bi('নিয়োগকর্তা / এজেন্সির ওয়েবসাইট বা ইমেইল ডোমেইন (ঐচ্ছিক)', 'Employer / Agency Website or Email Domain (Optional)')}
+                </label>
+                <input
+                  value={senderDomain}
+                  onChange={(e) => setSenderDomain(e.target.value)}
+                  placeholder="e.g. aramco.com or hr@visa-agency.xyz"
+                  className="w-full rounded-xl border border-line bg-[var(--color-surface-2)]/50 px-3.5 py-2 font-latin text-xs outline-none transition focus:border-brand focus:bg-white"
+                />
+                <p className="mt-1 text-[11px] text-ink/55">
+                  {bi('RDAP ও DNS দিয়ে ডোমেইনের বয়স ও স্পুফিং ঝুঁকি লাইভ যাচাই হবে।', 'Runs live RDAP domain-age + DNS MX/SPF/DMARC anti-spoof verification.')}
                 </p>
               </div>
 
@@ -916,6 +968,38 @@ export default function Audit() {
                     </div>
                   </div>
                   <div className="whitespace-pre-wrap text-sm leading-relaxed text-ink/85">{report}</div>
+                  {domainAudit && (
+                    <div className={`mt-4 rounded-xl border p-4 text-xs ${
+                      domainAudit.riskLevel === 'HIGH'
+                        ? 'border-danger/30 bg-danger/5'
+                        : domainAudit.riskLevel === 'WARN'
+                          ? 'border-warn/30 bg-warn/5'
+                          : 'border-safe/30 bg-safe/5'
+                    }`}>
+                      <div className="flex flex-wrap items-center justify-between gap-2 font-latin">
+                        <span className="font-extrabold text-ink">
+                          🌐 Domain Spoof Check: {domainAudit.domain}
+                        </span>
+                        <span className="font-bold">
+                          Risk: {domainAudit.riskLevel} · Age: {domainAudit.domainAgeDays ?? '?'}d · MX {domainAudit.hasMx ? '✓' : '✗'} · SPF {domainAudit.hasSpf ? '✓' : '✗'}
+                        </span>
+                      </div>
+                      {domainAudit.flagsBn.length > 0 && (
+                        <ul className="mt-1.5 space-y-0.5 text-danger">
+                          {(bi('bn', 'en') === 'bn' ? domainAudit.flagsBn : domainAudit.flagsEn).map((fl) => (
+                            <li key={fl}>• {fl}</li>
+                          ))}
+                        </ul>
+                      )}
+                    </div>
+                  )}
+                  <div className="mt-4 rounded-xl border border-line bg-[var(--color-surface-2)]/70 p-3 text-[11px] text-ink/65">
+                    ⚖️ <strong>{bi('এথিক্যাল AI ও স্বচ্ছতা:', 'Ethical AI & Accountability:')}</strong>{' '}
+                    {bi(
+                      'প্রতিটি ঝুঁকি স্কোর নির্দিষ্ট শ্রম আইন ও নথি প্রমাণের ভিত্তিতে ব্যাখ্যা করা হয়েছে। এটি তথ্যমূলক সহায়তা — চূড়ান্ত আইনি পদক্ষেপের জন্য BMET (১৬১৩৫) বা অনুমোদিত আইনজীবীর পরামর্শ নিন।',
+                      'Every risk indicator cites explicit labor statutes or live OSINT/ELA evidence. This tool assists worker verification and is not formal legal counsel.',
+                    )}
+                  </div>
                 </div>
               )}
 

@@ -1,0 +1,301 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { Nav } from '../components/Nav'
+import { Footer } from '../components/Footer'
+import { usePrefs } from '../lib/prefs'
+import { usePageSeo } from '../lib/seo'
+import { GULF_LABOR_LAW_CORPUS, ILO_FORCED_LABOR_INDICATORS } from '../lib/rag'
+import { getCountryMacroStats, getLiveFxRates, searchGlobalOsint } from '../lib/api'
+
+const CRITERIA_SCORECARD = [
+  {
+    name: 'Innovation (20%)',
+    scoreFocus: 'Forensic AI Fusion + Live 6-API OSINT',
+    summaryBn: 'অফলাইন হ্যান্ডবুকের বাইরে ক্যানভাস ELA ফটো ফরেনসিক, RDAP ডোমেইন এজ, Cloudflare DNS স্পুফ চেক, GLEIF কর্পোরেট গ্রাফ ও ILO আইন RAG একত্রে।',
+    summaryEn: 'Goes beyond static offline checklists by uniting Canvas pixel ELA tampering, RDAP domain age, DNS MX/SPF spoofing checks, GLEIF corporate entities, and ILO statutory RAG.',
+  },
+  {
+    name: 'Technical Execution (20%)',
+    scoreFocus: 'Edge Workers + Multi-LLM Mesh + R2 Vault',
+    summaryBn: 'Cloudflare Workers + KV এজ ক্যাশিং + R2 প্রাইভেট স্টোরেজ + Gemini → Groq → Workers AI স্বয়ংক্রিয় ফলব্যাক + RS256 JWKS ভেরিফিকেশন ও ৫০/৫০ অটোমেটেড RAG টেস্ট।',
+    summaryEn: 'Cloudflare Workers + KV caching + private R2 vault + Gemini/Groq/Workers AI automatic mesh failover + Firebase RS256 JWKS auth + 50/50 automated RAG benchmark.',
+  },
+  {
+    name: 'Business Model & Global Readiness (20%)',
+    scoreFocus: 'MIT Open-Core + B2B Supply-Chain SaaS',
+    summaryBn: 'বিশ্বজুড়ে শ্রমিকদের জন্য ১০০% ফ্রি MIT কোর; আর গ্লোবাল RMG/অ্যাপারেল বায়ার (EU CSDDD), রিক্রুটিং এজেন্সি ও EOR/HR প্ল্যাটফর্মের জন্য পেইড B2B বাল্ক অডিট ও API।',
+    summaryEn: 'Zero-paywall MIT core for vulnerable workers globally, monetized via B2B compliance SaaS & bulk audits for apparel/RMG exporters (EU CSDDD), staffing agencies, and global EOR teams.',
+  },
+  {
+    name: 'Real-World Impact & Ethical AI (20%)',
+    scoreFocus: 'Explainable Citations + Privacy-First',
+    summaryBn: 'ব্ল্যাক-বক্স ভার্ডিক্ট নয় — প্রতিটি ঝুঁকিতে সুনির্দিষ্ট ILO/জাতীয় ধারা ও লাইভ ডোমেইন প্রমাণ থাকে; ব্রাউজার-ফার্স্ট OCR/ELA এবং বাংলা/আরবি ভয়েস অ্যাক্সেসিবিলিটি।',
+    summaryEn: 'Explainable legal citations (zero black-box verdicts), browser-side PII minimization prior to upload, explicit non-law-firm disclaimers, and Bangla/Arabic voice output.',
+  },
+  {
+    name: 'Scalability (10%)',
+    scoreFocus: '300+ Edge PoPs + Modular JSON Rulepacks',
+    summaryBn: 'সার্ভারলেস গ্লোবাল ডিপ্লয়মেন্ট ও JSON/TS কান্ট্রি রুলপ্যাক আর্কিটেকচার — যেকোনো দেশের কমিউনিটি ডেভেলপার PR দিয়ে নতুন শ্রম আইন যোগ করতে পারেন।',
+    summaryEn: 'Serverless edge routing across Cloudflare PoPs, KV rate-protected public registry adapters, and modular statutory rulepacks welcoming open-source community PRs.',
+  },
+]
+
+export default function OpenSourceHub() {
+  const { bi } = usePrefs()
+  usePageSeo(
+    bi('ওপেন-সোর্স (MIT) ও লাইভ API স্যান্ডবক্স', 'Open-Source Hub (MIT) & Live API Sandbox'),
+    bi(
+      'ProbashiShield AI ওপেন-সোর্স কোড, লাইভ ৬-সোর্স OSINT সার্চ API টেস্টার, ILO জবরদস্তিমূলক শ্রম ম্যাট্রিক্স এবং ডাউনলোডযোগ্য কান্ট্রি রুলপ্যাক।',
+      'Explore ProbashiShield AI MIT open-source architecture, live 6-source OSINT search API sandbox, ILO forced-labor matrix, and downloadable JSON rulepacks.',
+    ),
+    '/opensource',
+  )
+
+  const [sandboxQuery, setSandboxQuery] = useState('Qatar Airways')
+  const [sandboxCountry, setSandboxCountry] = useState('BGD')
+  const [apiOut, setApiOut] = useState<string>('')
+  const [apiTitle, setApiTitle] = useState<string>('')
+  const [busy, setBusy] = useState(false)
+
+  async function runOsintPlayground(q: string) {
+    setBusy(true)
+    setApiTitle(`GET /api/osint/search?q=${encodeURIComponent(q)}`)
+    try {
+      const res = await searchGlobalOsint(q)
+      setApiOut(JSON.stringify(res, null, 2))
+    } catch (e) {
+      setApiOut(JSON.stringify({ error: e instanceof Error ? e.message : 'failed' }, null, 2))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function runFxPlayground() {
+    setBusy(true)
+    setApiTitle('GET /api/osint/fx')
+    try {
+      const res = await getLiveFxRates()
+      setApiOut(JSON.stringify(res, null, 2))
+    } catch (e) {
+      setApiOut(JSON.stringify({ error: e instanceof Error ? e.message : 'failed' }, null, 2))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function runMacroPlayground(code: string) {
+    setBusy(true)
+    setApiTitle(`GET /api/osint/macro?country=${code}`)
+    try {
+      const res = await getCountryMacroStats(code)
+      setApiOut(JSON.stringify(res, null, 2))
+    } catch (e) {
+      setApiOut(JSON.stringify({ error: e instanceof Error ? e.message : 'failed' }, null, 2))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function downloadJsonRulepack() {
+    const bundle = {
+      project: 'ProbashiShield AI',
+      license: 'MIT',
+      version: '2.0.0',
+      generatedAt: new Date().toISOString(),
+      articleCount: GULF_LABOR_LAW_CORPUS.length,
+      articles: GULF_LABOR_LAW_CORPUS,
+      iloIndicators: ILO_FORCED_LABOR_INDICATORS,
+    }
+    const blob = new Blob([JSON.stringify(bundle, null, 2)], { type: 'application/json' })
+    const a = document.createElement('a')
+    a.href = URL.createObjectURL(blob)
+    a.download = 'probashishield-ilo-statutes-v2.json'
+    a.click()
+  }
+
+  return (
+    <div className="min-h-screen flex flex-col">
+      <Nav />
+      <main className="mx-auto w-full max-w-6xl flex-1 space-y-10 px-4 py-8 sm:py-10">
+        {/* Hero */}
+        <header className="hero-mesh rounded-3xl p-6 text-white sm:p-10">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="font-latin rounded-full bg-emerald-500/20 px-3 py-1 text-xs font-extrabold text-emerald-200 ring-1 ring-emerald-400/30">
+              MIT LICENSED · OPEN-SOURCE CORE
+            </span>
+            <span className="font-latin rounded-full bg-white/10 px-3 py-1 text-xs font-bold text-blue-100">
+              GLOBAL WORKFORCE &amp; OSINT OS v2.0
+            </span>
+          </div>
+          <h1 className="font-display mt-3 text-3xl font-bold sm:text-4xl">
+            {bi('ওপেন-সোর্স কোড, লাইভ OSINT API ও জাজিং ব্লুপ্রিন্ট', 'Open-Source Ecosystem, Live API Sandbox & Architecture')}
+          </h1>
+          <p className="mt-2 max-w-3xl text-sm leading-relaxed text-blue-100/90 sm:text-base">
+            {bi(
+              'ProbashiShield AI একটি MIT-লাইসেন্সকৃত ওপেন-সোর্স প্ল্যাটফর্ম। বিশ্বের যেকোনো দেশ থেকে কর্মী, গবেষক, এনজিও ও ডেভেলপাররা আমাদের লাইভ পাবলিক রেজিস্ট্রি API, JSON আইন রুলপ্যাক ও ফরেনসিক ইঞ্জিন বিনামূল্যে ব্যবহার ও অবদান রাখতে পারেন।',
+              'ProbashiShield AI is MIT-licensed open-source infrastructure combining client-side document forensics, live 6-source public OSINT verification, and modular ILO/national labor-law JSON rulepacks.',
+            )}
+          </p>
+          <div className="mt-6 flex flex-wrap gap-3">
+            <button
+              type="button"
+              onClick={downloadJsonRulepack}
+              className="rounded-xl bg-safe px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:brightness-110"
+            >
+              ⬇ {bi(`আইন রুলপ্যাক JSON ডাউনলোড (${GULF_LABOR_LAW_CORPUS.length} ধারা)`, `Download Statute Rulepack JSON (${GULF_LABOR_LAW_CORPUS.length} Articles)`)}
+            </button>
+            <a
+              href="https://github.com/nayeemlabs/probashi-shield-ai"
+              target="_blank"
+              rel="noreferrer"
+              className="rounded-xl border border-white/25 bg-white/10 px-5 py-2.5 font-latin text-xs font-bold text-white transition hover:bg-white/20"
+            >
+              GitHub Repository ↗
+            </a>
+            <Link
+              to="/agency"
+              className="rounded-xl border border-white/25 bg-white/10 px-5 py-2.5 text-xs font-bold text-white transition hover:bg-white/20"
+            >
+              {bi('লাইভ গ্লোবাল সার্চ খুলুন →', 'Open Live Search Hub →')}
+            </Link>
+          </div>
+        </header>
+
+        {/* Live API Playground */}
+        <section className="rounded-2xl border border-line bg-white p-6">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <span className="font-latin text-[11px] font-bold tracking-wider text-brand">ZERO-KEY PUBLIC API SANDBOX</span>
+              <h2 className="mt-1 text-xl font-bold text-ink">
+                {bi('লাইভ ওপেন-সোর্স API প্লেগ্রাউন্ড', 'Live Open-Source API Playground')}
+              </h2>
+              <p className="mt-1 text-xs text-ink/65">
+                {bi(
+                  'কোনো লগইন ছাড়াই Cloudflare Workers এজ থেকে GLEIF, RDAP, DNS, Wikidata, World Bank ও FX API সরাসরি টেস্ট করুন।',
+                  'Execute live Edge queries against GLEIF, RDAP, DNS, Wikidata, Wikipedia, OpenStreetMap, World Bank & FX registries.',
+                )}
+              </p>
+            </div>
+          </div>
+
+          <div className="mt-4 grid gap-4 md:grid-cols-12">
+            <div className="space-y-3 md:col-span-5">
+              <div>
+                <label className="mb-1 block text-xs font-bold text-ink/70">
+                  {bi('কোম্পানি বা ডোমেইন খুঁজুন (/api/osint/search)', 'Query Company or Domain (/api/osint/search)')}
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    value={sandboxQuery}
+                    onChange={(e) => setSandboxQuery(e.target.value)}
+                    placeholder="Qatar Airways, aramco.com..."
+                    className="flex-1 rounded-xl border border-line px-3 py-2 font-latin text-sm outline-none focus:border-brand"
+                  />
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void runOsintPlayground(sandboxQuery)}
+                    className="rounded-xl bg-brand px-4 py-2 text-xs font-bold text-white hover:bg-brand-dark disabled:opacity-50"
+                  >
+                    {busy ? '…' : 'Run'}
+                  </button>
+                </div>
+                <div className="mt-2 flex flex-wrap gap-1.5 font-latin text-[11px]">
+                  {['Qatar Airways', 'aramco.com', 'Almarai', 'H&M Hennes'].map((sample) => (
+                    <button
+                      key={sample}
+                      type="button"
+                      onClick={() => {
+                        setSandboxQuery(sample)
+                        void runOsintPlayground(sample)
+                      }}
+                      className="rounded-lg border border-line bg-[var(--color-surface-2)] px-2.5 py-1 font-semibold text-ink/75 hover:border-brand/40"
+                    >
+                      {sample}
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              <div className="flex flex-wrap gap-2 border-t border-line pt-3">
+                <button
+                  type="button"
+                  disabled={busy}
+                  onClick={() => void runFxPlayground()}
+                  className="rounded-xl border border-safe/30 bg-safe/10 px-3.5 py-2 font-latin text-xs font-bold text-safe hover:bg-safe/15"
+                >
+                  GET /api/osint/fx (Live Rates)
+                </button>
+                <div className="flex items-center gap-1.5">
+                  <select
+                    value={sandboxCountry}
+                    onChange={(e) => setSandboxCountry(e.target.value)}
+                    className="rounded-xl border border-line px-2.5 py-2 font-latin text-xs font-bold outline-none"
+                  >
+                    {['BGD', 'SAU', 'ARE', 'QAT', 'MYS', 'SGP', 'PHL'].map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void runMacroPlayground(sandboxCountry)}
+                    className="rounded-xl border border-brand/30 bg-brand/10 px-3.5 py-2 font-latin text-xs font-bold text-brand hover:bg-brand/15"
+                  >
+                    World Bank Macro
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <div className="md:col-span-7">
+              <div className="rounded-2xl border border-line bg-[#0B1120] p-4 text-emerald-200">
+                <div className="mb-2 flex items-center justify-between font-latin text-[11px] text-slate-400">
+                  <span>{apiTitle || 'Click any endpoint button to inspect live JSON'}</span>
+                  <span>application/json</span>
+                </div>
+                <pre className="max-h-72 overflow-auto font-latin text-[11px] leading-relaxed">
+                  {apiOut || '// Live API JSON output will appear here…'}
+                </pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* 5-Criteria Competition Scorecard */}
+        <section>
+          <span className="font-latin text-[11px] font-bold tracking-wider text-safe">BUILT FOR SCALE &amp; ETHICAL IMPACT</span>
+          <h2 className="mt-1 text-2xl font-bold text-ink">
+            {bi('৫-দফা গ্লোবাল রেডিনেস ও আর্কিটেকচার ম্যাট্রিক্স', 'Global Readiness, Business Model & Ethical AI Matrix')}
+          </h2>
+          <div className="mt-4 grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {CRITERIA_SCORECARD.map((c) => (
+              <article key={c.name} className="rounded-2xl border border-line bg-white p-5">
+                <div className="font-latin text-xs font-extrabold text-brand">{c.name}</div>
+                <h3 className="mt-1 text-base font-bold text-ink">{c.scoreFocus}</h3>
+                <p className="mt-2 text-xs leading-relaxed text-ink/75">{bi(c.summaryBn, c.summaryEn)}</p>
+              </article>
+            ))}
+          </div>
+        </section>
+
+        {/* ILO Indicators of Forced Labour Matrix */}
+        <section className="rounded-2xl border border-line bg-white p-6">
+          <span className="font-latin text-[11px] font-bold tracking-wider text-brand">INTERNATIONAL LABOUR ORGANIZATION (ILO) ALIGNED</span>
+          <h2 className="mt-1 text-xl font-bold text-ink">
+            {bi('ILO জবরদস্তিমূলক শ্রম সূচক বনাম AI ফরেনসিক ডিটেকশন', 'ILO Forced Labour Indicators Mapped to Forensic AI Signals')}
+          </h2>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {ILO_FORCED_LABOR_INDICATORS.map((ind) => (
+              <div key={ind.id} className="rounded-xl border border-line bg-[var(--color-surface-2)]/60 p-4">
+                <h3 className="text-sm font-bold text-ink">{bi(ind.titleBn, ind.titleEn)}</h3>
+                <p className="mt-1.5 font-latin text-[11px] font-semibold text-brand">{ind.signal}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+      </main>
+      <Footer />
+    </div>
+  )
+}

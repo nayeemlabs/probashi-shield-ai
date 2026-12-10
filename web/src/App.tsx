@@ -18,6 +18,7 @@ const Workspace = lazy(() => import('./pages/Workspace'))
 const Cases = lazy(() => import('./pages/Cases'))
 const Privacy = lazy(() => import('./pages/Privacy'))
 const Terms = lazy(() => import('./pages/Terms'))
+const OpenSourceHub = lazy(() => import('./pages/OpenSourceHub'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 
 function RouteSkeleton() {
@@ -66,6 +67,7 @@ export default function App() {
             <Route path="/settings" element={<RequireAuth><Settings /></RequireAuth>} />
             <Route path="/admin/docs" element={<RequireAuth><AdminDocs /></RequireAuth>} />
             <Route path="/docs" element={<Docs />} />
+            <Route path="/opensource" element={<OpenSourceHub />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/terms" element={<Terms />} />
             <Route path="*" element={<NotFound />} />

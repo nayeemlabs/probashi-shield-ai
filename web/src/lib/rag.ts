@@ -104,6 +104,55 @@ export const GULF_LABOR_LAW_CORPUS: LaborLawArticle[] = [
     legalTextBn: 'কাতারের শ্রম আইনে নির্ধারিত সময়ে শ্রমিকের ব্যাংক অ্যাকাউন্টে WPS-এর মাধ্যমে সম্পূর্ণ বেতন পরিশোধ বাধ্যতামূলক।',
     violationSeverity: 'HIGH',
   },
+  {
+    id: 'MY-EA-1955',
+    jurisdiction: 'Malaysia',
+    lawName: 'Malaysia Employment Act 1955 & Passports Act 1966',
+    article: 'Section 12 (Passports Act) & Section 24',
+    topic: 'passport',
+    legalTextEn: 'Holding a foreign worker passport without lawful authority violates Section 12 of the Passports Act 1966. Unlawful wage deductions are restricted under Section 24 of the Employment Act.',
+    legalTextBn: 'মালয়েশিয়ায় শ্রমিকের পাসপোর্ট জব্দ রাখা পাসপোর্ট আইন ১৯৬৬ অনুযায়ী দণ্ডনীয় অপরাধ এবং বেআইনিভাবে বেতন কাটা নিষিদ্ধ।',
+    violationSeverity: 'CRITICAL',
+  },
+  {
+    id: 'SG-EFMA',
+    jurisdiction: 'Singapore',
+    lawName: 'Employment of Foreign Manpower Act (MOM)',
+    article: 'IPA Salary & Kickback Prohibition',
+    topic: 'wage',
+    legalTextEn: 'Employers must pay the exact basic monthly salary declared on the MOM In-Principle Approval (IPA) letter and may never recover agency kickbacks or levy costs from the worker.',
+    legalTextBn: 'সিঙ্গাপুর MOM IPA লেটারে উল্লিখিত মূল বেতন সম্পূর্ণ দিতে হবে এবং কিকব্যাক বা লেভি শ্রমিকের থেকে কাটা বেআইনি।',
+    violationSeverity: 'CRITICAL',
+  },
+  {
+    id: 'ILO-C029',
+    jurisdiction: 'ILO Global',
+    lawName: 'ILO Forced Labour Convention (No. 29)',
+    article: 'Retention of Identity Documents & Deception',
+    topic: 'passport',
+    legalTextEn: 'Withholding identity documents, deception about work conditions, and threat of denunciation to authorities constitute core ILO Indicators of Forced Labour.',
+    legalTextBn: 'আইএলও কনভেনশন ২৯ অনুযায়ী পাসপোর্ট/পরিচয়পত্র আটকে রাখা, কাজের শর্ত নিয়ে প্রতারণা এবং মিথ্যা মামলার হুমকি জবরদস্তিমূলক শ্রমের সূচক।',
+    violationSeverity: 'CRITICAL',
+  },
+  {
+    id: 'ILO-C181',
+    jurisdiction: 'ILO Global',
+    lawName: 'ILO Private Employment Agencies Convention (No. 181)',
+    article: 'Article 7 — Employer-Pays Principle',
+    topic: 'recruitment_fee',
+    legalTextEn: 'Private employment agencies shall not charge directly or indirectly, in whole or in part, any recruitment fees or related costs to migrant workers.',
+    legalTextBn: 'আইএলও কনভেনশন ১৮১ (“Employer-Pays Principle”) অনুযায়ী অভিবাসী শ্রমিকদের কাছ থেকে অতিরিক্ত নিয়োগ ফি আদায় আন্তর্জাতিকভাবে নিষিদ্ধ।',
+    violationSeverity: 'HIGH',
+  },
+]
+
+export const ILO_FORCED_LABOR_INDICATORS = [
+  { id: 'deception', titleEn: 'Deception & Contract Substitution', titleBn: 'কাজ ও বেতন নিয়ে প্রতারণা', signal: 'Profession/Salary OCR mismatch & Broker Promise diff' },
+  { id: 'identity_docs', titleEn: 'Retention of Identity Documents', titleBn: 'পাসপোর্ট বা পরিচয়পত্র আটকে রাখা', signal: 'Passport surrender clause flagged by Decision 166 / ILO C029' },
+  { id: 'withholding_wages', titleEn: 'Withholding of Wages', titleBn: 'বকেয়া বা মালিকের মর্জিমাফিক বেতন', signal: 'Deferred wages / Non-WPS salary flagged under Art. 90 / WPS' },
+  { id: 'debt_bondage', titleEn: 'Debt Bondage via Excessive Fees', titleBn: 'অতিরিক্ত অভিবাসন ফির ঋণের ফাঁদ', signal: 'Fee > statutory cap flagged via Emigration Act 2013 & ILO C181' },
+  { id: 'intimidation', titleEn: 'Intimidation & Threats (Fake Huroob)', titleBn: 'হুমকি ও মিথ্যা পলাতক মামলা', signal: 'Emergency SOS triage + SHA-256 Case Locker protection' },
+  { id: 'isolation', titleEn: 'Isolation & Lack of Legal Help', titleBn: 'বিচ্ছিন্নতা ও ভাষাগত বাধা', signal: '24/7 Bangla/Arabic Emergency Voice Cards & Family Check-ins' },
 ]
 
 // ==========================================
@@ -527,4 +576,19 @@ ${findings.map((f, i) => `${i + 1}. **[${f.severity}] ${f.titleBn}**  \n   *Cita
     banglaVoiceSummary: banglaVoice,
     factBasedReportMarkdown,
   }
+}
+
+const FREE_MAIL_DOMAINS = new Set(['gmail.com', 'yahoo.com', 'hotmail.com', 'outlook.com', 'icloud.com', 'proton.me'])
+
+/** Extract distinct non-consumer domains/emails from OCR text or offer copy for live RDAP/DNS check. */
+export function extractDomainsFromText(text: string): string[] {
+  const matches = text.toLowerCase().match(/(?:@|https?:\/\/)?(?:www\.)?([a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.[a-z]{2,16})/g) ?? []
+  const seen = new Set<string>()
+  for (const raw of matches) {
+    const clean = raw.replace(/^@|^https?:\/\//, '').replace(/^www\./, '').trim()
+    if (!clean || clean.includes('..') || FREE_MAIL_DOMAINS.has(clean)) continue
+    if (/^\d+\.\d+/.test(clean)) continue
+    seen.add(clean)
+  }
+  return Array.from(seen).slice(0, 5)
 }

@@ -118,11 +118,19 @@ export function Nav() {
             })}
             <Link
               to="/docs"
-              className={`whitespace-nowrap rounded-xl px-3 py-2 font-medium transition-colors ${
+              className={`whitespace-nowrap rounded-xl px-2.5 py-2 font-medium transition-colors ${
                 pathname === '/docs' ? 'bg-brand/10 font-bold text-brand' : 'text-ink/60 hover:bg-[var(--color-surface-2)] hover:text-brand'
               }`}
             >
               {bi('ডকস', 'Docs')}
+            </Link>
+            <Link
+              to="/opensource"
+              className={`whitespace-nowrap rounded-xl px-2.5 py-2 font-latin text-xs font-bold transition-colors ${
+                pathname === '/opensource' ? 'bg-safe/15 text-safe' : 'text-safe hover:bg-safe/10'
+              }`}
+            >
+              OSS
             </Link>
             {isAdmin && (
               <Link

@@ -7,7 +7,19 @@
 //   POST /api/ask/stream   , SSE token-streaming AI Legal Guardian
 //   POST /api/copilot      , Autonomous Negotiation & Legal Petition Copilot
 //   POST /api/sos-triage   , AI Emergency Triage for Embassy EOC
+//   GET  /api/osint/search , live public OSINT search (GLEIF, RDAP, DNS, Wikidata, Wikipedia, OSM)
+//   GET  /api/osint/fx     , live exchange rates to BDT (KV cached)
+//   GET  /api/osint/macro  , live World Bank GDP & remittance indicators
 //   GET  /api/admin/stats  , R2 usage + platform stats (admin only)
+
+import {
+  extractSafeDomain,
+  fetchLiveFxRates,
+  fetchWorldBankMacro,
+  inspectDomain,
+  runGlobalOsintSearch,
+  type OsintSearchResponse,
+} from './osint'
 
 interface Env {
   CONTRACTS: R2Bucket
@@ -436,7 +448,75 @@ export default {
     }
 
     if (req.method === 'GET' && url.pathname === '/api/health') {
-      return respond({ ok: true, service: 'probashi-api', auth: 'jwks-rs256', timestamp: new Date().toISOString() })
+      return respond({
+        ok: true,
+        service: 'probashi-api',
+        version: '2.0.0-opensource',
+        license: 'MIT',
+        auth: 'jwks-rs256',
+        timestamp: new Date().toISOString(),
+      })
+    }
+
+    // GET /api/osint/search?q=...&domain=... (Public KV-cached OSINT search across 6 live open registries)
+    if (req.method === 'GET' && url.pathname === '/api/osint/search') {
+      const ip = req.headers.get('cf-connecting-ip') ?? 'anon'
+      if (!(await allowRate(env, 'osint', ip, 30))) return respond({ error: 'rate limit exceeded' }, 429)
+      const q = (url.searchParams.get('q') ?? '').trim().slice(0, 120)
+      const domainParam = (url.searchParams.get('domain') ?? '').trim().slice(0, 120)
+      if (!q && !domainParam) return respond({ error: 'missing query parameter q or domain' }, 400)
+
+      const safeDomain = extractSafeDomain(domainParam || q)
+      const cacheKey = `osint:v2:search:${q.toLowerCase()}|${safeDomain ?? ''}`.slice(0, 180)
+      if (env.RATE_LIMIT) {
+        try {
+          const hit = await env.RATE_LIMIT.get(cacheKey, 'json') as OsintSearchResponse | null
+          if (hit) return respond({ ...hit, cached: true })
+        } catch { /* cache miss */ }
+      }
+
+      const fresh = await runGlobalOsintSearch(q || (safeDomain ?? ''), safeDomain ?? undefined)
+      const hasData = Boolean(fresh.domainReport || fresh.gleif.length || fresh.knowledge.length || fresh.places.length)
+      if (env.RATE_LIMIT && hasData) {
+        await env.RATE_LIMIT.put(cacheKey, JSON.stringify(fresh), { expirationTtl: 3600 }).catch(() => {})
+      }
+      return respond(fresh)
+    }
+
+    // GET /api/osint/fx — Live currency market rates relative to BDT (1h KV cache)
+    if (req.method === 'GET' && url.pathname === '/api/osint/fx') {
+      const ip = req.headers.get('cf-connecting-ip') ?? 'anon'
+      if (!(await allowRate(env, 'fx', ip, 60))) return respond({ error: 'rate limit exceeded' }, 429)
+      if (env.RATE_LIMIT) {
+        try {
+          const hit = await env.RATE_LIMIT.get('osint:v2:fx', 'json')
+          if (hit) return respond(hit)
+        } catch { /* miss */ }
+      }
+      const fx = await fetchLiveFxRates()
+      if (env.RATE_LIMIT && fx.source !== 'fallback') {
+        await env.RATE_LIMIT.put('osint:v2:fx', JSON.stringify(fx), { expirationTtl: 3600 }).catch(() => {})
+      }
+      return respond(fx)
+    }
+
+    // GET /api/osint/macro?country=BGD — World Bank remittance & GDP indicators (24h KV cache)
+    if (req.method === 'GET' && url.pathname === '/api/osint/macro') {
+      const ip = req.headers.get('cf-connecting-ip') ?? 'anon'
+      if (!(await allowRate(env, 'macro', ip, 40))) return respond({ error: 'rate limit exceeded' }, 429)
+      const code = (url.searchParams.get('country') ?? 'BGD').trim().toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3) || 'BGD'
+      const key = `osint:v2:macro:${code}`
+      if (env.RATE_LIMIT) {
+        try {
+          const hit = await env.RATE_LIMIT.get(key, 'json')
+          if (hit) return respond(hit)
+        } catch { /* miss */ }
+      }
+      const macro = await fetchWorldBankMacro(code)
+      if (env.RATE_LIMIT && (macro.gdpPerCapitaUsd !== null || macro.remittancePctGdp !== null)) {
+        await env.RATE_LIMIT.put(key, JSON.stringify(macro), { expirationTtl: 86_400 }).catch(() => {})
+      }
+      return respond(macro)
     }
 
     if (req.method === 'POST' && url.pathname !== '/api/upload') {
@@ -498,13 +578,16 @@ export default {
       const user = auth ? await verifyFirebaseToken(auth, env) : null
       if (!user) return respond({ error: 'unauthorized' }, 401)
       if (!(await allowRate(env, 'analyze', user.uid, 15))) return respond({ error: 'rate limit exceeded' }, 429)
-      const { key, secondaryKey, ocrText, brokerPromise, orgId } = (await req.json()) as {
+      const { key, secondaryKey, ocrText, brokerPromise, senderDomain, orgId } = (await req.json()) as {
         key?: string
         secondaryKey?: string
         ocrText?: string
         brokerPromise?: string
+        senderDomain?: string
         orgId?: string
       }
+      const detectedDomain = extractSafeDomain(senderDomain) ?? extractSafeDomain(ocrText) ?? extractSafeDomain(brokerPromise)
+      const domainAuditPromise = detectedDomain ? inspectDomain(detectedDomain).catch(() => null) : Promise.resolve(null)
       if (!key || !isSafeKey(key) || !key.startsWith(`contracts/${user.uid}/`)) return respond({ error: 'forbidden' }, 403)
       if (secondaryKey && (!isSafeKey(secondaryKey) || !secondaryKey.startsWith(`contracts/${user.uid}/`))) {
         return respond({ error: 'forbidden' }, 403)
@@ -596,9 +679,10 @@ Keep redlines concise (max 4 most important items). Be concise, clear, and direc
           const ms = Date.now() - started
           if (g.ok && typeof text === 'string' && text.trim()) {
             const parsed = extractStructuredAndClean(text)
+            const domainAudit = await domainAuditPromise
             record({ engine: geminiModel, ok: true, status: g.status, ms }, `chars=${text.length} bytes=${buf.byteLength}`)
             await incrementUsage(env, orgId ? `org:${sanitizeName(orgId)}` : `user:${user.uid}`, 1).catch(() => {})
-            return respond({ analysis: parsed.analysis, structured: parsed.structured, engine: geminiModel, engineAttempts: attempts })
+            return respond({ analysis: parsed.analysis, structured: parsed.structured, domainAudit, engine: geminiModel, engineAttempts: attempts })
           }
           if (g.status === 404) cachedGeminiModel = null
           record(
@@ -651,9 +735,10 @@ Keep redlines concise (max 4 most important items). Be concise, clear, and direc
             const ms = Date.now() - started
             if (g.ok && typeof text === 'string' && text.trim()) {
               const parsed = extractStructuredAndClean(text)
+              const domainAudit = await domainAuditPromise
               record({ engine: groqVision, ok: true, status: g.status, ms }, `chars=${text.length} finish=${finish ?? 'n/a'} bodyBytes=${bodyBytes}`)
               await incrementUsage(env, orgId ? `org:${sanitizeName(orgId)}` : `user:${user.uid}`, 1).catch(() => {})
-              return respond({ analysis: parsed.analysis, structured: parsed.structured, engine: groqVision, engineAttempts: attempts })
+              return respond({ analysis: parsed.analysis, structured: parsed.structured, domainAudit, engine: groqVision, engineAttempts: attempts })
             }
             if (g.status === 404) cachedGroqModels = null
             record(
@@ -692,9 +777,10 @@ Keep redlines concise (max 4 most important items). Be concise, clear, and direc
             ?? (out as { choices?: Array<{ message?: { content?: string } }> })?.choices?.[0]?.message?.content
           if (typeof text === 'string' && text.trim()) {
             const parsed = extractStructuredAndClean(text)
+            const domainAudit = await domainAuditPromise
             record({ engine: cfVision, ok: true, ms: Date.now() - cfStarted }, `chars=${text.length} totalMs=${Date.now() - startedAt}`)
             await incrementUsage(env, orgId ? `org:${sanitizeName(orgId)}` : `user:${user.uid}`, 1).catch(() => {})
-            return respond({ analysis: parsed.analysis, structured: parsed.structured, engine: cfVision, engineAttempts: attempts })
+            return respond({ analysis: parsed.analysis, structured: parsed.structured, domainAudit, engine: cfVision, engineAttempts: attempts })
           }
           record({ engine: cfVision, ok: false, ms: Date.now() - cfStarted, reason: 'empty_response' }, 'cf vision')
         } catch (err) {

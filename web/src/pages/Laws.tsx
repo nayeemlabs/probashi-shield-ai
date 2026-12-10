@@ -2,10 +2,16 @@ import { useEffect, useMemo, useState, type FormEvent } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { Nav } from '../components/Nav'
 import { Footer } from '../components/Footer'
-import { GULF_LABOR_LAW_CORPUS, type LaborLawArticle } from '../lib/rag'
+import { GULF_LABOR_LAW_CORPUS, ILO_FORCED_LABOR_INDICATORS, type LaborLawArticle } from '../lib/rag'
 import { usePrefs } from '../lib/prefs'
 import { useAuth } from '../lib/auth'
-import { askGuardianStream, type ChatTurn } from '../lib/api'
+import {
+  askGuardianStream,
+  getCountryMacroStats,
+  getLiveFxRates,
+  type ChatTurn,
+  type WorldBankMacroResponse,
+} from '../lib/api'
 import { startBanglaVoiceInput, supportsVoiceInput } from '../lib/voice'
 import { usePageSeo } from '../lib/seo'
 
@@ -37,6 +43,10 @@ const CURRENCY_RATE: Record<string, { label: string; bdt: number }> = {
   QAR: { label: 'কাতারি রিয়াল (QAR)', bdt: 33.0 },
   OMR: { label: 'ওমানি রিয়াল (OMR)', bdt: 311.0 },
   MYR: { label: 'মালয়েশিয়ান রিঙ্গিত (MYR)', bdt: 27.2 },
+  SGD: { label: 'সিঙ্গাপুর ডলার (SGD)', bdt: 90.0 },
+  EUR: { label: 'ইউরো (EUR)', bdt: 129.0 },
+  GBP: { label: 'পাউন্ড (GBP)', bdt: 152.0 },
+  USD: { label: 'মার্কিন ডলার (USD)', bdt: 120.0 },
 }
 
 const HOTLINES = [
@@ -191,9 +201,28 @@ export default function Laws() {
   const [brokerFeeBDT, setBrokerFeeBDT] = useState('350000')
   const [govCeilingBDT] = useState(165000)
 
-  // Remittance 2.5% Calculator state
+  // Remittance 2.5% Calculator state + Live FX & World Bank Macro
   const [remitFx, setRemitFx] = useState('2000')
   const [remitCur, setRemitCur] = useState('SAR')
+  const [liveRates, setLiveRates] = useState<Record<string, number>>({})
+  const [fxSource, setFxSource] = useState<string>('baseline')
+  const [macroCountry, setMacroCountry] = useState('BGD')
+  const [macroStats, setMacroStats] = useState<WorldBankMacroResponse | null>(null)
+
+  useEffect(() => {
+    getLiveFxRates()
+      .then((d) => {
+        setLiveRates(d.ratesToBdt)
+        setFxSource(d.source)
+      })
+      .catch(() => {})
+  }, [])
+
+  useEffect(() => {
+    getCountryMacroStats(macroCountry)
+      .then(setMacroStats)
+      .catch(() => {})
+  }, [macroCountry])
 
   const filteredLaws = useMemo(() => {
     const q = search.trim().toLowerCase()
@@ -201,6 +230,7 @@ export default function Laws() {
       if (topic !== 'all' && art.topic !== topic) return false
       if (!q) return true
       return (
+        art.jurisdiction.toLowerCase().includes(q) ||
         art.article.toLowerCase().includes(q) ||
         art.lawName.toLowerCase().includes(q) ||
         art.legalTextBn.toLowerCase().includes(q) ||
@@ -278,7 +308,7 @@ export default function Laws() {
     sendChat(chatQ)
   }
 
-  const rate = CURRENCY_RATE[currency]?.bdt ?? 32
+  const rate = liveRates[currency] ?? CURRENCY_RATE[currency]?.bdt ?? 32
   const pWage = Math.max(0, Number(promisedWage) || 0)
   const cWage = Math.max(0, Number(contractWage) || 0)
   const fee = Math.max(0, Number(brokerFeeBDT) || 0)
@@ -288,7 +318,7 @@ export default function Laws() {
   const excessFeeBDT = Math.max(0, fee - govCeilingBDT)
   const deficitPct = pWage > 0 ? Math.round((monthlyLossFX / pWage) * 100) : 0
 
-  const remitRate = CURRENCY_RATE[remitCur]?.bdt ?? 32
+  const remitRate = liveRates[remitCur] ?? CURRENCY_RATE[remitCur]?.bdt ?? 32
   const remitAmount = Math.max(0, Number(remitFx) || 0)
   const baseBdt = Math.round(remitAmount * remitRate)
   const govtBonusBdt = Math.round(baseBdt * 0.025)
@@ -533,6 +563,19 @@ export default function Laws() {
                       )}
                     </article>
                   ))}
+                </div>
+                <div className="rounded-2xl border border-brand/20 bg-brand/5 p-5">
+                  <h3 className="text-sm font-bold text-brand">
+                    {bi('ILO ১১টি জবরদস্তিমূলক শ্রম সূচক (আন্তর্জাতিক মানদণ্ড)', 'ILO Forced Labour Indicators (Global Standard)')}
+                  </h3>
+                  <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                    {ILO_FORCED_LABOR_INDICATORS.map((ind) => (
+                      <div key={ind.id} className="rounded-xl border border-line bg-white p-3 text-xs">
+                        <div className="font-bold text-ink">{bi(ind.titleBn, ind.titleEn)}</div>
+                        <div className="mt-1 font-latin text-[11px] text-ink/60">{ind.signal}</div>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               </div>
             )}
@@ -800,7 +843,11 @@ export default function Laws() {
                   </div>
                 </div>
                 <div className="space-y-2 rounded-xl border border-safe/30 bg-safe/5 p-4 text-sm">
-                  <div className="flex justify-between"><span className="text-ink/70">মূল টাকা (আনুমানিক রেট ৳{remitRate})</span><span className="font-latin font-bold">৳{baseBdt.toLocaleString('en-US')}</span></div>
+                  <div className="flex items-center justify-between text-[11px] font-semibold text-safe">
+                    <span>Exchange Rate Source</span>
+                    <span className="font-latin">{fxSource}</span>
+                  </div>
+                  <div className="flex justify-between"><span className="text-ink/70">মূল টাকা (রেট ৳{remitRate})</span><span className="font-latin font-bold">৳{baseBdt.toLocaleString('en-US')}</span></div>
                   <div className="flex justify-between text-safe"><span>সরকারি ২.৫% নগদ প্রণোদনা</span><span className="font-latin font-bold">+ ৳{govtBonusBdt.toLocaleString('en-US')}</span></div>
                   <div className="flex justify-between border-t border-safe/20 pt-2 text-base font-extrabold text-brand">
                     <span>পরিবার মোট পাবে</span>
@@ -813,7 +860,38 @@ export default function Laws() {
               </div>
 
               <div className="space-y-4 rounded-2xl border border-line bg-white p-6 lg:col-span-6">
-                <span className="font-latin rounded-full bg-brand/10 px-3 py-1 text-xs font-bold text-brand">PROBASHI KALLYAN BANK</span>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-latin rounded-full bg-brand/10 px-3 py-1 text-xs font-bold text-brand">WORLD BANK + PKB LENDING</span>
+                  <select
+                    value={macroCountry}
+                    onChange={(e) => setMacroCountry(e.target.value)}
+                    aria-label="World Bank Country Indicator"
+                    className="rounded-lg border border-line px-2 py-1 font-latin text-xs font-bold"
+                  >
+                    <option value="BGD">Bangladesh (BGD)</option>
+                    <option value="SAU">Saudi Arabia (SAU)</option>
+                    <option value="ARE">UAE (ARE)</option>
+                    <option value="QAT">Qatar (QAT)</option>
+                    <option value="MYS">Malaysia (MYS)</option>
+                    <option value="SGP">Singapore (SGP)</option>
+                  </select>
+                </div>
+                {macroStats && (
+                  <div className="grid grid-cols-2 gap-2.5 rounded-xl border border-brand/20 bg-brand/5 p-3 font-latin text-xs">
+                    <div>
+                      <div className="text-[10px] text-ink/60">{macroStats.countryName} GDP/Capita ({macroStats.year ?? '—'})</div>
+                      <div className="font-extrabold text-brand">
+                        {macroStats.gdpPerCapitaUsd !== null ? `$${macroStats.gdpPerCapitaUsd.toLocaleString('en-US')}` : 'N/A'}
+                      </div>
+                    </div>
+                    <div>
+                      <div className="text-[10px] text-ink/60">Remittances (% GDP)</div>
+                      <div className="font-extrabold text-safe">
+                        {macroStats.remittancePctGdp !== null ? `${macroStats.remittancePctGdp}%` : 'N/A'}
+                      </div>
+                    </div>
+                  </div>
+                )}
                 <h2 className="text-lg font-bold text-ink">দালাল ছাড়া কম সুদে সরকারি অভিবাসন ঋণ</h2>
                 <p className="text-xs leading-relaxed text-ink/70">
                   চড়া সুদে জমি বন্ধক বা এনজিও ঋণ না নিয়ে প্রবাসী কল্যাণ ব্যাংকের শাখায় সরাসরি অভিবাসন ঋণের আবেদন করুন (৳১,০০,০০০–৩,০০,০০০ পর্যন্ত মাত্র ৯% সরল সুদে / বিশেষ ক্ষেত্রে ৪%):

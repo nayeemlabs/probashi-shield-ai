@@ -24,7 +24,21 @@ export default function Login() {
     ? (askRaw ? `${nextRaw}${sep}ask=${encodeURIComponent(askRaw)}` : nextRaw)
     : '/audit'
 
-  const [mode, setMode] = useState<'login' | 'signup' | 'reset'>('login')
+  const [mode, setMode] = useState<'login' | 'signup' | 'reset'>(() =>
+    params.get('mode') === 'signup' ? 'signup' : 'login',
+  )
+  const [selectedRole, setSelectedRole] = useState<'worker' | 'family' | 'agency' | 'embassy'>('worker')
+  const roleDest: Record<'worker' | 'family' | 'agency' | 'embassy', string> = {
+    worker: '/audit',
+    family: '/family',
+    agency: '/app',
+    embassy: '/eoc',
+  }
+  const effectiveTarget = nextRaw && nextRaw.startsWith('/')
+    ? postLoginTarget
+    : mode === 'signup'
+      ? roleDest[selectedRole]
+      : postLoginTarget
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState('')
@@ -64,7 +78,7 @@ export default function Login() {
     try {
       if (mode === 'login') await signInEmail(email.trim(), password)
       else await signUpEmail(email.trim(), password)
-      nav(postLoginTarget)
+      nav(effectiveTarget)
     } catch (err: unknown) {
       const m = String((err as { message?: string })?.message ?? '')
       setError(
@@ -106,6 +120,36 @@ export default function Login() {
             </h1>
             <p className="mt-1 text-xs text-ink/60">{bi('চুক্তি যাচাই, পরিবার ট্র্যাকিং ও SOS সেবার জন্য', 'For contract audit, family tracking & SOS services')}</p>
           </div>
+
+          {mode === 'signup' && (
+            <div className="mb-4 space-y-2">
+              <div className="font-latin text-[10px] font-bold uppercase tracking-wider text-brand">
+                {bi('আপনি কে? (ভূমিকা নির্বাচন করুন)', 'WHO ARE YOU? SELECT ROLE')}
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {[
+                  { id: 'worker', label: bi('👷 প্রবাসী কর্মী', '👷 Migrant Worker'), sub: bi('অডিট, ভল্ট ও SOS', 'Audit, Vault & SOS') },
+                  { id: 'family', label: bi('🏠 পরিবার', '🏠 Family Member'), sub: bi('মাইলস্টোন ও ট্র্যাকিং', 'Milestones & Alerts') },
+                  { id: 'agency', label: bi('🏢 এজেন্সি / এনজিও', '🏢 Agency / NGO'), sub: bi('বাল্ক অডিট ও ব্যাজ', 'Bulk Audits & Badge') },
+                  { id: 'embassy', label: bi('🏛️ দূতাবাস / EOC', '🏛️ Embassy / EOC'), sub: bi('রেসকিউ ও SLA', 'Rescue & SLA') },
+                ].map((r) => (
+                  <button
+                    key={r.id}
+                    type="button"
+                    onClick={() => setSelectedRole(r.id as typeof selectedRole)}
+                    className={`rounded-xl border p-2.5 text-left transition ${
+                      selectedRole === r.id
+                        ? 'border-brand bg-brand/10 ring-1 ring-brand/30'
+                        : 'border-line bg-[var(--color-surface-2)]/50 hover:border-brand/40'
+                    }`}
+                  >
+                    <div className="text-xs font-extrabold text-ink">{r.label}</div>
+                    <div className="text-[10px] text-ink/60">{r.sub}</div>
+                  </button>
+                ))}
+              </div>
+            </div>
+          )}
 
           <form onSubmit={submit} className="space-y-4">
             <div>

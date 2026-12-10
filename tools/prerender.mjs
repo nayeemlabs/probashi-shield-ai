@@ -335,7 +335,44 @@ const PRIVATE_ROUTES = [
   { routePath: '/admin', file: 'admin.html', title: 'অ্যাডমিন কন্ট্রোল প্যানেল — ProbashiShield AI' },
   { routePath: '/admin/docs', file: 'admin/docs.html', title: 'অ্যাডমিন ডকস এডিটর — ProbashiShield AI' },
   { routePath: '/settings', file: 'settings.html', title: 'অ্যাকাউন্ট সেটিংস — ProbashiShield AI' },
+  { routePath: '/register', file: 'register.html', title: 'অ্যাকাউন্ট তৈরি (৪ রোল) — ProbashiShield AI' },
 ]
+
+ROUTES.push(
+  {
+    routePath: '/demo',
+    file: 'demo.html',
+    title: '৬০-সেকেন্ড লাইভ জাজ ও কর্মী ডেমো — ProbashiShield AI',
+    description: 'কোনো লগইন ছাড়াই Triple-RAG চুক্তি ফরেনসিক, বেতন চুরি বিশ্লেষণ ও সিনথেটিক প্রোফাইল পরীক্ষা করুন।',
+    canonical: `${SITE}/demo`,
+    noindex: false,
+    shell: {
+      badge: '60-SECOND INTERACTIVE DEMO · ZERO LOGIN REQUIRED',
+      h1: 'প্রবাসীশিল্ড লাইভ ফরেনসিক ডেমো (PS-2026-8841)',
+      lead: 'কোনো অ্যাকাউন্ট না খুলেই Triple-RAG চুক্তি অডিট, স্ট্যাচুটরি ধারা মিলানো এবং বেতন-চুরি গ্রাফ দেখুন।',
+      sections: [
+        { h2: 'ভুয়া চুক্তি শনাক্ত (Fraud Trap)', body: '৬৮% বেতন কমানো, ড্রাইভার থেকে ক্লিনার পেশা পরিবর্তন এবং পাসপোর্ট জব্দ শর্ত তাৎক্ষণিক ধরা পড়ে।' },
+        { h2: 'বৈধ চুক্তি (Zero False Positive)', body: 'Green Bengal RL-1428 ও Al-Madinah Logistics-এর বৈধ WPS চুক্তি ১০০% নিরাপদ হিসেবে চিহ্নিত হয়।' },
+      ],
+    },
+  },
+  {
+    routePath: '/business-model',
+    file: 'business-model.html',
+    title: 'বিজনেস মডেল, প্রাইসিং ও SaaS রোডম্যাপ — ProbashiShield AI',
+    description: 'শ্রমিকদের জন্য আজীবন ৳০ ফ্রি। B2B এজেন্সি SaaS, ভেরিফায়েড ট্রাস্ট ব্যাজ এবং গ্লোবাল ESG কমপ্লায়েন্স।',
+    canonical: `${SITE}/business-model`,
+    noindex: false,
+    shell: {
+      badge: 'REVENUE ARCHITECTURE & EXECUTION PLAN',
+      h1: 'শ্রমিকদের জন্য আজীবন ৳০ ফ্রি — B2B ও গ্লোবাল কমপ্লায়েন্স SaaS',
+      lead: 'নতুন এজেন্সি পাইলট ৯০ দিন ৳০; B2B প্রো ৳১৫,০০০/মাস ও B2C QR ডসিয়ার ৳২৯৯ (৯৮% মার্জিন)।',
+      sections: [
+        { h2: 'স্বচ্ছ পাইলট স্টেজ ডিসক্লোজার', body: 'বর্তমানে প্রি-রেভিনিউ পাইলট স্টেজে (Realized Revenue: ৳০) পরিচালিত হচ্ছে।' },
+      ],
+    },
+  },
+)
 
 for (const priv of PRIVATE_ROUTES) {
   ROUTES.push({

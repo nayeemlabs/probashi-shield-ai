@@ -77,6 +77,7 @@ export function Nav() {
   }, [sosState, sosCountdown, sendSos])
 
   const links = [
+    { to: '/demo', label: bi('ডেমো', 'Demo') },
     { to: '/audit', label: bi('অডিট', 'Audit') },
     { to: '/vault', label: bi('ভল্ট', 'Vault') },
     { to: '/agency', label: bi('এজেন্সি', 'Agencies') },
@@ -84,6 +85,7 @@ export function Nav() {
     { to: '/cases', label: bi('মামলা', 'Cases') },
     { to: '/app', label: bi('ওয়ার্কস্পেস', 'Workspace') },
     { to: '/family', label: bi('পরিবার', 'Family') },
+    { to: '/business-model', label: bi('মডেল', 'Pricing') },
     { to: '/eoc', label: 'EOC' },
   ]
 

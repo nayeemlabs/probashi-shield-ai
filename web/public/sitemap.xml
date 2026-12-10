@@ -45,6 +45,18 @@
     <priority>0.5</priority>
   </url>
   <url>
+    <loc>https://probashi-shield.pages.dev/demo</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.95</priority>
+  </url>
+  <url>
+    <loc>https://probashi-shield.pages.dev/business-model</loc>
+    <lastmod>2026-12-11</lastmod>
+    <changefreq>weekly</changefreq>
+    <priority>0.85</priority>
+  </url>
+  <url>
     <loc>https://probashi-shield.pages.dev/terms</loc>
     <lastmod>2026-12-07</lastmod>
     <changefreq>monthly</changefreq>

@@ -19,6 +19,8 @@ const Cases = lazy(() => import('./pages/Cases'))
 const Privacy = lazy(() => import('./pages/Privacy'))
 const Terms = lazy(() => import('./pages/Terms'))
 const OpenSourceHub = lazy(() => import('./pages/OpenSourceHub'))
+const Demo = lazy(() => import('./pages/Demo'))
+const BusinessModel = lazy(() => import('./pages/BusinessModel'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 
 function RouteSkeleton() {
@@ -53,6 +55,9 @@ export default function App() {
           <Routes>
             <Route path="/" element={<Landing />} />
             <Route path="/login" element={<Login />} />
+            <Route path="/register" element={<Login />} />
+            <Route path="/demo" element={<Demo />} />
+            <Route path="/business-model" element={<BusinessModel />} />
             <Route path="/audit" element={<RequireAuth><Audit /></RequireAuth>} />
             <Route path="/family" element={<RequireAuth><Family /></RequireAuth>} />
             <Route path="/eoc" element={<RequireAuth><Eoc /></RequireAuth>} />

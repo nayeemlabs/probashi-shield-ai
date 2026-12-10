@@ -505,7 +505,7 @@ export async function checkSuspiciousUrl(rawUrl: string): Promise<UrlCheckReport
     hasUserinfoSpoof ||
     hasPunycode ||
     isLookalike ||
-    domainReport?.riskLevel === 'HIGH'
+    (!isOfficialPortal && domainReport?.riskLevel === 'HIGH')
   ) {
     verdict = 'HIGH_RISK'
   } else if (isOfficialPortal && parsed.protocol === 'https:') {

@@ -22,6 +22,7 @@ import {
 } from '../lib/api'
 import { evaluateAuditWithRAG, extractDomainsFromText, type FullAuditReport } from '../lib/rag'
 import { recordAudioClip, startBanglaVoiceInput, supportsEdgeAudioRecording, supportsVoiceInput } from '../lib/voice'
+import { speakText, stopReading } from '../lib/tts'
 import { parsePassportMrz, type PassportMrzResult } from '../lib/mrz'
 import { usePageSeo } from '../lib/seo'
 import { usePrefs } from '../lib/prefs'
@@ -186,20 +187,18 @@ export default function Audit() {
   }, [user, state])
 
   function playVoiceSummary(text: string) {
-    if (!('speechSynthesis' in window)) return
     if (speaking) {
-      window.speechSynthesis.cancel()
+      stopReading()
       setSpeaking(false)
       return
     }
-    window.speechSynthesis.cancel()
-    const utterance = new SpeechSynthesisUtterance(text)
-    utterance.lang = 'bn-BD'
-    utterance.rate = 0.95
-    utterance.onend = () => setSpeaking(false)
-    utterance.onerror = () => setSpeaking(false)
-    setSpeaking(true)
-    window.speechSynthesis.speak(utterance)
+    speakText(text, {
+      lang: 'bn-BD',
+      rate: 0.95,
+      onStart: () => setSpeaking(true),
+      onEnd: () => setSpeaking(false),
+      onError: () => setSpeaking(false),
+    })
   }
 
   async function runOCR(f: File) {

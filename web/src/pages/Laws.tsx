@@ -21,6 +21,7 @@ import {
   type WorldBankMacroResponse,
 } from '../lib/api'
 import { startBanglaVoiceInput, supportsVoiceInput } from '../lib/voice'
+import { speakText, stopReading } from '../lib/tts'
 import { usePageSeo } from '../lib/seo'
 import { InteractiveDualAreaChart } from '../components/InteractiveCharts'
 
@@ -194,6 +195,7 @@ export default function Laws() {
   const [search, setSearch] = useState('')
   const [bigCard, setBigCard] = useState<PhraseCard | null>(null)
   const [playingCardId, setPlayingCardId] = useState<string | null>(null)
+  const [speakingIdx, setSpeakingIdx] = useState<number | null>(null)
   const [ttsNotice, setTtsNotice] = useState('')
 
   // AI Legal Chat & Multi-Model Router state
@@ -288,40 +290,47 @@ export default function Laws() {
 
   function speakArabic(text: string, cardId?: string) {
     setTtsNotice('')
-    if (!('speechSynthesis' in window)) {
-      setTtsNotice('এই ব্রাউজারে আরবি ভয়েস প্যাক পাওয়া যায়নি — “বড় স্ক্রিনে দেখান” ব্যবহার করুন।')
+    if (cardId && playingCardId === cardId) {
+      stopReading()
+      setPlayingCardId(null)
       return
     }
-    try {
-      window.speechSynthesis.cancel()
-      const voices = window.speechSynthesis.getVoices()
-      const hasArabic = voices.some((v) => v.lang.toLowerCase().startsWith('ar'))
-      const u = new SpeechSynthesisUtterance(text)
-      u.lang = 'ar-SA'
-      u.rate = 0.88
-      if (cardId) setPlayingCardId(cardId)
-      u.onend = () => setPlayingCardId(null)
-      u.onerror = () => {
-        setPlayingCardId(null)
-        setTtsNotice('এই ডিভাইসে আরবি ভয়েস প্যাক পাওয়া যায়নি — “বড় স্ক্রিনে দেখান” ব্যবহার করুন।')
-      }
-      window.speechSynthesis.speak(u)
-      if (voices.length > 0 && !hasArabic) {
-        setTtsNotice('আরবি ভয়েস সাপোর্ট সীমিত হতে পারে — প্রয়োজন হলে “বড় স্ক্রিনে দেখান” সামনে ধরুন।')
-      }
-    } catch {
-      setPlayingCardId(null)
-      setTtsNotice('ভয়েস বাজানো যায়নি — “বড় স্ক্রিনে দেখান” ব্যবহার করুন।')
-    }
+    speakText(text, {
+      lang: 'ar-SA',
+      rate: 0.88,
+      onStart: () => { if (cardId) setPlayingCardId(cardId) },
+      onEnd: () => setPlayingCardId(null),
+      onError: (reason) => {
+        if (reason === 'no-voice') {
+          setTtsNotice('আরবি ভয়েস প্যাক সীমিত — প্রয়োজন হলে “বড় স্ক্রিনে দেখান” সামনে ধরুন।')
+        } else {
+          setPlayingCardId(null)
+          setTtsNotice('এই ডিভাইসে আরবি ভয়েস বাজানো যায়নি — “বড় স্ক্রিনে দেখান” ব্যবহার করুন।')
+        }
+      },
+    })
   }
 
-  function speakBangla(text: string) {
-    if (!('speechSynthesis' in window)) return
-    window.speechSynthesis.cancel()
-    const u = new SpeechSynthesisUtterance(text)
-    u.lang = 'bn-BD'
-    u.rate = 0.95
-    window.speechSynthesis.speak(u)
+  function speakBangla(text: string, idx?: number) {
+    setTtsNotice('')
+    if (idx !== undefined && speakingIdx === idx) {
+      stopReading()
+      setSpeakingIdx(null)
+      return
+    }
+    speakText(text, {
+      lang: 'bn-BD',
+      rate: 0.95,
+      onStart: () => { if (idx !== undefined) setSpeakingIdx(idx) },
+      onEnd: () => setSpeakingIdx(null),
+      onError: (reason) => {
+        if (reason === 'no-voice') {
+          setTtsNotice('আপনার ডিভাইসে বাংলা ভয়েস প্যাক নেই — ফলাফল পড়তে ব্রাউজারে Bangla TTS চালু করুন বা পর্দায় দেখুন।')
+        } else {
+          setSpeakingIdx(null)
+        }
+      },
+    })
   }
 
   async function sendChat(questionText: string) {
@@ -505,8 +514,8 @@ export default function Laws() {
                           <Link to="/audit" className="font-bold text-safe hover:underline">
                             📄 {bi('চুক্তি অডিট ও অভিযোগ খসড়া →', 'Audit Contract / Draft Petition →')}
                           </Link>
-                          <button type="button" onClick={() => speakBangla(m.text)} className="font-bold text-brand hover:underline">
-                            🔊 {bi('বাংলায় শুনুন', 'Listen')}
+                          <button type="button" onClick={() => speakBangla(m.text, idx)} className="font-bold text-brand hover:underline">
+                            {speakingIdx === idx ? `⏹️ ${bi('থামান', 'Stop')}` : `🔊 ${bi('বাংলায় শুনুন', 'Listen')}`}
                           </button>
                         </div>
                       </div>
@@ -517,6 +526,7 @@ export default function Laws() {
             </div>
 
             {chatErr && <p className="mt-2 text-xs font-bold text-danger">{chatErr}</p>}
+            {ttsNotice && <p className="mt-2 text-xs font-semibold text-warn">{ttsNotice}</p>}
 
             <form onSubmit={onChatSubmit} className="mt-4 flex flex-wrap gap-2">
               <input
@@ -657,15 +667,7 @@ export default function Laws() {
                     {'speechSynthesis' in window && (
                       <button
                         type="button"
-                        onClick={() => {
-                          try {
-                            window.speechSynthesis.cancel()
-                            const u = new SpeechSynthesisUtterance(ivResult.questionEn)
-                            u.lang = 'en-US'
-                            u.rate = 0.9
-                            window.speechSynthesis.speak(u)
-                          } catch { /* ignore */ }
-                        }}
+                        onClick={() => speakText(ivResult.questionEn, { lang: 'en-US', rate: 0.9 })}
                         className="rounded-lg border border-line bg-white px-2.5 py-1 text-[11px] font-bold text-ink hover:border-brand/40"
                       >
                         🔊 {bi('ইংরেজিতে শুনুন', 'Listen EN')}
@@ -1027,13 +1029,7 @@ export default function Laws() {
                       try {
                         const out = await translateDialect(trText.trim(), trFrom, trTo)
                         setTrResult(out)
-                        if ('speechSynthesis' in window) {
-                          window.speechSynthesis.cancel()
-                          const u = new SpeechSynthesisUtterance(out.translated)
-                          u.lang = out.ttsLang
-                          u.rate = 0.9
-                          window.speechSynthesis.speak(u)
-                        }
+                        speakText(out.translated, { lang: out.ttsLang, rate: 0.9 })
                       } finally {
                         setTrBusy(false)
                       }
@@ -1049,14 +1045,7 @@ export default function Laws() {
                       <span className="font-latin text-[10px] font-bold uppercase text-safe">Translated ({trResult.engine})</span>
                       <button
                         type="button"
-                        onClick={() => {
-                          if ('speechSynthesis' in window) {
-                            window.speechSynthesis.cancel()
-                            const u = new SpeechSynthesisUtterance(trResult.translated)
-                            u.lang = trResult.ttsLang
-                            window.speechSynthesis.speak(u)
-                          }
-                        }}
+                        onClick={() => speakText(trResult.translated, { lang: trResult.ttsLang, rate: 0.9 })}
                         className="rounded-lg border border-line bg-white px-2.5 py-1 text-[11px] font-bold text-brand"
                       >
                         🔊 {bi('আবার বাজান', 'Replay')}

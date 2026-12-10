@@ -22,6 +22,8 @@ import {
   where,
 } from 'firebase/firestore'
 import {
+  checkoutB2bSandbox,
+  createB2bApiKey,
   generateSafeContract,
   getUsageStatus,
   runBulkAudit,
@@ -118,6 +120,10 @@ export default function Workspace() {
   const [queuedItems, setQueuedItems] = useState<BulkAuditItemInput[]>([])
   const [bulkBusy, setBulkBusy] = useState(false)
   const [genWorker, setGenWorker] = useState('')
+  const [b2bApiKeyOut, setB2bApiKeyOut] = useState('')
+  const [b2bGateway, setB2bGateway] = useState<'bkash' | 'sslcommerz' | 'stripe'>('bkash')
+  const [b2bTxMsg, setB2bTxMsg] = useState('')
+  const [b2bBusy, setB2bBusy] = useState(false)
   const [genRole, setGenRole] = useState('Private Driver')
   const [genCountry, setGenCountry] = useState('Saudi Arabia')
   const [genSalary, setGenSalary] = useState('2500')
@@ -1001,6 +1007,63 @@ export default function Workspace() {
                       'To collect live payments in BDT, configure SSLCommerz or bKash PGW merchant credentials as Worker secrets.',
                     )}
                   </p>
+
+                  {/* B2B Sandbox Payment Gateway & Scoped API Key Manager */}
+                  <div className="space-y-3 rounded-xl border border-brand/25 bg-brand/5 p-4 text-xs">
+                    <div className="font-latin text-[10px] font-bold uppercase tracking-wider text-brand">
+                      B2B SANDBOX BILLING &amp; SCOPED API KEY MANAGER
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <select
+                        value={b2bGateway}
+                        onChange={(e) => setB2bGateway(e.target.value as 'bkash' | 'sslcommerz' | 'stripe')}
+                        className="min-h-[38px] rounded-xl border border-line bg-white px-3 font-latin text-xs font-bold"
+                      >
+                        <option value="bkash">bKash PGW Sandbox</option>
+                        <option value="sslcommerz">SSLCommerz BDT Sandbox</option>
+                        <option value="stripe">Stripe Global Sandbox</option>
+                      </select>
+                      <button
+                        type="button"
+                        disabled={b2bBusy}
+                        onClick={async () => {
+                          setB2bBusy(true)
+                          try {
+                            const tx = await checkoutB2bSandbox(activeOrg.id, 'pro', b2bGateway)
+                            setB2bTxMsg(`✓ Sandbox Paid (${tx.txId}) · Quota: ${tx.monthlyAuditQuota}/mo via ${tx.gateway.toUpperCase()}`)
+                          } finally {
+                            setB2bBusy(false)
+                          }
+                        }}
+                        className="min-h-[38px] rounded-xl bg-brand px-3.5 text-xs font-bold text-white hover:bg-brand-dark disabled:opacity-50"
+                      >
+                        💳 {bi('Pro প্ল্যান চেকআউট (Sandbox)', 'Test Pro Checkout')}
+                      </button>
+                      <button
+                        type="button"
+                        disabled={b2bBusy}
+                        onClick={async () => {
+                          setB2bBusy(true)
+                          try {
+                            const keyRes = await createB2bApiKey(activeOrg.id, `${activeOrg.name} Bulk API`)
+                            setB2bApiKeyOut(keyRes.apiKey)
+                          } finally {
+                            setB2bBusy(false)
+                          }
+                        }}
+                        className="min-h-[38px] rounded-xl border border-brand/30 bg-white px-3.5 text-xs font-bold text-brand hover:bg-brand/10 disabled:opacity-50"
+                      >
+                        🔑 {bi('নতুন B2B API Key তৈরি', 'Generate B2B API Key')}
+                      </button>
+                    </div>
+                    {b2bTxMsg && <div className="rounded-lg bg-safe/15 px-3 py-2 font-latin text-[11px] font-bold text-safe">{b2bTxMsg}</div>}
+                    {b2bApiKeyOut && (
+                      <div className="rounded-lg border border-line bg-white p-2.5 font-latin text-[11px]">
+                        <span className="font-bold text-brand">API Key (copy once): </span>
+                        <code className="break-all text-ink">{b2bApiKeyOut}</code>
+                      </div>
+                    )}
+                  </div>
                   <div className="pt-1">
                     <Link to="/cases" className="text-xs font-bold text-brand hover:underline">
                       {bi('মামলা, SHA-256 প্রমাণ ভল্ট ও কনসোলে যান →', 'Open Case Management & Console →')}

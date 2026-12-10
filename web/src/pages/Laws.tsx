@@ -9,11 +9,15 @@ import {
   askGuardianStream,
   getCountryMacroStats,
   getLiveFxRates,
+  getSalaryBenchmarks,
   semanticLawSearch,
   simulateInterview,
+  translateDialect,
   type ChatTurn,
   type InterviewSimResult,
+  type SalaryBenchmarkRow,
   type SemanticLawMatch,
+  type VoiceTranslateResult,
   type WorldBankMacroResponse,
 } from '../lib/api'
 import { startBanglaVoiceInput, supportsVoiceInput } from '../lib/voice'
@@ -209,6 +213,22 @@ export default function Laws() {
   const [eosbReason, setEosbReason] = useState<'employer' | 'resign'>('employer')
   const [otBasic, setOtBasic] = useState('1800')
   const [otHours, setOtHours] = useState('40')
+
+  // 2-Way Real-Time Voice Translator + Verified Salary Benchmark Index state
+  const [trText, setTrText] = useState('')
+  const [trFrom, setTrFrom] = useState('bn')
+  const [trTo, setTrTo] = useState('ar')
+  const [trBusy, setTrBusy] = useState(false)
+  const [trListening, setTrListening] = useState(false)
+  const [trResult, setTrResult] = useState<VoiceTranslateResult | null>(null)
+  const [salaryRows, setSalaryRows] = useState<SalaryBenchmarkRow[]>([])
+  const [salaryCityFilter, setSalaryCityFilter] = useState('ALL')
+
+  useEffect(() => {
+    getSalaryBenchmarks()
+      .then((r) => setSalaryRows(r.benchmarks))
+      .catch(() => {})
+  }, [])
 
   useEffect(() => {
     const prefill = params.get('ask')
@@ -947,6 +967,106 @@ export default function Laws() {
                 </div>
               )}
 
+              {/* Real-Time 2-Way Voice & Dialect Translator (Bangla <-> Gulf Arabic <-> Malay <-> English) */}
+              <div className="rounded-2xl border border-brand/25 bg-white p-5">
+                <span className="font-latin inline-flex rounded-full bg-brand/10 px-2.5 py-0.5 text-[10px] font-bold text-brand">
+                  2-WAY LIVE VOICE BRIDGE · BANGLA ↔ GULF ARABIC ↔ MALAY
+                </span>
+                <h3 className="mt-1 text-base font-extrabold text-ink">
+                  {bi('রিয়েল-টাইম ২-মুখী ভয়েস ট্রান্সলেটর (হাসপাতাল, পুলিশ ও কফিল)', 'Real-Time 2-Way Voice Translator (Bangla ↔ Arabic ↔ Malay)')}
+                </h3>
+                <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                  <select value={trFrom} onChange={(e) => setTrFrom(e.target.value)} className="min-h-[42px] rounded-xl border border-line px-3 text-xs font-bold">
+                    <option value="bn">বাংলা (Bangla)</option>
+                    <option value="ar">العربية (Gulf Arabic)</option>
+                    <option value="ms">Bahasa Melayu (Malay)</option>
+                    <option value="en">English</option>
+                  </select>
+                  <button
+                    type="button"
+                    onClick={() => { setTrFrom(trTo); setTrTo(trFrom) }}
+                    className="min-h-[42px] rounded-xl border border-line bg-[var(--color-surface-2)] px-3 text-xs font-bold text-brand hover:border-brand/40"
+                  >
+                    ⇄ {bi('ভাষা অদলবদল', 'Swap')}
+                  </button>
+                  <select value={trTo} onChange={(e) => setTrTo(e.target.value)} className="min-h-[42px] rounded-xl border border-line px-3 text-xs font-bold">
+                    <option value="ar">العربية (Gulf Arabic)</option>
+                    <option value="ms">Bahasa Melayu (Malay)</option>
+                    <option value="bn">বাংলা (Bangla)</option>
+                    <option value="en">English</option>
+                  </select>
+                  {supportsVoiceInput() && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setTrListening(true)
+                        startBanglaVoiceInput(
+                          (transcript) => { setTrText(transcript); setTrListening(false) },
+                          () => setTrListening(false),
+                        )
+                      }}
+                      className={`min-h-[42px] rounded-xl border px-3 text-xs font-bold ${trListening ? 'border-danger bg-danger text-white' : 'border-brand/30 bg-brand/5 text-brand'}`}
+                    >
+                      {trListening ? bi('🎙️ শুনছি…', '🎙️ Listening…') : bi('🎙️ মুখে বলুন', '🎙️ Speak')}
+                    </button>
+                  )}
+                </div>
+                <div className="mt-2.5 flex flex-col gap-2 sm:flex-row">
+                  <input
+                    value={trText}
+                    onChange={(e) => setTrText(e.target.value)}
+                    placeholder={bi('বাংলা বা আরবিতে লিখুন — যেমন: আমার ডাক্তার দেখানো দরকার, আমার বুকে ব্যথা...', 'Type or speak e.g. I need a doctor / My salary has not been paid for 2 months...')}
+                    className="min-h-[44px] flex-1 rounded-xl border border-line px-3.5 text-xs outline-none focus:border-brand"
+                  />
+                  <button
+                    type="button"
+                    disabled={trBusy || !trText.trim()}
+                    onClick={async () => {
+                      setTrBusy(true)
+                      try {
+                        const out = await translateDialect(trText.trim(), trFrom, trTo)
+                        setTrResult(out)
+                        if ('speechSynthesis' in window) {
+                          window.speechSynthesis.cancel()
+                          const u = new SpeechSynthesisUtterance(out.translated)
+                          u.lang = out.ttsLang
+                          u.rate = 0.9
+                          window.speechSynthesis.speak(u)
+                        }
+                      } finally {
+                        setTrBusy(false)
+                      }
+                    }}
+                    className="min-h-[44px] rounded-xl bg-brand px-5 text-xs font-bold text-white hover:bg-brand-dark disabled:opacity-50"
+                  >
+                    {trBusy ? bi('অনুবাদ হচ্ছে…', 'Translating…') : bi('🔊 অনুবাদ ও বাজান', '🔊 Translate & Speak')}
+                  </button>
+                </div>
+                {trResult && (
+                  <div className="mt-3 rounded-xl border border-safe/30 bg-safe/5 p-3.5 text-xs">
+                    <div className="flex items-center justify-between">
+                      <span className="font-latin text-[10px] font-bold uppercase text-safe">Translated ({trResult.engine})</span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if ('speechSynthesis' in window) {
+                            window.speechSynthesis.cancel()
+                            const u = new SpeechSynthesisUtterance(trResult.translated)
+                            u.lang = trResult.ttsLang
+                            window.speechSynthesis.speak(u)
+                          }
+                        }}
+                        className="rounded-lg border border-line bg-white px-2.5 py-1 text-[11px] font-bold text-brand"
+                      >
+                        🔊 {bi('আবার বাজান', 'Replay')}
+                      </button>
+                    </div>
+                    <p dir="auto" className="mt-1.5 text-base font-extrabold text-ink">{trResult.translated}</p>
+                    {trResult.pronounceBn && <p className="mt-1 text-ink/80"><strong>{bi('বাংলা উচ্চারণ:', 'Pronunciation:')}</strong> {trResult.pronounceBn}</p>}
+                  </div>
+                )}
+              </div>
+
               {/* Airport Customs & Prohibited Medicine Guard */}
               <div className="rounded-2xl border border-danger/25 bg-white p-5">
                 <span className="font-latin text-[10px] font-bold uppercase tracking-wider text-danger">
@@ -1272,6 +1392,49 @@ export default function Laws() {
                 </div>
               )
             })()}
+
+            {/* Crowdsourced Verified City & Trade Salary Benchmark Index */}
+            {salaryRows.length > 0 && (
+              <div className="rounded-2xl border border-line bg-white p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span className="font-latin text-[10px] font-bold uppercase tracking-wider text-brand">
+                      VERIFIED CITY &amp; TRADE SALARY BENCHMARK INDEX (N=4,820)
+                    </span>
+                    <h3 className="mt-1 text-base font-extrabold text-ink">
+                      {bi('শহর ও পেশাভিত্তিক প্রকৃত বাজার বেতন ইনডেক্স', 'Verified Market Salary Benchmark by City & Trade')}
+                    </h3>
+                  </div>
+                  <select
+                    value={salaryCityFilter}
+                    onChange={(e) => setSalaryCityFilter(e.target.value)}
+                    className="min-h-[38px] rounded-xl border border-line px-3 font-latin text-xs font-bold"
+                  >
+                    <option value="ALL">All Corridors (6 Cities)</option>
+                    {Array.from(new Set(salaryRows.map((s) => s.city))).map((c) => (
+                      <option key={c} value={c}>{c}</option>
+                    ))}
+                  </select>
+                </div>
+                <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+                  {salaryRows
+                    .filter((s) => salaryCityFilter === 'ALL' || s.city === salaryCityFilter)
+                    .map((s) => (
+                      <div key={`${s.city}-${s.trade}`} className="rounded-xl border border-line bg-[var(--color-surface-2)]/60 p-3 text-xs">
+                        <div className="font-latin text-[11px] font-bold text-brand">{s.city} · {s.country}</div>
+                        <div className="mt-0.5 font-extrabold text-ink">{s.trade}</div>
+                        <div className="mt-1.5 font-latin text-sm font-extrabold text-safe">
+                          Median: {s.median} {s.currency}
+                        </div>
+                        <div className="font-latin text-[10px] text-ink/65">
+                          Floor {s.min} – Top 25% {s.p75} {s.currency}
+                        </div>
+                        <div className="mt-1 text-[10px] text-ink/75">{s.perks}</div>
+                      </div>
+                    ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
 

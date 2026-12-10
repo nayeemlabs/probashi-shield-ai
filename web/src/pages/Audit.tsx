@@ -1,5 +1,6 @@
 import { useEffect, useState, type ChangeEvent } from 'react'
 import { Link } from 'react-router-dom'
+import QRCode from 'qrcode'
 import { Nav } from '../components/Nav'
 import { Footer } from '../components/Footer'
 import { useAuth } from '../lib/auth'
@@ -166,6 +167,16 @@ export default function Audit() {
   const [diffPromised, setDiffPromised] = useState('2500')
   const [diffWritten, setDiffWritten] = useState('1200')
   const [diffHours, setDiffHours] = useState('12')
+  const [certQr, setCertQr] = useState('')
+  const [showCertModal, setShowCertModal] = useState(false)
+
+  async function openQrAuditCertificate() {
+    const hashRef = (evidenceHash || 'SHA256-PREFLIGHT-AUDIT').slice(0, 16).toUpperCase()
+    const verifyPayload = `https://probashi-shield.pages.dev/agency?verify=${encodeURIComponent(hashRef)}&risk=${encodeURIComponent(ragReport?.overallRisk ?? 'AUDITED')}`
+    const url = await QRCode.toDataURL(verifyPayload, { margin: 1, width: 160 }).catch(() => '')
+    setCertQr(url)
+    setShowCertModal(true)
+  }
 
   useEffect(() => {
     if (!user) return
@@ -1262,9 +1273,73 @@ export default function Audit() {
                 </div>
               )}
 
+              <div className="no-print flex justify-center">
+                <button
+                  type="button"
+                  onClick={() => void openQrAuditCertificate()}
+                  className="rounded-xl bg-brand px-5 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-brand-dark"
+                >
+                  📜 {bi('হাইলাইটেড QR ভেরিফায়েড অডিট সার্টিফিকেট (PDF / প্রিন্ট)', 'Generate QR-Verified Official Audit Certificate (PDF)')}
+                </button>
+              </div>
+
               <p className="text-center text-xs text-ink/50">
                 {bi('এই রিপোর্ট ফ্যাক্ট-বেসড অডিট, আইনি পরামর্শ নয়। ভুয়া চুক্তি শনাক্তে সাহায্য করে।', 'Fact-based audit aid for contract verification, not formal legal counsel.')}
               </p>
+            </div>
+          </div>
+        )}
+
+        {/* Printable Highlighted QR-Verified Official Audit Certificate Modal */}
+        {showCertModal && (
+          <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4">
+            <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-3xl border-2 border-brand bg-white p-6 shadow-2xl">
+              <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+                <div>
+                  <div className="font-latin text-[11px] font-extrabold tracking-wider text-brand">PROBASHISHIELD AI · FORENSIC AUDIT CERTIFICATE</div>
+                  <h3 className="mt-1 text-lg font-extrabold text-ink">
+                    {bi('অফিশিয়াল চুক্তি যাচাই ও ঝুঁকি সার্টিফিকেট', 'Official Contract Forensic Verification Certificate')}
+                  </h3>
+                  <div className="mt-0.5 font-latin text-[11px] text-ink/60">
+                    SHA-256: {(evidenceHash || 'LOCAL-CLIENT-OCR-AUDIT').slice(0, 32)} · Engine: {engine || 'Triple-RAG'}
+                  </div>
+                </div>
+                {certQr && <img src={certQr} alt="Audit Verification QR" className="h-20 w-20 rounded-xl border border-line p-1" />}
+              </div>
+
+              <div className="mt-4 space-y-3 text-xs">
+                <div className="rounded-xl bg-[var(--color-surface-2)] p-3 font-bold text-ink">
+                  {bi('চূড়ান্ত রায়:', 'Overall Verdict:')}{' '}
+                  <span className="font-latin text-brand">{ragReport ? `${ragReport.overallRisk} (${ragReport.riskScore}/100)` : 'VERIFIED'}</span>
+                  {forensics && <span className="ml-3 font-latin">ELA Tamper Score: {forensics.score}/100</span>}
+                </div>
+                {ragReport && ragReport.findings.length > 0 && (
+                  <div className="space-y-2">
+                    <div className="font-bold text-danger">{bi('শনাক্তকৃত অবৈধ ও ঝুঁকিপূর্ণ অনুচ্ছেদসমূহ (Highlighted Red Flags):', 'Highlighted Illegal / Risky Clauses:')}</div>
+                    {ragReport.findings.map((f, idx) => (
+                      <div key={idx} className="rounded-xl border border-danger/30 bg-danger/5 p-3">
+                        <div className="font-bold text-danger">[{f.severity}] {f.titleBn}</div>
+                        <div className="mt-0.5 text-ink/85">{f.descriptionBn}</div>
+                        {f.citation && <div className="mt-1 font-latin text-[10px] font-bold text-brand">Statute: {f.citation}</div>}
+                      </div>
+                    ))}
+                  </div>
+                )}
+                {report && (
+                  <pre className="whitespace-pre-wrap rounded-xl border border-line bg-[var(--color-surface-2)]/50 p-3 font-bangla text-xs text-ink/85">
+                    {report}
+                  </pre>
+                )}
+              </div>
+
+              <div className="no-print mt-5 flex justify-end gap-2">
+                <button type="button" onClick={() => window.print()} className="rounded-xl bg-brand px-5 py-2 text-xs font-bold text-white">
+                  🖨️ {bi('PDF সেভ / প্রিন্ট করুন', 'Print / Save PDF')}
+                </button>
+                <button type="button" onClick={() => setShowCertModal(false)} className="rounded-xl border border-line px-4 py-2 text-xs font-bold text-ink">
+                  {bi('বন্ধ করুন', 'Close')}
+                </button>
+              </div>
             </div>
           </div>
         )}

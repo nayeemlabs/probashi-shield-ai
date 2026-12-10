@@ -19,6 +19,7 @@ import {
   type WagePredictResult,
 } from '../lib/api'
 import { captureGeoLocation } from '../lib/geo'
+import { parsePassportMrz } from '../lib/mrz'
 import { usePageSeo } from '../lib/seo'
 
 interface VaultDoc {
@@ -111,6 +112,42 @@ export default function Vault() {
   const [monthlyNetBdt, setMonthlyNetBdt] = useState('65000')
   const [passportExpiryCheck, setPassportExpiryCheck] = useState('')
   const [renderNowMs] = useState(() => Date.now())
+  const [mrzInput, setMrzInput] = useState('')
+  const [mrzMsg, setMrzMsg] = useState('')
+  const [pkbAmount, setPkbAmount] = useState('250000')
+  const [pkbHasBmet, setPkbHasBmet] = useState(true)
+  const [pkbHasVisa, setPkbHasVisa] = useState(true)
+  const [offlineSosNote, setOfflineSosNote] = useState('')
+  const [queuedSosCount, setQueuedSosCount] = useState(() => {
+    try { return JSON.parse(localStorage.getItem('ps_offline_sos_q') || '[]').length } catch { return 0 }
+  })
+  const [syncNotice, setSyncNotice] = useState('')
+
+  useEffect(() => {
+    if (!user) return
+    const flushQueue = async () => {
+      if (!navigator.onLine) return
+      try {
+        const raw = JSON.parse(localStorage.getItem('ps_offline_sos_q') || '[]') as Array<{ note: string; ts: string }>
+        if (!Array.isArray(raw) || raw.length === 0) return
+        for (const item of raw) {
+          await addDoc(collection(db, 'sosIncidents'), {
+            ownerId: user.uid,
+            status: 'active',
+            severity: 85,
+            location: `[Offline Synced @ ${item.ts}] ${item.note}`,
+            createdAt: serverTimestamp(),
+          })
+        }
+        localStorage.removeItem('ps_offline_sos_q')
+        setQueuedSosCount(0)
+        setSyncNotice('অফলাইনে জমে থাকা জরুরি SOS সফলভাবে এমব্যাসি সার্ভারে সিঙ্ক হয়েছে!')
+      } catch { /* retry next online event */ }
+    }
+    void flushQueue()
+    window.addEventListener('online', flushQueue)
+    return () => window.removeEventListener('online', flushQueue)
+  }, [user])
 
   // Wage Ledger state
   const [wages, setWages] = useState<WageLog[]>([])
@@ -615,6 +652,51 @@ export default function Vault() {
                 </div>
               )
             })()}
+
+            {/* Probashi Kalyan Bank (PKB) 9% Government Migration Loan Eligibility & Savings Builder */}
+            {(() => {
+              const amt = Math.max(10000, Number(pkbAmount) || 250000)
+              const pkbTotal2Yr = Math.round(amt * (1 + 0.09 * 2))
+              const mahajanTotal2Yr = Math.round(amt * (1 + 0.60 * 2))
+              const savedBdt = Math.max(0, mahajanTotal2Yr - pkbTotal2Yr)
+              const pkbMonthlyEmi = Math.round(pkbTotal2Yr / 24)
+              const eligible = pkbHasBmet && pkbHasVisa
+              return (
+                <div className="mt-5 rounded-2xl border border-safe/30 bg-white p-6">
+                  <span className="font-latin inline-flex rounded-full bg-safe/10 px-2.5 py-0.5 text-[10px] font-bold text-safe">
+                    PROBASHI KALYAN BANK (PKB) · 9% GOVT LOAN BUILDER
+                  </span>
+                  <h3 className="mt-1.5 text-base font-extrabold text-ink">
+                    {bi('প্রবাসী কল্যাণ ব্যাংক ৯% সরকারি ঋণ যোগ্যতা ও সাশ্রয় ক্যালকুলেটর', 'Probashi Kalyan Bank 9% Govt Migration Loan Eligibility & Dossier')}
+                  </h3>
+                  <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                    <label className="text-xs font-bold text-ink/75">
+                      {bi('প্রয়োজনীয় ঋণ (টাকা)', 'Loan Needed (BDT)')}
+                      <input type="number" value={pkbAmount} onChange={(e) => setPkbAmount(e.target.value)} className="mt-1 min-h-[42px] w-full rounded-xl border border-line px-3 font-latin text-sm" />
+                    </label>
+                    <label className="flex items-center gap-2 rounded-xl border border-line px-3 py-2 text-xs font-bold text-ink">
+                      <input type="checkbox" checked={pkbHasBmet} onChange={(e) => setPkbHasBmet(e.target.checked)} className="h-4 w-4 accent-[#0E8F5B]" />
+                      {bi('BMET নিবন্ধন ও প্রশিক্ষণ আছে', 'BMET Registered')}
+                    </label>
+                    <label className="flex items-center gap-2 rounded-xl border border-line px-3 py-2 text-xs font-bold text-ink">
+                      <input type="checkbox" checked={pkbHasVisa} onChange={(e) => setPkbHasVisa(e.target.checked)} className="h-4 w-4 accent-[#0E8F5B]" />
+                      {bi('বৈধ ভিসা ও চাকরির চুক্তিপত্র আছে', 'Valid Visa & Contract')}
+                    </label>
+                  </div>
+                  <div className={`mt-3 rounded-xl border p-3.5 text-xs ${eligible ? 'border-safe/30 bg-safe/5 text-ink' : 'border-warn/30 bg-warn/5 text-warn'}`}>
+                    <div className="font-bold text-safe">
+                      {eligible ? bi('✅ প্রাথমিক যোগ্য: মাসিক কিস্তি ~৳', '✅ Eligible: Est. 24-mo EMI ~৳') + pkbMonthlyEmi.toLocaleString('en-US') : bi('⚠️ সরকারি ঋণের জন্য BMET নিবন্ধন ও বৈধ ভিসা প্রয়োজন।', '⚠️ BMET registration and valid visa required for PKB loan.')}
+                    </div>
+                    <p className="mt-1 text-ink/80">
+                      {bi(
+                        `মহাজনি চড়া সুদের তুলনায় প্রবাসী কল্যাণ ব্যাংকে আপনার সাশ্রয় হবে প্রায় ৳${savedBdt.toLocaleString('en-US')}! প্রয়োজনীয় কাগজ: পাসপোর্ট, ভিসা কপি, BMET কার্ড, এনআইডি ও ১ জন জামিনদারের ছবি।`,
+                        `Saves ~৳${savedBdt.toLocaleString('en-US')} compared to informal high-interest broker loans. Dossier: Passport, Visa, BMET Smartcard, NID & 1 family guarantor.`,
+                      )}
+                    </p>
+                  </div>
+                </div>
+              )
+            })()}
           </div>
         )}
 
@@ -892,6 +974,110 @@ export default function Vault() {
                 >
                   🖨️ {bi('কার্ড প্রিন্ট / PDF', 'Print / Save PDF')}
                 </button>
+              </div>
+
+              {/* 180-Day Airport Passport Validity Radar + 1-Click MRZ Auto-Onboarding + Offline SOS Queue */}
+              <div className="no-print space-y-4">
+                <div className="rounded-2xl border border-brand/25 bg-white p-5">
+                  <span className="font-latin text-[10px] font-bold uppercase tracking-wider text-brand">
+                    1-CLICK PASSPORT MRZ AUTO-ONBOARDING
+                  </span>
+                  <h3 className="mt-1 text-sm font-extrabold text-ink">
+                    {bi('পাসপোর্ট MRZ কোড দিয়ে ১-ক্লিক অটো-ফিল ও মেয়াদ সেট', '1-Click Passport MRZ Auto-Fill to Safety Card')}
+                  </h3>
+                  <textarea
+                    rows={2}
+                    value={mrzInput}
+                    onChange={(e) => setMrzInput(e.target.value)}
+                    placeholder={'P<BGDISLAM<<SHAFIQUL<<<<<<<<<<<<<<<<<<<<<<<<\nEG08492164BGD9205148M3011206<<<<<<<<<<<<<<04'}
+                    className="mt-2 w-full rounded-xl border border-line p-2.5 font-latin text-xs outline-none focus:border-brand"
+                  />
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const res = parsePassportMrz(mrzInput)
+                        if (!res) {
+                          setMrzMsg(bi('সঠিক ২-লাইনের পাসপোর্ট MRZ কোড দিন (অথবা স্যাম্পল বাটন চাপুন)।', 'Enter valid 2-line TD3 MRZ code (or load sample).'))
+                          return
+                        }
+                        const nextCard = { ...card, fullName: res.fullName, passportNo: res.passportNumber }
+                        setCard(nextCard)
+                        setPassportExpiryCheck(res.expiryDate)
+                        setMrzMsg(bi(`✓ অটো-ফিল সম্পন্ন: ${res.fullName} (${res.passportNumber}), মেয়াদ: ${res.expiryDate}`, `✓ Auto-filled: ${res.fullName} (${res.passportNumber}), Exp: ${res.expiryDate}`))
+                        if (user) {
+                          void setDoc(doc(db, 'users', user.uid), { safetyCard: nextCard, updatedAt: serverTimestamp() }, { merge: true })
+                        }
+                      }}
+                      className="rounded-xl bg-brand px-4 py-2 text-xs font-bold text-white hover:bg-brand-dark"
+                    >
+                      ⚡ {bi('MRZ থেকে অটো-ফিল ও সেভ', 'Auto-Fill & Sync Vault')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setMrzInput('P<BGDISLAM<<SHAFIQUL<<<<<<<<<<<<<<<<<<<<<<<<\nEG08492164BGD9205148M3011206<<<<<<<<<<<<<<04')}
+                      className="rounded-xl border border-line px-3 py-2 font-latin text-xs font-bold text-ink/75 hover:border-brand/40"
+                    >
+                      Sample MRZ
+                    </button>
+                  </div>
+                  {mrzMsg && <p className="mt-2 text-xs font-semibold text-safe">{mrzMsg}</p>}
+                </div>
+
+                <div className="rounded-2xl border border-danger/25 bg-white p-5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-latin text-[10px] font-bold uppercase tracking-wider text-danger">
+                      OFFLINE PWA EMERGENCY SOS QUEUE
+                    </span>
+                    {queuedSosCount > 0 && (
+                      <span className="font-latin rounded-full bg-warn/15 px-2.5 py-0.5 text-[10px] font-bold text-warn">
+                        Queued Offline: {queuedSosCount}
+                      </span>
+                    )}
+                  </div>
+                  <h3 className="mt-1 text-sm font-extrabold text-ink">
+                    {bi('অফলাইন সংকট SOS কিউ (নেট না থাকলেও সেভ হবে, নেট এলেই অটো-সিঙ্ক)', 'Offline Crisis SOS Queue (Auto-Syncs on Reconnect)')}
+                  </h3>
+                  <div className="mt-2 flex flex-col gap-2 sm:flex-row">
+                    <input
+                      value={offlineSosNote}
+                      onChange={(e) => setOfflineSosNote(e.target.value)}
+                      placeholder={bi('অবস্থান বা সমস্যার নোট লিখুন (যেমন: রিয়াদ ক্যাম্প ব্লক ৪, পাসপোর্ট আটক)', 'Location/crisis note (queued offline if no signal)...')}
+                      className="min-h-[40px] flex-1 rounded-xl border border-line px-3 text-xs outline-none focus:border-danger"
+                    />
+                    <button
+                      type="button"
+                      disabled={!offlineSosNote.trim()}
+                      onClick={async () => {
+                        const entry = { note: offlineSosNote.trim(), ts: new Date().toISOString() }
+                        if (navigator.onLine && user) {
+                          try {
+                            await addDoc(collection(db, 'sosIncidents'), {
+                              ownerId: user.uid,
+                              status: 'active',
+                              severity: 85,
+                              location: entry.note,
+                              createdAt: serverTimestamp(),
+                            })
+                            setOfflineSosNote('')
+                            setSyncNotice(bi('SOS সরাসরি এমব্যাসি সার্ভারে পাঠানো হয়েছে!', 'SOS dispatched live to Embassy EOC!'))
+                            return
+                          } catch { /* fall back to localStorage queue */ }
+                        }
+                        const cur = JSON.parse(localStorage.getItem('ps_offline_sos_q') || '[]') as Array<{ note: string; ts: string }>
+                        cur.push(entry)
+                        localStorage.setItem('ps_offline_sos_q', JSON.stringify(cur))
+                        setQueuedSosCount(cur.length)
+                        setOfflineSosNote('')
+                        setSyncNotice(bi('অফলাইন কিউতে সেভ হয়েছে — ইন্টারনেট আসামাত্র স্বয়ংক্রিয়ভাবে এমব্যাসিতে যাবে।', 'Saved in Offline PWA Queue — will auto-sync immediately when online.'))
+                      }}
+                      className="min-h-[40px] rounded-xl bg-danger px-4 text-xs font-bold text-white hover:opacity-95 disabled:opacity-50"
+                    >
+                      🆘 {bi('জরুরি কিউ / পাঠান', 'Queue / Send SOS')}
+                    </button>
+                  </div>
+                  {syncNotice && <p className="mt-2 text-xs font-semibold text-safe">{syncNotice}</p>}
+                </div>
               </div>
 
               {/* 180-Day Airport Passport Validity Radar */}

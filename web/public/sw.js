@@ -1,5 +1,15 @@
-const CACHE = 'probashi-shield-v4'
-const OFFLINE_ASSETS = ['/', '/site.webmanifest', '/icons/icon-192.png', '/brand/logo-1024.png']
+const CACHE = 'probashi-shield-v5'
+const OFFLINE_ASSETS = [
+  '/',
+  '/laws',
+  '/agency',
+  '/docs',
+  '/opensource',
+  '/site.webmanifest',
+  '/icons/icon-192.png',
+  '/icons/favicon-32.png',
+  '/brand/logo-1024.png',
+]
 
 self.addEventListener('install', (event) => {
   event.waitUntil(

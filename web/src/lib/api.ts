@@ -757,3 +757,119 @@ export async function generateLegalLetter(payload: {
   if (!res.ok) throw new Error(`letter generate failed (${res.status})`)
   return res.json()
 }
+
+export interface VoiceTranslateResult {
+  from: string
+  to: string
+  translated: string
+  pronounceBn: string
+  backMeaningBn: string
+  ttsLang: string
+  engine: string
+}
+
+export async function translateDialect(text: string, from: string, to: string): Promise<VoiceTranslateResult> {
+  const res = await fetch(`${API_URL}/api/ai/translate`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ text, from, to }),
+  })
+  if (!res.ok) throw new Error(`translate failed (${res.status})`)
+  return res.json()
+}
+
+export interface BotWebhookResult {
+  ok: boolean
+  channel: string
+  sender: string
+  riskDetected: boolean
+  replyBn: string
+  engine: string
+  timestamp: string
+}
+
+export async function simulateBotWebhook(channel: 'telegram' | 'whatsapp', text: string): Promise<BotWebhookResult> {
+  const res = await fetch(`${API_URL}/api/bot/webhook`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ channel, sender: '+8801700000000', text }),
+  })
+  if (!res.ok) throw new Error(`bot webhook failed (${res.status})`)
+  return res.json()
+}
+
+export interface WelfareCheckInResult {
+  status: 'SAFE' | 'ANOMALY_ALERT' | 'CRITICAL_EOC'
+  anomaliesBn: string[]
+  familyNotified: boolean
+  eocEscalated: boolean
+  nextCheckInDue: string
+  recommendationBn: string
+}
+
+export async function submitWelfareCheckIn(payload: {
+  workerName: string
+  country: string
+  paidOnTime: boolean
+  holdsPassport: boolean
+  safeHousing: boolean
+  missedPings?: number
+}): Promise<WelfareCheckInResult> {
+  const user = auth.currentUser
+  if (!user) throw new Error('not-authenticated')
+  const token = await user.getIdToken()
+  const res = await fetch(`${API_URL}/api/welfare/checkin`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  if (!res.ok) throw new Error(`welfare checkin failed (${res.status})`)
+  return res.json()
+}
+
+export interface SalaryBenchmarkRow {
+  city: string
+  country: string
+  currency: string
+  trade: string
+  min: number
+  median: number
+  p75: number
+  perks: string
+}
+
+export async function getSalaryBenchmarks(): Promise<{ updatedAt: string; sampleSize: number; benchmarks: SalaryBenchmarkRow[] }> {
+  const res = await fetch(`${API_URL}/api/osint/salary-index`)
+  if (!res.ok) throw new Error(`salary index failed (${res.status})`)
+  return res.json()
+}
+
+export async function createB2bApiKey(orgId: string, label: string): Promise<{ apiKey: string; keyPrefix: string; hashId: string; createdAt: string }> {
+  const user = auth.currentUser
+  if (!user) throw new Error('not-authenticated')
+  const token = await user.getIdToken()
+  const res = await fetch(`${API_URL}/api/b2b/api-key`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ orgId, label }),
+  })
+  if (!res.ok) throw new Error(`b2b api key failed (${res.status})`)
+  return res.json()
+}
+
+export async function checkoutB2bSandbox(
+  orgId: string,
+  plan: 'pro' | 'enterprise',
+  gateway: 'bkash' | 'sslcommerz' | 'stripe',
+): Promise<{ txId: string; plan: string; gateway: string; amountBdt: number; monthlyAuditQuota: number }> {
+  const user = auth.currentUser
+  if (!user) throw new Error('not-authenticated')
+  const token = await user.getIdToken()
+  const res = await fetch(`${API_URL}/api/b2b/checkout`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ orgId, plan, gateway }),
+  })
+  if (!res.ok) throw new Error(`b2b checkout failed (${res.status})`)
+  return res.json()
+}

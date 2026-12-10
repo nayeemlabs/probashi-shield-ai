@@ -5,7 +5,7 @@ import { Footer } from '../components/Footer'
 import { usePrefs } from '../lib/prefs'
 import { usePageSeo } from '../lib/seo'
 import { GULF_LABOR_LAW_CORPUS, ILO_FORCED_LABOR_INDICATORS } from '../lib/rag'
-import { getAiModelsCatalog, getCountryMacroStats, getLiveFxRates, searchGlobalOsint, type AiModelInfo } from '../lib/api'
+import { getAiModelsCatalog, getCountryMacroStats, getLiveFxRates, searchGlobalOsint, simulateBotWebhook, type AiModelInfo, type BotWebhookResult } from '../lib/api'
 import { PROMPT_LIBRARY } from '../lib/prompts'
 
 const CRITERIA_SCORECARD = [
@@ -115,6 +115,10 @@ export default function OpenSourceHub() {
   }
 
   const [aiModels, setAiModels] = useState<AiModelInfo[]>([])
+  const [botChannel, setBotChannel] = useState<'whatsapp' | 'telegram'>('whatsapp')
+  const [botInput, setBotInput] = useState('সৌদি ফ্রি ভিসা ১ লাখ টাকা বেতন, দালাল আজই বিকাশে ৪০ হাজার টাকা অগ্রিম চাচ্ছে — দেব কি?')
+  const [botBusy, setBotBusy] = useState(false)
+  const [botOut, setBotOut] = useState<BotWebhookResult | null>(null)
 
   useEffect(() => {
     getAiModelsCatalog()
@@ -343,6 +347,58 @@ export default function OpenSourceHub() {
               </article>
             ))}
           </div>
+        </section>
+
+        {/* Telegram & WhatsApp Bot Webhook Simulator */}
+        <section className="rounded-2xl border border-safe/30 bg-white p-6">
+          <span className="font-latin text-[11px] font-bold tracking-wider text-safe">WHATSAPP &amp; TELEGRAM BOT WEBHOOK BRIDGE (/api/bot/webhook)</span>
+          <h2 className="mt-1 text-xl font-bold text-ink">
+            {bi('লগইন ছাড়াই WhatsApp ও Telegram বট ওয়েবভুক সিমুলেটর', 'Zero-Login WhatsApp & Telegram Bot Webhook Live Simulator')}
+          </h2>
+          <p className="mt-1 text-xs text-ink/65">
+            {bi(
+              'প্রবাসী শ্রমিকরা সরাসরি WhatsApp বা Telegram-এ মেসেজ পাঠালে আমাদের এজ ওয়েবভুক কীভাবে সাথে সাথে বাংলায় প্রতারণা যাচাই ও ১৬১৩৫ গাইড দেয় তা টেস্ট করুন।',
+              'Test how our Edge Bot Webhook processes inbound WhatsApp Cloud API & Telegram Bot messages in real time.',
+            )}
+          </p>
+          <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+            <select
+              value={botChannel}
+              onChange={(e) => setBotChannel(e.target.value as 'whatsapp' | 'telegram')}
+              className="min-h-[44px] rounded-xl border border-line px-3 font-latin text-xs font-bold"
+            >
+              <option value="whatsapp">WhatsApp Cloud API</option>
+              <option value="telegram">Telegram Bot Webhook</option>
+            </select>
+            <input
+              value={botInput}
+              onChange={(e) => setBotInput(e.target.value)}
+              className="min-h-[44px] flex-1 rounded-xl border border-line px-3.5 text-xs outline-none focus:border-brand"
+            />
+            <button
+              type="button"
+              disabled={botBusy || !botInput.trim()}
+              onClick={async () => {
+                setBotBusy(true)
+                try {
+                  setBotOut(await simulateBotWebhook(botChannel, botInput.trim()))
+                } finally {
+                  setBotBusy(false)
+                }
+              }}
+              className="min-h-[44px] rounded-xl bg-safe px-5 text-xs font-bold text-white hover:opacity-95 disabled:opacity-50"
+            >
+              {botBusy ? bi('পাঠানো হচ্ছে…', 'Sending…') : bi('🤖 বট টেস্ট করুন', '🤖 Send to Bot')}
+            </button>
+          </div>
+          {botOut && (
+            <div className={`mt-3 rounded-xl border p-4 text-xs ${botOut.riskDetected ? 'border-danger/35 bg-danger/5' : 'border-safe/35 bg-safe/5'}`}>
+              <div className="font-latin text-[10px] font-bold uppercase text-brand">
+                {botOut.channel} reply · engine: {botOut.engine} · fraud_flag: {String(botOut.riskDetected)}
+              </div>
+              <pre className="mt-1.5 whitespace-pre-wrap font-bangla text-xs leading-relaxed text-ink">{botOut.replyBn}</pre>
+            </div>
+          )}
         </section>
 
         {/* Live Multi-Model AI Mesh Catalog */}

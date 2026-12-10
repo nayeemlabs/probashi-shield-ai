@@ -6,6 +6,7 @@ import { usePrefs } from '../lib/prefs'
 import { db } from '../lib/firebase'
 import { collection, deleteDoc, getDoc, getDocs, query, setDoc, where, addDoc, updateDoc, doc, arrayUnion, serverTimestamp, onSnapshot } from 'firebase/firestore'
 import { usePageSeo } from '../lib/seo'
+import { submitWelfareCheckIn, type WelfareCheckInResult } from '../lib/api'
 
 interface Worker {
   id: string
@@ -15,6 +16,7 @@ interface Worker {
   lastCheckIn?: { toDate?: () => Date } | string
   linkCode?: string
   ownerId: string
+  milestones?: Record<string, boolean>
 }
 interface Incident { id: string; status: string; severity?: number }
 
@@ -48,6 +50,35 @@ export default function Family() {
   const [msg, setMsg] = useState('')
   const [busy, setBusy] = useState(false)
   const [copiedId, setCopiedId] = useState('')
+  const [welfareResults, setWelfareResults] = useState<Record<string, WelfareCheckInResult>>({})
+  const [welfareBusyId, setWelfareBusyId] = useState('')
+
+  async function toggleMilestone(w: Worker, key: string) {
+    const next = { ...(w.milestones ?? {}), [key]: !w.milestones?.[key] }
+    setWorkers((prev) => prev.map((item) => (item.id === w.id ? { ...item, milestones: next } : item)))
+    try {
+      await updateDoc(doc(db, 'workers', w.id), { milestones: next, updatedAt: serverTimestamp() })
+    } catch { /* ignore */ }
+  }
+
+  async function runMonthlyWelfarePing(w: Worker, paidOnTime: boolean, holdsPassport: boolean) {
+    setWelfareBusyId(w.id)
+    try {
+      const res = await submitWelfareCheckIn({
+        workerName: w.name,
+        country: w.country,
+        paidOnTime,
+        holdsPassport,
+        safeHousing: true,
+      })
+      setWelfareResults((prev) => ({ ...prev, [w.id]: res }))
+      const newStatus = res.status === 'CRITICAL_EOC' ? 'critical' : res.status === 'ANOMALY_ALERT' ? 'attention' : 'safe'
+      await updateDoc(doc(db, 'workers', w.id), { status: newStatus, lastCheckIn: serverTimestamp() }).catch(() => {})
+      setWorkers((prev) => prev.map((item) => (item.id === w.id ? { ...item, status: newStatus } : item)))
+    } finally {
+      setWelfareBusyId('')
+    }
+  }
 
   const statusStyle: Record<string, { label: string; cls: string }> = {
     safe: { label: bi('সব ঠিক আছে', 'All Safe'), cls: 'bg-safe/10 text-safe' },
@@ -277,6 +308,65 @@ export default function Family() {
                           ⚠️ {bi(`${activeSos}টি সক্রিয় SOS — দূতাবাসে জরুরি ডসিয়ার পাঠানো হয়েছে`, `${activeSos} Active SOS — Emergency dossier dispatched to Embassy`)}
                         </div>
                       )}
+
+                      {/* Family Safe-Landing & 4-Stage Milestone Tracker */}
+                      <div className="mt-4 border-t border-line pt-3">
+                        <div className="font-latin text-[10px] font-bold uppercase tracking-wider text-brand">
+                          SAFE-LANDING &amp; POST-ARRIVAL MILESTONES
+                        </div>
+                        <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
+                          {[
+                            { k: 'landed', label: bi('✈️ নিরাপদ অবতরণ', '✈️ Safe Landing') },
+                            { k: 'medical', label: bi('🏥 মেডিকেল পাস', '🏥 Medical Fit') },
+                            { k: 'iqama', label: bi('🪪 আকামা / পারমিট', '🪪 Iqama Issued') },
+                            { k: 'firstPay', label: bi('💰 ১ম WPS বেতন', '💰 1st WPS Salary') },
+                          ].map((m) => {
+                            const done = Boolean(w.milestones?.[m.k])
+                            return (
+                              <button
+                                key={m.k}
+                                type="button"
+                                onClick={() => void toggleMilestone(w, m.k)}
+                                className={`rounded-xl border px-2.5 py-2 text-left text-xs font-bold transition ${
+                                  done ? 'border-safe/40 bg-safe/10 text-safe' : 'border-line bg-[var(--color-surface-2)]/50 text-ink/70 hover:border-brand/40'
+                                }`}
+                              >
+                                {done ? '✓ ' : '○ '}{m.label}
+                              </button>
+                            )
+                          })}
+                        </div>
+
+                        {/* 30-Day Automated Welfare Check-in Ping */}
+                        <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[var(--color-surface-2)]/70 p-3 text-xs">
+                          <span className="font-bold text-ink">
+                            {bi('৩০-দিনের অটো ওয়েলফেয়ার চেক-ইন:', '30-Day Welfare Telemetry Check-in:')}
+                          </span>
+                          <div className="flex flex-wrap gap-2">
+                            <button
+                              type="button"
+                              disabled={welfareBusyId === w.id}
+                              onClick={() => void runMonthlyWelfarePing(w, true, true)}
+                              className="rounded-lg bg-safe px-3 py-1.5 text-[11px] font-bold text-white hover:opacity-90 disabled:opacity-50"
+                            >
+                              ✓ {bi('বেতন ও পাসপোর্ট ঠিক আছে', 'Salary & Passport OK')}
+                            </button>
+                            <button
+                              type="button"
+                              disabled={welfareBusyId === w.id}
+                              onClick={() => void runMonthlyWelfarePing(w, false, false)}
+                              className="rounded-lg bg-danger px-3 py-1.5 text-[11px] font-bold text-white hover:opacity-90 disabled:opacity-50"
+                            >
+                              ⚠️ {bi('বেতন/পাসপোর্ট সমস্যা রিপোর্ট', 'Report Wage/Passport Issue')}
+                            </button>
+                          </div>
+                        </div>
+                        {welfareResults[w.id] && (
+                          <div className={`mt-2 rounded-xl border p-2.5 text-xs ${welfareResults[w.id].status === 'SAFE' ? 'border-safe/30 bg-safe/5 text-safe' : 'border-danger/30 bg-danger/5 text-danger'}`}>
+                            <strong>{welfareResults[w.id].status}:</strong> {welfareResults[w.id].recommendationBn} (Next: {welfareResults[w.id].nextCheckInDue})
+                          </div>
+                        )}
+                      </div>
                     </div>
                   )
                 })}

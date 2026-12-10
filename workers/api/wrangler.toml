@@ -17,3 +17,6 @@ ADMIN_EMAILS = "jannatulnayeemdev@gmail.com"
 
 [ai]
 binding = "AI"
+
+[triggers]
+crons = ["0 6 * * *"]

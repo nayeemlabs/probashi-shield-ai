@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react'
+import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import QRCode from 'qrcode'
 import { Nav } from '../components/Nav'
@@ -92,6 +92,92 @@ export default function Agency() {
   const [urlResult, setUrlResult] = useState<UrlCheckResult | null>(null)
   const [urlErr, setUrlErr] = useState('')
   const [badgeCopied, setBadgeCopied] = useState(false)
+  const [camOpen, setCamOpen] = useState(false)
+  const [camMsg, setCamMsg] = useState('')
+  const [selectedGraphNode, setSelectedGraphNode] = useState<'rl1428' | 'rl0892' | 'dalal' | 'madinah' | 'bashaer' | 'huroob'>('bashaer')
+  const videoRef = useRef<HTMLVideoElement | null>(null)
+  const streamRef = useRef<MediaStream | null>(null)
+
+  function stopQrCamera() {
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => t.stop())
+      streamRef.current = null
+    }
+    setCamOpen(false)
+  }
+
+  async function startQrCamera() {
+    setCamMsg('')
+    const Detector = (window as unknown as { BarcodeDetector?: new (opts: { formats: string[] }) => { detect: (el: ImageBitmapSource) => Promise<Array<{ rawValue?: string }>> } }).BarcodeDetector
+    if (!navigator.mediaDevices?.getUserMedia) {
+      setCamMsg(bi('এই ব্রাউজারে ক্যামেরা সাপোর্ট নেই — QR ছবি আপলোড করুন।', 'Camera API unavailable — upload a QR image below.'))
+      return
+    }
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } })
+      streamRef.current = stream
+      setCamOpen(true)
+      setTimeout(async () => {
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream
+          await videoRef.current.play().catch(() => {})
+          if (!Detector) {
+            setCamMsg(bi('ক্যামেরা চালু হয়েছে — সরাসরি QR ডিকোডের জন্য নিচের "📷 QR ছবি স্ক্যান" বাটন বা Chrome/Edge ব্যবহার করুন।', 'Camera active — use Chrome/Android BarcodeDetector or upload QR photo.'))
+            return
+          }
+          const detector = new Detector({ formats: ['qr_code'] })
+          const loop = async () => {
+            if (!streamRef.current || !videoRef.current) return
+            try {
+              const codes = await detector.detect(videoRef.current)
+              const val = codes[0]?.rawValue?.trim()
+              if (val) {
+                stopQrCamera()
+                setUrlInput(val)
+                setUrlBusy(true)
+                setUrlErr('')
+                checkVisaUrl(val).then(setUrlResult).catch((e) => setUrlErr(e instanceof Error ? e.message : 'Failed')).finally(() => setUrlBusy(false))
+                return
+              }
+            } catch { /* retry next frame */ }
+            if (streamRef.current) setTimeout(loop, 450)
+          }
+          void loop()
+        }
+      }, 150)
+    } catch {
+      setCamMsg(bi('ক্যামেরা পারমিশন পাওয়া যায়নি।', 'Camera permission denied.'))
+    }
+  }
+
+  async function scanQrFromImage(e: ChangeEvent<HTMLInputElement>) {
+    const f = e.target.files?.[0]
+    if (!f) return
+    setCamMsg('')
+    const Detector = (window as unknown as { BarcodeDetector?: new (opts: { formats: string[] }) => { detect: (el: ImageBitmapSource) => Promise<Array<{ rawValue?: string }>> } }).BarcodeDetector
+    if (!Detector) {
+      setCamMsg(bi('এই ব্রাউজারে QR ইমেজ ডিকোডার নেই — লিংকটি সরাসরি বক্সে পেস্ট করুন।', 'BarcodeDetector not supported in this browser — paste URL directly.'))
+      return
+    }
+    try {
+      const bmp = await createImageBitmap(f)
+      const detector = new Detector({ formats: ['qr_code'] })
+      const hits = await detector.detect(bmp)
+      const val = hits[0]?.rawValue?.trim()
+      if (!val) {
+        setCamMsg(bi('ছবিতে কোনো স্পষ্ট QR কোড পাওয়া যায়নি।', 'No readable QR code found in image.'))
+        return
+      }
+      setUrlInput(val)
+      setUrlBusy(true)
+      setUrlErr('')
+      setUrlResult(await checkVisaUrl(val))
+    } catch (err) {
+      setUrlErr(err instanceof Error ? err.message : 'QR decode failed')
+    } finally {
+      setUrlBusy(false)
+    }
+  }
   const [agencyRows, setAgencyRows] = useState<AgencyRow[]>(() => Object.values(GRAPH_AGENCIES))
   const [kafilRows, setKafilRows] = useState<KafilNode[]>(() => Object.values(GRAPH_KAFILS))
   const [dataSourceLabel, setDataSourceLabel] = useState<'cache' | 'live'>('cache')
@@ -404,7 +490,24 @@ export default function Agency() {
               >
                 {urlBusy ? bi('যাচাই হচ্ছে…', 'Scanning…') : bi('লিংক যাচাই করুন', 'Inspect URL')}
               </button>
+              <button
+                type="button"
+                onClick={() => (camOpen ? stopQrCamera() : void startQrCamera())}
+                className="min-h-[44px] rounded-xl border border-brand/30 bg-brand/5 px-3.5 py-2.5 text-xs font-bold text-brand hover:bg-brand/10"
+              >
+                {camOpen ? bi('⏹ ক্যামেরা বন্ধ', '⏹ Stop Cam') : bi('📷 লাইভ QR ক্যামেরা', '📷 Live QR Cam')}
+              </button>
+              <label className="flex min-h-[44px] cursor-pointer items-center justify-center rounded-xl border border-line bg-[var(--color-surface-2)] px-3 py-2.5 text-xs font-bold text-ink/80 hover:border-brand/40">
+                🖼️ {bi('QR ছবি', 'QR Photo')}
+                <input type="file" accept="image/*" onChange={(ev) => void scanQrFromImage(ev)} className="hidden" />
+              </label>
             </form>
+            {camOpen && (
+              <div className="mt-3 overflow-hidden rounded-xl border border-brand/30 bg-black p-2">
+                <video ref={videoRef} playsInline muted className="mx-auto max-h-52 rounded-lg" />
+              </div>
+            )}
+            {camMsg && <p className="mt-2 text-xs font-semibold text-warn">{camMsg}</p>}
             {urlErr && <p className="mt-2 text-xs font-semibold text-danger">{urlErr}</p>}
             {urlResult && (
               <div className={`mt-3 rounded-xl border p-3.5 text-xs ${
@@ -605,6 +708,97 @@ export default function Agency() {
         {queryText && kafils.length === 0 && agencies.length > 0 && (
           <p className="mt-6 text-xs text-ink/55">{bi(`“${queryText}”-এর সাথে মিলে এমন কোনো আলাদা কফিল রেকর্ড নেই।`, `No separate Kafil record matching “${queryText}”.`)}</p>
         )}
+
+        {/* BMET Government Fee Cap vs Broker Demand Reference */}
+        <div className="mt-8 rounded-2xl border border-line bg-white p-6">
+          <span className="font-latin text-[10px] font-bold uppercase tracking-wider text-brand">
+            INTERACTIVE GRAPHRAG SPONSOR &amp; AGENCY NETWORK
+          </span>
+          <h2 className="mt-1 text-lg font-extrabold text-ink">
+            {bi('এজেন্সি → কফিল → শ্রম আদালত অভিযোগ নেটওয়ার্ক গ্রাফ', 'Interactive Agency–Kafil–Complaint Knowledge Graph')}
+          </h2>
+          <p className="mt-0.5 text-xs text-ink/65">
+            {bi('যেকোনো নোডে ক্লিক করে দেখুন কোন এজেন্সি বা দালাল কোন বিদেশি কফিলের সাথে যুক্ত এবং কোথায় হুরুব/বেতন বকেয়ার মামলা রয়েছে।', 'Click any node to trace agency-to-sponsor supply lines and active Huroob or unpaid-wage complaints.')}
+          </p>
+          <div className="mt-4 grid gap-4 lg:grid-cols-12">
+            <div className="overflow-x-auto rounded-2xl border border-line bg-[var(--color-surface-2)]/60 p-3 lg:col-span-8">
+              <svg viewBox="0 0 620 230" className="h-56 w-full min-w-[500px]" role="img" aria-label="Agency to Kafil Knowledge Graph">
+                {/* Edges */}
+                <line x1="120" y1="50" x2="310" y2="65" stroke="#0E8F5B" strokeWidth="2.5" />
+                <line x1="120" y1="115" x2="310" y2="165" stroke="#B45309" strokeWidth="2" strokeDasharray="5 4" />
+                <line x1="120" y1="180" x2="310" y2="165" stroke="#C62828" strokeWidth="3" />
+                <line x1="310" y1="165" x2="505" y2="165" stroke="#C62828" strokeWidth="3" />
+                <line x1="310" y1="65" x2="505" y2="65" stroke="#0E8F5B" strokeWidth="2" />
+
+                {/* Nodes */}
+                {[
+                  { id: 'rl1428', x: 20, y: 28, w: 150, label: 'Green Bengal RL-1428', sub: 'Trust 96/100 · Verified', fill: '#ECFDF5', stroke: '#0E8F5B' },
+                  { id: 'rl0892', x: 20, y: 93, w: 150, label: 'Surveillance RL-0892', sub: 'Trust 54/100 · Watchlist', fill: '#FFFBEB', stroke: '#B45309' },
+                  { id: 'dalal', x: 20, y: 158, w: 150, label: 'Hasan Dalal (Unreg)', sub: 'Trust 12/100 · Illegal', fill: '#FEF2F2', stroke: '#C62828' },
+                  { id: 'madinah', x: 235, y: 42, w: 155, label: 'Al-Madinah Logistics', sub: 'CR 1010349821 · 95/100', fill: '#ECFDF5', stroke: '#0E8F5B' },
+                  { id: 'bashaer', x: 235, y: 142, w: 155, label: 'Al-Bashaer Trading', sub: 'Kafil Score 18/100', fill: '#FEF2F2', stroke: '#C62828' },
+                  { id: 'huroob', x: 435, y: 142, w: 165, label: '3 Labor Court Cases', sub: 'WPS Arrears + Passport', fill: '#FEF2F2', stroke: '#C62828' },
+                ].map((n) => (
+                  <g
+                    key={n.id}
+                    onClick={() => setSelectedGraphNode(n.id as typeof selectedGraphNode)}
+                    className="cursor-pointer"
+                  >
+                    <rect
+                      x={n.x}
+                      y={n.y}
+                      width={n.w}
+                      height={46}
+                      rx={10}
+                      fill={n.fill}
+                      stroke={selectedGraphNode === n.id ? '#0B3D91' : n.stroke}
+                      strokeWidth={selectedGraphNode === n.id ? 3 : 1.5}
+                    />
+                    <text x={n.x + 10} y={n.y + 19} fontSize="11" fontWeight="700" fill="#0F172A">{n.label}</text>
+                    <text x={n.x + 10} y={n.y + 35} fontSize="9.5" fontWeight="600" fill={n.stroke}>{n.sub}</text>
+                  </g>
+                ))}
+                <rect x="435" y="42" width="165" height="46" rx="10" fill="#EFF6FF" stroke="#0B3D91" strokeWidth="1.5" />
+                <text x="445" y="61" fontSize="11" fontWeight="700" fill="#0B3D91">100% WPS Compliant</text>
+                <text x="445" y="77" fontSize="9.5" fontWeight="600" fill="#0E8F5B">0 Disputes · Qiwa Active</text>
+              </svg>
+            </div>
+            <div className="rounded-2xl border border-line bg-[var(--color-surface-2)]/40 p-4 text-xs lg:col-span-4">
+              <div className="font-latin text-[10px] font-bold uppercase text-brand">SELECTED GRAPH NODE</div>
+              {{
+                rl1428: { title: 'Green Bengal Overseas (RL-1428)', body: bi('BMET ভেরিফায়েড (৯৬/১০০)। সরাসরি Al-Madinah Logistics-এ বৈধ WPS চুক্তিতে কর্মী পাঠায়; কোনো পাসপোর্ট আটকের রেকর্ড নেই।', 'BMET Verified (96/100). Supplies Al-Madinah Logistics with 100% WPS salary compliance and zero passport retention.') },
+                rl0892: { title: 'Watchlist Agency (RL-0892)', body: bi('সতর্কতা তালিকায় (৫৪/১০০)। সাব-এজেন্টের মাধ্যমে ঝুঁকিপূর্ণ কফিলের কাছে চুক্তি পাঠানোর ইতিহাস রয়েছে।', 'Surveillance tier (54/100). Linked via sub-agents to sponsors with delayed wage complaints.') },
+                dalal: { title: 'Hasan Dalal (Unregistered Broker)', body: bi('লাইসেন্সবিহীন দালাল (১২/১০০)। ৩.৫ লক্ষ টাকা অগ্রিম নিয়ে ড্রাইভার বলে ক্লিনার ভিসায় Al-Bashaer-এ পাঠায়।', 'Unregistered broker (12/100). Extorts 350k BDT and routes victims to Al-Bashaer on downgraded visas.') },
+                madinah: { title: 'Al-Madinah Logistics (CR 1010349821)', body: bi('ট্রাস্ট স্কোর ৯৫/১০০। নিয়মিত Qiwa ও WPS ব্যাংকের মাধ্যমে বেতন পরিশোধ করে।', 'Trust Score 95/100. Full Qiwa digital contract & timely WPS bank transfers.') },
+                bashaer: { title: 'Al-Bashaer General Trading', body: bi('উচ্চ ঝুঁকিপূর্ণ কফিল (১৮/১০০)! শ্রম আদালতে ৩টি সক্রিয় অভিযোগ: বেতন বকেয়া, পদবি পরিবর্তন ও পাসপোর্ট জব্দ।', 'Critical Risk Sponsor (18/100)! 3 active labor court cases for salary suppression and passport seizure.') },
+                huroob: { title: '3 Active Labor Court & Huroob Dossiers', body: bi('KSA Art. 90 (WPS), Art. 38 এবং Decision 166 লঙ্ঘনের প্রমাণসহ EOC রেসকিউ ও ট্রান্সফার কেস।', 'Active statutory violations under KSA Art. 90, Art. 38 & Decision 166 escalated to labor court.') },
+              }[selectedGraphNode] && (
+                <>
+                  <h3 className="mt-1 text-sm font-extrabold text-ink">
+                    {{
+                      rl1428: 'Green Bengal Overseas (RL-1428)',
+                      rl0892: 'Watchlist Agency (RL-0892)',
+                      dalal: 'Hasan Dalal (Unregistered)',
+                      madinah: 'Al-Madinah Logistics',
+                      bashaer: 'Al-Bashaer General Trading',
+                      huroob: '3 Labor Court Cases',
+                    }[selectedGraphNode]}
+                  </h3>
+                  <p className="mt-2 leading-relaxed text-ink/80">
+                    {{
+                      rl1428: bi('BMET ভেরিফায়েড (৯৬/১০০)। সরাসরি Al-Madinah Logistics-এ বৈধ WPS চুক্তিতে কর্মী পাঠায়; কোনো পাসপোর্ট আটকের রেকর্ড নেই।', 'BMET Verified (96/100). Supplies Al-Madinah Logistics with 100% WPS salary compliance and zero passport retention.'),
+                      rl0892: bi('সতর্কতা তালিকায় (৫৪/১০০)। সাব-এজেন্টের মাধ্যমে ঝুঁকিপূর্ণ কফিলের কাছে চুক্তি পাঠানোর ইতিহাস রয়েছে।', 'Surveillance tier (54/100). Linked via sub-agents to sponsors with delayed wage complaints.'),
+                      dalal: bi('লাইসেন্সবিহীন দালাল (১২/১০০)। ৩.৫ লক্ষ টাকা অগ্রিম নিয়ে ড্রাইভার বলে ক্লিনার ভিসায় Al-Bashaer-এ পাঠায়।', 'Unregistered broker (12/100). Extorts 350k BDT and routes victims to Al-Bashaer on downgraded visas.'),
+                      madinah: bi('ট্রাস্ট স্কোর ৯৫/১০০। নিয়মিত Qiwa ও WPS ব্যাংকের মাধ্যমে বেতন পরিশোধ করে।', 'Trust Score 95/100. Full Qiwa digital contract & timely WPS bank transfers.'),
+                      bashaer: bi('উচ্চ ঝুঁকিপূর্ণ কফিল (১৮/১০০)! শ্রম আদালতে ৩টি সক্রিয় অভিযোগ: বেতন বকেয়া, পদবি পরিবর্তন ও পাসপোর্ট জব্দ।', 'Critical Risk Sponsor (18/100)! 3 active labor court cases for salary suppression and passport seizure.'),
+                      huroob: bi('KSA Art. 90 (WPS), Art. 38 এবং Decision 166 লঙ্ঘনের প্রমাণসহ EOC রেসকিউ ও ট্রান্সফার কেস।', 'Active statutory violations under KSA Art. 90, Art. 38 & Decision 166 escalated to labor court.'),
+                    }[selectedGraphNode]}
+                  </p>
+                </>
+              )}
+            </div>
+          </div>
+        </div>
 
         {/* BMET Government Fee Cap vs Broker Demand Reference */}
         <div className="mt-8 rounded-2xl border border-brand/20 bg-white p-6">

@@ -7,6 +7,8 @@ import { usePrefs } from '../lib/prefs'
 import { useAuth } from '../lib/auth'
 import {
   askGuardianStream,
+  checkMedicalPrep,
+  fetchWorkplaceQuiz,
   getCountryMacroStats,
   getLiveFxRates,
   getSalaryBenchmarks,
@@ -15,9 +17,11 @@ import {
   translateDialect,
   type ChatTurn,
   type InterviewSimResult,
+  type MedicalPrepResult,
   type SalaryBenchmarkRow,
   type SemanticLawMatch,
   type VoiceTranslateResult,
+  type WorkplaceQuizResult,
   type WorldBankMacroResponse,
 } from '../lib/api'
 import { startBanglaVoiceInput, supportsVoiceInput } from '../lib/voice'
@@ -226,6 +230,15 @@ export default function Laws() {
   const [trResult, setTrResult] = useState<VoiceTranslateResult | null>(null)
   const [salaryRows, setSalaryRows] = useState<SalaryBenchmarkRow[]>([])
   const [salaryCityFilter, setSalaryCityFilter] = useState('ALL')
+  const [medCountry, setMedCountry] = useState('Saudi Arabia')
+  const [medTrade, setMedTrade] = useState('Driver')
+  const [medCond, setMedCond] = useState('None')
+  const [medBusy, setMedBusy] = useState(false)
+  const [medResult, setMedResult] = useState<MedicalPrepResult | null>(null)
+  const [quizCountry, setQuizCountry] = useState('Saudi Arabia')
+  const [quizBusy, setQuizBusy] = useState(false)
+  const [quizData, setQuizData] = useState<WorkplaceQuizResult | null>(null)
+  const [quizPick, setQuizPick] = useState<number | null>(null)
 
   useEffect(() => {
     getSalaryBenchmarks()
@@ -695,6 +708,79 @@ export default function Laws() {
                 </div>
               )}
             </div>
+
+            {/* AI Workplace Compliance Micro-Quiz */}
+            <div className="rounded-2xl border border-safe/25 bg-white p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span className="font-latin inline-flex rounded-full bg-safe/10 px-2.5 py-0.5 text-[10px] font-bold text-safe">
+                    AI WORKPLACE LEGAL SAFETY QUIZ
+                  </span>
+                  <h3 className="mt-1 text-base font-extrabold text-ink">
+                    {bi('গন্তব্য দেশের কর্মক্ষেত্র আইন কুইজ (AI Scenario)', 'AI Cultural & Workplace Legal Micro-Quiz')}
+                  </h3>
+                </div>
+                <div className="flex gap-2">
+                  <select value={quizCountry} onChange={(e) => setQuizCountry(e.target.value)} className="min-h-[38px] rounded-xl border border-line px-3 text-xs font-bold">
+                    <option value="Saudi Arabia">Saudi Arabia</option>
+                    <option value="UAE">UAE</option>
+                    <option value="Qatar">Qatar</option>
+                    <option value="Malaysia">Malaysia</option>
+                    <option value="Singapore">Singapore</option>
+                  </select>
+                  <button
+                    type="button"
+                    disabled={quizBusy}
+                    onClick={async () => {
+                      setQuizBusy(true)
+                      setQuizPick(null)
+                      try {
+                        setQuizData(await fetchWorkplaceQuiz(quizCountry, 'passport, salary & police'))
+                      } finally {
+                        setQuizBusy(false)
+                      }
+                    }}
+                    className="min-h-[38px] rounded-xl bg-safe px-4 text-xs font-bold text-white hover:opacity-95 disabled:opacity-50"
+                  >
+                    {quizBusy ? bi('লোড হচ্ছে…', 'Loading…') : bi('🎯 নতুন AI কুইজ', '🎯 Generate AI Quiz')}
+                  </button>
+                </div>
+              </div>
+              {quizData && (
+                <div className="mt-4 space-y-2.5 text-xs">
+                  <div className="rounded-xl bg-[var(--color-surface-2)] p-3.5 font-bold text-ink">{quizData.scenarioBn}</div>
+                  <div className="space-y-2">
+                    {quizData.optionsBn.map((opt, idx) => {
+                      const picked = quizPick === idx
+                      const isRight = idx === quizData.correctIndex
+                      return (
+                        <button
+                          key={idx}
+                          type="button"
+                          onClick={() => setQuizPick(idx)}
+                          className={`block w-full rounded-xl border p-3 text-left font-semibold transition ${
+                            quizPick === null
+                              ? 'border-line bg-white hover:border-brand/40'
+                              : isRight
+                                ? 'border-safe bg-safe/10 text-safe'
+                                : picked
+                                  ? 'border-danger bg-danger/10 text-danger'
+                                  : 'border-line bg-white opacity-60'
+                          }`}
+                        >
+                          {opt}
+                        </button>
+                      )
+                    })}
+                  </div>
+                  {quizPick !== null && (
+                    <div className="rounded-xl border border-brand/25 bg-brand/5 p-3 text-ink">
+                      <strong>{bi('ব্যাখ্যা:', 'Explanation:')}</strong> {quizData.explanationBn} <span className="font-latin text-[10px] text-ink/55">({quizData.engine})</span>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
           </div>
         )}
 
@@ -945,6 +1031,42 @@ export default function Laws() {
                     <li key={tip} className="rounded-xl border border-line bg-[var(--color-surface-2)]/50 p-2.5">{tip}</li>
                   ))}
                 </ul>
+
+                {/* AI Pre-Medical Advisor */}
+                <div className="mt-4 border-t border-line pt-3">
+                  <div className="font-latin text-[10px] font-bold uppercase text-safe">AI PRE-MEDICAL CLEARANCE ADVISOR</div>
+                  <div className="mt-2 grid grid-cols-3 gap-2">
+                    <select value={medCountry} onChange={(e) => setMedCountry(e.target.value)} className="rounded-xl border border-line px-2 py-2 text-[11px] font-bold">
+                      <option value="Saudi Arabia">Saudi Arabia</option>
+                      <option value="UAE">UAE</option>
+                      <option value="Malaysia">Malaysia</option>
+                      <option value="Singapore">Singapore</option>
+                    </select>
+                    <input value={medTrade} onChange={(e) => setMedTrade(e.target.value)} placeholder="Trade (Driver)" className="rounded-xl border border-line px-2.5 py-2 text-[11px]" />
+                    <input value={medCond} onChange={(e) => setMedCond(e.target.value)} placeholder="Condition (None)" className="rounded-xl border border-line px-2.5 py-2 text-[11px]" />
+                  </div>
+                  <button
+                    type="button"
+                    disabled={medBusy}
+                    onClick={async () => {
+                      setMedBusy(true)
+                      try {
+                        setMedResult(await checkMedicalPrep(medCountry, medTrade, medCond))
+                      } finally {
+                        setMedBusy(false)
+                      }
+                    }}
+                    className="mt-2 min-h-[38px] w-full rounded-xl bg-safe text-xs font-bold text-white hover:opacity-95 disabled:opacity-50"
+                  >
+                    {medBusy ? bi('বিশ্লেষণ হচ্ছে…', 'Analyzing…') : bi('🩺 AI মেডিকেল ফিটনেস চেক', '🩺 Run AI Medical Prep')}
+                  </button>
+                  {medResult && (
+                    <div className="mt-2.5 rounded-xl border border-line bg-[var(--color-surface-2)]/60 p-3 text-xs">
+                      <div className="font-latin font-bold text-brand">Risk: {medResult.clearanceRisk} ({medResult.engine})</div>
+                      <p className="mt-1 text-ink/85">{medResult.summaryBn}</p>
+                    </div>
+                  )}
+                </div>
               </div>
             </div>
           </div>

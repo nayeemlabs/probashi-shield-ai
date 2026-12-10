@@ -10,7 +10,7 @@ import { db } from '../lib/firebase'
 import { collection, addDoc, getDocs, limit, orderBy, query, serverTimestamp } from 'firebase/firestore'
 import { GRAPH_AGENCIES, GRAPH_KAFILS, type AgencyNode, type KafilNode } from '../lib/rag'
 import { usePageSeo } from '../lib/seo'
-import { checkVisaUrl, getAgencyBadgeUrl, searchGlobalOsint, type OsintSearchResponse, type UrlCheckResult } from '../lib/api'
+import { analyzeAgencyBrief, checkVisaUrl, getAgencyBadgeUrl, searchGlobalOsint, type AgencyBriefResult, type OsintSearchResponse, type UrlCheckResult } from '../lib/api'
 import { LiveOsintPanel } from '../components/LiveOsintPanel'
 
 type AgencyRow = AgencyNode & { source?: string; verification?: { level?: string } }
@@ -95,6 +95,12 @@ export default function Agency() {
   const [camOpen, setCamOpen] = useState(false)
   const [camMsg, setCamMsg] = useState('')
   const [selectedGraphNode, setSelectedGraphNode] = useState<'rl1428' | 'rl0892' | 'dalal' | 'madinah' | 'bashaer' | 'huroob'>('bashaer')
+  const [ddAgency, setDdAgency] = useState('')
+  const [ddCountry, setDdCountry] = useState('Saudi Arabia')
+  const [ddFee, setDdFee] = useState('350000')
+  const [ddSalary, setDdSalary] = useState('1800 SAR')
+  const [ddBusy, setDdBusy] = useState(false)
+  const [ddResult, setDdResult] = useState<AgencyBriefResult | null>(null)
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
 
@@ -878,6 +884,62 @@ export default function Agency() {
             <p className="mt-1 text-xs text-ink/60">{bi('নিচের ফর্ম পূরণ করুন — আমাদের টিম যাচাই করে যোগাযোগ করবে।', 'Complete the form below — our team will verify and reach out.')}</p>
             <AgencyForm />
           </div>
+        </div>
+
+        {/* AI Agency & Offer Executive Due Diligence Brief */}
+        <div className="mt-8 rounded-2xl border border-brand/25 bg-white p-6">
+          <span className="font-latin inline-flex rounded-full bg-brand/10 px-2.5 py-0.5 text-[10px] font-bold text-brand">
+            AI AGENCY &amp; OFFER DUE DILIGENCE ANALYST
+          </span>
+          <h2 className="mt-1.5 text-lg font-extrabold text-ink">
+            {bi('এজেন্সি ও ভিসা অফার AI ডু-ডিলিজেন্স মূল্যায়ন (Go / Caution / Walk-Away)', 'AI Agency & Offer Executive Due Diligence Verdict')}
+          </h2>
+          <div className="mt-3 grid gap-2.5 sm:grid-cols-4">
+            <input value={ddAgency} onChange={(e) => setDdAgency(e.target.value)} placeholder={bi('এজেন্সি বা দালালের নাম', 'Agency or Broker Name')} className="min-h-[42px] rounded-xl border border-line px-3 text-xs outline-none focus:border-brand" />
+            <select value={ddCountry} onChange={(e) => setDdCountry(e.target.value)} className="min-h-[42px] rounded-xl border border-line px-3 text-xs font-bold">
+              <option value="Saudi Arabia">Saudi Arabia</option>
+              <option value="UAE">UAE</option>
+              <option value="Qatar">Qatar</option>
+              <option value="Malaysia">Malaysia</option>
+            </select>
+            <input type="number" value={ddFee} onChange={(e) => setDdFee(e.target.value)} placeholder="Fee BDT (e.g. 350000)" className="min-h-[42px] rounded-xl border border-line px-3 font-latin text-xs" />
+            <input value={ddSalary} onChange={(e) => setDdSalary(e.target.value)} placeholder="Salary (e.g. 1800 SAR)" className="min-h-[42px] rounded-xl border border-line px-3 font-latin text-xs" />
+          </div>
+          <button
+            type="button"
+            disabled={ddBusy || !ddAgency.trim()}
+            onClick={async () => {
+              setDdBusy(true)
+              try {
+                setDdResult(await analyzeAgencyBrief({
+                  agencyName: ddAgency.trim(),
+                  country: ddCountry,
+                  feeBdt: Number(ddFee) || 0,
+                  salaryText: ddSalary.trim(),
+                }))
+              } finally {
+                setDdBusy(false)
+              }
+            }}
+            className="mt-3 min-h-[42px] rounded-xl bg-brand px-5 text-xs font-bold text-white hover:bg-brand-dark disabled:opacity-50"
+          >
+            {ddBusy ? bi('বিশ্লেষণ হচ্ছে…', 'Analyzing…') : bi('🤖 AI অফার যাচাই করুন', '🤖 Run AI Due Diligence')}
+          </button>
+          {ddResult && (
+            <div className={`mt-4 rounded-xl border p-4 text-xs ${
+              ddResult.decision === 'GO' ? 'border-safe/35 bg-safe/5 text-safe' : ddResult.decision === 'WALK_AWAY' ? 'border-danger/35 bg-danger/5 text-danger' : 'border-warn/35 bg-warn/5 text-warn'
+            }`}>
+              <div className="font-latin font-extrabold">
+                VERDICT: {ddResult.decision} · Govt Cap ৳{ddResult.govtCapBdt.toLocaleString('en-US')} · Overcharge ৳{ddResult.overchargeBdt.toLocaleString('en-US')} ({ddResult.engine})
+              </div>
+              <p className="mt-1 font-semibold text-ink">{ddResult.summaryBn}</p>
+              {ddResult.leveragePointsBn.length > 0 && (
+                <ul className="mt-2 list-disc space-y-0.5 pl-4 text-ink/80">
+                  {ddResult.leveragePointsBn.map((pt, idx) => <li key={idx}>{pt}</li>)}
+                </ul>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Community Scam Reports */}

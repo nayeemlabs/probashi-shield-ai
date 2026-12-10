@@ -873,3 +873,83 @@ export async function checkoutB2bSandbox(
   if (!res.ok) throw new Error(`b2b checkout failed (${res.status})`)
   return res.json()
 }
+
+export interface ClauseRewriteResult {
+  violationBn: string
+  citation: string
+  lawfulClauseEn: string
+  lawfulClauseAr: string
+  riskBefore: number
+  riskAfter: number
+  engine: string
+}
+
+export async function rewriteContractClause(clause: string, country: string): Promise<ClauseRewriteResult> {
+  const res = await fetch(`${API_URL}/api/ai/rewrite-clause`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ clause, country }),
+  })
+  if (!res.ok) throw new Error(`rewrite clause failed (${res.status})`)
+  return res.json()
+}
+
+export interface MedicalPrepResult {
+  clearanceRisk: 'LOW' | 'MODERATE' | 'HIGH'
+  summaryBn: string
+  requiredTestsBn: string[]
+  prepTipsBn: string[]
+  engine: string
+}
+
+export async function checkMedicalPrep(country: string, trade: string, condition: string): Promise<MedicalPrepResult> {
+  const res = await fetch(`${API_URL}/api/ai/medical-prep`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ country, trade, condition }),
+  })
+  if (!res.ok) throw new Error(`medical prep failed (${res.status})`)
+  return res.json()
+}
+
+export interface AgencyBriefResult {
+  decision: 'GO' | 'CAUTION' | 'WALK_AWAY'
+  overchargeBdt: number
+  govtCapBdt: number
+  summaryBn: string
+  leveragePointsBn: string[]
+  engine: string
+}
+
+export async function analyzeAgencyBrief(payload: {
+  agencyName: string
+  country: string
+  feeBdt: number
+  salaryText: string
+}): Promise<AgencyBriefResult> {
+  const res = await fetch(`${API_URL}/api/ai/agency-brief`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  if (!res.ok) throw new Error(`agency brief failed (${res.status})`)
+  return res.json()
+}
+
+export interface WorkplaceQuizResult {
+  scenarioBn: string
+  optionsBn: string[]
+  correctIndex: number
+  explanationBn: string
+  engine: string
+}
+
+export async function fetchWorkplaceQuiz(country: string, topic: string): Promise<WorkplaceQuizResult> {
+  const res = await fetch(`${API_URL}/api/ai/workplace-quiz`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ country, topic }),
+  })
+  if (!res.ok) throw new Error(`workplace quiz failed (${res.status})`)
+  return res.json()
+}

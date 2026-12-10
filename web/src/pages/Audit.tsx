@@ -10,9 +10,11 @@ import {
   uploadContract,
   fileUrl,
   analyzeContract,
+  rewriteContractClause,
   runLegalCopilot,
   scanBrokerMessage,
   transcribeAudioEdge,
+  type ClauseRewriteResult,
   type DomainAuditReport,
   type EngineAttempt,
   type GroundingMeta,
@@ -170,6 +172,10 @@ export default function Audit() {
   const [diffHours, setDiffHours] = useState('12')
   const [certQr, setCertQr] = useState('')
   const [showCertModal, setShowCertModal] = useState(false)
+  const [clauseInput, setClauseInput] = useState('')
+  const [clauseCountry, setClauseCountry] = useState('Saudi Arabia')
+  const [clauseBusy, setClauseBusy] = useState(false)
+  const [clauseOut, setClauseOut] = useState<ClauseRewriteResult | null>(null)
 
   async function openQrAuditCertificate() {
     const hashRef = (evidenceHash || 'SHA256-PREFLIGHT-AUDIT').slice(0, 16).toUpperCase()
@@ -1430,6 +1436,62 @@ export default function Audit() {
               </div>
             )
           })()}
+        </div>
+
+        {/* AI Contract Clause Rewriter & Lawful Counter-Offer */}
+        <div className="mt-6 rounded-2xl border border-brand/20 bg-white p-5">
+          <span className="font-latin inline-flex rounded-full bg-brand/10 px-2.5 py-0.5 text-[10px] font-bold text-brand">
+            AI CLAUSE REWRITER &amp; COUNTER-OFFER
+          </span>
+          <h2 className="mt-1.5 text-base font-extrabold text-ink">
+            {bi('সন্দেহজনক চুক্তির শর্ত সংশোধন ও বৈধ পাল্টা শর্ত (AI Rewriter)', 'AI Contract Clause Rewriter & Lawful Counter-Offer')}
+          </h2>
+          <p className="mt-0.5 text-xs text-ink/65">
+            {bi('চুক্তির যেকোনো অন্যায্য শর্ত পেস্ট করুন — AI সেটিকে সৌদি/গালফ শ্রম আইনসম্মত ইংরেজি ও আরবি শর্তে বদলে দেবে।', 'Paste any unfair contract clause to get a lawful English + Arabic counter-clause ready to demand before signing.')}
+          </p>
+          <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+            <select value={clauseCountry} onChange={(e) => setClauseCountry(e.target.value)} className="min-h-[42px] rounded-xl border border-line px-3 text-xs font-bold sm:w-44">
+              <option value="Saudi Arabia">Saudi Arabia</option>
+              <option value="UAE">UAE</option>
+              <option value="Qatar">Qatar</option>
+              <option value="Malaysia">Malaysia</option>
+              <option value="Singapore">Singapore</option>
+            </select>
+            <input
+              value={clauseInput}
+              onChange={(e) => setClauseInput(e.target.value)}
+              placeholder={bi('যেমন: Employer will hold passport for 24 months and pay salary at company discretion', 'e.g. Employer holds passport for 24 months and pays at discretion')}
+              className="min-h-[42px] flex-1 rounded-xl border border-line px-3.5 text-xs outline-none focus:border-brand"
+            />
+            <button
+              type="button"
+              disabled={clauseBusy || clauseInput.trim().length < 8}
+              onClick={async () => {
+                setClauseBusy(true)
+                try {
+                  setClauseOut(await rewriteContractClause(clauseInput.trim(), clauseCountry))
+                } finally {
+                  setClauseBusy(false)
+                }
+              }}
+              className="min-h-[42px] rounded-xl bg-brand px-4 text-xs font-bold text-white hover:bg-brand-dark disabled:opacity-50"
+            >
+              {clauseBusy ? bi('সংশোধন হচ্ছে…', 'Rewriting…') : bi('✍️ বৈধ শর্ত তৈরি করুন', '✍️ Rewrite Lawful Clause')}
+            </button>
+          </div>
+          {clauseOut && (
+            <div className="mt-4 space-y-2.5 rounded-xl border border-safe/25 bg-safe/5 p-4 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 font-bold">
+                <span className="text-danger">{clauseOut.violationBn}</span>
+                <span className="font-latin text-safe">Risk: {clauseOut.riskBefore} → {clauseOut.riskAfter}/100 ({clauseOut.engine})</span>
+              </div>
+              <div className="font-latin text-[11px] font-bold text-brand">Citation: {clauseOut.citation}</div>
+              <div className="grid gap-2.5 md:grid-cols-2">
+                <div className="rounded-lg border border-line bg-white p-3 font-latin text-ink">{clauseOut.lawfulClauseEn}</div>
+                <div dir="rtl" className="rounded-lg border border-line bg-white p-3 font-arabic text-sm text-ink">{clauseOut.lawfulClauseAr}</div>
+              </div>
+            </div>
+          )}
         </div>
       </main>
       <Footer />

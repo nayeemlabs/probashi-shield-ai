@@ -7,9 +7,11 @@ service cloud.firestore {
     function isEmbassy() { return signedIn() && (request.auth.token.embassy == true || request.auth.token.role == 'embassy' || isAdmin()); }
     function isAdmin() { return signedIn() && (request.auth.token.admin == true || request.auth.token.role == 'admin'); }
 
-    // User profiles — owner only
+    // User profiles — owner only (never allow client-side privilege field writes)
     match /users/{uid} {
-      allow read, write: if isSelf(uid);
+      allow read: if isSelf(uid) || isAdmin();
+      allow write: if isSelf(uid)
+        && !request.resource.data.keys().hasAny(['admin', 'embassy', 'role', 'claims']);
     }
 
     // Contract audits — owner only (admin read for portal stats)
@@ -25,7 +27,10 @@ service cloud.firestore {
         resource.data.ownerId == request.auth.uid ||
         request.auth.uid in resource.data.familyIds
       ));
-      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && (!('name' in request.resource.data) || (request.resource.data.name is string && request.resource.data.name.size() <= 120))
+        && (!('familyIds' in request.resource.data) || (request.resource.data.familyIds is list && request.resource.data.familyIds.size() <= 10));
       allow update: if isAdmin() || (signedIn() && (
         resource.data.ownerId == request.auth.uid ||
         request.auth.uid in resource.data.familyIds ||
@@ -47,12 +52,17 @@ service cloud.firestore {
 
     // SOS incidents — owner + linked family + embassy/admin role
     match /sosIncidents/{id} {
-      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid && request.resource.data.status == 'active';
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.status == 'active'
+        && (!('severity' in request.resource.data) || (request.resource.data.severity is number && request.resource.data.severity >= 40 && request.resource.data.severity <= 100))
+        && (!('location' in request.resource.data) || (request.resource.data.location is string && request.resource.data.location.size() <= 500));
       allow read: if isAdmin() || isEmbassy() || (signedIn() && (
         resource.data.ownerId == request.auth.uid ||
         request.auth.uid in resource.data.familyIds
       ));
       allow update: if isEmbassy();
+      allow delete: if isAdmin();
     }
 
     // Agency partnership requests — owner-verified create, admin reads/updates/deletes
@@ -68,17 +78,12 @@ service cloud.firestore {
         && request.resource.data.ownerId == request.auth.uid
         && request.resource.data.targetName is string
         && request.resource.data.targetName.size() >= 2
+        && request.resource.data.targetName.size() <= 160
         && request.resource.data.reason is string
+        && request.resource.data.reason.size() >= 3
+        && request.resource.data.reason.size() <= 1500
         && (!('status' in request.resource.data) || request.resource.data.status == 'pending');
       allow update: if isEmbassy();
-      allow delete: if isAdmin() || (signedIn() && resource.data.ownerId == request.auth.uid);
-    }
-
-    // Worker 6-char Family Link Code directory — single doc get for linking, no collection scan
-    match /workerCodes/{code} {
-      allow get: if signedIn();
-      allow list: if false;
-      allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
       allow delete: if isAdmin() || (signedIn() && resource.data.ownerId == request.auth.uid);
     }
 

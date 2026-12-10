@@ -468,7 +468,7 @@ export default function Workspace() {
                 <button
                   key={tItem.id}
                   onClick={() => setTab(tItem.id as typeof tab)}
-                  className={`rounded-xl px-4 py-2 text-xs font-bold transition sm:text-sm ${
+                  className={`min-h-[48px] rounded-xl px-4 py-2 text-xs font-bold transition sm:text-sm ${
                     tab === tItem.id ? 'bg-brand text-white shadow-xs' : 'text-ink/75 hover:bg-[var(--color-surface-2)]'
                   }`}
                 >

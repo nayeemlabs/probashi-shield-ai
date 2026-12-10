@@ -186,7 +186,7 @@ export default function Family() {
             <div className="mt-6 flex gap-2">
               {([['track', bi('ট্র্যাক করুন', 'Track Status')], ['add', bi('প্রিয়জন যোগ / লিংক করুন', 'Add / Link Worker')]] as const).map(([k, l]) => (
                 <button key={k} onClick={() => setTab(k)}
-                  className={`rounded-xl px-5 py-2.5 text-sm font-bold transition ${tab === k ? 'bg-brand text-white shadow-xs' : 'border border-line bg-[var(--color-surface-2)] text-ink hover:border-brand/40'}`}>
+                  className={`min-h-[48px] rounded-xl px-5 py-2.5 text-sm font-bold transition ${tab === k ? 'bg-brand text-white shadow-xs' : 'border border-line bg-[var(--color-surface-2)] text-ink hover:border-brand/40'}`}>
                   {l}
                 </button>
               ))}

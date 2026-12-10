@@ -136,6 +136,8 @@ export default function Admin() {
   const [logs, setLogs] = useState<AuditLogEntry[]>([])
   const [selectedAgencyChart, setSelectedAgencyChart] = useState<string>('')
   const [activeStatusSlice, setActiveStatusSlice] = useState<string>('')
+  const [registryQuery, setRegistryQuery] = useState('')
+  const [logQuery, setLogQuery] = useState('')
   const [modMsg, setModMsg] = useState('')
   const [err, setErr] = useState('')
 
@@ -529,7 +531,7 @@ export default function Admin() {
               key={tItem.id}
               type="button"
               onClick={() => setTab(tItem.id as typeof tab)}
-              className={`rounded-xl px-3.5 py-2 text-xs font-bold transition sm:text-sm ${
+              className={`min-h-[48px] rounded-xl px-3.5 py-2 text-xs font-bold transition sm:text-sm ${
                 tab === tItem.id ? 'bg-brand text-white shadow-xs' : 'text-ink/75 hover:bg-[var(--color-surface-2)]'
               }`}
             >
@@ -635,8 +637,21 @@ export default function Admin() {
 
             {/* Editable Agencies List */}
             <div className="space-y-3">
-              <h2 className="text-base font-bold text-ink">{bi('রিক্রুটিং এজেন্সি এডিটর (সরাসরি পরিবর্তনযোগ্য)', 'Editable Recruiting Agencies')}</h2>
-              {agencies.map((a) => (
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h2 className="text-base font-bold text-ink">{bi('রিক্রুটিং এজেন্সি এডিটর (সরাসরি পরিবর্তনযোগ্য)', 'Editable Recruiting Agencies')}</h2>
+                <input
+                  value={registryQuery}
+                  onChange={(e) => setRegistryQuery(e.target.value)}
+                  placeholder={bi('এজেন্সি বা RL নম্বর ফিল্টার…', 'Filter agency or RL no…')}
+                  className="min-h-[44px] rounded-xl border border-line px-3.5 py-2 text-xs outline-none focus:border-brand sm:w-64"
+                />
+              </div>
+              {agencies
+                .filter((a) => {
+                  const q = registryQuery.trim().toLowerCase()
+                  return !q || a.name.toLowerCase().includes(q) || (a.rlNumber ?? '').toLowerCase().includes(q) || a.proprietor.toLowerCase().includes(q)
+                })
+                .map((a) => (
                 <div key={a.id} className="space-y-3 rounded-2xl border border-line bg-white p-5 text-xs">
                   <div className="grid gap-2.5 sm:grid-cols-4">
                     <input value={a.name} onChange={(e) => setAgencies(agencies.map((x) => (x.id === a.id ? { ...x, name: e.target.value } : x)))} placeholder="Agency Name" className="rounded-xl border border-line px-3 py-2 font-bold outline-none focus:border-brand" />
@@ -853,13 +868,43 @@ export default function Admin() {
         {tab === 'logs' && (
           <div className="mt-6 space-y-6">
             <div className="rounded-2xl border border-line bg-white p-6">
-              <span className="font-latin text-[11px] font-bold tracking-wider text-safe">IMMUTABLE AUDIT LOGS</span>
-              <h2 className="mt-1 text-lg font-bold text-ink">{bi('অ্যাডমিন ও মডারেশন অডিট লগ', 'Admin & Moderation Audit Trail')}</h2>
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <span className="font-latin text-[11px] font-bold tracking-wider text-safe">IMMUTABLE AUDIT LOGS</span>
+                  <h2 className="mt-1 text-lg font-bold text-ink">{bi('অ্যাডমিন ও মডারেশন অডিট লগ', 'Admin & Moderation Audit Trail')}</h2>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <input
+                    value={logQuery}
+                    onChange={(e) => setLogQuery(e.target.value)}
+                    placeholder={bi('অ্যাকশন বা ইমেইল খুঁজুন…', 'Filter action or email…')}
+                    className="min-h-[44px] rounded-xl border border-line px-3 py-1.5 text-xs outline-none focus:border-brand"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const blob = new Blob([JSON.stringify(logs, null, 2)], { type: 'application/json' })
+                      const a = document.createElement('a')
+                      a.href = URL.createObjectURL(blob)
+                      a.download = `probashishield-audit-logs-${Date.now()}.json`
+                      a.click()
+                    }}
+                    className="min-h-[44px] rounded-xl border border-brand/30 bg-brand/8 px-3.5 py-1.5 font-latin text-xs font-bold text-brand hover:bg-brand/15"
+                  >
+                    ⬇ Export JSON
+                  </button>
+                </div>
+              </div>
               {logs.length === 0 ? (
                 <p className="mt-3 text-xs text-ink/55">{bi('কোনো মডারেশন অ্যাকশন এখনো রেকর্ড হয়নি।', 'No moderation actions recorded yet.')}</p>
               ) : (
                 <div className="mt-3 space-y-1.5">
-                  {logs.map((l) => (
+                  {logs
+                    .filter((l) => {
+                      const q = logQuery.trim().toLowerCase()
+                      return !q || l.action.toLowerCase().includes(q) || l.summary.toLowerCase().includes(q) || (l.actorEmail ?? '').toLowerCase().includes(q)
+                    })
+                    .map((l) => (
                     <div key={l.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-[var(--color-surface-2)] px-3.5 py-2 font-latin text-xs">
                       <span className="font-bold text-brand">{l.action}</span>
                       <span className="flex-1 truncate text-ink/80">{l.summary}</span>

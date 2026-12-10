@@ -37,6 +37,7 @@ export default function Eoc() {
   const [loaded, setLoaded] = useState(false)
   const [denied, setDenied] = useState(false)
   const [filter, setFilter] = useState<'all' | 'active' | 'acknowledged' | 'resolved'>('all')
+  const [searchQ, setSearchQ] = useState('')
   const [dossier, setDossier] = useState<Incident | null>(null)
 
   const statusBn: Record<string, string> = {
@@ -63,7 +64,16 @@ export default function Eoc() {
     catch { /* not embassy */ }
   }
 
-  const filtered = incidents.filter((i) => filter === 'all' || i.status === filter)
+  const filtered = incidents.filter((i) => {
+    if (filter !== 'all' && i.status !== filter) return false
+    const q = searchQ.trim().toLowerCase()
+    if (!q) return true
+    return (
+      (i.workerName ?? '').toLowerCase().includes(q) ||
+      (i.country ?? '').toLowerCase().includes(q) ||
+      (i.location ?? '').toLowerCase().includes(q)
+    )
+  })
   const activeCount = incidents.filter((i) => i.status === 'active').length
   const ackCount = incidents.filter((i) => i.status === 'acknowledged').length
   const resolvedCount = incidents.filter((i) => i.status === 'resolved').length
@@ -104,18 +114,34 @@ export default function Eoc() {
               </div>
             </div>
 
-            <div className="mt-6 flex flex-wrap gap-2">
-              {([['all', bi('সব ঘটনা', 'All')], ['active', bi('সক্রিয়', 'Active')], ['acknowledged', bi('গৃহীত', 'Acknowledged')], ['resolved', bi('সমাধান', 'Resolved')]] as const).map(([k, l]) => (
-                <button
-                  key={k}
-                  onClick={() => setFilter(k)}
-                  className={`rounded-xl px-4 py-2 text-xs font-bold transition ${
-                    filter === k ? 'bg-brand text-white' : 'border border-line bg-[var(--color-surface-2)] text-ink hover:border-brand/40'
-                  }`}
+            <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex flex-wrap gap-2">
+                {([['all', bi('সব ঘটনা', 'All')], ['active', bi('সক্রিয়', 'Active')], ['acknowledged', bi('গৃহীত', 'Acknowledged')], ['resolved', bi('সমাধান', 'Resolved')]] as const).map(([k, l]) => (
+                  <button
+                    key={k}
+                    onClick={() => setFilter(k)}
+                    className={`min-h-[48px] rounded-xl px-4 py-2 text-xs font-bold transition ${
+                      filter === k ? 'bg-brand text-white' : 'border border-line bg-[var(--color-surface-2)] text-ink hover:border-brand/40'
+                    }`}
+                  >
+                    {l}
+                  </button>
+                ))}
+              </div>
+              <div className="flex flex-wrap items-center gap-2">
+                <input
+                  value={searchQ}
+                  onChange={(e) => setSearchQ(e.target.value)}
+                  placeholder={bi('নাম বা দেশ খুঁজুন…', 'Search worker or country…')}
+                  className="min-h-[48px] rounded-xl border border-line px-3.5 py-2 text-xs outline-none focus:border-brand"
+                />
+                <a
+                  href="tel:16135"
+                  className="inline-flex min-h-[48px] items-center rounded-xl bg-safe px-4 py-2 text-xs font-bold text-white hover:opacity-95"
                 >
-                  {l}
-                </button>
-              ))}
+                  📞 BMET 16135
+                </a>
+              </div>
             </div>
 
             {filtered.length === 0 ? (

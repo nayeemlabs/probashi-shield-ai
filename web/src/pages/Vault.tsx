@@ -9,7 +9,15 @@ import { db } from '../lib/firebase'
 import {
   collection, addDoc, deleteDoc, doc, getDoc, getDocs, query, setDoc, where, serverTimestamp,
 } from 'firebase/firestore'
-import { openProtectedFile, triageSos, uploadContract } from '../lib/api'
+import {
+  openProtectedFile,
+  parseBrokerReceipt,
+  predictWageRisk,
+  triageSos,
+  uploadContract,
+  type ReceiptParseResult,
+  type WagePredictResult,
+} from '../lib/api'
 import { captureGeoLocation } from '../lib/geo'
 import { usePageSeo } from '../lib/seo'
 
@@ -92,6 +100,9 @@ export default function Vault() {
   const [expiryDate, setExpiryDate] = useState('')
   const [docFile, setDocFile] = useState<File | null>(null)
   const [docBusy, setDocBusy] = useState(false)
+  const [receiptText, setReceiptText] = useState('')
+  const [receiptBusy, setReceiptBusy] = useState(false)
+  const [receiptResult, setReceiptResult] = useState<ReceiptParseResult | null>(null)
 
   // Checklist state
   const [checked, setChecked] = useState<Record<string, boolean>>({})
@@ -106,6 +117,8 @@ export default function Vault() {
   const [wageStatus, setWageStatus] = useState<'paid' | 'partial' | 'unpaid'>('paid')
   const [wageNote, setWageNote] = useState('')
   const [wageBusy, setWageBusy] = useState(false)
+  const [predictBusy, setPredictBusy] = useState(false)
+  const [wagePrediction, setWagePrediction] = useState<WagePredictResult | null>(null)
 
   // Safety & Medical Card state
   const [card, setCard] = useState<SafetyCard>({
@@ -401,9 +414,48 @@ export default function Vault() {
                 <label className="mb-1 block text-xs font-bold text-ink/70">{bi('ফাইল (JPG, PNG বা PDF)', 'File (JPG, PNG or PDF)')}</label>
                 <input type="file" required accept="image/*,application/pdf" onChange={(e) => setDocFile(e.target.files?.[0] ?? null)} className="block w-full text-xs text-ink/70 file:mr-3 file:rounded-lg file:border-0 file:bg-brand/10 file:px-3 file:py-2 file:font-bold file:text-brand" />
               </div>
-              <button disabled={docBusy || !docFile} className="w-full rounded-xl bg-brand py-3 text-sm font-bold text-white hover:bg-brand-dark disabled:opacity-50">
+              <button disabled={docBusy || !docFile} className="min-h-[48px] w-full rounded-xl bg-brand py-3 text-sm font-bold text-white hover:bg-brand-dark disabled:opacity-50">
                 {docBusy ? bi('সংরক্ষণ হচ্ছে…', 'Saving…') : bi('ভল্টে সংরক্ষণ করুন', 'Save to Vault')}
               </button>
+
+              {/* Handwritten Broker Receipt / MFS Screenshot AI Extractor */}
+              <div className="border-t border-line pt-4">
+                <span className="font-latin text-[10px] font-bold tracking-wider text-safe">AI RECEIPT &amp; MFS PARSER</span>
+                <h3 className="mt-1 text-sm font-bold text-ink">{bi('দালালের রসিদ / bKash পেমেন্ট বিশ্লেষণ', 'Broker Receipt / bKash AI Check')}</h3>
+                <textarea
+                  rows={2}
+                  value={receiptText}
+                  onChange={(e) => setReceiptText(e.target.value)}
+                  placeholder={bi('রসিদ বা bKash মেসেজ পেস্ট করুন (যেমন: Sent 280000 Tk to 017XXXXXXXX)…', 'Paste receipt text or bKash SMS (e.g. Paid Tk 280,000 to 017XXXXXXXX)…')}
+                  className="mt-2 w-full rounded-xl border border-line px-3 py-2 text-xs outline-none focus:border-brand"
+                />
+                <button
+                  type="button"
+                  disabled={receiptBusy || !receiptText.trim()}
+                  onClick={async () => {
+                    setReceiptBusy(true); setErr('')
+                    try {
+                      setReceiptResult(await parseBrokerReceipt(receiptText.trim()))
+                    } catch {
+                      setErr(bi('রসিদ বিশ্লেষণ ব্যর্থ হয়েছে', 'Receipt parse failed'))
+                    } finally {
+                      setReceiptBusy(false)
+                    }
+                  }}
+                  className="mt-2 min-h-[44px] w-full rounded-xl border border-safe/35 bg-safe/10 py-2 text-xs font-bold text-safe hover:bg-safe/15 disabled:opacity-50"
+                >
+                  {receiptBusy ? bi('বিশ্লেষণ চলছে…', 'Extracting…') : bi('🤖 রসিদ যাচাই করুন', '🤖 Extract & Check Fee Cap')}
+                </button>
+                {receiptResult && (
+                  <div className={`mt-3 rounded-xl border p-3 text-xs ${receiptResult.exceedsLegalCeiling ? 'border-danger/30 bg-danger/5' : 'border-safe/30 bg-safe/5'}`}>
+                    <div className="font-bold text-ink">
+                      ৳{receiptResult.amountBDT.toLocaleString('en-US')} · {receiptResult.paymentMethod}
+                    </div>
+                    <div className="font-latin text-[11px] text-ink/65">Account: {receiptResult.phoneOrAccount}</div>
+                    <p className="mt-1 text-ink/85">{receiptResult.riskNoteBn}</p>
+                  </div>
+                )}
+              </div>
             </form>
 
             <div className="space-y-3 lg:col-span-7">
@@ -512,22 +564,74 @@ export default function Vault() {
             )}
 
             {wages.length > 0 && (
-              <InteractiveBarChart
-                title={bi('মাসিক প্রাপ্য vs প্রাপ্ত বেতন গ্রাফ', 'Monthly Expected vs Received Wages')}
-                subtitle={bi('প্রতি মাসে কত টাকা কম পেয়েছেন তা এক নজরে দেখুন', 'Compare promised monthly wages against actual receipts')}
-                primaryLabel={bi('প্রাপ্য', 'Expected')}
-                secondaryLabel={bi('প্রাপ্ত', 'Received')}
-                unit={currency}
-                data={wages.slice(0, 6).reverse().map((w) => ({
-                  id: w.id,
-                  label: w.month,
-                  value: w.expected,
-                  secondaryValue: w.received,
-                  color: '#0B3D91',
-                  secondaryColor: w.status === 'paid' ? '#059669' : '#DC2626',
-                  detail: w.note || undefined,
-                }))}
-              />
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-brand/25 bg-brand/5 p-4">
+                  <div>
+                    <div className="font-latin text-[10px] font-bold tracking-wider text-brand">PREDICTIVE AI GUARDIAN</div>
+                    <div className="text-sm font-bold text-ink">{bi('বকেয়া বেতন ও মিথ্যা হুরুব ঝুঁকি পূর্বাভাস', 'AI Wage-Theft & Huroob Early-Warning Predictor')}</div>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={predictBusy}
+                    onClick={async () => {
+                      setPredictBusy(true); setErr('')
+                      try {
+                        setWagePrediction(await predictWageRisk(currency, wages))
+                      } catch {
+                        setErr(bi('AI পূর্বাভাস পাওয়া যায়নি', 'AI prediction unavailable'))
+                      } finally {
+                        setPredictBusy(false)
+                      }
+                    }}
+                    className="min-h-[48px] rounded-xl bg-brand px-5 py-2.5 text-xs font-bold text-white hover:bg-brand-dark disabled:opacity-50"
+                  >
+                    {predictBusy ? bi('বিশ্লেষণ চলছে…', 'Predicting…') : bi('🤖 AI ঝুঁকি পূর্বাভাস দেখুন', '🤖 Run AI Risk Predictor')}
+                  </button>
+                </div>
+
+                {wagePrediction && (
+                  <div className={`rounded-2xl border p-5 text-xs ${
+                    wagePrediction.earlyWarningLevel === 'CRITICAL'
+                      ? 'border-danger/35 bg-danger/8'
+                      : wagePrediction.earlyWarningLevel === 'WARN'
+                        ? 'border-warn/35 bg-warn/8'
+                        : 'border-safe/35 bg-safe/8'
+                  }`}>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-latin text-xs font-extrabold">
+                        EARLY WARNING: {wagePrediction.earlyWarningLevel} · Projected Annual Loss: {wagePrediction.projectedAnnualLoss.toLocaleString('en-US')} {wagePrediction.currency}
+                      </span>
+                      <span className="font-latin text-[10px] text-ink/60">{wagePrediction.engine}</span>
+                    </div>
+                    <p className="mt-2 text-sm font-semibold text-ink">{wagePrediction.summaryBn}</p>
+                    <ul className="mt-2 space-y-1 text-ink/80">
+                      {wagePrediction.immediateStepsBn.map((st) => <li key={st}>• {st}</li>)}
+                    </ul>
+                    {wagePrediction.legalNoticeArEn && (
+                      <div className="mt-3 rounded-xl border border-line bg-white p-3 font-latin text-[11px] text-ink/80">
+                        {wagePrediction.legalNoticeArEn}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                <InteractiveBarChart
+                  title={bi('মাসিক প্রাপ্য vs প্রাপ্ত বেতন গ্রাফ', 'Monthly Expected vs Received Wages')}
+                  subtitle={bi('প্রতি মাসে কত টাকা কম পেয়েছেন তা এক নজরে দেখুন', 'Compare promised monthly wages against actual receipts')}
+                  primaryLabel={bi('প্রাপ্য', 'Expected')}
+                  secondaryLabel={bi('প্রাপ্ত', 'Received')}
+                  unit={currency}
+                  data={wages.slice(0, 6).reverse().map((w) => ({
+                    id: w.id,
+                    label: w.month,
+                    value: w.expected,
+                    secondaryValue: w.received,
+                    color: '#0B3D91',
+                    secondaryColor: w.status === 'paid' ? '#059669' : '#DC2626',
+                    detail: w.note || undefined,
+                  }))}
+                />
+              </div>
             )}
 
             <div className="grid gap-6 lg:grid-cols-12">

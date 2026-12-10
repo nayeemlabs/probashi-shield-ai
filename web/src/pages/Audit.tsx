@@ -10,13 +10,15 @@ import {
   fileUrl,
   analyzeContract,
   runLegalCopilot,
+  transcribeAudioEdge,
   type DomainAuditReport,
   type EngineAttempt,
+  type GroundingMeta,
   type StructuredAnalysis,
   type CopilotActionResult,
 } from '../lib/api'
 import { evaluateAuditWithRAG, extractDomainsFromText, type FullAuditReport } from '../lib/rag'
-import { startBanglaVoiceInput, supportsVoiceInput } from '../lib/voice'
+import { recordAudioClip, startBanglaVoiceInput, supportsEdgeAudioRecording, supportsVoiceInput } from '../lib/voice'
 import { parsePassportMrz, type PassportMrzResult } from '../lib/mrz'
 import { usePageSeo } from '../lib/seo'
 import { usePrefs } from '../lib/prefs'
@@ -147,6 +149,8 @@ export default function Audit() {
   const [aiStructured, setAiStructured] = useState<StructuredAnalysis | null>(null)
   const [senderDomain, setSenderDomain] = useState('')
   const [domainAudit, setDomainAudit] = useState<DomainAuditReport | null>(null)
+  const [grounding, setGrounding] = useState<GroundingMeta | null>(null)
+  const [whisperBusy, setWhisperBusy] = useState(false)
   const [mrzResult, setMrzResult] = useState<PassportMrzResult | null>(null)
   const [listening, setListening] = useState(false)
   const [history, setHistory] = useState<PastAudit[]>([])
@@ -245,6 +249,7 @@ export default function Audit() {
     setEngine('')
     setAiStructured(null)
     setDomainAudit(null)
+    setGrounding(null)
     setMrzResult(null)
     if (f.type === 'image/jpeg' || f.type === 'image/png') runELA(f)
     if (f.type.startsWith('image/')) runOCR(f)
@@ -326,7 +331,7 @@ export default function Audit() {
       setAgentStep(3)
 
       try {
-        const { analysis, structured, domainAudit: domAudit, engine: usedEngine, engineAttempts: attempts } = await analyzeContract(
+        const { analysis, structured, grounding: grd, domainAudit: domAudit, engine: usedEngine, engineAttempts: attempts } = await analyzeContract(
           key,
           ocrText || undefined,
           promise || undefined,
@@ -337,6 +342,7 @@ export default function Audit() {
         setEngine(usedEngine)
         setEngineAttempts(attempts ?? [])
         setAiStructured(structured ?? null)
+        setGrounding(grd ?? null)
         setDomainAudit(domAudit ?? null)
         const structuredHint = structured
           ? `${structured.profession ?? ''} ${structured.salary ?? ''} ${structured.currency ?? ''} ${structured.employer ?? ''}`
@@ -633,26 +639,51 @@ export default function Audit() {
 
               {/* Broker Promise + Voice Input */}
               <div className="rounded-2xl border border-line bg-white p-4">
-                <div className="mb-2 flex items-center justify-between gap-2">
+                <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
                   <label className="text-xs font-bold text-ink">{bi('দালাল যা বলেছিল (ঐচ্ছিক)', 'What the broker promised (Optional)')}</label>
-                  {supportsVoiceInput() && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        if (listening) return
-                        setListening(true)
-                        startBanglaVoiceInput(
-                          (txt) => setPromise((p) => (p ? `${p} ${txt}` : txt)),
-                          () => setListening(false),
-                        )
-                      }}
-                      className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
-                        listening ? 'bg-danger text-white animate-pulse' : 'bg-[var(--color-surface-2)] text-brand hover:bg-brand/10'
-                      }`}
-                    >
-                      {listening ? bi('🎙️ শুনছি…', '🎙️ Listening…') : bi('🎙️ মুখে বলুন', '🎙️ Voice Input')}
-                    </button>
-                  )}
+                  <div className="flex items-center gap-1.5">
+                    {supportsVoiceInput() && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (listening) return
+                          setListening(true)
+                          startBanglaVoiceInput(
+                            (txt) => setPromise((p) => (p ? `${p} ${txt}` : txt)),
+                            () => setListening(false),
+                          )
+                        }}
+                        className={`rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
+                          listening ? 'bg-danger text-white animate-pulse' : 'bg-[var(--color-surface-2)] text-brand hover:bg-brand/10'
+                        }`}
+                      >
+                        {listening ? bi('🎙️ শুনছি…', '🎙️ Listening…') : bi('🎙️ মুখে বলুন', '🎙️ Voice Input')}
+                      </button>
+                    )}
+                    {supportsEdgeAudioRecording() && (
+                      <button
+                        type="button"
+                        disabled={whisperBusy}
+                        onClick={async () => {
+                          setWhisperBusy(true)
+                          try {
+                            const clip = await recordAudioClip(6000)
+                            const { text } = await transcribeAudioEdge(clip)
+                            if (text) setPromise((p) => (p ? `${p} ${text}` : text))
+                          } catch {
+                            setMsg(bi('Whisper ভয়েস রেকর্ড ব্যর্থ', 'Whisper voice capture failed'))
+                          } finally {
+                            setWhisperBusy(false)
+                          }
+                        }}
+                        className={`rounded-lg px-2.5 py-1 font-latin text-[11px] font-bold transition ${
+                          whisperBusy ? 'bg-danger text-white animate-pulse' : 'bg-safe/10 text-safe hover:bg-safe/20'
+                        }`}
+                      >
+                        {whisperBusy ? 'Whisper 6s…' : '🧠 Whisper AI'}
+                      </button>
+                    )}
+                  </div>
                 </div>
                 <textarea
                   value={promise}
@@ -961,6 +992,14 @@ export default function Audit() {
                       {engine && (
                         <span className="rounded-full border border-line bg-[var(--color-surface-2)] px-3 py-1 font-latin text-xs font-semibold text-ink/70">
                           {ENGINE_LABEL[engine] ?? engine}
+                        </span>
+                      )}
+                      {grounding && (
+                        <span
+                          title={grounding.citedStatutes.join(', ')}
+                          className="rounded-full border border-brand/25 bg-brand/8 px-3 py-1 font-latin text-[11px] font-bold text-brand"
+                        >
+                          ✓ Grounding {grounding.groundingScore}% ({grounding.citedStatutes.length} laws)
                         </span>
                       )}
                       {evidenceHash && (

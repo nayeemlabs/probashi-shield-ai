@@ -219,9 +219,16 @@ export async function getCountryMacroStats(countryCode: string): Promise<WorldBa
   return res.json()
 }
 
+export interface GroundingMeta {
+  groundingScore: number
+  citedStatutes: string[]
+  verifiedAgainstCorpus: boolean
+}
+
 export interface AnalyzeResult {
   analysis: string
   structured?: StructuredAnalysis | null
+  grounding?: GroundingMeta | null
   domainAudit?: DomainAuditReport | null
   engine: string
   engineAttempts: EngineAttempt[]
@@ -251,6 +258,7 @@ export async function analyzeContract(
     return {
       analysis: data.analysis ?? '',
       structured: data.structured ?? null,
+      grounding: data.grounding ?? null,
       domainAudit: data.domainAudit ?? null,
       engine: data.engine ?? 'unknown',
       engineAttempts: data.engineAttempts ?? [],
@@ -489,5 +497,103 @@ export async function triageSos(message: string, country?: string): Promise<SosT
     body: JSON.stringify({ message, country }),
   })
   if (!res.ok) throw new Error(`triage failed (${res.status})`)
+  return res.json()
+}
+
+export async function transcribeAudioEdge(blob: Blob): Promise<{ text: string; detectedLanguage?: string; model: string }> {
+  const user = auth.currentUser
+  if (!user) throw new Error('not-authenticated')
+  const token = await user.getIdToken()
+  const res = await fetch(`${API_URL}/api/voice/transcribe`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': blob.type || 'audio/webm' },
+    body: blob,
+  })
+  if (!res.ok) throw new Error(`whisper failed (${res.status})`)
+  return res.json()
+}
+
+export interface ReceiptParseResult {
+  payer: string
+  receiver: string
+  phoneOrAccount: string
+  amountBDT: number
+  date: string
+  paymentMethod: string
+  exceedsLegalCeiling: boolean
+  riskNoteBn: string
+  engine: string
+}
+
+export async function parseBrokerReceipt(ocrText: string, key?: string): Promise<ReceiptParseResult> {
+  const user = auth.currentUser
+  if (!user) throw new Error('not-authenticated')
+  const token = await user.getIdToken()
+  const res = await fetch(`${API_URL}/api/receipt/parse`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ ocrText, key }),
+  })
+  if (!res.ok) throw new Error(`receipt parse failed (${res.status})`)
+  return res.json()
+}
+
+export interface SafeContractResult {
+  titleBn: string
+  contractTextEn: string
+  contractTextBn: string
+  arabicKeyClauses: string
+  complianceChecklist: string[]
+  engine: string
+}
+
+export async function generateSafeContract(payload: {
+  workerName: string
+  employerName: string
+  agencyRl: string
+  jobTitle: string
+  country: string
+  salaryAmount: number
+  currency: string
+  hoursPerDay?: number
+  annualLeaveDays?: number
+}): Promise<SafeContractResult> {
+  const user = auth.currentUser
+  if (!user) throw new Error('not-authenticated')
+  const token = await user.getIdToken()
+  const res = await fetch(`${API_URL}/api/contract/generate`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  if (!res.ok) throw new Error(`contract generate failed (${res.status})`)
+  return res.json()
+}
+
+export interface WagePredictResult {
+  earlyWarningLevel: 'LOW' | 'WARN' | 'CRITICAL'
+  totalArrears: number
+  projectedAnnualLoss: number
+  currency: string
+  unpaidMonths: number
+  summaryBn: string
+  immediateStepsBn: string[]
+  legalNoticeArEn: string
+  engine: string
+}
+
+export async function predictWageRisk(
+  currency: string,
+  logs: Array<{ month: string; expected: number; received: number; status: string; overtimeHrs: number }>,
+): Promise<WagePredictResult> {
+  const user = auth.currentUser
+  if (!user) throw new Error('not-authenticated')
+  const token = await user.getIdToken()
+  const res = await fetch(`${API_URL}/api/wage/predict`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify({ currency, logs }),
+  })
+  if (!res.ok) throw new Error(`wage predict failed (${res.status})`)
   return res.json()
 }

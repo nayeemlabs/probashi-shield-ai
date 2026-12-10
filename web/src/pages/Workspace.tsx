@@ -21,7 +21,14 @@ import {
   updateDoc,
   where,
 } from 'firebase/firestore'
-import { getUsageStatus, runBulkAudit, type BulkAuditItemInput, type UsageStatus } from '../lib/api'
+import {
+  generateSafeContract,
+  getUsageStatus,
+  runBulkAudit,
+  type BulkAuditItemInput,
+  type SafeContractResult,
+  type UsageStatus,
+} from '../lib/api'
 
 type OrgRole = 'owner' | 'admin' | 'staff' | 'viewer'
 
@@ -110,6 +117,13 @@ export default function Workspace() {
   // Bulk Audit queue inputs
   const [queuedItems, setQueuedItems] = useState<BulkAuditItemInput[]>([])
   const [bulkBusy, setBulkBusy] = useState(false)
+  const [genWorker, setGenWorker] = useState('')
+  const [genRole, setGenRole] = useState('Private Driver')
+  const [genCountry, setGenCountry] = useState('Saudi Arabia')
+  const [genSalary, setGenSalary] = useState('2500')
+  const [genCurrency, setGenCurrency] = useState('SAR')
+  const [genBusy, setGenBusy] = useState(false)
+  const [safeContract, setSafeContract] = useState<SafeContractResult | null>(null)
 
   // Team invite inputs
   const [inviteEmail, setInviteEmail] = useState('')
@@ -572,6 +586,76 @@ export default function Workspace() {
                     </div>
                   )}
                 </div>
+
+                {/* Safe-By-Design ILO Contract Generator */}
+                <div className="rounded-2xl border border-safe/25 bg-white p-6">
+                  <span className="font-latin text-[11px] font-bold tracking-wider text-safe">SAFE-BY-DESIGN AI GENERATOR</span>
+                  <h2 className="mt-1 text-lg font-bold text-ink">
+                    {bi('ILO ও শ্রম আইনসম্মত দ্বিভাষিক চুক্তি জেনারেটর', 'ILO-Compliant Bilingual Contract Generator')}
+                  </h2>
+                  <p className="mt-1 text-xs text-ink/65">
+                    {bi('ভালো এজেন্সি ও নিয়োগকর্তার জন্য এক ক্লিকে নিরাপদ (পাসপোর্ট হেফাজত + WPS বেতন + ছুটি) চুক্তিপত্র তৈরি করুন।', 'Generate compliant English + Bangla + Arabic contracts for ethical agencies and global HR teams.')}
+                  </p>
+                  <div className="mt-4 grid gap-3 sm:grid-cols-5">
+                    <input value={genWorker} onChange={(e) => setGenWorker(e.target.value)} placeholder={bi('কর্মীর নাম', 'Worker Name')} className="min-h-[44px] rounded-xl border border-line px-3 py-2 text-xs outline-none focus:border-brand" />
+                    <input value={genRole} onChange={(e) => setGenRole(e.target.value)} placeholder={bi('পেশা (Role)', 'Job Title')} className="min-h-[44px] rounded-xl border border-line px-3 py-2 text-xs outline-none focus:border-brand" />
+                    <input value={genCountry} onChange={(e) => setGenCountry(e.target.value)} placeholder={bi('দেশ', 'Country')} className="min-h-[44px] rounded-xl border border-line px-3 py-2 text-xs outline-none focus:border-brand" />
+                    <input type="number" value={genSalary} onChange={(e) => setGenSalary(e.target.value)} placeholder="2500" className="min-h-[44px] rounded-xl border border-line px-3 py-2 font-latin text-xs outline-none focus:border-brand" />
+                    <button
+                      type="button"
+                      disabled={genBusy}
+                      onClick={async () => {
+                        setGenBusy(true); setErr('')
+                        try {
+                          setSafeContract(await generateSafeContract({
+                            workerName: genWorker || 'Migrant Worker',
+                            employerName: activeOrg.name,
+                            agencyRl: activeOrg.rlOrRef || 'BMET Verified',
+                            jobTitle: genRole || 'Private Driver',
+                            country: genCountry || 'Saudi Arabia',
+                            salaryAmount: Number(genSalary) || 2500,
+                            currency: genCurrency,
+                          }))
+                        } catch {
+                          setErr(bi('চুক্তি তৈরি করা যায়নি', 'Contract generation failed'))
+                        } finally {
+                          setGenBusy(false)
+                        }
+                      }}
+                      className="min-h-[44px] rounded-xl bg-safe px-4 py-2 text-xs font-bold text-white hover:opacity-95 disabled:opacity-50"
+                    >
+                      {genBusy ? bi('তৈরি হচ্ছে…', 'Generating…') : bi('✨ চুক্তি তৈরি করুন', '✨ Generate Safe Contract')}
+                    </button>
+                  </div>
+                  <div className="mt-2 flex items-center gap-2 text-xs">
+                    <span className="text-ink/60">{bi('মুদ্রা:', 'Currency:')}</span>
+                    {['SAR', 'AED', 'QAR', 'MYR', 'SGD', 'USD'].map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => setGenCurrency(c)}
+                        className={`rounded-lg px-2.5 py-1 font-latin text-[11px] font-bold ${genCurrency === c ? 'bg-brand text-white' : 'bg-[var(--color-surface-2)] text-ink/75'}`}
+                      >
+                        {c}
+                      </button>
+                    ))}
+                  </div>
+                  {safeContract && (
+                    <div className="mt-4 space-y-3 rounded-2xl border border-line bg-[var(--color-surface-2)]/60 p-4 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-bold text-brand">{safeContract.titleBn}</span>
+                        <span className="font-latin text-[10px] text-ink/60">{safeContract.engine}</span>
+                      </div>
+                      <div className="grid gap-3 md:grid-cols-2">
+                        <pre className="whitespace-pre-wrap rounded-xl border border-line bg-white p-3 font-latin text-[11px] leading-relaxed text-ink">{safeContract.contractTextEn}</pre>
+                        <pre className="whitespace-pre-wrap rounded-xl border border-line bg-white p-3 text-[11px] leading-relaxed text-ink">{safeContract.contractTextBn}</pre>
+                      </div>
+                      {safeContract.arabicKeyClauses && (
+                        <p dir="rtl" className="rounded-xl border border-line bg-white p-3 text-sm font-bold text-brand">{safeContract.arabicKeyClauses}</p>
+                      )}
+                    </div>
+                  )}
+                </div>
               </div>
             )}
 
@@ -617,6 +701,76 @@ export default function Workspace() {
                       >
                         {bulkBusy ? bi('বাল্ক AI অডিট চলছে…', 'Running Parallel AI Batch Audit…') : bi(`${queuedItems.length}টি চুক্তি একসাথে অডিট করুন →`, `Audit ${queuedItems.length} Contracts Now →`)}
                       </button>
+                    </div>
+                  )}
+                </div>
+
+                {/* Safe-By-Design ILO Contract Generator */}
+                <div className="rounded-2xl border border-safe/25 bg-white p-6">
+                  <span className="font-latin text-[11px] font-bold tracking-wider text-safe">SAFE-BY-DESIGN AI GENERATOR</span>
+                  <h2 className="mt-1 text-lg font-bold text-ink">
+                    {bi('ILO ও শ্রম আইনসম্মত দ্বিভাষিক চুক্তি জেনারেটর', 'ILO-Compliant Bilingual Contract Generator')}
+                  </h2>
+                  <p className="mt-1 text-xs text-ink/65">
+                    {bi('ভালো এজেন্সি ও নিয়োগকর্তার জন্য এক ক্লিকে নিরাপদ (পাসপোর্ট হেফাজত + WPS বেতন + ছুটি) চুক্তিপত্র তৈরি করুন।', 'Generate compliant English + Bangla + Arabic contracts for ethical agencies and global HR teams.')}
+                  </p>
+                  <div className="mt-4 grid gap-3 sm:grid-cols-5">
+                    <input value={genWorker} onChange={(e) => setGenWorker(e.target.value)} placeholder={bi('কর্মীর নাম', 'Worker Name')} className="min-h-[44px] rounded-xl border border-line px-3 py-2 text-xs outline-none focus:border-brand" />
+                    <input value={genRole} onChange={(e) => setGenRole(e.target.value)} placeholder={bi('পেশা (Role)', 'Job Title')} className="min-h-[44px] rounded-xl border border-line px-3 py-2 text-xs outline-none focus:border-brand" />
+                    <input value={genCountry} onChange={(e) => setGenCountry(e.target.value)} placeholder={bi('দেশ', 'Country')} className="min-h-[44px] rounded-xl border border-line px-3 py-2 text-xs outline-none focus:border-brand" />
+                    <input type="number" value={genSalary} onChange={(e) => setGenSalary(e.target.value)} placeholder="2500" className="min-h-[44px] rounded-xl border border-line px-3 py-2 font-latin text-xs outline-none focus:border-brand" />
+                    <button
+                      type="button"
+                      disabled={genBusy}
+                      onClick={async () => {
+                        setGenBusy(true); setErr('')
+                        try {
+                          setSafeContract(await generateSafeContract({
+                            workerName: genWorker || 'Migrant Worker',
+                            employerName: activeOrg.name,
+                            agencyRl: activeOrg.rlOrRef || 'BMET Verified',
+                            jobTitle: genRole || 'Private Driver',
+                            country: genCountry || 'Saudi Arabia',
+                            salaryAmount: Number(genSalary) || 2500,
+                            currency: genCurrency,
+                          }))
+                        } catch {
+                          setErr(bi('চুক্তি তৈরি করা যায়নি', 'Contract generation failed'))
+                        } finally {
+                          setGenBusy(false)
+                        }
+                      }}
+                      className="min-h-[44px] rounded-xl bg-safe px-4 py-2 text-xs font-bold text-white hover:opacity-95 disabled:opacity-50"
+                    >
+                      {genBusy ? bi('তৈরি হচ্ছে…', 'Generating…') : bi('✨ চুক্তি তৈরি করুন', '✨ Generate Safe Contract')}
+                    </button>
+                  </div>
+                  <div className="mt-2 flex items-center gap-2 text-xs">
+                    <span className="text-ink/60">{bi('মুদ্রা:', 'Currency:')}</span>
+                    {['SAR', 'AED', 'QAR', 'MYR', 'SGD', 'USD'].map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => setGenCurrency(c)}
+                        className={`rounded-lg px-2.5 py-1 font-latin text-[11px] font-bold ${genCurrency === c ? 'bg-brand text-white' : 'bg-[var(--color-surface-2)] text-ink/75'}`}
+                      >
+                        {c}
+                      </button>
+                    ))}
+                  </div>
+                  {safeContract && (
+                    <div className="mt-4 space-y-3 rounded-2xl border border-line bg-[var(--color-surface-2)]/60 p-4 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-bold text-brand">{safeContract.titleBn}</span>
+                        <span className="font-latin text-[10px] text-ink/60">{safeContract.engine}</span>
+                      </div>
+                      <div className="grid gap-3 md:grid-cols-2">
+                        <pre className="whitespace-pre-wrap rounded-xl border border-line bg-white p-3 font-latin text-[11px] leading-relaxed text-ink">{safeContract.contractTextEn}</pre>
+                        <pre className="whitespace-pre-wrap rounded-xl border border-line bg-white p-3 text-[11px] leading-relaxed text-ink">{safeContract.contractTextBn}</pre>
+                      </div>
+                      {safeContract.arabicKeyClauses && (
+                        <p dir="rtl" className="rounded-xl border border-line bg-white p-3 text-sm font-bold text-brand">{safeContract.arabicKeyClauses}</p>
+                      )}
                     </div>
                   )}
                 </div>
@@ -722,6 +876,76 @@ export default function Workspace() {
                           <span className="font-bold uppercase text-brand">{inv.role} ({inv.status})</span>
                         </div>
                       ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Safe-By-Design ILO Contract Generator */}
+                <div className="rounded-2xl border border-safe/25 bg-white p-6">
+                  <span className="font-latin text-[11px] font-bold tracking-wider text-safe">SAFE-BY-DESIGN AI GENERATOR</span>
+                  <h2 className="mt-1 text-lg font-bold text-ink">
+                    {bi('ILO ও শ্রম আইনসম্মত দ্বিভাষিক চুক্তি জেনারেটর', 'ILO-Compliant Bilingual Contract Generator')}
+                  </h2>
+                  <p className="mt-1 text-xs text-ink/65">
+                    {bi('ভালো এজেন্সি ও নিয়োগকর্তার জন্য এক ক্লিকে নিরাপদ (পাসপোর্ট হেফাজত + WPS বেতন + ছুটি) চুক্তিপত্র তৈরি করুন।', 'Generate compliant English + Bangla + Arabic contracts for ethical agencies and global HR teams.')}
+                  </p>
+                  <div className="mt-4 grid gap-3 sm:grid-cols-5">
+                    <input value={genWorker} onChange={(e) => setGenWorker(e.target.value)} placeholder={bi('কর্মীর নাম', 'Worker Name')} className="min-h-[44px] rounded-xl border border-line px-3 py-2 text-xs outline-none focus:border-brand" />
+                    <input value={genRole} onChange={(e) => setGenRole(e.target.value)} placeholder={bi('পেশা (Role)', 'Job Title')} className="min-h-[44px] rounded-xl border border-line px-3 py-2 text-xs outline-none focus:border-brand" />
+                    <input value={genCountry} onChange={(e) => setGenCountry(e.target.value)} placeholder={bi('দেশ', 'Country')} className="min-h-[44px] rounded-xl border border-line px-3 py-2 text-xs outline-none focus:border-brand" />
+                    <input type="number" value={genSalary} onChange={(e) => setGenSalary(e.target.value)} placeholder="2500" className="min-h-[44px] rounded-xl border border-line px-3 py-2 font-latin text-xs outline-none focus:border-brand" />
+                    <button
+                      type="button"
+                      disabled={genBusy}
+                      onClick={async () => {
+                        setGenBusy(true); setErr('')
+                        try {
+                          setSafeContract(await generateSafeContract({
+                            workerName: genWorker || 'Migrant Worker',
+                            employerName: activeOrg.name,
+                            agencyRl: activeOrg.rlOrRef || 'BMET Verified',
+                            jobTitle: genRole || 'Private Driver',
+                            country: genCountry || 'Saudi Arabia',
+                            salaryAmount: Number(genSalary) || 2500,
+                            currency: genCurrency,
+                          }))
+                        } catch {
+                          setErr(bi('চুক্তি তৈরি করা যায়নি', 'Contract generation failed'))
+                        } finally {
+                          setGenBusy(false)
+                        }
+                      }}
+                      className="min-h-[44px] rounded-xl bg-safe px-4 py-2 text-xs font-bold text-white hover:opacity-95 disabled:opacity-50"
+                    >
+                      {genBusy ? bi('তৈরি হচ্ছে…', 'Generating…') : bi('✨ চুক্তি তৈরি করুন', '✨ Generate Safe Contract')}
+                    </button>
+                  </div>
+                  <div className="mt-2 flex items-center gap-2 text-xs">
+                    <span className="text-ink/60">{bi('মুদ্রা:', 'Currency:')}</span>
+                    {['SAR', 'AED', 'QAR', 'MYR', 'SGD', 'USD'].map((c) => (
+                      <button
+                        key={c}
+                        type="button"
+                        onClick={() => setGenCurrency(c)}
+                        className={`rounded-lg px-2.5 py-1 font-latin text-[11px] font-bold ${genCurrency === c ? 'bg-brand text-white' : 'bg-[var(--color-surface-2)] text-ink/75'}`}
+                      >
+                        {c}
+                      </button>
+                    ))}
+                  </div>
+                  {safeContract && (
+                    <div className="mt-4 space-y-3 rounded-2xl border border-line bg-[var(--color-surface-2)]/60 p-4 text-xs">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-bold text-brand">{safeContract.titleBn}</span>
+                        <span className="font-latin text-[10px] text-ink/60">{safeContract.engine}</span>
+                      </div>
+                      <div className="grid gap-3 md:grid-cols-2">
+                        <pre className="whitespace-pre-wrap rounded-xl border border-line bg-white p-3 font-latin text-[11px] leading-relaxed text-ink">{safeContract.contractTextEn}</pre>
+                        <pre className="whitespace-pre-wrap rounded-xl border border-line bg-white p-3 text-[11px] leading-relaxed text-ink">{safeContract.contractTextBn}</pre>
+                      </div>
+                      {safeContract.arabicKeyClauses && (
+                        <p dir="rtl" className="rounded-xl border border-line bg-white p-3 text-sm font-bold text-brand">{safeContract.arabicKeyClauses}</p>
+                      )}
                     </div>
                   )}
                 </div>

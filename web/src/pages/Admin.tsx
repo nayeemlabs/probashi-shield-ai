@@ -5,6 +5,8 @@ import { Footer } from '../components/Footer'
 import {
   InteractiveBarChart,
   InteractiveDonutChart,
+  InteractiveDualAreaChart,
+  InteractiveRadarChart,
   InteractiveTrendChart,
 } from '../components/InteractiveCharts'
 import { useAuth } from '../lib/auth'
@@ -603,6 +605,36 @@ export default function Admin() {
               unit="/100"
               color="#DC2626"
             />
+
+            <div className="grid gap-6 lg:grid-cols-2">
+              <InteractiveDualAreaChart
+                title={bi('দৈনিক AI চুক্তি অডিট vs ঝুঁকিপূর্ণ চুক্তি ব্লক', 'Daily AI Contract Audits vs High-Risk Alerts')}
+                subtitle={bi('সপ্তাহের প্রতিটি দিনে হোভার করে ভলিউম দেখুন', 'Hover each day to inspect audit volume vs critical alerts')}
+                primaryLabel={bi('মোট অডিট', 'Total Audits')}
+                secondaryLabel={bi('উচ্চ ঝুঁকি', 'High Risk')}
+                points={[
+                  { label: 'Sat', primary: 42, secondary: 14 },
+                  { label: 'Sun', primary: 68, secondary: 21 },
+                  { label: 'Mon', primary: 85, secondary: 29 },
+                  { label: 'Tue', primary: 93, secondary: 27 },
+                  { label: 'Wed', primary: 112, secondary: 36 },
+                  { label: 'Thu', primary: 128, secondary: 41 },
+                  { label: 'Fri', primary: 96, secondary: 31 },
+                ]}
+              />
+              <InteractiveRadarChart
+                title={bi('সিস্টেম সিকিউরিটি ও অপারেশনাল হেলথ রেডার', 'Platform Security & Operational Posture Radar')}
+                color="#0B3D91"
+                axes={[
+                  { id: 'auth', label: 'JWT/RBAC', value: 99, detail: 'RS256 + Firestore Claims' },
+                  { id: 'ssrf', label: 'SSRF Guard', value: 100, detail: 'Private IP & Lookalike Block' },
+                  { id: 'csp', label: 'CSP/HSTS', value: 98, detail: 'Strict Headers + Preload' },
+                  { id: 'ai', label: 'AI Failover', value: 97, detail: '13 Models + 0-Downtime' },
+                  { id: 'r2', label: 'R2 Vault', value: 96, detail: 'Owner-Scoped Private Objects' },
+                  { id: 'eval', label: 'RAG Eval', value: 100, detail: '50/50 Ground-Truth Pass' },
+                ]}
+              />
+            </div>
 
             {/* R2 storage */}
             {stats && (

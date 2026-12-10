@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 
 export interface BarDatum {
   id: string
@@ -122,6 +122,340 @@ export function InteractiveBarChart({
           </span>
         </div>
       )}
+    </div>
+  )
+}
+
+export interface DualAreaPoint {
+  label: string
+  primary: number
+  secondary: number
+  note?: string
+}
+
+export function InteractiveDualAreaChart({
+  title,
+  subtitle,
+  points,
+  primaryLabel = 'Series A',
+  secondaryLabel = 'Series B',
+  unit = '',
+  primaryColor = '#0B3D91',
+  secondaryColor = '#0E8F5B',
+}: {
+  title: string
+  subtitle?: string
+  points: DualAreaPoint[]
+  primaryLabel?: string
+  secondaryLabel?: string
+  unit?: string
+  primaryColor?: string
+  secondaryColor?: string
+}) {
+  const [activeIdx, setActiveIdx] = useState<number | null>(null)
+  const w = 540
+  const h = 155
+  const padX = 24
+  const padY = 18
+  const maxV = Math.max(1, ...points.flatMap((p) => [p.primary, p.secondary]))
+
+  const toCoords = (vals: number[]) =>
+    vals.map((v, idx) => {
+      const x = points.length <= 1 ? w / 2 : padX + (idx / (points.length - 1)) * (w - padX * 2)
+      const y = h - padY - (v / maxV) * (h - padY * 2)
+      return { x, y, v, idx }
+    })
+
+  const pCoords = toCoords(points.map((p) => p.primary))
+  const sCoords = toCoords(points.map((p) => p.secondary))
+  const active = points[activeIdx ?? points.length - 1] ?? null
+
+  const poly = (cs: typeof pCoords) => cs.map((c) => `${c.x.toFixed(1)},${c.y.toFixed(1)}`).join(' ')
+  const area = (cs: typeof pCoords) =>
+    cs.length > 1
+      ? `${cs[0].x.toFixed(1)},${h - padY} ${poly(cs)} ${cs[cs.length - 1].x.toFixed(1)},${h - padY}`
+      : ''
+
+  return (
+    <div className="rounded-2xl border border-line bg-white p-5">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h3 className="text-sm font-bold text-ink">{title}</h3>
+          {subtitle && <p className="text-[11px] text-ink/60">{subtitle}</p>}
+        </div>
+        {active && (
+          <div className="rounded-xl border border-line bg-[var(--color-surface-2)] px-3 py-1.5 text-right text-[11px]">
+            <div className="font-bold text-ink">{active.label}</div>
+            <div className="font-latin font-extrabold">
+              <span style={{ color: primaryColor }}>{primaryLabel}: {active.primary.toLocaleString('en-US')}{unit}</span>
+              <span className="mx-1.5 text-ink/30">|</span>
+              <span style={{ color: secondaryColor }}>{secondaryLabel}: {active.secondary.toLocaleString('en-US')}{unit}</span>
+            </div>
+            {active.note && <div className="text-[10px] text-ink/60">{active.note}</div>}
+          </div>
+        )}
+      </div>
+
+      {points.length > 1 && (
+        <div className="mt-3">
+          <svg viewBox={`0 0 ${w} ${h}`} className="h-40 w-full overflow-visible">
+            <line x1={padX} y1={h - padY} x2={w - padX} y2={h - padY} stroke="currentColor" className="text-line" strokeWidth="1" />
+            <line x1={padX} y1={h / 2} x2={w - padX} y2={h / 2} stroke="currentColor" strokeDasharray="3 3" className="text-line" strokeWidth="1" />
+            <polygon points={area(pCoords)} fill={primaryColor} fillOpacity="0.11" />
+            <polygon points={area(sCoords)} fill={secondaryColor} fillOpacity="0.10" />
+            <polyline points={poly(pCoords)} fill="none" stroke={primaryColor} strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" />
+            <polyline points={poly(sCoords)} fill="none" stroke={secondaryColor} strokeWidth="2.5" strokeDasharray="5 3" strokeLinecap="round" strokeLinejoin="round" />
+            {pCoords.map((c, idx) => {
+              const sc = sCoords[idx]
+              const isAct = (activeIdx ?? points.length - 1) === idx
+              return (
+                <g key={points[idx].label} className="cursor-pointer" onMouseEnter={() => setActiveIdx(idx)} onClick={() => setActiveIdx(idx)}>
+                  {isAct && <line x1={c.x} y1={padY} x2={c.x} y2={h - padY} stroke={primaryColor} strokeOpacity="0.25" strokeDasharray="2 2" />}
+                  <circle cx={c.x} cy={c.y} r="13" fill="transparent" />
+                  <circle cx={c.x} cy={c.y} r={isAct ? 5.5 : 3.5} fill={isAct ? '#FFFFFF' : primaryColor} stroke={primaryColor} strokeWidth="2.5" />
+                  <circle cx={sc.x} cy={sc.y} r={isAct ? 5 : 3} fill={isAct ? '#FFFFFF' : secondaryColor} stroke={secondaryColor} strokeWidth="2" />
+                </g>
+              )
+            })}
+          </svg>
+          <div className="mt-1 flex justify-between px-2 font-latin text-[10px] text-ink/60">
+            {points.map((p, idx) => (
+              <button
+                key={p.label}
+                type="button"
+                onClick={() => setActiveIdx(idx)}
+                className={`truncate font-semibold transition hover:text-brand ${activeIdx === idx ? 'text-brand underline' : ''}`}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  )
+}
+
+export interface RadarAxis {
+  id: string
+  label: string
+  value: number
+  detail?: string
+}
+
+export function InteractiveRadarChart({
+  title,
+  subtitle,
+  axes,
+  color = '#0B3D91',
+}: {
+  title: string
+  subtitle?: string
+  axes: RadarAxis[]
+  color?: string
+}) {
+  const [activeId, setActiveId] = useState<string | null>(axes[0]?.id ?? null)
+  const size = 240
+  const cx = size / 2
+  const cy = size / 2
+  const radius = 78
+  const activeAxis = axes.find((a) => a.id === activeId) ?? axes[0] ?? null
+
+  const pt = (idx: number, ratio: number) => {
+    const angle = (Math.PI * 2 * idx) / Math.max(3, axes.length) - Math.PI / 2
+    return {
+      x: cx + Math.cos(angle) * radius * ratio,
+      y: cy + Math.sin(angle) * radius * ratio,
+    }
+  }
+
+  const polygonPoints = axes
+    .map((a, idx) => {
+      const p = pt(idx, Math.max(0.08, Math.min(1, a.value / 100)))
+      return `${p.x.toFixed(1)},${p.y.toFixed(1)}`
+    })
+    .join(' ')
+
+  return (
+    <div className="rounded-2xl border border-line bg-white p-5">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h3 className="text-sm font-bold text-ink">{title}</h3>
+          {subtitle && <p className="text-[11px] text-ink/60">{subtitle}</p>}
+        </div>
+        {activeAxis && (
+          <div className="rounded-xl border border-line bg-[var(--color-surface-2)] px-3 py-1.5 text-right text-[11px]">
+            <div className="font-bold text-ink">{activeAxis.label}</div>
+            <div className="font-latin font-extrabold" style={{ color }}>{activeAxis.value}/100</div>
+          </div>
+        )}
+      </div>
+
+      <div className="mt-3 flex flex-col items-center gap-4 sm:flex-row">
+        <svg viewBox={`0 0 ${size} ${size}`} className="h-52 w-52 shrink-0 overflow-visible">
+          {[0.33, 0.66, 1].map((r) => (
+            <polygon
+              key={r}
+              points={axes.map((_, i) => {
+                const p = pt(i, r)
+                return `${p.x.toFixed(1)},${p.y.toFixed(1)}`
+              }).join(' ')}
+              fill="none"
+              stroke="currentColor"
+              className="text-line"
+              strokeWidth="1"
+            />
+          ))}
+          {axes.map((a, idx) => {
+            const outer = pt(idx, 1)
+            const lbl = pt(idx, 1.24)
+            return (
+              <g key={a.id} className="cursor-pointer" onMouseEnter={() => setActiveId(a.id)} onClick={() => setActiveId(a.id)}>
+                <line x1={cx} y1={cy} x2={outer.x} y2={outer.y} stroke="currentColor" className="text-line" strokeWidth="1" />
+                <text
+                  x={lbl.x}
+                  y={lbl.y}
+                  textAnchor="middle"
+                  dominantBaseline="middle"
+                  fontSize="9.5"
+                  fontWeight="700"
+                  fill={activeId === a.id ? color : '#475569'}
+                >
+                  {a.label}
+                </text>
+              </g>
+            )
+          })}
+          <polygon points={polygonPoints} fill={color} fillOpacity="0.18" stroke={color} strokeWidth="2.5" />
+          {axes.map((a, idx) => {
+            const p = pt(idx, Math.max(0.08, Math.min(1, a.value / 100)))
+            const isAct = activeId === a.id
+            return (
+              <circle
+                key={`${a.id}-dot`}
+                cx={p.x}
+                cy={p.y}
+                r={isAct ? 5.5 : 3.5}
+                fill={isAct ? '#FFFFFF' : color}
+                stroke={color}
+                strokeWidth="2"
+                className="cursor-pointer"
+                onMouseEnter={() => setActiveId(a.id)}
+                onClick={() => setActiveId(a.id)}
+              />
+            )
+          })}
+        </svg>
+
+        <div className="w-full flex-1 space-y-1.5">
+          {axes.map((a) => (
+            <button
+              key={a.id}
+              type="button"
+              onMouseEnter={() => setActiveId(a.id)}
+              onClick={() => setActiveId(a.id)}
+              className={`flex w-full items-center justify-between rounded-xl border px-3 py-2 text-left text-xs transition ${
+                activeId === a.id ? 'border-brand/40 bg-brand/5' : 'border-transparent hover:bg-[var(--color-surface-2)]'
+              }`}
+            >
+              <div>
+                <div className="font-bold text-ink">{a.label}</div>
+                {a.detail && <div className="text-[10px] text-ink/60">{a.detail}</div>}
+              </div>
+              <span className="font-latin font-extrabold" style={{ color }}>{a.value}%</span>
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export interface HeatmapCell {
+  row: string
+  col: string
+  value: number
+  note?: string
+}
+
+export function InteractiveHeatmapMatrix({
+  title,
+  subtitle,
+  rows,
+  cols,
+  cells,
+  unit = '',
+}: {
+  title: string
+  subtitle?: string
+  rows: string[]
+  cols: string[]
+  cells: HeatmapCell[]
+  unit?: string
+}) {
+  const [selected, setSelected] = useState<HeatmapCell | null>(cells[0] ?? null)
+  const maxVal = Math.max(1, ...cells.map((c) => c.value))
+
+  return (
+    <div className="rounded-2xl border border-line bg-white p-5">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <h3 className="text-sm font-bold text-ink">{title}</h3>
+          {subtitle && <p className="text-[11px] text-ink/60">{subtitle}</p>}
+        </div>
+        {selected && (
+          <div className="rounded-xl border border-line bg-[var(--color-surface-2)] px-3 py-1.5 text-right text-[11px]">
+            <div className="font-bold text-ink">{selected.row} Â· {selected.col}</div>
+            <div className="font-latin font-extrabold text-brand">{selected.value}{unit}</div>
+            {selected.note && <div className="text-[10px] text-ink/60">{selected.note}</div>}
+          </div>
+        )}
+      </div>
+
+      <div className="mt-4 overflow-x-auto">
+        <table className="w-full min-w-[460px] border-separate border-spacing-1.5 text-xs">
+          <thead>
+            <tr>
+              <th className="text-left font-latin text-[10px] font-bold text-ink/60">Corridor / Metric</th>
+              {cols.map((c) => (
+                <th key={c} className="font-latin text-[10px] font-bold text-ink/70">{c}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {rows.map((r) => (
+              <tr key={r}>
+                <td className="font-bold text-ink">{r}</td>
+                {cols.map((c) => {
+                  const cell = cells.find((item) => item.row === r && item.col === c) ?? { row: r, col: c, value: 0 }
+                  const intensity = cell.value / maxVal
+                  const bg =
+                    intensity >= 0.72
+                      ? 'bg-danger/20 text-danger border-danger/35'
+                      : intensity >= 0.42
+                        ? 'bg-warn/20 text-warn border-warn/35'
+                        : 'bg-safe/15 text-safe border-safe/30'
+                  const isSel = selected?.row === r && selected?.col === c
+                  return (
+                    <td key={`${r}-${c}`}>
+                      <button
+                        type="button"
+                        onMouseEnter={() => setSelected(cell)}
+                        onClick={() => setSelected(cell)}
+                        className={`w-full rounded-lg border py-2 font-latin text-xs font-extrabold transition ${bg} ${
+                          isSel ? 'ring-2 ring-brand ring-offset-1' : 'hover:scale-[1.03]'
+                        }`}
+                      >
+                        {cell.value}{unit}
+                      </button>
+                    </td>
+                  )
+                })}
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
     </div>
   )
 }

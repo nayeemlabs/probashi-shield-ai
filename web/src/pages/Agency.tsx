@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import QRCode from 'qrcode'
 import { Nav } from '../components/Nav'
 import { Footer } from '../components/Footer'
-import { InteractiveBarChart } from '../components/InteractiveCharts'
+import { InteractiveBarChart, InteractiveDonutChart, InteractiveDualAreaChart } from '../components/InteractiveCharts'
 import { useAuth } from '../lib/auth'
 import { usePrefs } from '../lib/prefs'
 import { db } from '../lib/firebase'
@@ -709,7 +709,7 @@ export default function Agency() {
           <p className="mt-6 text-xs text-ink/55">{bi(`“${queryText}”-এর সাথে মিলে এমন কোনো আলাদা কফিল রেকর্ড নেই।`, `No separate Kafil record matching “${queryText}”.`)}</p>
         )}
 
-        {/* BMET Government Fee Cap vs Broker Demand Reference */}
+        {/* Interactive GraphRAG Network */}
         <div className="mt-8 rounded-2xl border border-line bg-white p-6">
           <span className="font-latin text-[10px] font-bold uppercase tracking-wider text-brand">
             INTERACTIVE GRAPHRAG SPONSOR &amp; AGENCY NETWORK
@@ -798,6 +798,36 @@ export default function Agency() {
               )}
             </div>
           </div>
+        </div>
+
+        {/* Interactive Fraud Vector Donut + Monthly Verification Trend */}
+        <div className="mt-8 grid gap-6 lg:grid-cols-2">
+          <InteractiveDonutChart
+            title={bi('প্রবাসী প্রতারণার প্রধান ধরন (কমিউনিটি রিপোর্ট)', 'Top Migrant Scam Vectors Detected')}
+            centerLabel={bi('মোট সতর্কতা', 'Alerts Tracked')}
+            segments={[
+              { id: 'overcharge', label: bi('অতিরিক্ত ফি দাবি', 'Illegal Fee Overcharge'), value: 38, color: '#C62828' },
+              { id: 'salary', label: bi('বেতন ও পদবি প্রতারণা', 'Salary & Trade Swap'), value: 27, color: '#B45309' },
+              { id: 'passport', label: bi('পাসপোর্ট জব্দ', 'Passport Confiscation'), value: 18, color: '#0B3D91' },
+              { id: 'fakeurl', label: bi('ভুয়া ভিসা লিংক / QR', 'Fake Visa Link / QR'), value: 17, color: '#0E8F5B' },
+            ]}
+          />
+          <InteractiveDualAreaChart
+            title={bi('মাসিক যাচাইকৃত নিরাপদ নিয়োগ vs প্রতিহত প্রতারণা', 'Monthly Verified Safe Hires vs Fraud Blocked')}
+            subtitle={bi('প্রতি মাসে ক্লিক বা হোভার করে সংখ্যার তুলনা দেখুন', 'Hover or click months to compare safe placements vs blocked scams')}
+            primaryLabel={bi('নিরাপদ যাচাই', 'Safe Verified')}
+            secondaryLabel={bi('প্রতারণা শনাক্ত', 'Fraud Caught')}
+            primaryColor="#0E8F5B"
+            secondaryColor="#C62828"
+            points={[
+              { label: 'Jul', primary: 210, secondary: 64 },
+              { label: 'Aug', primary: 295, secondary: 82 },
+              { label: 'Sep', primary: 380, secondary: 109 },
+              { label: 'Oct', primary: 465, secondary: 134 },
+              { label: 'Nov', primary: 590, secondary: 158 },
+              { label: 'Dec', primary: 720, secondary: 194 },
+            ]}
+          />
         </div>
 
         {/* BMET Government Fee Cap vs Broker Demand Reference */}

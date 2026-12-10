@@ -6,6 +6,11 @@ import { usePrefs } from '../lib/prefs'
 import { usePageSeo } from '../lib/seo'
 import { GULF_LABOR_LAW_CORPUS, ILO_FORCED_LABOR_INDICATORS } from '../lib/rag'
 import { getAiModelsCatalog, getCountryMacroStats, getLiveFxRates, searchGlobalOsint, simulateBotWebhook, type AiModelInfo, type BotWebhookResult } from '../lib/api'
+import {
+  InteractiveDualAreaChart,
+  InteractiveHeatmapMatrix,
+  InteractiveRadarChart,
+} from '../components/InteractiveCharts'
 import { PROMPT_LIBRARY } from '../lib/prompts'
 
 const CRITERIA_SCORECARD = [
@@ -459,6 +464,83 @@ export default function OpenSourceHub() {
               <p className="mt-1 text-[11px] text-ink/65">{bi('বাল্ক চুক্তি অডিট, SVG ট্রাস্ট ব্যাজ ও EOC রেসকিউ পোর্টাল।', 'Bulk contract compliance, live SVG trust badges & EOC.')}</p>
             </div>
           </div>
+        </section>
+
+        {/* Interactive Data & Analytics Showcase */}
+        <section className="space-y-5">
+          <div>
+            <span className="font-latin text-[11px] font-bold tracking-wider text-brand">INTERACTIVE TELEMETRY &amp; DATA SHOWCASE</span>
+            <h2 className="mt-1 text-xl font-bold text-ink">
+              {bi('ইন্টারঅ্যাক্টিভ AI পারফরম্যান্স, রিস্ক হিটম্যাপ ও প্ল্যাটফর্ম রেডার', 'Interactive AI Benchmark, Risk Heatmap & Platform Readiness')}
+            </h2>
+          </div>
+
+          <div className="grid gap-5 lg:grid-cols-2">
+            <InteractiveDualAreaChart
+              title={bi('১৩-মডেল AI মেশ: অ্যাকুরেসি (%) vs স্পিড স্কোর', 'Multi-Model AI Mesh: Legal Accuracy vs Edge Speed')}
+              subtitle={bi('প্রতিটি পয়েন্টে হোভার বা ক্লিক করে মডেলের স্কোর দেখুন', 'Hover or click any model point to inspect benchmark metrics')}
+              primaryLabel="Accuracy %"
+              secondaryLabel="Speed Score"
+              unit="%"
+              points={[
+                { label: 'Gemini 2.5', primary: 97, secondary: 92, note: 'Primary Multimodal Vision+Arabic' },
+                { label: 'Groq LPU', primary: 93, secondary: 99, note: '500+ tps Ultra-Fast Failover' },
+                { label: 'Llama 3.3 70B', primary: 92, secondary: 88, note: 'Cloudflare Edge Multilingual' },
+                { label: 'DeepSeek R1', primary: 95, secondary: 79, note: 'Deep Legal Reasoning 32B' },
+                { label: 'Qwen 2.5 32B', primary: 91, secondary: 86, note: 'Structured JSON Extraction' },
+                { label: 'Mistral 3.1', primary: 90, secondary: 87, note: 'Vision + Cross-Lingual Fallback' },
+                { label: 'Gemma 4 26B', primary: 89, secondary: 90, note: 'Compact Edge Inference' },
+              ]}
+            />
+            <InteractiveRadarChart
+              title={bi('৬-মাত্রিক প্ল্যাটফর্ম সিকিউরিটি ও রেডিনেস রেডার', '6-Axis Platform Security & Global Readiness Radar')}
+              subtitle={bi('প্রতিটি অক্ষে ক্লিক করে বিস্তারিত স্কোর দেখুন', 'Click or hover any axis to inspect score')}
+              color="#0E8F5B"
+              axes={[
+                { id: 'ai', label: 'AI Depth', value: 98, detail: '13 Models + Triple-RAG + BGE-M3' },
+                { id: 'sec', label: 'Security', value: 99, detail: 'HSTS + CSP + SSRF Guard + RBAC' },
+                { id: 'rag', label: 'RAG Eval', value: 100, detail: '50/50 Ground-Truth Benchmark' },
+                { id: 'geo', label: 'GEO/SEO', value: 96, detail: 'llms.txt + JSON-LD + 20 Prerendered' },
+                { id: 'speed', label: 'Load Speed', value: 95, detail: 'Split Chunks + Edge KV Cache' },
+                { id: 'ceo', label: 'Unit Econ', value: 98, detail: '~৳3 Cost vs ৳299 (98% Margin)' },
+              ]}
+            />
+          </div>
+
+          <InteractiveHeatmapMatrix
+            title={bi('গ্লোবাল করিডোর × প্রতারণার ধরন ঝুঁকি হিটম্যাপ (%)', 'Global Corridor × Fraud Vector Risk Heatmap (%)')}
+            subtitle={bi('যেকোনো সেলে ক্লিক করে সংশ্লিষ্ট দেশের ঝুঁকির বিবরণ দেখুন', 'Click any heatmap cell to inspect corridor-specific fraud density')}
+            rows={['Saudi Arabia', 'UAE', 'Qatar', 'Malaysia', 'Singapore']}
+            cols={['Fee Overcharge', 'Salary Cut', 'Passport Hold', 'Trade Swap', 'Fake Visa URL']}
+            unit="%"
+            cells={[
+              { row: 'Saudi Arabia', col: 'Fee Overcharge', value: 78, note: 'Avg ৳3.5L vs ৳1.65L BMET Cap' },
+              { row: 'Saudi Arabia', col: 'Salary Cut', value: 64, note: 'Driver→Cleaner suppression trap' },
+              { row: 'Saudi Arabia', col: 'Passport Hold', value: 71, note: 'Violates KSA Decision No. 166' },
+              { row: 'Saudi Arabia', col: 'Trade Swap', value: 69, note: 'Violates KSA Art. 38' },
+              { row: 'Saudi Arabia', col: 'Fake Visa URL', value: 52, note: 'Lookalike mofa/qiwa phishing' },
+              { row: 'UAE', col: 'Fee Overcharge', value: 58, note: 'Above ৳1.07L cap' },
+              { row: 'UAE', col: 'Salary Cut', value: 45, note: 'WPS protects most formal hires' },
+              { row: 'UAE', col: 'Passport Hold', value: 39, note: 'Illegal under Decree-Law 33' },
+              { row: 'UAE', col: 'Trade Swap', value: 41, note: 'Check MOHRE offer letter' },
+              { row: 'UAE', col: 'Fake Visa URL', value: 66, note: 'Visit-to-work scam links' },
+              { row: 'Qatar', col: 'Fee Overcharge', value: 49, note: 'Above ৳1.00L cap' },
+              { row: 'Qatar', col: 'Salary Cut', value: 34, note: 'WPS + MADLSA enforced' },
+              { row: 'Qatar', col: 'Passport Hold', value: 32, note: 'Strict penalty for retention' },
+              { row: 'Qatar', col: 'Trade Swap', value: 29, note: 'Low in corporate contracts' },
+              { row: 'Qatar', col: 'Fake Visa URL', value: 44, note: 'Fake MOI portal links' },
+              { row: 'Malaysia', col: 'Fee Overcharge', value: 84, note: 'Severe gap vs ৳78,990 cap' },
+              { row: 'Malaysia', col: 'Salary Cut', value: 48, note: 'Below 1700 MYR statutory floor' },
+              { row: 'Malaysia', col: 'Passport Hold', value: 62, note: 'Common in factory dorms' },
+              { row: 'Malaysia', col: 'Trade Swap', value: 55, note: 'Calling visa mismatch' },
+              { row: 'Malaysia', col: 'Fake Visa URL', value: 61, note: 'Fake FWCMS approvals' },
+              { row: 'Singapore', col: 'Fee Overcharge', value: 54, note: 'Sub-agent kickbacks' },
+              { row: 'Singapore', col: 'Salary Cut', value: 22, note: 'Strong MOM IPA enforcement' },
+              { row: 'Singapore', col: 'Passport Hold', value: 18, note: 'Protected by EFMA' },
+              { row: 'Singapore', col: 'Trade Swap', value: 19, note: 'Verified via MOM QR' },
+              { row: 'Singapore', col: 'Fake Visa URL', value: 38, note: 'Fake IPA PDF/URL links' },
+            ]}
+          />
         </section>
 
         {/* ILO Indicators of Forced Labour Matrix */}

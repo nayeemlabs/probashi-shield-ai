@@ -22,6 +22,7 @@ import {
 } from '../lib/api'
 import { startBanglaVoiceInput, supportsVoiceInput } from '../lib/voice'
 import { usePageSeo } from '../lib/seo'
+import { InteractiveDualAreaChart } from '../components/InteractiveCharts'
 
 function extractLegalBadges(text: string): string[] {
   const patterns: Array<[RegExp, string]> = [
@@ -1395,7 +1396,22 @@ export default function Laws() {
 
             {/* Crowdsourced Verified City & Trade Salary Benchmark Index */}
             {salaryRows.length > 0 && (
-              <div className="rounded-2xl border border-line bg-white p-5">
+              <div className="space-y-4">
+                <InteractiveDualAreaChart
+                  title={bi('শহরভিত্তিক গড় বাজার বেতন vs সর্বনিম্ন সীমা', 'Verified Median Salary vs Statutory Floor Across Cities')}
+                  subtitle={bi('যেকোনো শহরের পয়েন্টে ক্লিক করে প্রকৃত বেতনের রেঞ্জ দেখুন', 'Hover or click any corridor point to inspect wage bands')}
+                  primaryLabel="Median"
+                  secondaryLabel="Floor"
+                  primaryColor="#0E8F5B"
+                  secondaryColor="#0B3D91"
+                  points={salaryRows.map((s) => ({
+                    label: `${s.city.slice(0, 5)} (${s.currency})`,
+                    primary: s.median,
+                    secondary: s.min,
+                    note: `${s.trade} · Top 25%: ${s.p75} ${s.currency}`,
+                  }))}
+                />
+                <div className="rounded-2xl border border-line bg-white p-5">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <span className="font-latin text-[10px] font-bold uppercase tracking-wider text-brand">
@@ -1433,6 +1449,7 @@ export default function Laws() {
                       </div>
                     ))}
                 </div>
+              </div>
               </div>
             )}
           </div>

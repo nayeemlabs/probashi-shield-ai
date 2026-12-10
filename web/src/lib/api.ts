@@ -953,3 +953,18 @@ export async function fetchWorkplaceQuiz(country: string, topic: string): Promis
   if (!res.ok) throw new Error(`workplace quiz failed (${res.status})`)
   return res.json()
 }
+
+export interface GlobalCorridorRow {
+  region: string
+  country: string
+  minWage: string
+  maxFee: string
+  portal: string
+  keyRight: string
+}
+
+export async function getGlobalCorridors(): Promise<{ totalCorridors: number; globalTam: string; corridors: GlobalCorridorRow[] }> {
+  const res = await fetch(`${API_URL}/api/osint/global-corridors`)
+  if (!res.ok) throw new Error(`global corridors failed (${res.status})`)
+  return res.json()
+}

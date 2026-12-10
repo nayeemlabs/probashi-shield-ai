@@ -10,12 +10,14 @@ import {
   checkMedicalPrep,
   fetchWorkplaceQuiz,
   getCountryMacroStats,
+  getGlobalCorridors,
   getLiveFxRates,
   getSalaryBenchmarks,
   semanticLawSearch,
   simulateInterview,
   translateDialect,
   type ChatTurn,
+  type GlobalCorridorRow,
   type InterviewSimResult,
   type MedicalPrepResult,
   type SalaryBenchmarkRow,
@@ -239,6 +241,14 @@ export default function Laws() {
   const [quizBusy, setQuizBusy] = useState(false)
   const [quizData, setQuizData] = useState<WorkplaceQuizResult | null>(null)
   const [quizPick, setQuizPick] = useState<number | null>(null)
+  const [globalCorridors, setGlobalCorridors] = useState<GlobalCorridorRow[]>([])
+  const [corridorRegion, setCorridorRegion] = useState('ALL')
+
+  useEffect(() => {
+    getGlobalCorridors()
+      .then((r) => setGlobalCorridors(r.corridors))
+      .catch(() => {})
+  }, [])
 
   useEffect(() => {
     getSalaryBenchmarks()
@@ -1069,6 +1079,49 @@ export default function Laws() {
                 </div>
               </div>
             </div>
+            {/* Global 10-Corridor Destination Labor Law & Minimum Wage Explorer */}
+            {globalCorridors.length > 0 && (
+              <div className="rounded-2xl border border-brand/25 bg-white p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span className="font-latin inline-flex rounded-full bg-brand/10 px-2.5 py-0.5 text-[10px] font-bold text-brand">
+                      GLOBAL 10-CORRIDOR WORKFORCE PROTECTIONS · 150M+ MIGRANTS
+                    </span>
+                    <h3 className="mt-1 text-base font-extrabold text-ink">
+                      {bi('বিশ্বব্যাপী ১০টি অভিবাসন করিডোরের ন্যূনতম বেতন ও শ্রম আইন', 'Global Destination Labor Laws, Minimum Wages & Official Portals')}
+                    </h3>
+                  </div>
+                  <select
+                    value={corridorRegion}
+                    onChange={(e) => setCorridorRegion(e.target.value)}
+                    className="min-h-[38px] rounded-xl border border-line px-3 font-latin text-xs font-bold"
+                  >
+                    <option value="ALL">All Regions (10 Corridors)</option>
+                    <option value="GCC">GCC (Middle East)</option>
+                    <option value="ASEAN">ASEAN (Malaysia / SG)</option>
+                    <option value="Europe">Europe (UK / EU)</option>
+                    <option value="East Asia">East Asia (Japan / Korea)</option>
+                    <option value="Americas">Americas (Canada / USA)</option>
+                  </select>
+                </div>
+                <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {globalCorridors
+                    .filter((c) => corridorRegion === 'ALL' || c.region === corridorRegion)
+                    .map((c) => (
+                      <div key={c.country} className="rounded-xl border border-line bg-[var(--color-surface-2)]/50 p-3.5 text-xs">
+                        <div className="flex items-center justify-between">
+                          <span className="font-extrabold text-ink">{c.country}</span>
+                          <span className="font-latin rounded-full bg-brand/10 px-2 py-0.5 text-[10px] font-bold text-brand">{c.region}</span>
+                        </div>
+                        <div className="mt-1.5 font-latin font-bold text-safe">Min Wage: {c.minWage}</div>
+                        <div className="font-latin text-[11px] text-ink/70">Fee Cap: {c.maxFee}</div>
+                        <div className="mt-1 text-[11px] text-ink/80">{c.keyRight}</div>
+                        <div className="mt-1 font-latin text-[10px] font-semibold text-brand">Portal: {c.portal}</div>
+                      </div>
+                    ))}
+                </div>
+              </div>
+            )}
           </div>
         )}
 
@@ -1103,6 +1156,10 @@ export default function Laws() {
                 <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                   <select value={trFrom} onChange={(e) => setTrFrom(e.target.value)} className="min-h-[42px] rounded-xl border border-line px-3 text-xs font-bold">
                     <option value="bn">বাংলা (Bangla)</option>
+                    <option value="hi">हिन्दी (Hindi)</option>
+                    <option value="ne">नेपाली (Nepali)</option>
+                    <option value="ur">اردو (Urdu)</option>
+                    <option value="tl">Tagalog (Filipino)</option>
                     <option value="ar">العربية (Gulf Arabic)</option>
                     <option value="ms">Bahasa Melayu (Malay)</option>
                     <option value="en">English</option>
@@ -1117,8 +1174,12 @@ export default function Laws() {
                   <select value={trTo} onChange={(e) => setTrTo(e.target.value)} className="min-h-[42px] rounded-xl border border-line px-3 text-xs font-bold">
                     <option value="ar">العربية (Gulf Arabic)</option>
                     <option value="ms">Bahasa Melayu (Malay)</option>
-                    <option value="bn">বাংলা (Bangla)</option>
                     <option value="en">English</option>
+                    <option value="bn">বাংলা (Bangla)</option>
+                    <option value="hi">हिन्दी (Hindi)</option>
+                    <option value="ne">नेपाली (Nepali)</option>
+                    <option value="ur">اردو (Urdu)</option>
+                    <option value="tl">Tagalog (Filipino)</option>
                   </select>
                   {supportsVoiceInput() && (
                     <button

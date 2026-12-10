@@ -13,7 +13,7 @@
 
 ## Public Capabilities
 - Pre-departure employment contract & passport check tools (login required for personal uploads)
-- Gulf labor law guidance (Saudi Arabia, UAE, Qatar, Oman, Malaysia, Singapore) and Arabic emergency voice cards
+- Gulf & Global labor law guidance (GCC, Malaysia, Singapore, UK, EU, Japan, South Korea, Canada/USA) and 8-language voice/dialect translator
 - Migration fee & wage deficit calculator, 2.5% legal remittance calculator, and BMET/Embassy helplines (16135)
 - AI Airport Immigration & Employer Mock Interview Coach (English, Arabic, Bangla + readiness scoring)
 - SSRF-safe Fake Visa Link & QR URL Inspector (official gov portal verification vs lookalike phishing detection)

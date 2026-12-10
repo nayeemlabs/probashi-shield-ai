@@ -109,6 +109,8 @@ export default function Vault() {
   const [loanBdt, setLoanBdt] = useState('350000')
   const [interestPct, setInterestPct] = useState('12')
   const [monthlyNetBdt, setMonthlyNetBdt] = useState('65000')
+  const [passportExpiryCheck, setPassportExpiryCheck] = useState('')
+  const [renderNowMs] = useState(() => Date.now())
 
   // Wage Ledger state
   const [wages, setWages] = useState<WageLog[]>([])
@@ -719,7 +721,38 @@ export default function Vault() {
 
             <div className="grid gap-6 lg:grid-cols-12">
               <form onSubmit={addWage} className="no-print space-y-3 rounded-2xl border border-line bg-white p-6 lg:col-span-5">
-                <h2 className="text-base font-bold text-ink">{bi('মাসিক বেতন এন্ট্রি যোগ করুন', 'Add Monthly Wage Log')}</h2>
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h2 className="text-base font-bold text-ink">{bi('মাসিক বেতন এন্ট্রি যোগ করুন', 'Add Monthly Wage Log')}</h2>
+                  {wages.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const headers = ['Month', 'Currency', 'Expected', 'Received', 'Arrears', 'OvertimeHrs', 'Status', 'Note']
+                        const rows = wages.map((w) => [
+                          w.month,
+                          w.currency,
+                          String(w.expected),
+                          String(w.received),
+                          String(Math.max(0, w.expected - w.received)),
+                          String(w.overtimeHrs ?? 0),
+                          w.status,
+                          `"${String(w.note ?? '').replace(/"/g, '""')}"`,
+                        ].join(','))
+                        const csv = '\uFEFF' + [headers.join(','), ...rows].join('\n')
+                        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+                        const href = URL.createObjectURL(blob)
+                        const a = document.createElement('a')
+                        a.href = href
+                        a.download = `probashi-wage-ledger-${new Date().toISOString().slice(0, 10)}.csv`
+                        a.click()
+                        URL.revokeObjectURL(href)
+                      }}
+                      className="rounded-lg border border-brand/30 bg-brand/5 px-2.5 py-1 font-latin text-[11px] font-bold text-brand hover:bg-brand/10"
+                    >
+                      ⬇ Export CSV
+                    </button>
+                  )}
+                </div>
                 <div className="grid grid-cols-2 gap-3">
                   <div>
                     <label className="mb-1 block text-xs font-bold text-ink/70">{bi('মাস', 'Month')}</label>
@@ -852,6 +885,42 @@ export default function Vault() {
                 >
                   📥 {bi('লক-স্ক্রিন PNG কার্ড ডাউনলোড করুন', 'Download Lock-Screen PNG Card')}
                 </button>
+                <button
+                  type="button"
+                  onClick={() => window.print()}
+                  className="rounded-xl border border-line bg-white px-5 py-3 text-sm font-bold text-ink hover:border-brand/40"
+                >
+                  🖨️ {bi('কার্ড প্রিন্ট / PDF', 'Print / Save PDF')}
+                </button>
+              </div>
+
+              {/* 180-Day Airport Passport Validity Radar */}
+              <div className="no-print rounded-2xl border border-line bg-white p-5">
+                <span className="font-latin text-[10px] font-bold uppercase tracking-wider text-brand">
+                  180-DAY AIRPORT BOARDING RADAR
+                </span>
+                <h3 className="mt-1 text-sm font-extrabold text-ink">
+                  {bi('পাসপোর্ট মেয়াদ ১৮০ দিন চেক (এয়ারপোর্ট বোর্ডিং রুল)', '6-Month (180-Day) Passport Expiry Airport Rule Check')}
+                </h3>
+                <div className="mt-2 flex flex-wrap items-center gap-3">
+                  <input
+                    type="date"
+                    value={passportExpiryCheck}
+                    onChange={(e) => setPassportExpiryCheck(e.target.value)}
+                    className="min-h-[42px] rounded-xl border border-line px-3 font-latin text-xs outline-none focus:border-brand"
+                  />
+                  {passportExpiryCheck && (() => {
+                    const daysLeft = Math.ceil((new Date(passportExpiryCheck).getTime() - renderNowMs) / 86_400_000)
+                    const blocked = daysLeft < 180
+                    return (
+                      <span className={`rounded-xl px-3 py-2 text-xs font-bold ${blocked ? 'bg-danger/10 text-danger' : 'bg-safe/10 text-safe'}`}>
+                        {blocked
+                          ? bi(`সতর্কতা! মাত্র ${daysLeft} দিন বাকি — এয়ারপোর্টে ইমিগ্রেশন আটকে দিতে পারে (নবায়ন করুন)।`, `ALERT: Only ${daysLeft} days left (<180d) — Airlines/Immigration may deny boarding. Renew now!`)
+                          : bi(`নিরাপদ: ${daysLeft} দিন মেয়াদ বাকি আছে (>= ১৮০ দিন)।`, `SAFE FOR TRAVEL: ${daysLeft} days remaining (>= 180d).`)}
+                      </span>
+                    )
+                  })()}
+                </div>
               </div>
             </div>
           </div>

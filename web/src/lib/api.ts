@@ -277,6 +277,7 @@ export async function askGuardian(
   question: string,
   history: ChatTurn[] = [],
   context?: string,
+  model?: string,
 ): Promise<{ answer: string; engine: string }> {
   const user = auth.currentUser
   if (!user) throw new Error('not-authenticated')
@@ -284,7 +285,7 @@ export async function askGuardian(
   const res = await fetch(`${API_URL}/api/ask`, {
     method: 'POST',
     headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ question, history, context }),
+    body: JSON.stringify({ question, history, context, model }),
   })
   if (!res.ok) throw new Error(`ask failed (${res.status})`)
   return res.json()
@@ -296,6 +297,7 @@ export async function askGuardianStream(
   history: ChatTurn[] = [],
   onToken: (partialFullText: string, engine?: string) => void,
   context?: string,
+  model?: string,
 ): Promise<{ answer: string; engine: string }> {
   const user = auth.currentUser
   if (!user) throw new Error('not-authenticated')
@@ -303,13 +305,13 @@ export async function askGuardianStream(
   const res = await fetch(`${API_URL}/api/ask/stream`, {
     method: 'POST',
     headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
-    body: JSON.stringify({ question, history, context }),
+    body: JSON.stringify({ question, history, context, model }),
   })
   if (!res.ok) throw new Error(`ask stream failed (${res.status})`)
 
   const ctype = res.headers.get('content-type') ?? ''
   if (!ctype.includes('text/event-stream') || !res.body) {
-    return askGuardian(question, history, context)
+    return askGuardian(question, history, context, model)
   }
 
   const reader = res.body.getReader()
@@ -665,4 +667,93 @@ export async function simulateInterview(payload: {
 export function getAgencyBadgeUrl(rlCode: string): string {
   const clean = rlCode.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '') || 'RL-1428'
   return `${API_URL}/api/badge/${encodeURIComponent(clean)}.svg`
+}
+
+export interface AiModelInfo {
+  id: string
+  provider: string
+  name: string
+  capability: string
+  latencyTier: string
+  freeTier: boolean
+  selectableForChat: boolean
+}
+
+export interface AiModelsCatalogResponse {
+  totalModels: number
+  defaultFailoverOrder: string[]
+  embeddingModel: string
+  sttModel: string
+  models: AiModelInfo[]
+}
+
+export async function getAiModelsCatalog(): Promise<AiModelsCatalogResponse> {
+  const res = await fetch(`${API_URL}/api/ai/models`)
+  if (!res.ok) throw new Error(`ai models failed (${res.status})`)
+  return res.json()
+}
+
+export interface SemanticLawMatch {
+  id: string
+  citation: string
+  country: string
+  titleBn: string
+  score: number
+}
+
+export async function semanticLawSearch(query: string): Promise<{ query: string; engine: string; matches: SemanticLawMatch[] }> {
+  const res = await fetch(`${API_URL}/api/ai/semantic-law`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ query }),
+  })
+  if (!res.ok) throw new Error(`semantic law failed (${res.status})`)
+  return res.json()
+}
+
+export interface MessageScanResult {
+  riskLevel: 'LOW' | 'CAUTION' | 'HIGH'
+  riskScore: number
+  summaryBn: string
+  flagsBn: string[]
+  safeNextStepBn: string
+  engine: string
+}
+
+export async function scanBrokerMessage(message: string, brokerName?: string): Promise<MessageScanResult> {
+  const res = await fetch(`${API_URL}/api/ai/scan-message`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ message, brokerName }),
+  })
+  if (!res.ok) throw new Error(`message scan failed (${res.status})`)
+  return res.json()
+}
+
+export interface LegalLetterResult {
+  titleBn: string
+  letterEn: string
+  letterAr: string
+  deliveryGuideBn: string
+  engine: string
+}
+
+export async function generateLegalLetter(payload: {
+  letterType: 'unpaid_wages' | 'passport_return' | 'eosb_claim' | 'resignation'
+  workerName: string
+  passportNo?: string
+  employerName: string
+  country: string
+  details?: string
+}): Promise<LegalLetterResult> {
+  const user = auth.currentUser
+  if (!user) throw new Error('not-authenticated')
+  const token = await user.getIdToken()
+  const res = await fetch(`${API_URL}/api/ai/letter`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  if (!res.ok) throw new Error(`letter generate failed (${res.status})`)
+  return res.json()
 }

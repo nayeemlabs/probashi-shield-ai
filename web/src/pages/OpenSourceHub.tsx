@@ -1,11 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Nav } from '../components/Nav'
 import { Footer } from '../components/Footer'
 import { usePrefs } from '../lib/prefs'
 import { usePageSeo } from '../lib/seo'
 import { GULF_LABOR_LAW_CORPUS, ILO_FORCED_LABOR_INDICATORS } from '../lib/rag'
-import { getCountryMacroStats, getLiveFxRates, searchGlobalOsint } from '../lib/api'
+import { getAiModelsCatalog, getCountryMacroStats, getLiveFxRates, searchGlobalOsint, type AiModelInfo } from '../lib/api'
 import { PROMPT_LIBRARY } from '../lib/prompts'
 
 const CRITERIA_SCORECARD = [
@@ -113,6 +113,14 @@ export default function OpenSourceHub() {
       setBusy(false)
     }
   }
+
+  const [aiModels, setAiModels] = useState<AiModelInfo[]>([])
+
+  useEffect(() => {
+    getAiModelsCatalog()
+      .then((res) => setAiModels(res.models))
+      .catch(() => {})
+  }, [])
 
   function downloadJsonRulepack() {
     const bundle = {
@@ -336,6 +344,36 @@ export default function OpenSourceHub() {
             ))}
           </div>
         </section>
+
+        {/* Live Multi-Model AI Mesh Catalog */}
+        {aiModels.length > 0 && (
+          <section className="rounded-2xl border border-brand/20 bg-white p-6">
+            <span className="font-latin text-[11px] font-bold tracking-wider text-brand">MULTI-MODEL AI MESH · {aiModels.length} ACTIVE MODELS</span>
+            <h2 className="mt-1 text-xl font-bold text-ink">
+              {bi('একাধিক AI মডেল ফেইলওভার ও রাউটিং আর্কিটেকচার', 'Live Multi-Model AI Mesh & Routing Matrix')}
+            </h2>
+            <p className="mt-1 text-xs text-ink/65">
+              {bi(
+                'Google Gemini, Groq LPU, Cloudflare Workers AI (Llama 3.3, DeepSeek-R1, Qwen 2.5, Mistral Small 3.1, Gemma 4, GPT-OSS, BGE-M3, Whisper) এবং ব্রাউজার OCR একত্রে কাজ করে।',
+                'Combines Google Gemini, Groq LPU, Cloudflare Workers AI open-weight models, and client-side Tesseract OCR.',
+              )}
+            </p>
+            <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {aiModels.map((m) => (
+                <div key={m.id} className="rounded-xl border border-line bg-[var(--color-surface-2)]/60 p-3.5 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-latin font-extrabold text-brand">{m.name}</span>
+                    <span className="font-latin rounded-full bg-safe/10 px-2 py-0.5 text-[10px] font-bold text-safe">
+                      {m.capability}
+                    </span>
+                  </div>
+                  <div className="mt-1 font-latin text-[11px] font-semibold text-ink/70">{m.provider} · {m.latencyTier}</div>
+                  <div className="mt-1 truncate font-latin text-[10px] text-ink/50">{m.id}</div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
 
         {/* CEO & Executive Unit Economics + Corridor Impact */}
         <section className="rounded-2xl border border-brand/20 bg-white p-6">

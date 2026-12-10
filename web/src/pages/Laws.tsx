@@ -9,9 +9,11 @@ import {
   askGuardianStream,
   getCountryMacroStats,
   getLiveFxRates,
+  semanticLawSearch,
   simulateInterview,
   type ChatTurn,
   type InterviewSimResult,
+  type SemanticLawMatch,
   type WorldBankMacroResponse,
 } from '../lib/api'
 import { startBanglaVoiceInput, supportsVoiceInput } from '../lib/voice'
@@ -189,12 +191,24 @@ export default function Laws() {
   const [playingCardId, setPlayingCardId] = useState<string | null>(null)
   const [ttsNotice, setTtsNotice] = useState('')
 
-  // AI Legal Chat state
+  // AI Legal Chat & Multi-Model Router state
   const [chatQ, setChatQ] = useState(() => params.get('ask') ?? '')
+  const [selectedModel, setSelectedModel] = useState('auto')
   const [chatHistory, setChatHistory] = useState<Array<ChatTurn & { engine?: string }>>([])
   const [chatBusy, setChatBusy] = useState(false)
   const [chatErr, setChatErr] = useState('')
   const [listening, setListening] = useState(false)
+
+  // Semantic BGE-M3 Law Search + EOSB Gratuity + Overtime Calculators state
+  const [semQuery, setSemQuery] = useState('')
+  const [semBusy, setSemBusy] = useState(false)
+  const [semEngine, setSemEngine] = useState('')
+  const [semMatches, setSemMatches] = useState<SemanticLawMatch[]>([])
+  const [eosbSalary, setEosbSalary] = useState('2500')
+  const [eosbYears, setEosbYears] = useState('4')
+  const [eosbReason, setEosbReason] = useState<'employer' | 'resign'>('employer')
+  const [otBasic, setOtBasic] = useState('1800')
+  const [otHours, setOtHours] = useState('40')
 
   useEffect(() => {
     const prefill = params.get('ask')
@@ -305,7 +319,7 @@ export default function Laws() {
     try {
       const res = await askGuardianStream(q, historyForApi, (partial, usedEngine) => {
         setChatHistory([...baseHistory, { role: 'assistant', text: partial, engine: usedEngine ?? 'streaming' }])
-      })
+      }, undefined, selectedModel)
       setChatHistory([...baseHistory, { role: 'assistant', text: res.answer, engine: res.engine }])
     } catch {
       setChatHistory(baseHistory)
@@ -385,9 +399,30 @@ export default function Laws() {
                 <h2 className="text-lg font-bold text-ink">{bi('২৪/৭ AI প্রবাসী অভিভাবক (বাংলা + ভয়েস)', '24/7 AI Migrant Guardian (Bangla & English)')}</h2>
                 <p className="text-xs text-ink/60">{bi('গালফ শ্রম আইন ও BMET নিয়ম অনুযায়ী সরাসরি উত্তর পান — টাইপ করুন বা মুখে বলুন।', 'Get answers grounded in Gulf labor law & BMET rules — type or speak.')}</p>
               </div>
-              <span className="font-latin rounded-full bg-safe/10 px-3 py-1 text-xs font-bold text-safe">
-                Gemini 3.5 → Groq → Llama 4 SSE
-              </span>
+              <div className="flex flex-wrap items-center gap-2">
+                <label className="flex items-center gap-1.5 rounded-xl border border-line bg-[var(--color-surface-2)] px-2.5 py-1.5 text-xs">
+                  <span className="font-latin font-bold text-ink/70">AI Model:</span>
+                  <select
+                    value={selectedModel}
+                    onChange={(e) => setSelectedModel(e.target.value)}
+                    aria-label="Select AI Model"
+                    className="bg-transparent font-latin text-xs font-bold text-brand outline-none"
+                  >
+                    <option value="auto">Auto Mesh (Gemini → Groq → CF)</option>
+                    <option value="gemini-2.5-flash">Google Gemini 2.5 Flash</option>
+                    <option value="groq">Groq LPU (Qwen 3.8 / Llama 4)</option>
+                    <option value="@cf/meta/llama-3.3-70b-instruct-fp8-fast">CF Llama 3.3 70B FP8</option>
+                    <option value="@cf/deepseek-ai/deepseek-r1-distill-qwen-32b">CF DeepSeek-R1 Qwen 32B</option>
+                    <option value="@cf/qwen/qwen2.5-coder-32b-instruct">CF Qwen 2.5 32B</option>
+                    <option value="@cf/mistralai/mistral-small-3.1-24b-instruct">CF Mistral Small 3.1 24B</option>
+                    <option value="@cf/google/gemma-4-26b-a4b-it">CF Gemma 4 26B IT</option>
+                    <option value="@cf/openai/gpt-oss-20b">CF OpenAI GPT-OSS 20B</option>
+                  </select>
+                </label>
+                <span className="font-latin rounded-full bg-safe/10 px-3 py-1 text-xs font-bold text-safe">
+                  12-Model AI Failover
+                </span>
+              </div>
             </div>
 
             {/* Quick question chips */}
@@ -813,6 +848,82 @@ export default function Laws() {
                 </div>
               </div>
             )}
+
+            {/* Semantic Vector Search (BAAI BGE-M3) + GAMCA Medical Checklist */}
+            <div className="grid gap-5 lg:grid-cols-2">
+              <div className="rounded-2xl border border-brand/20 bg-white p-5">
+                <span className="font-latin inline-flex rounded-full bg-brand/10 px-2.5 py-0.5 text-[10px] font-bold text-brand">
+                  BGE-M3 VECTOR SEMANTIC LAW SEARCH
+                </span>
+                <h3 className="mt-1.5 text-base font-extrabold text-ink">
+                  {bi('অর্থ-ভিত্তিক (AI Semantic) শ্রম আইন অনুসন্ধান', 'Semantic AI Labor Law Retrieval')}
+                </h3>
+                <p className="mt-0.5 text-xs text-ink/65">
+                  {bi('নিজের ভাষায় সমস্যা লিখুন — @cf/baai/bge-m3 ভেক্টর সার্চ সঠিক ধারা খুঁজে দেবে।', 'Describe any issue naturally — @cf/baai/bge-m3 vector search retrieves the closest statute.')}
+                </p>
+                <form
+                  onSubmit={async (e) => {
+                    e.preventDefault()
+                    if (!semQuery.trim() || semBusy) return
+                    setSemBusy(true)
+                    try {
+                      const out = await semanticLawSearch(semQuery.trim())
+                      setSemMatches(out.matches)
+                      setSemEngine(out.engine)
+                    } finally {
+                      setSemBusy(false)
+                    }
+                  }}
+                  className="mt-3 flex gap-2"
+                >
+                  <input
+                    value={semQuery}
+                    onChange={(e) => setSemQuery(e.target.value)}
+                    placeholder={bi('যেমন: কফিল পাসপোর্ট নিলে বা ওভারটাইম না দিলে...', 'e.g. passport withheld or unpaid overtime...')}
+                    className="min-h-[42px] flex-1 rounded-xl border border-line px-3 text-xs outline-none focus:border-brand"
+                  />
+                  <button
+                    type="submit"
+                    disabled={semBusy || !semQuery.trim()}
+                    className="min-h-[42px] rounded-xl bg-brand px-4 text-xs font-bold text-white hover:bg-brand-dark disabled:opacity-50"
+                  >
+                    {semBusy ? '…' : bi('খুঁজুন', 'Search')}
+                  </button>
+                </form>
+                {semMatches.length > 0 && (
+                  <div className="mt-3 space-y-2">
+                    <div className="font-latin text-[10px] font-bold text-safe">Engine: {semEngine}</div>
+                    {semMatches.map((m) => (
+                      <div key={m.id} className="rounded-xl border border-line bg-[var(--color-surface-2)]/60 p-3 text-xs">
+                        <div className="flex items-center justify-between font-latin font-bold text-brand">
+                          <span>{m.citation}</span>
+                          <span className="text-[10px] text-safe">Match {(m.score * 100).toFixed(0)}%</span>
+                        </div>
+                        <div className="mt-0.5 font-semibold text-ink">{m.titleBn}</div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="rounded-2xl border border-safe/25 bg-white p-5">
+                <span className="font-latin inline-flex rounded-full bg-safe/10 px-2.5 py-0.5 text-[10px] font-bold text-safe">
+                  WAFID / GAMCA MEDICAL GUARD
+                </span>
+                <h3 className="mt-1.5 text-base font-extrabold text-ink">
+                  {bi('গামকা / ওয়াফিড (Wafid) প্রি-মেডিকেল প্রস্তুতি', 'Wafid / GAMCA Pre-Departure Medical Guide')}
+                </h3>
+                <ul className="mt-3 space-y-2 text-xs text-ink/80">
+                  {[
+                    bi('টাকা দেওয়ার আগে প্রাথমিক রক্ত ও বুক এক্স-রে (TB/Hepatitis B/C) স্ক্রিনিং করান — গামকা "Unfit" হলে পুরো ভিসা বাতিল হয়।', 'Run preliminary CBC, Hepatitis B/C, and chest X-ray before paying any agency fee — GAMCA UNFIT cancels the visa.'),
+                    bi('রক্তচাপ ও ডায়াবেটিস পরীক্ষা (সকালে খালি পেটে যাওয়া নিরাপদ; পরীক্ষার ২ দিন আগে ভারী তৈলাক্ত খাবার এড়িয়ে চলুন)।', 'Fast 8 hours before Wafid blood test and control blood pressure/sugar to avoid temporary hold.'),
+                    bi('ড্রাইভার/ইলেকট্রিশিয়ান পদের জন্য কালার ভিশন টেস্ট (Ishihara) আগেই চেক করুন।', 'Check Ishihara color-vision beforehand for Driver and Electrician trades.'),
+                  ].map((tip) => (
+                    <li key={tip} className="rounded-xl border border-line bg-[var(--color-surface-2)]/50 p-2.5">{tip}</li>
+                  ))}
+                </ul>
+              </div>
+            </div>
           </div>
         )}
 
@@ -835,6 +946,28 @@ export default function Laws() {
                   {ttsNotice}
                 </div>
               )}
+
+              {/* Airport Customs & Prohibited Medicine Guard */}
+              <div className="rounded-2xl border border-danger/25 bg-white p-5">
+                <span className="font-latin text-[10px] font-bold uppercase tracking-wider text-danger">
+                  AIRPORT CUSTOMS &amp; MEDICINE SAFETY GUARD
+                </span>
+                <h3 className="mt-1 text-base font-extrabold text-ink">
+                  {bi('এয়ারপোর্ট কাস্টমস ও নিষিদ্ধ ওষুধ/পণ্য সতর্কতা', 'Airport Customs & Prohibited Items Trap Guard')}
+                </h3>
+                <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+                  {[
+                    { title: bi('অন্যের ব্যাগ/প্যাকেট বহন নিষেধ', 'Never Carry Unknown Parcels'), desc: bi('বিমানবন্দরে পরিচিত বা অপরিচিত কারও দেওয়া খাবার/ওষুধ/প্যাকেট বহন করবেন না — মাদক আইনে মৃত্যুদণ্ড হতে পারে।', 'Never carry sealed bags or medicine packets for anyone at the airport — strict liability drug laws apply.') },
+                    { title: bi('ডাক্তারি প্রেসক্রিপশন ছাড়া ওষুধ নয়', 'Restricted Painkillers & Sedatives'), desc: bi('Tramadol, Diazepam বা ঘুমের/ব্যথার ওষুধ গালফে নিষিদ্ধ; প্রয়োজনীয় ওষুধের জন্য মূল ইংরেজি প্রেসক্রিপশন ও রসিদ রাখুন।', 'Controlled painkillers/sedatives require an attested English doctor prescription in GCC airports.') },
+                    { title: bi('পান/সুপারি/তামাক ও জর্দা সীমা', 'Betel Leaf, Zarda & Tobacco Bans'), desc: bi('সিঙ্গাপুর ও গালফে তামাক/জর্দা/পান-সুপারি নিষিদ্ধ বা চড়া জরিমানা।', 'Smokeless tobacco, Zarda, and betel leaf face heavy fines or detention in GCC & Singapore.') },
+                  ].map((item) => (
+                    <div key={item.title} className="rounded-xl border border-line bg-danger/5 p-3 text-xs">
+                      <div className="font-bold text-danger">{item.title}</div>
+                      <p className="mt-1 text-ink/80">{item.desc}</p>
+                    </div>
+                  ))}
+                </div>
+              </div>
               <div className="grid gap-4 md:grid-cols-2">
                 {PHRASE_CARDS.map((card) => (
                   <div key={card.id} className="flex flex-col justify-between rounded-2xl border border-line bg-white p-5 shadow-xs">
@@ -1068,6 +1201,77 @@ export default function Laws() {
                 </ul>
               </div>
             </div>
+
+            {/* End-of-Service Gratuity (EOSB) & 1.5x Overtime Calculators */}
+            {(() => {
+              const wage = Math.max(0, Number(eosbSalary) || 0)
+              const yrs = Math.max(0, Math.min(40, Number(eosbYears) || 0))
+              const rawEosb = yrs <= 5 ? yrs * 0.5 * wage : 5 * 0.5 * wage + (yrs - 5) * wage
+              const resignFactor = eosbReason === 'employer' ? 1 : yrs < 2 ? 0 : yrs < 5 ? 1 / 3 : yrs < 10 ? 2 / 3 : 1
+              const finalEosb = Math.round(rawEosb * resignFactor)
+              const basic = Math.max(0, Number(otBasic) || 0)
+              const hrs = Math.max(0, Number(otHours) || 0)
+              const hourlyBasic = basic / 240
+              const otDue = Math.round(hourlyBasic * 1.5 * hrs)
+
+              return (
+                <div className="grid gap-5 lg:grid-cols-2">
+                  <div className="rounded-2xl border border-line bg-white p-5">
+                    <span className="font-latin text-[10px] font-bold uppercase tracking-wider text-brand">
+                      KSA ART. 84/85 · EOSB GRATUITY CALCULATOR
+                    </span>
+                    <h3 className="mt-1 text-base font-extrabold text-ink">
+                      {bi('চাকরি শেষে গ্র্যাচুইটি / খুরুজ পাওনা হিসাব (EOSB)', 'End-of-Service Benefit (EOSB) Gratuity Calculator')}
+                    </h3>
+                    <div className="mt-3 grid grid-cols-3 gap-2">
+                      <label className="block text-[11px] font-bold text-ink/70">
+                        {bi('মোট বেতন', 'Total Salary')}
+                        <input type="number" value={eosbSalary} onChange={(e) => setEosbSalary(e.target.value)} className="mt-1 w-full rounded-xl border border-line px-2.5 py-2 font-latin text-xs" />
+                      </label>
+                      <label className="block text-[11px] font-bold text-ink/70">
+                        {bi('কাজের বছর', 'Years')}
+                        <input type="number" step="0.5" value={eosbYears} onChange={(e) => setEosbYears(e.target.value)} className="mt-1 w-full rounded-xl border border-line px-2.5 py-2 font-latin text-xs" />
+                      </label>
+                      <label className="block text-[11px] font-bold text-ink/70">
+                        {bi('কারণ', 'Reason')}
+                        <select value={eosbReason} onChange={(e) => setEosbReason(e.target.value as 'employer' | 'resign')} className="mt-1 w-full rounded-xl border border-line px-2 py-2 text-xs">
+                          <option value="employer">{bi('চুক্তি শেষ / কোম্পানি', 'Contract End')}</option>
+                          <option value="resign">{bi('নিজে পদত্যাগ', 'Resignation')}</option>
+                        </select>
+                      </label>
+                    </div>
+                    <div className="mt-3 rounded-xl border border-safe/25 bg-safe/5 p-3 text-xs">
+                      <span className="font-bold text-safe">{bi('আইনগত প্রাপ্য গ্র্যাচুইটি:', 'Statutory EOSB Due:')} </span>
+                      <span className="font-latin text-base font-extrabold text-brand">{finalEosb.toLocaleString('en-US')} SAR/AED</span>
+                    </div>
+                  </div>
+
+                  <div className="rounded-2xl border border-line bg-white p-5">
+                    <span className="font-latin text-[10px] font-bold uppercase tracking-wider text-safe">
+                      KSA ART. 107 · 1.5X OVERTIME AUDIT
+                    </span>
+                    <h3 className="mt-1 text-base font-extrabold text-ink">
+                      {bi('১.৫x ওভারটাইম ও ছুটির ভাতা ক্যালকুলেটর', '1.5x Statutory Overtime Pay Calculator')}
+                    </h3>
+                    <div className="mt-3 grid grid-cols-2 gap-3">
+                      <label className="block text-[11px] font-bold text-ink/70">
+                        {bi('মূল বেতন (Basic Wage)', 'Basic Monthly Salary')}
+                        <input type="number" value={otBasic} onChange={(e) => setOtBasic(e.target.value)} className="mt-1 w-full rounded-xl border border-line px-3 py-2 font-latin text-xs" />
+                      </label>
+                      <label className="block text-[11px] font-bold text-ink/70">
+                        {bi('মাসিক ওভারটাইম ঘণ্টা', 'Monthly Overtime Hrs')}
+                        <input type="number" value={otHours} onChange={(e) => setOtHours(e.target.value)} className="mt-1 w-full rounded-xl border border-line px-3 py-2 font-latin text-xs" />
+                      </label>
+                    </div>
+                    <div className="mt-3 rounded-xl border border-brand/20 bg-brand/5 p-3 text-xs">
+                      <span className="font-bold text-brand">{bi('প্রাপ্য ওভারটাইম ভাতা:', 'Lawful 1.5x Overtime Pay:')} </span>
+                      <span className="font-latin text-base font-extrabold text-brand">{otDue.toLocaleString('en-US')} SAR/AED</span>
+                      <span className="ml-2 font-latin text-[10px] text-ink/65">({(hourlyBasic * 1.5).toFixed(2)}/hr)</span>
+                    </div>
+                  </div>
+                </div>
+              )
+            })()}
           </div>
         )}
 

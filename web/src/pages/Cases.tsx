@@ -21,9 +21,11 @@ import {
 } from 'firebase/firestore'
 import {
   generateCaseDossier,
+  generateLegalLetter,
   openProtectedFile,
   uploadContract,
   type CaseDossierResponse,
+  type LegalLetterResult,
 } from '../lib/api'
 import { captureGeoLocation } from '../lib/geo'
 
@@ -115,6 +117,12 @@ export default function Cases() {
   const [filterEntity, setFilterEntity] = useState('')
   const [dossier, setDossier] = useState<CaseDossierResponse | null>(null)
   const [dossierBusy, setDossierBusy] = useState(false)
+  const [letterType, setLetterType] = useState<'unpaid_wages' | 'passport_return' | 'eosb_claim' | 'resignation'>('unpaid_wages')
+  const [letterEmployer, setLetterEmployer] = useState('')
+  const [letterCountry, setLetterCountry] = useState('Saudi Arabia')
+  const [letterDetails, setLetterDetails] = useState('')
+  const [letterBusy, setLetterBusy] = useState(false)
+  const [letterResult, setLetterResult] = useState<LegalLetterResult | null>(null)
 
   const selectedCase = useMemo(() => cases.find((c) => c.id === selectedId) ?? cases[0] ?? null, [cases, selectedId])
 
@@ -639,6 +647,60 @@ export default function Cases() {
             </div>
           </div>
         )}
+
+        {/* AI Formal Bilingual Legal Notice / EOSB Letter Generator */}
+        <div className="no-print mt-8 rounded-2xl border border-brand/20 bg-white p-6">
+          <span className="font-latin inline-flex rounded-full bg-brand/10 px-2.5 py-0.5 text-[10px] font-bold text-brand">
+            AI ARABIC / ENGLISH LEGAL LETTER DRAFTER
+          </span>
+          <h2 className="mt-1.5 text-lg font-extrabold text-ink">
+            {bi('আরবি ও ইংরেজি আনুষ্ঠানিক আইনি নোটিশ / পদত্যাগপত্র জেনারেটর', 'Bilingual Legal Notice, EOSB Claim & Resignation Letter Generator')}
+          </h2>
+          <div className="mt-4 grid gap-3 sm:grid-cols-4">
+            <select value={letterType} onChange={(e) => setLetterType(e.target.value as typeof letterType)} className="min-h-[42px] rounded-xl border border-line px-3 text-xs font-bold">
+              <option value="unpaid_wages">{bi('বকেয়া বেতন দাবি নোটিশ', 'Unpaid Wages Demand')}</option>
+              <option value="passport_return">{bi('পাসপোর্ট ফেরত চাওয়ার চিঠি', 'Passport Return Demand')}</option>
+              <option value="eosb_claim">{bi('চাকরি শেষে গ্র্যাচুইটি (EOSB) দাবি', 'EOSB Gratuity Claim')}</option>
+              <option value="resignation">{bi('বৈধ নোটিশ-পিরিয়ড পদত্যাগপত্র', 'Lawful Resignation Notice')}</option>
+            </select>
+            <input value={letterCountry} onChange={(e) => setLetterCountry(e.target.value)} placeholder="Country (e.g. Saudi Arabia)" className="min-h-[42px] rounded-xl border border-line px-3 text-xs" />
+            <input value={letterEmployer} onChange={(e) => setLetterEmployer(e.target.value)} placeholder={bi('কোম্পানি / কফিলের নাম', 'Employer / Company Name')} className="min-h-[42px] rounded-xl border border-line px-3 text-xs" />
+            <input value={letterDetails} onChange={(e) => setLetterDetails(e.target.value)} placeholder={bi('সংক্ষিপ্ত বিবরণ (যেমন: ৩ মাসের বেতন বকেয়া)', 'Brief details (e.g. 3 months unpaid)')} className="min-h-[42px] rounded-xl border border-line px-3 text-xs" />
+          </div>
+          <button
+            type="button"
+            disabled={letterBusy || !letterEmployer.trim()}
+            onClick={async () => {
+              setLetterBusy(true)
+              try {
+                setLetterResult(await generateLegalLetter({
+                  letterType,
+                  workerName: user?.displayName || 'Migrant Worker',
+                  employerName: letterEmployer.trim(),
+                  country: letterCountry,
+                  details: letterDetails.trim(),
+                }))
+              } finally {
+                setLetterBusy(false)
+              }
+            }}
+            className="mt-3 min-h-[44px] rounded-xl bg-brand px-5 py-2 text-xs font-bold text-white hover:bg-brand-dark disabled:opacity-50"
+          >
+            {letterBusy ? bi('চিঠি তৈরি হচ্ছে…', 'Drafting Notice…') : bi('✍️ আরবি + ইংরেজি নোটিশ তৈরি করুন', '✍️ Draft Bilingual Notice')}
+          </button>
+          {letterResult && (
+            <div className="mt-4 grid gap-3 md:grid-cols-2">
+              <div className="rounded-xl border border-line bg-[var(--color-surface-2)]/60 p-4 text-xs">
+                <div className="font-latin font-bold text-brand">English Notice ({letterResult.engine})</div>
+                <pre className="mt-2 whitespace-pre-wrap font-latin text-ink/85">{letterResult.letterEn}</pre>
+              </div>
+              <div className="rounded-xl border border-line bg-[var(--color-surface-2)]/60 p-4 text-xs">
+                <div className="font-bold text-safe">النسخة العربية الرسمية (Arabic Notice)</div>
+                <pre dir="rtl" className="mt-2 whitespace-pre-wrap font-arabic text-sm text-ink/90">{letterResult.letterAr}</pre>
+              </div>
+            </div>
+          )}
+        </div>
       </main>
       <Footer />
     </div>

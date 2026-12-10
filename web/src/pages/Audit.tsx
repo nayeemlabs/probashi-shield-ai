@@ -10,10 +10,12 @@ import {
   fileUrl,
   analyzeContract,
   runLegalCopilot,
+  scanBrokerMessage,
   transcribeAudioEdge,
   type DomainAuditReport,
   type EngineAttempt,
   type GroundingMeta,
+  type MessageScanResult,
   type StructuredAnalysis,
   type CopilotActionResult,
 } from '../lib/api'
@@ -158,6 +160,12 @@ export default function Audit() {
   const [copilotResult, setCopilotResult] = useState<CopilotActionResult | null>(null)
   const [copilotTab, setCopilotTab] = useState<'wa' | 'bmet' | 'ksa'>('wa')
   const [copiedField, setCopiedField] = useState('')
+  const [brokerMsgText, setBrokerMsgText] = useState('')
+  const [brokerMsgBusy, setBrokerMsgBusy] = useState(false)
+  const [brokerMsgResult, setBrokerMsgResult] = useState<MessageScanResult | null>(null)
+  const [diffPromised, setDiffPromised] = useState('2500')
+  const [diffWritten, setDiffWritten] = useState('1200')
+  const [diffHours, setDiffHours] = useState('12')
 
   useEffect(() => {
     if (!user) return
@@ -1260,6 +1268,95 @@ export default function Audit() {
             </div>
           </div>
         )}
+
+        {/* AI Broker WhatsApp/Facebook Offer Message Scanner + Contract Promise vs Reality Diff */}
+        <div className="mt-8 grid gap-5 lg:grid-cols-2">
+          <div className="rounded-2xl border border-line bg-white p-5">
+            <span className="font-latin inline-flex rounded-full bg-danger/10 px-2.5 py-0.5 text-[10px] font-bold text-danger">
+              AI BROKER CHAT SCAM SCANNER
+            </span>
+            <h2 className="mt-1.5 text-base font-extrabold text-ink">
+              {bi('দালালের WhatsApp / Facebook মেসেজ স্ক্যানার', 'Broker WhatsApp / Facebook Offer Scam Scanner')}
+            </h2>
+            <p className="mt-0.5 text-xs text-ink/65">
+              {bi('দালালের পাঠানো চাকরির মেসেজ পেস্ট করুন — ফ্রি-ভিসা ফাঁদ, বিকাশ অগ্রিম দাবি ও ভুয়া বেতন প্রলোভন সাথে সাথে ধরুন।', 'Paste any recruiter WhatsApp/Facebook offer text to catch tourist-visa traps and advance-payment scams.')}
+            </p>
+            <textarea
+              rows={3}
+              value={brokerMsgText}
+              onChange={(e) => setBrokerMsgText(e.target.value)}
+              placeholder={bi('উদাহরণ: সৌদি ফ্রি ভিসা, মাসিক বেতন ১ লক্ষ টাকা, আজই বিকাশে ৩০,০০০ টাকা পাঠান...', 'e.g. Saudi free visa, 100k BDT salary, send 30,000 BDT advance on bKash today...')}
+              className="mt-3 w-full rounded-xl border border-line p-3 text-xs outline-none focus:border-brand"
+            />
+            <button
+              type="button"
+              disabled={brokerMsgBusy || brokerMsgText.trim().length < 10}
+              onClick={async () => {
+                setBrokerMsgBusy(true)
+                try {
+                  setBrokerMsgResult(await scanBrokerMessage(brokerMsgText.trim()))
+                } finally {
+                  setBrokerMsgBusy(false)
+                }
+              }}
+              className="mt-2 min-h-[42px] rounded-xl bg-brand px-4 py-2 text-xs font-bold text-white hover:bg-brand-dark disabled:opacity-50"
+            >
+              {brokerMsgBusy ? bi('স্ক্যান হচ্ছে…', 'Scanning…') : bi('🔍 মেসেজ স্ক্যান করুন', '🔍 Scan Offer Message')}
+            </button>
+            {brokerMsgResult && (
+              <div className={`mt-3 rounded-xl border p-3 text-xs ${brokerMsgResult.riskLevel === 'HIGH' ? 'border-danger/35 bg-danger/5 text-danger' : 'border-warn/35 bg-warn/5 text-warn'}`}>
+                <div className="font-latin font-bold">{brokerMsgResult.riskLevel} · Risk {brokerMsgResult.riskScore}/100 ({brokerMsgResult.engine})</div>
+                <p className="mt-1 font-semibold text-ink">{brokerMsgResult.summaryBn}</p>
+                <ul className="mt-1.5 list-disc space-y-0.5 pl-4 text-ink/80">
+                  {brokerMsgResult.flagsBn.map((f, idx) => <li key={idx}>{f}</li>)}
+                </ul>
+              </div>
+            )}
+          </div>
+
+          {(() => {
+            const p = Math.max(1, Number(diffPromised) || 1)
+            const w = Math.max(0, Number(diffWritten) || 0)
+            const h = Math.max(1, Number(diffHours) || 8)
+            const dropPct = Math.max(0, Math.round(((p - w) / p) * 100))
+            const overHours = Math.max(0, h - 8)
+            const twoYrLoss = Math.max(0, p - w) * 24
+            return (
+              <div className="rounded-2xl border border-line bg-white p-5">
+                <span className="font-latin inline-flex rounded-full bg-brand/10 px-2.5 py-0.5 text-[10px] font-bold text-brand">
+                  CONTRACT REALITY DIFF CALCULATOR
+                </span>
+                <h2 className="mt-1.5 text-base font-extrabold text-ink">
+                  {bi('মৌখিক প্রতিশ্রুতি বনাম লিখিত চুক্তি তুলনা', 'Broker Promise vs Contract Reality Diff')}
+                </h2>
+                <div className="mt-3 grid grid-cols-3 gap-2">
+                  <label className="text-[11px] font-bold text-ink/70">
+                    {bi('মুখের বেতন', 'Promised Pay')}
+                    <input type="number" value={diffPromised} onChange={(e) => setDiffPromised(e.target.value)} className="mt-1 w-full rounded-xl border border-line px-2.5 py-2 font-latin text-xs" />
+                  </label>
+                  <label className="text-[11px] font-bold text-ink/70">
+                    {bi('চুক্তির বেতন', 'Contract Pay')}
+                    <input type="number" value={diffWritten} onChange={(e) => setDiffWritten(e.target.value)} className="mt-1 w-full rounded-xl border border-line px-2.5 py-2 font-latin text-xs" />
+                  </label>
+                  <label className="text-[11px] font-bold text-ink/70">
+                    {bi('দৈনিক ঘণ্টা', 'Daily Hours')}
+                    <input type="number" value={diffHours} onChange={(e) => setDiffHours(e.target.value)} className="mt-1 w-full rounded-xl border border-line px-2.5 py-2 font-latin text-xs" />
+                  </label>
+                </div>
+                <div className={`mt-4 rounded-xl border p-3.5 text-xs ${dropPct >= 20 || overHours > 0 ? 'border-danger/30 bg-danger/5 text-danger' : 'border-safe/30 bg-safe/5 text-safe'}`}>
+                  <div className="font-bold">
+                    {bi('বেতন কম:', 'Salary Shortfall:')} {dropPct}% · {bi('২ বছরে ক্ষতি:', '2-Year Loss:')} {twoYrLoss.toLocaleString('en-US')} SAR/AED
+                  </div>
+                  <div className="mt-1 text-ink/80">
+                    {overHours > 0
+                      ? bi(`দৈনিক ${overHours} ঘণ্টা অতিরিক্ত ডিউটি — KSA ধারা ১০৭ অনুযায়ী ১.৫x ওভারটাইম ছাড়া এই চুক্তি সই করবেন না।`, `${overHours} extra daily hours above standard 8h — verify 1.5x overtime clause before signing.`)
+                      : bi('কাজের সময় ৮ ঘণ্টার স্ট্যান্ডার্ড সীমার মধ্যে আছে।', 'Working hours align with standard 8-hour statutory shift.')}
+                  </div>
+                </div>
+              </div>
+            )
+          })()}
+        </div>
       </main>
       <Footer />
     </div>

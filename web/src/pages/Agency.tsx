@@ -606,6 +606,31 @@ export default function Agency() {
           <p className="mt-6 text-xs text-ink/55">{bi(`“${queryText}”-এর সাথে মিলে এমন কোনো আলাদা কফিল রেকর্ড নেই।`, `No separate Kafil record matching “${queryText}”.`)}</p>
         )}
 
+        {/* BMET Government Fee Cap vs Broker Demand Reference */}
+        <div className="mt-8 rounded-2xl border border-brand/20 bg-white p-6">
+          <span className="font-latin text-[10px] font-bold uppercase tracking-wider text-brand">BMET OFFICIAL MIGRATION COST CAPS</span>
+          <h2 className="mt-1 text-lg font-extrabold text-ink">
+            {bi('দেশভিত্তিক সরকারি BMET সর্বোচ্চ অভিবাসন ব্যয় সীমা', 'Official Bangladesh Government (BMET) Max Fee Ceilings')}
+          </h2>
+          <p className="mt-0.5 text-xs text-ink/65">
+            {bi('দালাল বা এজেন্সি নিচের সরকারি সীমার চেয়ে বেশি টাকা চাইলে অভিবাসন আইন ২০১৩ অনুযায়ী তা বেআইনি।', 'Any fee demanded above these BMET caps violates the Emigration Act 2013.')}
+          </p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {[
+              { country: 'Saudi Arabia (সৌদি আরব)', cap: '৳১,৬৫,০০০', note: 'SKILLED / GENERAL MAX CAP' },
+              { country: 'Malaysia (মালয়েশিয়া)', cap: '৳৭৮,৯৯০', note: 'MEMORANDUM OFFICIAL CAP' },
+              { country: 'UAE (সংযুক্ত আরব আমিরাত)', cap: '৳১,০৭,৭৮০', note: 'STANDARD CONTRACT CAP' },
+              { country: 'Qatar (কাতার)', cap: '৳১,০০,৭৮০', note: 'QF / COMPANY VISA CAP' },
+            ].map((row) => (
+              <div key={row.country} className="rounded-xl border border-line bg-[var(--color-surface-2)]/60 p-3.5">
+                <div className="text-xs font-bold text-ink">{row.country}</div>
+                <div className="mt-1 text-xl font-extrabold text-brand">{row.cap}</div>
+                <div className="mt-0.5 font-latin text-[10px] font-semibold text-safe">{row.note}</div>
+              </div>
+            ))}
+          </div>
+        </div>
+
         {/* Agency Partner Application */}
         <div className="mt-10 grid gap-6 md:grid-cols-2">
           <div className="rounded-2xl border border-line bg-white p-6">

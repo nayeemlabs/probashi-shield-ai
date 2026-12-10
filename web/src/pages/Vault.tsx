@@ -349,7 +349,7 @@ export default function Vault() {
             </p>
           </div>
           {(tab === 'wages' || tab === 'card') && (
-            <button onClick={() => window.print()} className="no-print rounded-xl border border-line bg-white px-4 py-2 text-xs font-bold text-ink hover:border-brand/40">
+            <button onClick={() => window.print()} className="no-print min-h-[48px] rounded-xl border border-line bg-white px-4 py-2 text-xs font-bold text-ink hover:border-brand/40">
               🖨️ {bi('প্রিন্ট করুন', 'Print')}
             </button>
           )}
@@ -366,7 +366,7 @@ export default function Vault() {
             <button
               key={tItem.id}
               onClick={() => setTab(tItem.id as typeof tab)}
-              className={`rounded-xl px-4 py-2.5 text-xs font-bold transition sm:text-sm ${
+              className={`min-h-[48px] rounded-xl px-4 py-2.5 text-xs font-bold transition sm:text-sm ${
                 tab === tItem.id ? 'bg-brand text-white shadow-xs' : 'border border-line bg-[var(--color-surface-2)] text-ink hover:border-brand/40'
               }`}
             >

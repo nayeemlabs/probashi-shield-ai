@@ -20,6 +20,7 @@ import { startBanglaVoiceInput, supportsVoiceInput } from '../lib/voice'
 import { parsePassportMrz, type PassportMrzResult } from '../lib/mrz'
 import { usePageSeo } from '../lib/seo'
 import { usePrefs } from '../lib/prefs'
+import { Stepper, VerdictBanner } from '../ui/Primitives'
 
 const ENGINE_LABEL: Record<string, string> = {
   'gemini-3.5-flash-lite': 'Gemini 3.5 Flash Lite',
@@ -500,24 +501,16 @@ export default function Audit() {
           )}
         </div>
 
-        {/* 3-Step Pipeline Indicator */}
-        <div className="no-print mt-6 grid grid-cols-3 gap-1.5 sm:gap-2.5">
-          {[
-            { n: 1, title: bi('১. ছবি আপলোড', '1. Upload Photo') },
-            { n: 2, title: bi('২. ELA ও OCR স্ক্যান', '2. ELA & OCR Scan') },
-            { n: 3, title: bi('৩. AI + আইনি রায়', '3. AI + Legal Verdict') },
-          ].map((s) => (
-            <div
-              key={s.n}
-              className={`rounded-xl border px-2 py-2 text-center text-[11px] font-bold transition sm:px-3 sm:py-2.5 sm:text-xs ${
-                currentStep >= s.n
-                  ? 'border-brand/30 bg-brand/8 text-brand'
-                  : 'border-line bg-white text-ink/50'
-              }`}
-            >
-              {s.title}
-            </div>
-          ))}
+        {/* 3-Step Accessible Progress Stepper */}
+        <div className="no-print mt-6">
+          <Stepper
+            activeStep={currentStep}
+            steps={[
+              { n: 1, title: bi('১. ছবি আপলোড', '1. Upload Photo') },
+              { n: 2, title: bi('২. ELA ও OCR স্ক্যান', '2. ELA & OCR Scan') },
+              { n: 3, title: bi('৩. AI + আইনি রায়', '3. AI + Legal Verdict') },
+            ]}
+          />
         </div>
 
         {!user ? (
@@ -532,7 +525,7 @@ export default function Audit() {
               to="/login"
               className="mt-5 inline-flex items-center justify-center rounded-xl bg-brand px-6 py-2.5 text-sm font-bold text-white shadow-xs transition hover:bg-brand-dark"
             >
-              {bi('লগইন / ডেমো অ্যাকাউন্ট →', 'Sign In / Demo Account →')}
+              {bi('লগইন / অ্যাকাউন্ট খুলুন →', 'Sign In / Create Account →')}
             </Link>
           </div>
         ) : (
@@ -829,7 +822,19 @@ export default function Audit() {
               )}
 
               {ragReport && (
-                <div className="space-y-5 rounded-2xl border border-line bg-white p-6 shadow-xs">
+                <div className="space-y-5">
+                  <VerdictBanner
+                    score={riskScore}
+                    headline={
+                      riskScore >= 65
+                        ? bi('সতর্ক হোন! এই চুক্তিতে গুরুতর ঝুঁকি বা অমিল রয়েছে', 'High Risk! Serious Violations or Traps Detected')
+                        : riskScore >= 30
+                          ? bi('সাবধান! কিছু শর্ত যাচাই করা প্রয়োজন', 'Caution! Some Terms Need Verification')
+                          : bi('চুক্তিটি প্রাথমিক যাচাইয়ে নিরাপদ মনে হচ্ছে', 'Contract Appears Compliant & Low Risk')
+                    }
+                    reason={ragReport.banglaVoiceSummary}
+                  />
+                  <div className="space-y-5 rounded-2xl border border-line bg-white p-6 shadow-xs">
                   {/* Risk Header with Gauge */}
                   <div className={`flex flex-wrap items-center justify-between gap-4 rounded-2xl border p-5 ${
                     ragReport.overallRisk === 'CRITICAL' || ragReport.overallRisk === 'HIGH'
@@ -934,6 +939,7 @@ export default function Audit() {
                       </div>
                     </div>
                   )}
+                </div>
                 </div>
               )}
 

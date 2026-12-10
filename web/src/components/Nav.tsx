@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { CommandAi } from './CommandAi'
 import { useAuth } from '../lib/auth'
@@ -8,6 +8,7 @@ import { collection, addDoc, query, where, getDocs, serverTimestamp } from 'fire
 import { triageSos } from '../lib/api'
 import { captureGeoLocation } from '../lib/geo'
 import { startBanglaVoiceInput, supportsVoiceInput } from '../lib/voice'
+import { HelpFab } from '../ui/Primitives'
 
 export function Nav() {
   const { user, isAdmin, signOut, loading } = useAuth()
@@ -29,28 +30,11 @@ export function Nav() {
   const [sosOpen, setSosOpen] = useState(false)
   const [sosNote, setSosNote] = useState('')
   const [sosListening, setSosListening] = useState(false)
-  const [sosState, setSosState] = useState<'idle' | 'sending' | 'sent' | 'error'>('idle')
+  const [sosState, setSosState] = useState<'idle' | 'counting' | 'sending' | 'sent' | 'error'>('idle')
+  const [sosCountdown, setSosCountdown] = useState(3)
   const [sosResult, setSosResult] = useState<{ plan?: string; hasGps?: boolean } | null>(null)
 
-  const links = [
-    { to: '/audit', label: bi('অডিট', 'Audit') },
-    { to: '/vault', label: bi('ভল্ট', 'Vault') },
-    { to: '/agency', label: bi('এজেন্সি', 'Agencies') },
-    { to: '/laws', label: bi('AI ও আইন', 'AI & Laws') },
-    { to: '/cases', label: bi('মামলা', 'Cases') },
-    { to: '/app', label: bi('ওয়ার্কস্পেস', 'Workspace') },
-    { to: '/family', label: bi('পরিবার', 'Family') },
-    { to: '/eoc', label: 'EOC' },
-  ]
-
-  function openSosModal() {
-    setSosNote('')
-    setSosResult(null)
-    setSosState('idle')
-    setSosOpen(true)
-  }
-
-  async function sendSos() {
+  const sendSos = useCallback(async () => {
     if (!user || sosState === 'sending') return
     setSosState('sending')
     try {
@@ -80,6 +64,34 @@ export function Nav() {
     } catch {
       setSosState('error')
     }
+  }, [user, sosState, sosNote])
+
+  useEffect(() => {
+    if (sosState !== 'counting') return
+    if (sosCountdown <= 0) {
+      void sendSos()
+      return
+    }
+    const timer = setTimeout(() => setSosCountdown((c) => c - 1), 1000)
+    return () => clearTimeout(timer)
+  }, [sosState, sosCountdown, sendSos])
+
+  const links = [
+    { to: '/audit', label: bi('অডিট', 'Audit') },
+    { to: '/vault', label: bi('ভল্ট', 'Vault') },
+    { to: '/agency', label: bi('এজেন্সি', 'Agencies') },
+    { to: '/laws', label: bi('AI ও আইন', 'AI & Laws') },
+    { to: '/cases', label: bi('মামলা', 'Cases') },
+    { to: '/app', label: bi('ওয়ার্কস্পেস', 'Workspace') },
+    { to: '/family', label: bi('পরিবার', 'Family') },
+    { to: '/eoc', label: 'EOC' },
+  ]
+
+  function openSosModal() {
+    setSosNote('')
+    setSosResult(null)
+    setSosState('idle')
+    setSosOpen(true)
   }
 
   return (
@@ -283,32 +295,54 @@ export function Nav() {
         )}
       </header>
 
-      {/* Mobile Bottom Quick-Action Bar */}
-      <nav className="no-print fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md md:hidden">
+      {/* Mobile Bottom Quick-Action Bar (WCAG 48px+ Thumb Targets) */}
+      <nav
+        aria-label={bi('মোবাইল ন্যাভিগেশন', 'Mobile Bottom Navigation')}
+        className="no-print fixed inset-x-0 bottom-0 z-40 grid grid-cols-5 border-t border-line bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur-md shadow-[0_-4px_20px_rgba(15,23,42,0.08)] md:hidden"
+      >
         {[
-          { to: '/audit', label: bi('অডিট', 'Audit'), icon: 'M9 12h6M9 16h4M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z' },
-          { to: '/cases', label: bi('মামলা', 'Cases'), icon: 'M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 5a2 2 0 0 0 2 2h2a2 2 0 0 0 2-2M9 5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2' },
-          { to: '/laws', label: bi('AI ও আইন', 'AI'), icon: 'M12 6v6l4 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z' },
-          { to: '/agency', label: bi('এজেন্সি', 'Agency'), icon: 'M9 12l2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0z' },
+          { to: '/', label: bi('হোম', 'Home'), icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 0 0 1 1h3m10-11l2 2m-2-2v10a1 1 0 0 1-1 1h-3m-6 0a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h3' },
+          { to: '/audit', label: bi('যাচাই', 'Audit'), icon: 'M9 12h6M9 16h4M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z' },
           { to: '/vault', label: bi('ভল্ট', 'Vault'), icon: 'M12 15v2m-6 4h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2zm10-10V7a4 4 0 0 0-8 0v4h8z' },
+          { to: '/laws', label: bi('আইন', 'Laws'), icon: 'M12 6v6l4 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z' },
         ].map((item) => {
           const active = pathname === item.to
           return (
             <Link
               key={item.to}
               to={item.to}
-              className={`flex flex-col items-center justify-center gap-0.5 py-2 text-[10px] font-bold sm:text-[11px] ${
-                active ? 'text-brand' : 'text-ink/60'
+              onClick={() => setMenuOpen(false)}
+              aria-current={active ? 'page' : undefined}
+              className={`relative flex min-h-[52px] min-w-[48px] flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-bold transition ${
+                active ? 'text-brand' : 'text-ink/65 hover:text-ink'
               }`}
             >
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.9" className="h-5 w-5">
+              {active && <span className="absolute top-0.5 h-1 w-8 rounded-full bg-brand" />}
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5">
                 <path d={item.icon} strokeLinecap="round" strokeLinejoin="round" />
               </svg>
               <span className="truncate">{item.label}</span>
             </Link>
           )
         })}
+        <button
+          type="button"
+          onClick={() => setMenuOpen((o) => !o)}
+          aria-expanded={menuOpen}
+          className={`relative flex min-h-[52px] min-w-[48px] flex-col items-center justify-center gap-0.5 py-1.5 text-[11px] font-bold transition ${
+            menuOpen ? 'text-brand' : 'text-ink/65 hover:text-ink'
+          }`}
+        >
+          {menuOpen && <span className="absolute top-0.5 h-1 w-8 rounded-full bg-brand" />}
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-5 w-5">
+            <path d={menuOpen ? 'M18 6L6 18M6 6l12 12' : 'M4 6h16M4 12h16M4 18h16'} strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+          <span className="truncate">{bi('আরও', 'More')}</span>
+        </button>
       </nav>
+
+      {/* Persistent WCAG 3.2.6 Help Button */}
+      <HelpFab />
 
       {/* In-App SOS Emergency Modal */}
       {sosOpen && (
@@ -366,21 +400,52 @@ export function Nav() {
                   className="w-full rounded-xl border border-line px-3.5 py-2.5 text-sm outline-none focus:border-danger"
                 />
                 {sosState === 'error' && <p className="text-xs font-bold text-danger">{bi('SOS পাঠাতে সমস্যা হয়েছে — আবার চেষ্টা করুন।', 'Failed to send SOS — please try again.')}</p>}
-                <div className="flex gap-2 pt-1">
-                  <button
-                    onClick={() => setSosOpen(false)}
-                    className="flex-1 rounded-xl border border-line py-2.5 text-xs font-bold text-ink/75 hover:bg-[var(--color-surface-2)]"
-                  >
-                    {bi('বাতিল', 'Cancel')}
-                  </button>
-                  <button
-                    onClick={sendSos}
-                    disabled={sosState === 'sending'}
-                    className="flex-1 rounded-xl bg-danger py-2.5 text-xs font-bold text-white hover:opacity-90 disabled:opacity-50"
-                  >
-                    {sosState === 'sending' ? bi('পাঠানো হচ্ছে…', 'Sending…') : bi('হ্যাঁ, SOS পাঠান', 'Yes, Send SOS')}
-                  </button>
-                </div>
+                {sosState === 'counting' ? (
+                  <div className="rounded-xl border border-danger/35 bg-danger/10 p-4 text-center">
+                    <div className="font-latin text-3xl font-extrabold text-danger">{sosCountdown}</div>
+                    <p className="mt-1 text-xs font-bold text-ink">
+                      {bi('সেকেন্ড পরে GPS SOS পাঠানো হবে…', 'seconds before GPS SOS dispatch…')}
+                    </p>
+                    <div className="mt-3 flex gap-2">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSosState('idle')
+                          setSosCountdown(3)
+                        }}
+                        className="min-h-[48px] flex-1 rounded-xl border border-line bg-white py-2 text-xs font-bold text-ink"
+                      >
+                        {bi('বাতিল করুন', 'Cancel')}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void sendSos()}
+                        className="min-h-[48px] flex-1 rounded-xl bg-danger py-2 text-xs font-bold text-white"
+                      >
+                        {bi('এখনই পাঠান', 'Send Now')}
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="flex gap-2 pt-1">
+                    <button
+                      onClick={() => setSosOpen(false)}
+                      className="min-h-[48px] flex-1 rounded-xl border border-line py-2.5 text-xs font-bold text-ink/75 hover:bg-[var(--color-surface-2)]"
+                    >
+                      {bi('বাতিল', 'Cancel')}
+                    </button>
+                    <button
+                      onClick={() => {
+                        setSosCountdown(3)
+                        setSosState('counting')
+                      }}
+                      disabled={sosState === 'sending'}
+                      className="min-h-[48px] flex-1 rounded-xl bg-danger py-2.5 text-xs font-bold text-white hover:opacity-90 disabled:opacity-50"
+                    >
+                      {sosState === 'sending' ? bi('পাঠানো হচ্ছে…', 'Sending…') : bi('হ্যাঁ, SOS পাঠান', 'Yes, Send SOS')}
+                    </button>
+                  </div>
+                )}
               </div>
             )}
           </div>

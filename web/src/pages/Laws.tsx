@@ -353,7 +353,7 @@ export default function Laws() {
             <button
               key={item.id}
               onClick={() => setTab(item.id as typeof tab)}
-              className={`rounded-xl px-4 py-2.5 text-xs font-bold transition sm:text-sm ${
+              className={`min-h-[48px] rounded-xl px-4 py-2.5 text-xs font-bold transition sm:text-sm ${
                 tab === item.id
                   ? 'bg-brand text-white shadow-xs'
                   : 'bg-transparent text-ink/75 hover:bg-[var(--color-surface-2)] hover:text-ink'
@@ -924,13 +924,13 @@ export default function Laws() {
               <div className="mt-6 flex justify-center gap-3">
                 <button
                   onClick={() => speakArabic(bigCard.ar)}
-                  className="rounded-xl bg-brand px-6 py-3 text-sm font-bold text-white hover:bg-brand-dark"
+                  className="min-h-[48px] rounded-xl bg-brand px-6 py-3 text-sm font-bold text-white hover:bg-brand-dark"
                 >
                   🔊 আবার শুনুন
                 </button>
                 <button
                   onClick={() => setBigCard(null)}
-                  className="rounded-xl border border-line px-6 py-3 text-sm font-bold text-ink"
+                  className="min-h-[48px] rounded-xl border border-line px-6 py-3 text-sm font-bold text-ink"
                 >
                   বন্ধ করুন
                 </button>

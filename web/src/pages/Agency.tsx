@@ -271,19 +271,19 @@ export default function Agency() {
               value={queryText}
               onChange={(e) => setQueryText(e.target.value)}
               placeholder={bi('কোম্পানি, RL-1428, Al-Bashaer বা Qatar Airways লিখুন…', 'Company, RL-1428, Al-Bashaer, or Qatar Airways…')}
-              className="flex-1 rounded-xl border border-line px-4 py-3 text-sm outline-none focus:border-brand"
+              className="min-h-[48px] flex-1 rounded-xl border border-line px-4 py-3 text-sm outline-none focus:border-brand"
             />
             <input
               value={domainInput}
               onChange={(e) => setDomainInput(e.target.value)}
               placeholder={bi('ডোমেইন/ইমেইল (ঐচ্ছিক: aramco.com)', 'Offer domain / email (optional)')}
-              className="rounded-xl border border-line px-3.5 py-3 font-latin text-sm outline-none focus:border-brand lg:w-64"
+              className="min-h-[48px] rounded-xl border border-line px-3.5 py-3 font-latin text-sm outline-none focus:border-brand lg:w-64"
             />
             <div className="flex gap-2">
               <button
                 type="submit"
                 disabled={osintBusy || (!queryText.trim() && !domainInput.trim())}
-                className="rounded-xl bg-brand px-5 py-3 text-xs font-bold text-white transition hover:bg-brand-dark disabled:opacity-50"
+                className="min-h-[48px] flex-1 rounded-xl bg-brand px-5 py-3 text-xs font-bold text-white transition hover:bg-brand-dark disabled:opacity-50 sm:flex-none"
               >
                 {osintBusy ? bi('খোঁজা হচ্ছে…', 'Searching…') : bi('🔍 লাইভ OSINT সার্চ', '🔍 Live OSINT Search')}
               </button>
@@ -296,7 +296,7 @@ export default function Agency() {
                     setOsintResult(null)
                     setOsintErr('')
                   }}
-                  className="rounded-xl border border-line px-4 py-3 text-xs font-bold text-ink/75 hover:border-brand/40"
+                  className="min-h-[48px] rounded-xl border border-line px-4 py-3 text-xs font-bold text-ink/75 hover:border-brand/40"
                 >
                   {bi('মুছুন', 'Clear')}
                 </button>

@@ -1,0 +1,32 @@
+{
+  "name": "ProbashiShield SOS Escalation Timer",
+  "nodes": [
+    {
+      "id": "wh-sos",
+      "name": "SOS Webhook Trigger",
+      "type": "n8n-nodes-base.webhook",
+      "parameters": { "path": "probashi-sos", "httpMethod": "POST" }
+    },
+    {
+      "id": "wait-5m",
+      "name": "Wait 5 Minutes for EOC Ack",
+      "type": "n8n-nodes-base.wait",
+      "parameters": { "amount": 5, "unit": "minutes" }
+    },
+    {
+      "id": "mcp-dossier",
+      "name": "MCP: eoc_submit_rescue_dossier",
+      "type": "n8n-nodes-base.httpRequest",
+      "parameters": {
+        "method": "POST",
+        "url": "https://probashi-shield.pages.dev/mcp",
+        "jsonParameters": true,
+        "bodyParametersJson": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"eoc_submit_rescue_dossier\",\"arguments\":{\"country\":\"Saudi Arabia\",\"summary\":\"Auto-escalated after 5m unacknowledged SOS\"}}}"
+      }
+    }
+  ],
+  "connections": {
+    "SOS Webhook Trigger": { "main": [[{ "node": "Wait 5 Minutes for EOC Ack", "type": "main", "index": 0 }]] },
+    "Wait 5 Minutes for EOC Ack": { "main": [[{ "node": "MCP: eoc_submit_rescue_dossier", "type": "main", "index": 0 }]] }
+  }
+}

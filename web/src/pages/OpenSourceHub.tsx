@@ -6,6 +6,7 @@ import { usePrefs } from '../lib/prefs'
 import { usePageSeo } from '../lib/seo'
 import { GULF_LABOR_LAW_CORPUS, ILO_FORCED_LABOR_INDICATORS } from '../lib/rag'
 import { getCountryMacroStats, getLiveFxRates, searchGlobalOsint } from '../lib/api'
+import { PROMPT_LIBRARY } from '../lib/prompts'
 
 const CRITERIA_SCORECARD = [
   {
@@ -56,6 +57,23 @@ export default function OpenSourceHub() {
   const [apiOut, setApiOut] = useState<string>('')
   const [apiTitle, setApiTitle] = useState<string>('')
   const [busy, setBusy] = useState(false)
+
+  async function runMcpTest(endpoint: string, rpcBody: Record<string, unknown>, label: string) {
+    setBusy(true)
+    setApiTitle(`POST ${endpoint} · ${label}`)
+    try {
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'content-type': 'application/json' },
+        body: JSON.stringify({ jsonrpc: '2.0', id: Date.now(), ...rpcBody }),
+      })
+      setApiOut(JSON.stringify(await res.json(), null, 2))
+    } catch (e) {
+      setApiOut(JSON.stringify({ error: e instanceof Error ? e.message : 'failed' }, null, 2))
+    } finally {
+      setBusy(false)
+    }
+  }
 
   async function runOsintPlayground(q: string) {
     setBusy(true)
@@ -246,6 +264,46 @@ export default function OpenSourceHub() {
                   </button>
                 </div>
               </div>
+
+              <div className="space-y-1.5 border-t border-line pt-3">
+                <div className="font-latin text-[10px] font-bold uppercase tracking-wider text-brand">
+                  Live Streamable HTTP MCP Tools (5 Servers · 18 Tools)
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void runMcpTest('/mcp', { method: 'tools/list' }, 'probashi-mcp tools/list')}
+                    className="rounded-lg border border-line bg-[var(--color-surface-2)] px-2.5 py-1.5 font-latin text-[11px] font-bold text-ink hover:border-brand/40"
+                  >
+                    /mcp tools/list
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void runMcpTest('/mcp', { method: 'tools/call', params: { name: 'bmet_verify_license', arguments: { rlNumber: 'RL-1428' } } }, 'bmet_verify_license')}
+                    className="rounded-lg border border-safe/30 bg-safe/10 px-2.5 py-1.5 font-latin text-[11px] font-bold text-safe hover:bg-safe/15"
+                  >
+                    MCP: RL-1428 Verify
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void runMcpTest('/mcp/welfare', { method: 'tools/call', params: { name: 'detect_anomaly', arguments: { expectedSalary: 2500, receivedSalary: 800, unpaidMonths: 2 } } }, 'probashi-welfare-mcp')}
+                    className="rounded-lg border border-warn/30 bg-warn/10 px-2.5 py-1.5 font-latin text-[11px] font-bold text-warn hover:bg-warn/15"
+                  >
+                    MCP: Anomaly Check
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void runMcpTest('/mcp/content', { method: 'tools/call', params: { name: 'sync_system_metrics', arguments: {} } }, 'probashi-content-mcp')}
+                    className="rounded-lg border border-brand/30 bg-brand/10 px-2.5 py-1.5 font-latin text-[11px] font-bold text-brand hover:bg-brand/15"
+                  >
+                    MCP: System Metrics
+                  </button>
+                </div>
+              </div>
             </div>
 
             <div className="md:col-span-7">
@@ -291,6 +349,40 @@ export default function OpenSourceHub() {
                 <h3 className="text-sm font-bold text-ink">{bi(ind.titleBn, ind.titleEn)}</h3>
                 <p className="mt-1.5 font-latin text-[11px] font-semibold text-brand">{ind.signal}</p>
               </div>
+            ))}
+          </div>
+        </section>
+
+        {/* Versioned Prompt Library */}
+        <section className="rounded-2xl border border-line bg-white p-6">
+          <span className="font-latin text-[11px] font-bold tracking-wider text-safe">PROMPT LIBRARY &amp; VERSIONING</span>
+          <h2 className="mt-1 text-xl font-bold text-ink">
+            {bi('ভার্সনকৃত AI প্রম্পট লাইব্রেরি', 'Versioned AI Prompt Library & Schema Guard')}
+          </h2>
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            {PROMPT_LIBRARY.map((p) => (
+              <article key={p.id} className="rounded-xl border border-line bg-[var(--color-surface-2)]/50 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <h3 className="font-latin text-sm font-extrabold text-brand">
+                    {p.id} · {p.version}
+                  </h3>
+                  <span className="font-latin rounded-full bg-brand/10 px-2.5 py-0.5 text-[10px] font-bold text-brand">
+                    max_tokens: {p.tokenCap}
+                  </span>
+                </div>
+                <div className="mt-1 font-latin text-[11px] font-semibold text-ink/60">{p.stage} · {p.pattern}</div>
+                <p className="mt-2 text-xs leading-relaxed text-ink/80">{bi(p.purposeBn, p.purposeEn)}</p>
+                <pre className="mt-2 overflow-x-auto whitespace-pre-wrap rounded-lg border border-line bg-white p-2.5 font-latin text-[11px] text-ink/75">
+                  {p.templatePreview}
+                </pre>
+                <div className="mt-2 flex flex-wrap gap-1.5">
+                  {p.iterations.map((it) => (
+                    <span key={it} className="rounded bg-white px-2 py-0.5 font-latin text-[10px] text-ink/65 border border-line">
+                      {it}
+                    </span>
+                  ))}
+                </div>
+              </article>
             ))}
           </div>
         </section>

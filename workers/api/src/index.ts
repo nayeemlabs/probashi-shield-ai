@@ -27,6 +27,7 @@ import {
   runWhisperTranscribe,
   type ContractGenInput,
 } from './ai_suite'
+import { handleMcpRequest, MCP_SERVERS } from './mcp'
 
 interface Env {
   CONTRACTS: R2Bucket
@@ -463,9 +464,19 @@ export default {
         service: 'probashi-api',
         version: '2.0.0-opensource',
         license: 'MIT',
+        mcpServers: Object.keys(MCP_SERVERS).length,
         auth: 'jwks-rs256',
         timestamp: new Date().toISOString(),
       })
+    }
+
+    // Streamable HTTP MCP Servers: /mcp, /mcp/auth, /mcp/notify, /mcp/welfare, /mcp/content
+    if ((req.method === 'GET' || req.method === 'POST') && MCP_SERVERS[url.pathname]) {
+      const ip = req.headers.get('cf-connecting-ip') ?? 'anon'
+      if (!(await allowRate(env, 'mcp', ip, 60))) return respond({ error: 'rate limit exceeded' }, 429)
+      const user = auth ? await verifyFirebaseToken(auth, env) : null
+      const mcpRes = await handleMcpRequest(url.pathname, req, user, (u) => isAdmin(u as FirebaseUser, env))
+      return respond(mcpRes.body, mcpRes.status)
     }
 
     // GET /api/osint/search?q=...&domain=... (Public KV-cached OSINT search across 6 live open registries)
@@ -694,7 +705,7 @@ Keep redlines concise (max 4 most important items). Be concise, clear, and direc
             const grounding = computeGroundingMetadata(parsed.analysis, parsed.structured?.redlines)
             record({ engine: geminiModel, ok: true, status: g.status, ms }, `chars=${text.length} bytes=${buf.byteLength}`)
             await incrementUsage(env, orgId ? `org:${sanitizeName(orgId)}` : `user:${user.uid}`, 1).catch(() => {})
-            return respond({ analysis: parsed.analysis, structured: parsed.structured, grounding, domainAudit, engine: geminiModel, engineAttempts: attempts })
+            return respond({ analysis: parsed.analysis, structured: parsed.structured, grounding, domainAudit, promptVersion: 'contract-audit-v3', engine: geminiModel, engineAttempts: attempts })
           }
           if (g.status === 404) cachedGeminiModel = null
           record(
@@ -751,7 +762,7 @@ Keep redlines concise (max 4 most important items). Be concise, clear, and direc
               const grounding = computeGroundingMetadata(parsed.analysis, parsed.structured?.redlines)
               record({ engine: groqVision, ok: true, status: g.status, ms }, `chars=${text.length} finish=${finish ?? 'n/a'} bodyBytes=${bodyBytes}`)
               await incrementUsage(env, orgId ? `org:${sanitizeName(orgId)}` : `user:${user.uid}`, 1).catch(() => {})
-              return respond({ analysis: parsed.analysis, structured: parsed.structured, grounding, domainAudit, engine: groqVision, engineAttempts: attempts })
+              return respond({ analysis: parsed.analysis, structured: parsed.structured, grounding, domainAudit, promptVersion: 'contract-audit-v3', engine: groqVision, engineAttempts: attempts })
             }
             if (g.status === 404) cachedGroqModels = null
             record(
@@ -794,7 +805,7 @@ Keep redlines concise (max 4 most important items). Be concise, clear, and direc
             const grounding = computeGroundingMetadata(parsed.analysis, parsed.structured?.redlines)
             record({ engine: cfVision, ok: true, ms: Date.now() - cfStarted }, `chars=${text.length} totalMs=${Date.now() - startedAt}`)
             await incrementUsage(env, orgId ? `org:${sanitizeName(orgId)}` : `user:${user.uid}`, 1).catch(() => {})
-            return respond({ analysis: parsed.analysis, structured: parsed.structured, grounding, domainAudit, engine: cfVision, engineAttempts: attempts })
+            return respond({ analysis: parsed.analysis, structured: parsed.structured, grounding, domainAudit, promptVersion: 'contract-audit-v3', engine: cfVision, engineAttempts: attempts })
           }
           record({ engine: cfVision, ok: false, ms: Date.now() - cfStarted, reason: 'empty_response' }, 'cf vision')
         } catch (err) {

@@ -1,0 +1,37 @@
+{
+  "name": "ProbashiShield Monthly Welfare Check-In Loop",
+  "nodes": [
+    {
+      "id": "cron-1",
+      "name": "Monthly Welfare Cron",
+      "type": "n8n-nodes-base.cron",
+      "parameters": { "triggerTimes": { "item": [{ "mode": "everyMonth", "dayOfMonth": 2, "hour": 10 }] } }
+    },
+    {
+      "id": "mcp-checkin",
+      "name": "MCP: send_welfare_checkin",
+      "type": "n8n-nodes-base.httpRequest",
+      "parameters": {
+        "method": "POST",
+        "url": "https://probashi-shield.pages.dev/mcp/notify",
+        "jsonParameters": true,
+        "bodyParametersJson": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"send_welfare_checkin\",\"arguments\":{\"workerName\":\"Worker\",\"month\":\"current\"}}}"
+      }
+    },
+    {
+      "id": "mcp-anomaly",
+      "name": "MCP: detect_anomaly",
+      "type": "n8n-nodes-base.httpRequest",
+      "parameters": {
+        "method": "POST",
+        "url": "https://probashi-shield.pages.dev/mcp/welfare",
+        "jsonParameters": true,
+        "bodyParametersJson": "{\"jsonrpc\":\"2.0\",\"id\":2,\"method\":\"tools/call\",\"params\":{\"name\":\"detect_anomaly\",\"arguments\":{\"expectedSalary\":2500,\"receivedSalary\":800,\"unpaidMonths\":2}}}"
+      }
+    }
+  ],
+  "connections": {
+    "Monthly Welfare Cron": { "main": [[{ "node": "MCP: send_welfare_checkin", "type": "main", "index": 0 }]] },
+    "MCP: send_welfare_checkin": { "main": [[{ "node": "MCP: detect_anomaly", "type": "main", "index": 0 }]] }
+  }
+}

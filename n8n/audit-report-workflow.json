@@ -1,0 +1,35 @@
+{
+  "name": "ProbashiShield Contract Audit & Delivery Pipeline",
+  "nodes": [
+    {
+      "id": "wh-audit",
+      "name": "Contract Upload Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "parameters": { "path": "probashi-audit", "httpMethod": "POST" }
+    },
+    {
+      "id": "api-analyze",
+      "name": "Call /api/analyze (3-Tier Mesh)",
+      "type": "n8n-nodes-base.httpRequest",
+      "parameters": {
+        "method": "POST",
+        "url": "https://probashi-shield.pages.dev/api/analyze"
+      }
+    },
+    {
+      "id": "mcp-bmet",
+      "name": "MCP: bmet_verify_license",
+      "type": "n8n-nodes-base.httpRequest",
+      "parameters": {
+        "method": "POST",
+        "url": "https://probashi-shield.pages.dev/mcp",
+        "jsonParameters": true,
+        "bodyParametersJson": "{\"jsonrpc\":\"2.0\",\"id\":1,\"method\":\"tools/call\",\"params\":{\"name\":\"bmet_verify_license\",\"arguments\":{\"rlNumber\":\"RL-1428\"}}}"
+      }
+    }
+  ],
+  "connections": {
+    "Contract Upload Webhook": { "main": [[{ "node": "Call /api/analyze (3-Tier Mesh)", "type": "main", "index": 0 }]] },
+    "Call /api/analyze (3-Tier Mesh)": { "main": [[{ "node": "MCP: bmet_verify_license", "type": "main", "index": 0 }]] }
+  }
+}

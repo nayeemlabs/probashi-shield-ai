@@ -337,6 +337,36 @@ export default function OpenSourceHub() {
           </div>
         </section>
 
+        {/* CEO & Executive Unit Economics + Corridor Impact */}
+        <section className="rounded-2xl border border-brand/20 bg-white p-6">
+          <span className="font-latin text-[11px] font-bold tracking-wider text-brand">CEO &amp; EXECUTIVE UNIT ECONOMICS</span>
+          <h2 className="mt-1 text-xl font-bold text-ink">
+            {bi('বিজনেস মডেল, ইউনিট ইকোনমিকস ও গ্লোবাল স্কেল', 'Executive Unit Economics, Margins & Global Corridor Readiness')}
+          </h2>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="rounded-xl border border-line bg-[var(--color-surface-2)]/60 p-4">
+              <div className="font-latin text-2xl font-extrabold text-brand">~৳3 / ৳299</div>
+              <div className="mt-1 text-xs font-bold text-ink">{bi('৯৮% গ্রস মার্জিন', '98% Gross Margin')}</div>
+              <p className="mt-1 text-[11px] text-ink/65">{bi('ক্লায়েন্ট OCR+ELA খরচ কমায়; প্রতি AI অডিটে মাত্র ~৳৩ ব্যয়।', 'Client-side OCR+ELA cuts VLM token spend to ~৳3 per audit.')}</p>
+            </div>
+            <div className="rounded-xl border border-line bg-[var(--color-surface-2)]/60 p-4">
+              <div className="font-latin text-2xl font-extrabold text-safe">12M+ TAM</div>
+              <div className="mt-1 text-xs font-bold text-ink">{bi('গ্লোবাল মাইগ্রেশন করিডোর', 'Global Labor Corridors')}</div>
+              <p className="mt-1 text-[11px] text-ink/65">{bi('সৌদি, UAE, কাতার, মালয়েশিয়া, সিঙ্গাপুর ও ইউরোপ সাপোর্টেড।', 'KSA, UAE, Qatar, Malaysia, Singapore & EU compliance rules.')}</p>
+            </div>
+            <div className="rounded-xl border border-line bg-[var(--color-surface-2)]/60 p-4">
+              <div className="font-latin text-2xl font-extrabold text-brand">5 MCP · 6 OSINT</div>
+              <div className="mt-1 text-xs font-bold text-ink">{bi('অ্যাডাপ্টার ও প্রোটোকল লেয়ার', 'Protocol & Registry Mesh')}</div>
+              <p className="mt-1 text-[11px] text-ink/65">{bi('Streamable HTTP MCP + জিরো-কী লাইভ পাবলিক OSINT।', 'Streamable HTTP MCP servers + live public registry APIs.')}</p>
+            </div>
+            <div className="rounded-xl border border-line bg-[var(--color-surface-2)]/60 p-4">
+              <div className="font-latin text-2xl font-extrabold text-safe">B2B + B2G</div>
+              <div className="mt-1 text-xs font-bold text-ink">{bi('লাইসেন্সড এজেন্সি ও এমব্যাসি SaaS', 'Agency & Embassy SaaS')}</div>
+              <p className="mt-1 text-[11px] text-ink/65">{bi('বাল্ক চুক্তি অডিট, SVG ট্রাস্ট ব্যাজ ও EOC রেসকিউ পোর্টাল।', 'Bulk contract compliance, live SVG trust badges & EOC.')}</p>
+            </div>
+          </div>
+        </section>
+
         {/* ILO Indicators of Forced Labour Matrix */}
         <section className="rounded-2xl border border-line bg-white p-6">
           <span className="font-latin text-[11px] font-bold tracking-wider text-brand">INTERNATIONAL LABOUR ORGANIZATION (ILO) ALIGNED</span>

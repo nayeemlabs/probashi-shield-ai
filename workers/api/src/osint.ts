@@ -390,3 +390,142 @@ export async function fetchWorldBankMacro(countryCode: string): Promise<{
     source: 'World Bank Open Data',
   }
 }
+
+export interface UrlCheckReport {
+  inputUrl: string
+  hostname: string
+  protocol: 'http:' | 'https:'
+  verdict: 'OFFICIAL' | 'CAUTION' | 'HIGH_RISK'
+  isOfficialPortal: boolean
+  isShortener: boolean
+  isLookalike: boolean
+  hasUserinfoSpoof: boolean
+  hasPunycode: boolean
+  domainReport: DomainAuditReport | null
+  reasonsBn: string[]
+  reasonsEn: string[]
+}
+
+const OFFICIAL_PORTALS = [
+  'bmet.gov.bd',
+  'probashi.gov.bd',
+  'mofa.gov.sa',
+  'visa.mofa.gov.sa',
+  'qiwa.sa',
+  'musaned.com.sa',
+  'absher.sa',
+  'icp.gov.ae',
+  'mohre.gov.ae',
+  'gdrfad.gov.ae',
+  'moi.gov.qa',
+  'adlsa.gov.qa',
+  'imi.gov.my',
+  'mom.gov.sg',
+]
+
+const URL_SHORTENERS = new Set([
+  'bit.ly',
+  'tinyurl.com',
+  't.co',
+  'rb.gy',
+  'cutt.ly',
+  'shorturl.at',
+  'is.gd',
+  'ow.ly',
+  'goo.gl',
+  'tiny.cc',
+])
+
+const LOOKALIKE_KEYWORDS = ['mofa', 'qiwa', 'bmet', 'musaned', 'absher', 'mohre', 'mom-sg', 'imi-my', 'enjaz', 'evisa', 'visa-check']
+
+export async function checkSuspiciousUrl(rawUrl: string): Promise<UrlCheckReport | { error: string }> {
+  const trimmed = rawUrl.trim()
+  if (!trimmed || trimmed.length > 512) return { error: 'Invalid or oversized URL' }
+
+  const normalized = /^https?:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`
+  let parsed: URL
+  try {
+    parsed = new URL(normalized)
+  } catch {
+    return { error: 'Malformed URL' }
+  }
+
+  if (parsed.protocol !== 'https:' && parsed.protocol !== 'http:') {
+    return { error: 'Only http and https URLs are supported' }
+  }
+
+  const hasUserinfoSpoof = Boolean(parsed.username || parsed.password)
+  const hostname = extractSafeDomain(parsed.hostname)
+  if (!hostname) {
+    return { error: 'Private, local, or invalid IP/hostname blocked by SSRF policy' }
+  }
+
+  const isOfficialPortal = OFFICIAL_PORTALS.some((p) => hostname === p || hostname.endsWith(`.${p}`))
+  const isShortener = URL_SHORTENERS.has(hostname)
+  const hasPunycode = hostname.includes('xn--')
+  const isLookalike =
+    !isOfficialPortal &&
+    LOOKALIKE_KEYWORDS.some((kw) => hostname.includes(kw))
+
+  const domainReport = await inspectDomain(hostname)
+  const reasonsBn: string[] = []
+  const reasonsEn: string[] = []
+
+  if (isOfficialPortal) {
+    reasonsBn.push(`অফিশিয়াল সরকারি/ভিসা পোর্টাল (${hostname}) নিশ্চিত হয়েছে।`)
+    reasonsEn.push(`Verified official government/visa portal (${hostname}).`)
+  }
+  if (parsed.protocol === 'http:') {
+    reasonsBn.push('HTTPS এনক্রিপশন নেই (HTTP অরক্ষিত লিংক)।')
+    reasonsEn.push('Unencrypted HTTP link without TLS.')
+  }
+  if (hasUserinfoSpoof) {
+    reasonsBn.push('URL-এ `@` ব্যবহার করে আসল ডোমেইন লুকানোর চেষ্টা (Phishing কৌশল)!')
+    reasonsEn.push('Credential `@` prefix detected — classic URL spoofing phishing trick!')
+  }
+  if (hasPunycode) {
+    reasonsBn.push('Punycode (xn--) ডোমেইন — ভুয়া বর্ণ ব্যবহার করে নকল সাইট হতে পারে।')
+    reasonsEn.push('Punycode (xn--) IDN domain — potential homograph spoofing.')
+  }
+  if (isShortener) {
+    reasonsBn.push('শর্টনার লিংক (bit.ly/tinyurl) — আসল গন্তব্য গোপন করা হয়েছে।')
+    reasonsEn.push('URL shortener hides final destination — never enter passport data.')
+  }
+  if (isLookalike) {
+    reasonsBn.push(`সরকারি পোর্টালের নামের মতো নকল ডোমেইন (${hostname}) — ফিশিং ঝুঁকি অত্যন্ত বেশি!`)
+    reasonsEn.push(`Lookalike domain mimicking official visa/labor portal (${hostname}) — high phishing risk!`)
+  }
+  if (domainReport) {
+    reasonsBn.push(...domainReport.flagsBn)
+    reasonsEn.push(...domainReport.flagsEn)
+  }
+
+  let verdict: UrlCheckReport['verdict'] = 'CAUTION'
+  if (
+    hasUserinfoSpoof ||
+    hasPunycode ||
+    isLookalike ||
+    domainReport?.riskLevel === 'HIGH'
+  ) {
+    verdict = 'HIGH_RISK'
+  } else if (isOfficialPortal && parsed.protocol === 'https:') {
+    verdict = 'OFFICIAL'
+  } else if (isShortener || parsed.protocol === 'http:' || domainReport?.riskLevel === 'WARN') {
+    verdict = 'CAUTION'
+  }
+
+  return {
+    inputUrl: parsed.toString(),
+    hostname,
+    protocol: parsed.protocol,
+    verdict,
+    isOfficialPortal,
+    isShortener,
+    isLookalike,
+    hasUserinfoSpoof,
+    hasPunycode,
+    domainReport,
+    reasonsBn,
+    reasonsEn,
+  }
+}

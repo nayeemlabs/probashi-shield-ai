@@ -597,3 +597,72 @@ export async function predictWageRisk(
   if (!res.ok) throw new Error(`wage predict failed (${res.status})`)
   return res.json()
 }
+
+export interface UrlCheckResult {
+  inputUrl: string
+  hostname: string
+  protocol: 'http:' | 'https:'
+  verdict: 'OFFICIAL' | 'CAUTION' | 'HIGH_RISK'
+  isOfficialPortal: boolean
+  isShortener: boolean
+  isLookalike: boolean
+  hasUserinfoSpoof: boolean
+  hasPunycode: boolean
+  domainReport: {
+    domain: string
+    domainAgeDays: number | null
+    registrar: string | null
+    hasMx: boolean
+    hasSpf: boolean
+    hasDmarc: boolean
+    riskLevel: 'LOW' | 'WARN' | 'HIGH'
+  } | null
+  reasonsBn: string[]
+  reasonsEn: string[]
+}
+
+export async function checkVisaUrl(url: string): Promise<UrlCheckResult> {
+  const res = await fetch(`${API_URL}/api/osint/url-check`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ url }),
+  })
+  const data = (await res.json().catch(() => ({}))) as UrlCheckResult & { error?: string }
+  if (!res.ok) throw new Error(data.error || `url-check failed (${res.status})`)
+  return data
+}
+
+export interface InterviewSimResult {
+  questionEn: string
+  questionAr: string
+  questionBn: string
+  idealAnswerBn: string
+  coachingTipBn: string
+  readinessScore: number
+  warningFlagsBn: string[]
+  engine: string
+}
+
+export async function simulateInterview(payload: {
+  country: string
+  jobTitle: string
+  promisedSalary: string
+  workerAnswer?: string
+  stage?: 'airport' | 'employer'
+}): Promise<InterviewSimResult> {
+  const user = auth.currentUser
+  if (!user) throw new Error('not-authenticated')
+  const token = await user.getIdToken()
+  const res = await fetch(`${API_URL}/api/interview/simulate`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  if (!res.ok) throw new Error(`interview simulate failed (${res.status})`)
+  return res.json()
+}
+
+export function getAgencyBadgeUrl(rlCode: string): string {
+  const clean = rlCode.trim().toUpperCase().replace(/[^A-Z0-9-]/g, '') || 'RL-1428'
+  return `${API_URL}/api/badge/${encodeURIComponent(clean)}.svg`
+}

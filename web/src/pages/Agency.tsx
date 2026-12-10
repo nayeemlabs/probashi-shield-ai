@@ -10,7 +10,7 @@ import { db } from '../lib/firebase'
 import { collection, addDoc, getDocs, limit, orderBy, query, serverTimestamp } from 'firebase/firestore'
 import { GRAPH_AGENCIES, GRAPH_KAFILS, type AgencyNode, type KafilNode } from '../lib/rag'
 import { usePageSeo } from '../lib/seo'
-import { searchGlobalOsint, type OsintSearchResponse } from '../lib/api'
+import { checkVisaUrl, getAgencyBadgeUrl, searchGlobalOsint, type OsintSearchResponse, type UrlCheckResult } from '../lib/api'
 import { LiveOsintPanel } from '../components/LiveOsintPanel'
 
 type AgencyRow = AgencyNode & { source?: string; verification?: { level?: string } }
@@ -87,6 +87,11 @@ export default function Agency() {
   const [osintResult, setOsintResult] = useState<OsintSearchResponse | null>(null)
   const [osintBusy, setOsintBusy] = useState(false)
   const [osintErr, setOsintErr] = useState('')
+  const [urlInput, setUrlInput] = useState('')
+  const [urlBusy, setUrlBusy] = useState(false)
+  const [urlResult, setUrlResult] = useState<UrlCheckResult | null>(null)
+  const [urlErr, setUrlErr] = useState('')
+  const [badgeCopied, setBadgeCopied] = useState(false)
   const [agencyRows, setAgencyRows] = useState<AgencyRow[]>(() => Object.values(GRAPH_AGENCIES))
   const [kafilRows, setKafilRows] = useState<KafilNode[]>(() => Object.values(GRAPH_KAFILS))
   const [dataSourceLabel, setDataSourceLabel] = useState<'cache' | 'live'>('cache')
@@ -349,6 +354,117 @@ export default function Agency() {
         </div>
 
         <LiveOsintPanel result={osintResult} loading={osintBusy} />
+
+        {/* QR / Fake Visa Link & Lookalike URL Inspector + Live SVG Trust Badge */}
+        <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
+          <div className="rounded-2xl border border-line bg-white p-5 lg:col-span-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span className="font-latin inline-flex rounded-full bg-danger/10 px-2.5 py-0.5 text-[10px] font-bold text-danger">
+                  SSRF-SAFE PHISHING &amp; LOOKALIKE GUARD
+                </span>
+                <h2 className="mt-1 text-base font-extrabold text-ink">
+                  {bi('🔗 ভুয়া ভিসা লিংক / QR URL চেকার', '🔗 Fake Visa Link & QR URL Inspector')}
+                </h2>
+              </div>
+            </div>
+            <p className="mt-1 text-xs text-ink/65">
+              {bi(
+                'ভিসার QR কোড বা হোয়াটসঅ্যাপে পাওয়া লিংকটি আসল সরকারি পোর্টাল (mofa.gov.sa / qiwa.sa / mom.gov.sg) নাকি নকল ফিশিং সাইট তা যাচাই করুন।',
+                'Check whether a visa QR link is an official portal or a lookalike phishing domain.',
+              )}
+            </p>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault()
+                const u = urlInput.trim()
+                if (!u || urlBusy) return
+                setUrlBusy(true)
+                setUrlErr('')
+                try {
+                  setUrlResult(await checkVisaUrl(u))
+                } catch (err) {
+                  setUrlErr(err instanceof Error ? err.message : bi('URL যাচাই ব্যর্থ হয়েছে', 'URL check failed'))
+                } finally {
+                  setUrlBusy(false)
+                }
+              }}
+              className="mt-3 flex flex-col gap-2 sm:flex-row"
+            >
+              <input
+                value={urlInput}
+                onChange={(e) => setUrlInput(e.target.value)}
+                placeholder="https://visa.mofa.gov.sa বা https://mofa-sa-visa-check.xyz"
+                className="min-h-[44px] flex-1 rounded-xl border border-line px-3.5 font-latin text-sm outline-none focus:border-brand"
+              />
+              <button
+                type="submit"
+                disabled={urlBusy || !urlInput.trim()}
+                className="min-h-[44px] rounded-xl bg-brand px-4 py-2.5 text-xs font-bold text-white transition hover:bg-brand-dark disabled:opacity-50"
+              >
+                {urlBusy ? bi('যাচাই হচ্ছে…', 'Scanning…') : bi('লিংক যাচাই করুন', 'Inspect URL')}
+              </button>
+            </form>
+            {urlErr && <p className="mt-2 text-xs font-semibold text-danger">{urlErr}</p>}
+            {urlResult && (
+              <div className={`mt-3 rounded-xl border p-3.5 text-xs ${
+                urlResult.verdict === 'OFFICIAL'
+                  ? 'border-safe/35 bg-safe/5 text-safe'
+                  : urlResult.verdict === 'HIGH_RISK'
+                    ? 'border-danger/35 bg-danger/5 text-danger'
+                    : 'border-warn/35 bg-warn/5 text-warn'
+              }`}>
+                <div className="flex flex-wrap items-center justify-between gap-2 font-bold">
+                  <span className="font-latin">
+                    {urlResult.verdict} · {urlResult.hostname} ({urlResult.protocol.replace(':', '').toUpperCase()})
+                  </span>
+                  {urlResult.domainReport?.domainAgeDays != null && (
+                    <span className="font-latin text-[11px]">
+                      Age: {urlResult.domainReport.domainAgeDays}d · MX: {urlResult.domainReport.hasMx ? 'Yes' : 'No'}
+                    </span>
+                  )}
+                </div>
+                <ul className="mt-2 list-disc space-y-1 pl-4 text-ink/85">
+                  {urlResult.reasonsBn.map((r, idx) => <li key={idx}>{r}</li>)}
+                </ul>
+              </div>
+            )}
+          </div>
+
+          <div className="rounded-2xl border border-line bg-white p-5">
+            <span className="font-latin inline-flex rounded-full bg-safe/10 px-2.5 py-0.5 text-[10px] font-bold text-safe">
+              LIVE SVG TRUST BADGE
+            </span>
+            <h2 className="mt-1 text-base font-extrabold text-ink">
+              {bi('এজেন্সি ভেরিফায়েড ব্যাজ', 'Embeddable Trust Badge')}
+            </h2>
+            <p className="mt-1 text-xs text-ink/65">
+              {bi('যেকোনো লাইসেন্সড এজেন্সি তাদের ওয়েবসাইটে সরাসরি লাইভ ট্রাস্ট ব্যাজ এম্বেড করতে পারবে।', 'Agencies can embed this live edge-verified SVG badge directly on their websites.')}
+            </p>
+            <div className="mt-3 flex justify-center rounded-xl border border-line bg-[var(--color-surface-2)] p-3">
+              <img
+                src={getAgencyBadgeUrl('RL-1428')}
+                alt="ProbashiShield Verified Badge RL-1428"
+                width={320}
+                height={44}
+                loading="lazy"
+                className="h-auto max-w-full"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => {
+                const snippet = `<img src="${getAgencyBadgeUrl('RL-1428')}" alt="ProbashiShield Verified RL-1428" width="320" height="44" />`
+                navigator.clipboard?.writeText(snippet).catch(() => {})
+                setBadgeCopied(true)
+                setTimeout(() => setBadgeCopied(false), 2000)
+              }}
+              className="mt-3 min-h-[40px] w-full rounded-xl border border-line bg-white px-3 py-2 text-xs font-bold text-ink transition hover:border-brand/40 hover:text-brand"
+            >
+              {badgeCopied ? bi('✅ কোড কপি হয়েছে!', '✅ Embed HTML Copied!') : bi('📋 Embed HTML কপি করুন', '📋 Copy Embed HTML')}
+            </button>
+          </div>
+        </div>
 
         {/* Interactive Trust Comparison Bar Chart */}
         {agencyRows.length > 0 && (

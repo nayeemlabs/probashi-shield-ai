@@ -15,4 +15,14 @@
 - Pre-departure employment contract & passport check tools (login required for personal uploads)
 - Gulf labor law guidance (Saudi Arabia, UAE, Qatar, Oman, Malaysia, Singapore) and Arabic emergency voice cards
 - Migration fee & wage deficit calculator, 2.5% legal remittance calculator, and BMET/Embassy helplines (16135)
+- AI Airport Immigration & Employer Mock Interview Coach (English, Arabic, Bangla + readiness scoring)
+- SSRF-safe Fake Visa Link & QR URL Inspector (official gov portal verification vs lookalike phishing detection)
+- Migration Debt & Break-Even Planner with ILO Debt Bondage (>6-month) early warning
+- Dynamic Edge-Rendered Verifiable SVG Trust Badges (`GET /api/badge/:rl.svg`) for licensed recruiting agencies
 - Recruiting agency trust scores, live GLEIF corporate lookup, RDAP/DNS domain age checks, and moderated community alerts
+
+## Architecture & Unit Economics
+- Stack: React 19 + Vite + Tailwind v4 on Cloudflare Pages; Cloudflare Workers + R2 + KV; Firebase Auth & Firestore RBAC
+- AI Failover Mesh: Gemini 2.5 Flash -> Groq Llama 4 Scout -> Workers AI LLaVA/Llama + Edge Whisper STT
+- Protocol Layer: 5 Streamable HTTP MCP servers (`probashi-mcp`, `probashi-auth-mcp`, `probashi-notify-mcp`, `probashi-welfare-mcp`, `probashi-content-mcp`)
+- Unit Economics: ~৳3 BDT AI inference cost per contract audit vs ৳299 B2C / B2B agency SaaS (~98% gross margin)

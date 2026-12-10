@@ -104,8 +104,11 @@ export default function Vault() {
   const [receiptBusy, setReceiptBusy] = useState(false)
   const [receiptResult, setReceiptResult] = useState<ReceiptParseResult | null>(null)
 
-  // Checklist state
+  // Checklist & Migration Debt Break-Even Planner state
   const [checked, setChecked] = useState<Record<string, boolean>>({})
+  const [loanBdt, setLoanBdt] = useState('350000')
+  const [interestPct, setInterestPct] = useState('12')
+  const [monthlyNetBdt, setMonthlyNetBdt] = useState('65000')
 
   // Wage Ledger state
   const [wages, setWages] = useState<WageLog[]>([])
@@ -530,6 +533,86 @@ export default function Vault() {
                 )
               })}
             </div>
+
+            {/* Migration Debt & Break-Even Planner */}
+            {(() => {
+              const principal = Math.max(0, Number(loanBdt) || 0)
+              const rate = Math.max(0, Math.min(200, Number(interestPct) || 0))
+              const monthlyNet = Math.max(1, Number(monthlyNetBdt) || 1)
+              const totalRepayable = Math.round(principal * (1 + rate / 100))
+              const breakEvenMonths = totalRepayable > 0 ? +(totalRepayable / monthlyNet).toFixed(1) : 0
+              const isDebtBondage = breakEvenMonths > 6
+              return (
+                <div className="mt-6 rounded-2xl border border-line bg-white p-6">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div>
+                      <span className="font-latin inline-flex rounded-full bg-brand/10 px-2.5 py-0.5 text-[11px] font-bold text-brand">
+                        ILO DEBT BONDAGE GUARD
+                      </span>
+                      <h3 className="mt-1.5 text-base font-extrabold text-ink">
+                        {bi('অভিবাসন ঋণ ও ব্রেক-ইভেন প্ল্যানার', 'Migration Debt & Break-Even Planner')}
+                      </h3>
+                      <p className="mt-0.5 text-xs text-ink/65">
+                        {bi('দালাল/ব্যাংকের ঋণ এবং বিদেশের মাসিক সঞ্চয় দিয়ে হিসাব করুন কত মাসে আপনার খরচ উঠবে।', 'Calculate how many months of net salary are needed to repay your migration loan.')}
+                      </p>
+                    </div>
+                    <div className={`rounded-xl px-3.5 py-2 text-center font-latin ${isDebtBondage ? 'bg-danger/10 text-danger' : 'bg-safe/10 text-safe'}`}>
+                      <div className="text-lg font-extrabold">{breakEvenMonths} {bi('মাস', 'mo')}</div>
+                      <div className="text-[10px] font-bold uppercase tracking-wider">
+                        {isDebtBondage ? bi('ঋণ-দাসত্ব ঝুঁকি', 'Debt Bondage Risk') : bi('নিরাপদ ব্রেক-ইভেন', 'Safe Break-Even')}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
+                    <label className="block">
+                      <span className="text-xs font-bold text-ink/75">{bi('মোট খরচ / ঋণ (টাকা)', 'Total Loan / Cost (BDT)')}</span>
+                      <input
+                        type="number"
+                        min={0}
+                        value={loanBdt}
+                        onChange={(e) => setLoanBdt(e.target.value)}
+                        className="mt-1 min-h-[44px] w-full rounded-xl border border-line px-3 py-2 font-latin text-sm outline-none focus:border-brand"
+                      />
+                    </label>
+                    <label className="block">
+                      <span className="text-xs font-bold text-ink/75">{bi('সুদ / বাড়তি ফি (%)', 'Interest / Extra Fee (%)')}</span>
+                      <input
+                        type="number"
+                        min={0}
+                        max={200}
+                        value={interestPct}
+                        onChange={(e) => setInterestPct(e.target.value)}
+                        className="mt-1 min-h-[44px] w-full rounded-xl border border-line px-3 py-2 font-latin text-sm outline-none focus:border-brand"
+                      />
+                    </label>
+                    <label className="block">
+                      <span className="text-xs font-bold text-ink/75">{bi('বিদেশে মাসিক সঞ্চয় (টাকা)', 'Monthly Net Savings (BDT)')}</span>
+                      <input
+                        type="number"
+                        min={1}
+                        value={monthlyNetBdt}
+                        onChange={(e) => setMonthlyNetBdt(e.target.value)}
+                        className="mt-1 min-h-[44px] w-full rounded-xl border border-line px-3 py-2 font-latin text-sm outline-none focus:border-brand"
+                      />
+                    </label>
+                  </div>
+
+                  <div className={`mt-4 rounded-xl border px-4 py-3 text-xs ${isDebtBondage ? 'border-danger/30 bg-danger/5 text-danger' : 'border-safe/30 bg-safe/5 text-safe'}`}>
+                    <strong>{bi('মোট পরিশোধযোগ্য:', 'Total Repayable:')} ৳{totalRepayable.toLocaleString('en-US')}</strong> ·{' '}
+                    {isDebtBondage
+                      ? bi(
+                          'সতর্কতা! ৬ মাসের বেশি সময় ঋণ শোধে লাগলে তা ILO-এর মতে "Debt Bondage" (ঋণ-দাসত্ব) ঝুঁকি তৈরি করে। সরকারি BMET ফি যাচাই করে খরচ কমান।',
+                          'Warning: Exceeding 6 months of net income to repay migration debt triggers ILO Debt Bondage risk. Negotiate fees down against BMET caps.',
+                        )
+                      : bi(
+                          'আপনার অভিবাসন ব্যয় ৬ মাসের মধ্যে উঠে আসবে—আর্থিকভাবে তুলনামূলক নিরাপদ অনুপাত।',
+                          'Break-even is within 6 months — financially safer migration debt ratio.',
+                        )}
+                  </div>
+                </div>
+              )
+            })()}
           </div>
         )}
 

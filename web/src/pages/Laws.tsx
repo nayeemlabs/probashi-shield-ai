@@ -9,7 +9,9 @@ import {
   askGuardianStream,
   getCountryMacroStats,
   getLiveFxRates,
+  simulateInterview,
   type ChatTurn,
+  type InterviewSimResult,
   type WorldBankMacroResponse,
 } from '../lib/api'
 import { startBanglaVoiceInput, supportsVoiceInput } from '../lib/voice'
@@ -169,8 +171,18 @@ export default function Laws() {
   const { user } = useAuth()
   const nav = useNavigate()
   const [params] = useSearchParams()
-  const [tab, setTab] = useState<'ai' | 'guide' | 'phrases' | 'calc'>('ai')
+  const [tab, setTab] = useState<'ai' | 'guide' | 'phrases' | 'calc' | 'interview'>('ai')
   const [guideSection, setGuideSection] = useState<'laws' | 'countries' | 'qiwa'>('laws')
+
+  // AI Interview Coach state
+  const [ivCountry, setIvCountry] = useState('Saudi Arabia')
+  const [ivJob, setIvJob] = useState('AC Technician')
+  const [ivSalary, setIvSalary] = useState('1800 SAR')
+  const [ivStage, setIvStage] = useState<'airport' | 'employer'>('airport')
+  const [ivAnswer, setIvAnswer] = useState('')
+  const [ivBusy, setIvBusy] = useState(false)
+  const [ivErr, setIvErr] = useState('')
+  const [ivResult, setIvResult] = useState<InterviewSimResult | null>(null)
   const [topic, setTopic] = useState<string>('all')
   const [search, setSearch] = useState('')
   const [bigCard, setBigCard] = useState<PhraseCard | null>(null)
@@ -342,10 +354,11 @@ export default function Laws() {
           </p>
         </div>
 
-        {/* Consolidated 4 Primary Tabs */}
-        <div className="mt-6 grid grid-cols-2 gap-2 rounded-2xl border border-line bg-white p-1.5 sm:inline-grid sm:grid-cols-4">
+        {/* Consolidated 5 Primary Tabs */}
+        <div className="mt-6 grid grid-cols-2 gap-2 rounded-2xl border border-line bg-white p-1.5 sm:inline-grid sm:grid-cols-5">
           {[
             { id: 'ai', label: bi('🤖 AI অভিভাবক', '🤖 AI Guardian') },
+            { id: 'interview', label: bi('🎙️ ইন্টারভিউ কোচ', '🎙️ Interview Coach') },
             { id: 'guide', label: bi('⚖️ দেশ ও শ্রম আইন', '⚖️ Laws & Guides') },
             { id: 'phrases', label: bi('🗣️ আরবি ও হটলাইন', '🗣️ Arabic & Help') },
             { id: 'calc', label: bi('🧮 বেতন ও রেমিট্যান্স', '🧮 Pay & Remit') },
@@ -477,6 +490,153 @@ export default function Laws() {
                 {bi('জিজ্ঞাসা করুন', 'Ask AI')}
               </button>
             </form>
+          </div>
+        )}
+
+        {/* Tab 1.5: AI Airport Immigration & Employer Mock Interview Coach */}
+        {tab === 'interview' && (
+          <div className="mt-6 space-y-5">
+            <div className="rounded-2xl border border-brand/25 bg-white p-6">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <span className="font-latin inline-flex rounded-full bg-brand/10 px-2.5 py-0.5 text-[11px] font-bold text-brand">
+                    AI IMMIGRATION & EMPLOYER INTERVIEW COACH
+                  </span>
+                  <h2 className="mt-1.5 text-lg font-extrabold text-ink">
+                    {bi('এয়ারপোর্ট ইমিগ্রেশন ও নিয়োগকর্তা মক ইন্টারভিউ', 'Airport Immigration & Employer Mock Interview')}
+                  </h2>
+                  <p className="mt-0.5 text-xs text-ink/65">
+                    {bi('বিদেশ যাত্রার আগে ইমিগ্রেশন অফিসার বা নিয়োগকর্তার সম্ভাব্য প্রশ্ন (ইংরেজি, আরবি ও বাংলা) প্র্যাকটিস করুন।', 'Practice realistic immigration & employer questions in English, Arabic, and Bangla with live AI scoring.')}
+                  </p>
+                </div>
+                {ivResult && (
+                  <div className={`rounded-xl px-4 py-2 text-center font-latin ${ivResult.readinessScore >= 75 ? 'bg-safe/10 text-safe' : 'bg-warn/10 text-warn'}`}>
+                    <div className="text-xl font-extrabold">{ivResult.readinessScore}/100</div>
+                    <div className="text-[10px] font-bold uppercase">{bi('প্রস্তুতি স্কোর', 'Readiness')}</div>
+                  </div>
+                )}
+              </div>
+
+              <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-4">
+                <select
+                  value={ivCountry}
+                  onChange={(e) => setIvCountry(e.target.value)}
+                  className="min-h-[44px] rounded-xl border border-line bg-white px-3 text-sm font-medium outline-none focus:border-brand"
+                >
+                  <option value="Saudi Arabia">Saudi Arabia</option>
+                  <option value="UAE">UAE</option>
+                  <option value="Qatar">Qatar</option>
+                  <option value="Malaysia">Malaysia</option>
+                  <option value="Singapore">Singapore</option>
+                  <option value="Europe / Global">Europe / Global</option>
+                </select>
+                <select
+                  value={ivStage}
+                  onChange={(e) => setIvStage(e.target.value as 'airport' | 'employer')}
+                  className="min-h-[44px] rounded-xl border border-line bg-white px-3 text-sm font-medium outline-none focus:border-brand"
+                >
+                  <option value="airport">{bi('✈️ এয়ারপোর্ট ইমিগ্রেশন', '✈️ Airport Immigration')}</option>
+                  <option value="employer">{bi('🏢 নিয়োগকর্তা / HR', '🏢 Employer / HR')}</option>
+                </select>
+                <input
+                  value={ivJob}
+                  onChange={(e) => setIvJob(e.target.value)}
+                  placeholder={bi('পদের নাম (যেমন: Electrician)', 'Job Title')}
+                  className="min-h-[44px] rounded-xl border border-line px-3 text-sm outline-none focus:border-brand"
+                />
+                <input
+                  value={ivSalary}
+                  onChange={(e) => setIvSalary(e.target.value)}
+                  placeholder={bi('চুক্তির বেতন (1800 SAR)', 'Contract Salary')}
+                  className="min-h-[44px] rounded-xl border border-line px-3 font-latin text-sm outline-none focus:border-brand"
+                />
+              </div>
+
+              <div className="mt-3 flex flex-col gap-3 sm:flex-row">
+                <input
+                  value={ivAnswer}
+                  onChange={(e) => setIvAnswer(e.target.value)}
+                  placeholder={bi('আপনার অনুশীলন উত্তর লিখুন (ঐচ্ছিক — প্রথম প্রশ্নের জন্য খালি রাখুন)', 'Type your practice answer (optional — leave blank for first question)')}
+                  className="min-h-[46px] flex-1 rounded-xl border border-line px-3.5 text-sm outline-none focus:border-brand"
+                />
+                <button
+                  type="button"
+                  disabled={ivBusy}
+                  onClick={async () => {
+                    if (!user) {
+                      nav('/auth?redirect=/laws')
+                      return
+                    }
+                    setIvBusy(true)
+                    setIvErr('')
+                    try {
+                      const res = await simulateInterview({
+                        country: ivCountry,
+                        jobTitle: ivJob,
+                        promisedSalary: ivSalary,
+                        workerAnswer: ivAnswer.trim() || undefined,
+                        stage: ivStage,
+                      })
+                      setIvResult(res)
+                    } catch {
+                      setIvErr(bi('ইন্টারভিউ সিমুলেশন ব্যর্থ হয়েছে — আবার চেষ্টা করুন।', 'Interview simulation failed — please retry.'))
+                    } finally {
+                      setIvBusy(false)
+                    }
+                  }}
+                  className="min-h-[46px] rounded-xl bg-brand px-5 py-2.5 text-xs font-bold text-white transition hover:bg-brand-dark disabled:opacity-50"
+                >
+                  {ivBusy ? bi('প্রশ্ন তৈরি হচ্ছে…', 'Generating…') : ivResult ? bi('উত্তর মূল্যায়ন ও পরের প্রশ্ন', 'Evaluate & Next Question') : bi('🎙️ মক ইন্টারভিউ শুরু করুন', '🎙️ Start Mock Interview')}
+                </button>
+              </div>
+
+              {ivErr && <div className="mt-3 rounded-xl bg-danger/10 px-3 py-2 text-xs font-semibold text-danger">{ivErr}</div>}
+
+              {ivResult && (
+                <div className="mt-5 space-y-3 rounded-2xl border border-line bg-[var(--color-surface-2)] p-4">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-latin text-[11px] font-bold uppercase text-brand">
+                      Officer Question · {ivResult.engine}
+                    </span>
+                    {'speechSynthesis' in window && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          try {
+                            window.speechSynthesis.cancel()
+                            const u = new SpeechSynthesisUtterance(ivResult.questionEn)
+                            u.lang = 'en-US'
+                            u.rate = 0.9
+                            window.speechSynthesis.speak(u)
+                          } catch { /* ignore */ }
+                        }}
+                        className="rounded-lg border border-line bg-white px-2.5 py-1 text-[11px] font-bold text-ink hover:border-brand/40"
+                      >
+                        🔊 {bi('ইংরেজিতে শুনুন', 'Listen EN')}
+                      </button>
+                    )}
+                  </div>
+                  <div className="rounded-xl bg-white p-3.5 text-sm font-semibold text-ink">
+                    <div className="font-latin text-brand">{ivResult.questionEn}</div>
+                    {ivResult.questionAr && <div dir="rtl" className="mt-1.5 font-arabic text-base text-ink/90">{ivResult.questionAr}</div>}
+                    <div className="mt-1.5 text-ink/85">{ivResult.questionBn}</div>
+                  </div>
+                  <div className="rounded-xl border border-safe/25 bg-safe/5 p-3.5 text-xs text-ink/90">
+                    <div className="font-bold text-safe">{bi('✅ আদর্শ উত্তর (বাংলায়):', '✅ Ideal Answer Guide:')}</div>
+                    <div className="mt-1">{ivResult.idealAnswerBn}</div>
+                  </div>
+                  <div className="rounded-xl border border-brand/20 bg-white p-3.5 text-xs text-ink/85">
+                    <div className="font-bold text-brand">{bi('💡 কোচিং টিপস:', '💡 Coaching Tip:')}</div>
+                    <div className="mt-1">{ivResult.coachingTipBn}</div>
+                    {ivResult.warningFlagsBn.length > 0 && (
+                      <ul className="mt-2 list-disc pl-4 text-danger">
+                        {ivResult.warningFlagsBn.map((w, i) => <li key={i}>{w}</li>)}
+                      </ul>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         )}
 

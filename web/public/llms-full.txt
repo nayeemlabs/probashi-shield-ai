@@ -18,6 +18,6 @@
 4. **Zero-Fee Direct-Hire Marketplace (`/jobs`)**:
    - ILO C181 Employer-Pays job board with BDT 0 worker fee guarantee, escrow-bonded employers, and direct skill-matched applications.
 5. **Open-Source Hub (`/opensource`)**:
-   - MIT open-source overview, downloadable JSON statute rulepacks, ILO Forced Labour indicators matrix, and public lookup sandbox.
-5. **Documentation (`/docs`) & Legal (`/privacy`, `/terms`)**:
-   - Platform feature availability, data privacy protections, and fact-based audit disclaimer (informational guidance, not formal legal representation).
+   - MIT open-source overview, downloadable JSON statute rulepacks, 7-prompt versioned library, live Ground-Truth RAG Eval Runner, and public OSINT sandbox.
+6. **Documentation (`/docs`), Judge Demo (`/demo`) & Legal (`/privacy`, `/terms`)**:
+   - CloudCamp BD CivicSphere AI (Citizen First) live pitch deck, zero-login 60s forensic simulator, data privacy protections (PII redaction), and persistent zero-login AI Chatbot Assistant (`16135` quick help).

@@ -8,7 +8,8 @@
 - Labor Laws, ILO Indicators, IVR Hotline & FX Hub: https://probashi-shield.pages.dev/laws
 - Global Agency, Employer & Domain OSINT Hub: https://probashi-shield.pages.dev/agency
 - Open-Source Hub (MIT) & Live API Sandbox: https://probashi-shield.pages.dev/opensource
-- Documentation & Feature Matrix: https://probashi-shield.pages.dev/docs
+- Documentation & Feature Matrix (CloudCamp BD CivicSphere AI): https://probashi-shield.pages.dev/docs
+- Interactive Zero-Login Demo: https://probashi-shield.pages.dev/demo
 - Privacy Policy: https://probashi-shield.pages.dev/privacy
 - Terms of Service: https://probashi-shield.pages.dev/terms
 

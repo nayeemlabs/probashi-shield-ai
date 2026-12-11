@@ -1,6 +1,9 @@
-import { useState } from 'react'
-import { Link } from 'react-router-dom'
+import { useState, type FormEvent } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { usePrefs } from '../lib/prefs'
+import { askPublicChatbot, type PublicChatbotResult } from '../lib/api'
+import { speakText } from '../lib/tts'
+import { startBanglaVoiceInput, supportsVoiceInput } from '../lib/voice'
 
 export function RiskMeter({
   score,
@@ -182,21 +185,87 @@ export function Stepper({
   )
 }
 
+interface ChatBubble {
+  role: 'user' | 'assistant'
+  text: string
+  links?: PublicChatbotResult['links']
+  engine?: string
+}
+
 export function HelpFab() {
-  const { bi } = usePrefs()
+  const { bi, lang } = usePrefs()
+  const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
+  const [drawerTab, setDrawerTab] = useState<'chat' | 'hotlines'>('chat')
+  const [input, setInput] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [listening, setListening] = useState(false)
+  const [messages, setMessages] = useState<ChatBubble[]>([
+    {
+      role: 'assistant',
+      text: lang === 'en'
+        ? 'Hello! Ask me about checking a foreign job contract, BMET agency fee limits, passport protection, or zero-fee direct jobs.'
+        : 'স্বাগতম! চাকরির চুক্তি যাচাই, দালাল বা এজেন্সির ফি সীমা, পাসপোর্ট সুরক্ষা বা জিরো-ফি সরাসরি চাকরি নিয়ে যেকোনো প্রশ্ন করুন।',
+      links: [
+        { to: '/audit', labelBn: 'চুক্তি যাচাই', labelEn: 'Check Contract' },
+        { to: '/jobs', labelBn: 'জিরো-ফি চাকরি', labelEn: 'Direct Jobs' },
+      ],
+    },
+  ])
+
+  async function sendChat(questionText: string) {
+    const clean = questionText.trim()
+    if (!clean || busy) return
+    const nextHistory: ChatBubble[] = [...messages, { role: 'user', text: clean }]
+    setMessages(nextHistory)
+    setInput('')
+    setBusy(true)
+    try {
+      const res = await askPublicChatbot({
+        message: clean,
+        lang,
+        currentPath: pathname,
+        history: nextHistory.slice(-4).map((m) => ({ role: m.role, text: m.text })),
+      })
+      setMessages((prev) => [...prev, { role: 'assistant', text: res.reply, links: res.links, engine: res.engine }])
+    } catch {
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: 'assistant',
+          text: bi(
+            'এই মুহূর্তে সংযোগে সমস্যা হচ্ছে। জরুরি আইনি সহায়তার জন্য ১৬১৩৫ নম্বরে কল করুন বা আইন হাব দেখুন।',
+            'Connection issue right now. Call BMET 16135 for urgent guidance or open the Laws Hub.',
+          ),
+          links: [{ to: '/laws', labelBn: 'আইন ও হটলাইন', labelEn: 'Laws & Help' }],
+        },
+      ])
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  function handleChatSubmit(e: FormEvent) {
+    e.preventDefault()
+    void sendChat(input)
+  }
 
   return (
     <div className="no-print fixed right-3 bottom-20 z-30 md:right-5 md:bottom-5">
       {open && (
         <div
           role="dialog"
-          aria-label={bi('জরুরি সাহায্য ও হেল্পলাইন', 'Help & Emergency Hotlines')}
-          className="mb-3 w-72 rounded-2xl border border-line bg-white p-4 shadow-2xl"
+          aria-label={bi('ProbashiShield AI চ্যাটবট ও হেল্পলাইন', 'ProbashiShield AI Chatbot & Hotlines')}
+          className="mb-3 flex max-h-[75vh] w-[min(22rem,calc(100vw-1.5rem))] flex-col rounded-2xl border border-line bg-white shadow-2xl"
         >
-          <div className="flex items-center justify-between border-b border-line pb-2.5">
-            <div className="text-sm font-bold text-brand">
-              {bi('তাৎক্ষণিক সাহায্য', 'Quick Help (24/7)')}
+          <div className="flex items-center justify-between border-b border-line px-4 py-3">
+            <div>
+              <div className="text-sm font-extrabold text-brand">
+                {bi('Probashi AI সহায়ক', 'Probashi AI Chatbot')}
+              </div>
+              <div className="font-latin text-[10px] font-bold text-ink/55">
+                {bi('লগইন ছাড়াই তাৎক্ষণিক উত্তর · বাংলা / EN', 'Zero-login assistant · BN / EN')}
+              </div>
             </div>
             <button
               type="button"
@@ -207,38 +276,155 @@ export function HelpFab() {
               {bi('বন্ধ', 'Close')}
             </button>
           </div>
-          <div className="mt-3 space-y-2">
-            <a
-              href="tel:16135"
-              className="flex min-h-[48px] items-center justify-between rounded-xl bg-safe px-3.5 py-2 text-xs font-bold text-white transition hover:opacity-95"
+
+          <div className="grid grid-cols-2 gap-1.5 border-b border-line bg-[var(--color-surface-2)]/50 p-1.5 text-xs font-bold">
+            <button
+              type="button"
+              onClick={() => setDrawerTab('chat')}
+              className={`min-h-[36px] rounded-xl transition ${drawerTab === 'chat' ? 'bg-brand text-white' : 'text-ink/75 hover:bg-white'}`}
             >
-              <span>{bi('BMET প্রবাসী হেল্পলাইন', 'BMET Expatriate Helpline')}</span>
-              <span className="font-latin text-sm font-extrabold">16135</span>
-            </a>
-            <a
-              href="tel:19911"
-              className="flex min-h-[48px] items-center justify-between rounded-xl border border-brand/30 bg-brand/8 px-3.5 py-2 text-xs font-bold text-brand transition hover:bg-brand/15"
+              {bi('AI চ্যাটবট', 'AI Chatbot')}
+            </button>
+            <button
+              type="button"
+              onClick={() => setDrawerTab('hotlines')}
+              className={`min-h-[36px] rounded-xl transition ${drawerTab === 'hotlines' ? 'bg-safe text-white' : 'text-ink/75 hover:bg-white'}`}
             >
-              <span>{bi('সৌদি শ্রম আদালত (MHRSD)', 'Saudi Labor Court')}</span>
-              <span className="font-latin text-sm font-extrabold">19911</span>
-            </a>
-            <div className="grid grid-cols-2 gap-2 pt-1 text-xs font-bold">
-              <Link
-                to="/laws"
-                onClick={() => setOpen(false)}
-                className="flex min-h-[44px] items-center justify-center rounded-xl border border-line bg-[var(--color-surface-2)] px-2 text-center text-ink/80 hover:border-brand/40"
-              >
-                {bi('আরবি কার্ড', 'Arabic Cards')}
-              </Link>
-              <Link
-                to="/audit"
-                onClick={() => setOpen(false)}
-                className="flex min-h-[44px] items-center justify-center rounded-xl border border-line bg-[var(--color-surface-2)] px-2 text-center text-ink/80 hover:border-brand/40"
-              >
-                {bi('চুক্তি যাচাই', 'Audit Contract')}
-              </Link>
-            </div>
+              {bi('হটলাইন ১৬১৩৫', 'Hotlines 16135')}
+            </button>
           </div>
+
+          {drawerTab === 'chat' ? (
+            <div className="flex min-h-0 flex-1 flex-col p-3">
+              <div className="flex-1 space-y-2.5 overflow-y-auto pr-1 text-xs" style={{ maxHeight: '260px' }}>
+                {messages.map((m, idx) => (
+                  <div
+                    key={idx}
+                    className={`rounded-xl p-2.5 leading-relaxed ${
+                      m.role === 'user'
+                        ? 'ml-6 bg-brand text-white'
+                        : 'mr-3 border border-line bg-[var(--color-surface-2)]/70 text-ink'
+                    }`}
+                  >
+                    <p className="whitespace-pre-wrap">{m.text}</p>
+                    {m.role === 'assistant' && (
+                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                        {m.links?.map((lk) => (
+                          <Link
+                            key={lk.to}
+                            to={lk.to}
+                            onClick={() => setOpen(false)}
+                            className="rounded-lg border border-brand/30 bg-white px-2 py-0.5 text-[10px] font-bold text-brand hover:bg-brand/5"
+                          >
+                            {bi(lk.labelBn, lk.labelEn)}
+                          </Link>
+                        ))}
+                        <button
+                          type="button"
+                          onClick={() => speakText(m.text, { lang: lang === 'en' ? 'en-US' : 'bn-BD' })}
+                          className="ml-auto rounded-lg bg-brand/10 px-2 py-0.5 text-[10px] font-bold text-brand hover:bg-brand/20"
+                        >
+                          {bi('শুনুন', 'Listen')}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                ))}
+                {busy && (
+                  <div className="mr-8 rounded-xl border border-line bg-[var(--color-surface-2)]/60 px-3 py-2 text-xs font-semibold text-brand">
+                    {bi('উত্তর তৈরি হচ্ছে...', 'Thinking...')}
+                  </div>
+                )}
+              </div>
+
+              <div className="mt-2 flex flex-wrap gap-1">
+                {[
+                  { q: bi('পাসপোর্ট আটকে রাখলে কি করব?', 'What if employer holds my passport?'), label: bi('পাসপোর্ট আটক', 'Passport Hold') },
+                  { q: bi('দালাল ৩.৫ লাখ টাকা চাচ্ছে', 'Broker demands BDT 350,000'), label: bi('সরকারি ফি সীমা', 'Fee Ceiling') },
+                  { q: bi('জিরো-ফি সরাসরি চাকরি কোথায়?', 'Where are zero-fee direct jobs?'), label: bi('জিরো-ফি চাকরি', 'Zero-Fee Jobs') },
+                ].map((chip) => (
+                  <button
+                    key={chip.label}
+                    type="button"
+                    disabled={busy}
+                    onClick={() => void sendChat(chip.q)}
+                    className="rounded-lg border border-line bg-[var(--color-surface-2)] px-2 py-1 text-[10px] font-bold text-ink/75 hover:border-brand/40 hover:text-brand"
+                  >
+                    {chip.label}
+                  </button>
+                ))}
+              </div>
+
+              <form onSubmit={handleChatSubmit} className="mt-2 flex items-center gap-1.5">
+                <input
+                  value={input}
+                  onChange={(e) => setInput(e.target.value)}
+                  placeholder={bi('প্রশ্ন লিখুন বা বলুন...', 'Ask or speak a question...')}
+                  className="min-h-[38px] min-w-0 flex-1 rounded-xl border border-line px-3 text-xs outline-none focus:border-brand"
+                />
+                {supportsVoiceInput() && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (listening) return
+                      setListening(true)
+                      startBanglaVoiceInput((txt) => setInput((p) => (p ? `${p} ${txt}` : txt)), () => setListening(false))
+                    }}
+                    className={`min-h-[38px] rounded-xl px-2.5 text-[11px] font-bold ${listening ? 'bg-danger text-white animate-pulse' : 'border border-line bg-[var(--color-surface-2)] text-ink'}`}
+                  >
+                    {listening ? '...' : bi('ভয়েস', 'Mic')}
+                  </button>
+                )}
+                <button
+                  type="submit"
+                  disabled={busy || !input.trim()}
+                  className="min-h-[38px] rounded-xl bg-brand px-3 text-xs font-bold text-white hover:bg-brand-dark disabled:opacity-50"
+                >
+                  {bi('পাঠান', 'Send')}
+                </button>
+              </form>
+            </div>
+          ) : (
+            <div className="space-y-2 p-4">
+              <a
+                href="tel:16135"
+                className="flex min-h-[48px] items-center justify-between rounded-xl bg-safe px-3.5 py-2 text-xs font-bold text-white transition hover:opacity-95"
+              >
+                <span>{bi('BMET প্রবাসী হেল্পলাইন', 'BMET Expatriate Helpline')}</span>
+                <span className="font-latin text-sm font-extrabold">16135</span>
+              </a>
+              <a
+                href="tel:19911"
+                className="flex min-h-[48px] items-center justify-between rounded-xl border border-brand/30 bg-brand/8 px-3.5 py-2 text-xs font-bold text-brand transition hover:bg-brand/15"
+              >
+                <span>{bi('সৌদি শ্রম আদালত (MHRSD)', 'Saudi Labor Court')}</span>
+                <span className="font-latin text-sm font-extrabold">19911</span>
+              </a>
+              <div className="grid grid-cols-2 gap-2 pt-1 text-xs font-bold">
+                <Link
+                  to="/laws"
+                  onClick={() => setOpen(false)}
+                  className="flex min-h-[44px] items-center justify-center rounded-xl border border-line bg-[var(--color-surface-2)] px-2 text-center text-ink/80 hover:border-brand/40"
+                >
+                  {bi('আরবি কার্ড', 'Arabic Cards')}
+                </Link>
+                <Link
+                  to="/audit"
+                  onClick={() => setOpen(false)}
+                  className="flex min-h-[44px] items-center justify-center rounded-xl border border-line bg-[var(--color-surface-2)] px-2 text-center text-ink/80 hover:border-brand/40"
+                >
+                  {bi('চুক্তি যাচাই', 'Audit Contract')}
+                </Link>
+                <Link
+                  to="/jobs"
+                  onClick={() => setOpen(false)}
+                  className="col-span-2 flex min-h-[42px] items-center justify-center rounded-xl border border-safe/30 bg-safe/10 px-2 text-center text-safe hover:bg-safe/15"
+                >
+                  {bi('জিরো-ফি সরাসরি চাকরি (/jobs)', 'Browse Zero-Fee Direct Jobs')}
+                </Link>
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -246,13 +432,13 @@ export function HelpFab() {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        aria-label={bi('সাহায্য ও ১৬১৩৫ হটলাইন', 'Help & 16135 Hotline')}
+        aria-label={bi('Probashi AI চ্যাটবট ও ১৬১৩৫ সাহায্য', 'Probashi AI Chatbot & 16135 Help')}
         className="flex min-h-[48px] items-center gap-2 rounded-full border border-brand/25 bg-white px-4 py-2.5 text-xs font-extrabold text-brand shadow-lg transition hover:border-brand hover:bg-brand hover:text-white"
       >
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4 shrink-0">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+          <path strokeLinecap="round" strokeLinejoin="round" d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
         </svg>
-        <span>{bi('সাহায্য · ১৬১৩৫', 'Help · 16135')}</span>
+        <span>{bi('AI চ্যাটবট · ১৬১৩৫', 'AI Chat · 16135')}</span>
       </button>
     </div>
   )

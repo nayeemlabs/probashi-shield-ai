@@ -29,6 +29,7 @@ import { parsePassportMrz, type PassportMrzResult } from '../lib/mrz'
 import { usePageSeo } from '../lib/seo'
 import { usePrefs } from '../lib/prefs'
 import { Stepper, VerdictBanner } from '../ui/Primitives'
+import { redactSensitivePii } from '../lib/prompts'
 
 const ENGINE_LABEL: Record<string, string> = {
   'gemini-3.5-flash-lite': 'Gemini 3.5 Flash Lite',
@@ -176,6 +177,8 @@ export default function Audit() {
   const [clauseCountry, setClauseCountry] = useState('Saudi Arabia')
   const [clauseBusy, setClauseBusy] = useState(false)
   const [clauseOut, setClauseOut] = useState<ClauseRewriteResult | null>(null)
+  const [maskPii, setMaskPii] = useState(true)
+  const [piiMaskedCount, setPiiMaskedCount] = useState(0)
 
   async function openQrAuditCertificate() {
     const hashRef = (evidenceHash || 'SHA256-PREFLIGHT-AUDIT').slice(0, 16).toUpperCase()
@@ -355,9 +358,11 @@ export default function Audit() {
       setAgentStep(3)
 
       try {
+        const masked = maskPii && ocrText ? redactSensitivePii(ocrText) : { sanitized: ocrText, redactedCount: 0 }
+        setPiiMaskedCount(masked.redactedCount)
         const { analysis, structured, grounding: grd, domainAudit: domAudit, engine: usedEngine, engineAttempts: attempts } = await analyzeContract(
           key,
-          ocrText || undefined,
+          masked.sanitized || undefined,
           promise || undefined,
           secUpload?.key,
           senderDomain.trim() || undefined,
@@ -735,6 +740,22 @@ export default function Audit() {
                 <p className="mt-1 text-[11px] text-ink/55">
                   {bi('RDAP ও DNS দিয়ে ডোমেইনের বয়স ও স্পুফিং ঝুঁকি লাইভ যাচাই হবে।', 'Runs live RDAP domain-age + DNS MX/SPF/DMARC anti-spoof verification.')}
                 </p>
+                <label className="mt-3 flex items-center gap-2 rounded-xl border border-safe/25 bg-safe/5 px-3 py-2 text-xs font-semibold text-ink">
+                  <input
+                    type="checkbox"
+                    checked={maskPii}
+                    onChange={(e) => setMaskPii(e.target.checked)}
+                    className="h-4 w-4 accent-[#0E8F5B]"
+                  />
+                  <span>
+                    {bi('ক্লাউড AI-এ পাঠানোর আগে পাসপোর্ট/ফোন নম্বর গোপন রাখুন (PII Redaction)', 'Mask Passport & Phone numbers before cloud inference (Privacy Guard)')}
+                  </span>
+                </label>
+                {piiMaskedCount > 0 && (
+                  <div className="mt-1.5 font-latin text-[10px] font-bold text-safe">
+                    Privacy Guard Active: {piiMaskedCount} sensitive field(s) masked locally before AI call
+                  </div>
+                )}
               </div>
 
               <button

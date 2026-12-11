@@ -1282,3 +1282,25 @@ export async function assessTradeAcademy(payload: {
   if (!res.ok) throw new Error(`academy assess failed (${res.status})`)
   return res.json()
 }
+
+export interface PublicChatbotResult {
+  reply: string
+  links: Array<{ to: string; labelBn: string; labelEn: string }>
+  engine: string
+  promptVersion?: string
+}
+
+export async function askPublicChatbot(payload: {
+  message: string
+  lang: 'bn' | 'en'
+  currentPath: string
+  history?: ChatTurn[]
+}): Promise<PublicChatbotResult> {
+  const res = await fetch(`${API_URL}/api/chat/public`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  if (!res.ok) throw new Error(`chatbot failed (${res.status})`)
+  return res.json()
+}

@@ -411,3 +411,63 @@ export function evaluateTradeSkillFallback(input: { trade: string; country: stri
     engine: 'academy-evaluator',
   }
 }
+
+export interface ChatbotActionLink {
+  to: string
+  labelBn: string
+  labelEn: string
+}
+
+export function buildPublicChatbotLinks(queryText: string): ChatbotActionLink[] {
+  const q = queryText.toLowerCase()
+  const links: ChatbotActionLink[] = []
+  if (/(job|hire|চাকরি|ফ্রি|direct|ভিসা চাকরি)/.test(q)) {
+    links.push({ to: '/jobs', labelBn: 'জিরো-ফি চাকরি দেখুন', labelEn: 'Browse Direct-Hire Jobs' })
+  }
+  if (/(agency|broker|দালাল|এজেন্সি|rl|লাইসেন্স|লিংক|url)/.test(q)) {
+    links.push({ to: '/agency', labelBn: 'এজেন্সি ও লিংক যাচাই', labelEn: 'Check Agency & URL' })
+  }
+  if (/(contract|audit|চুক্তি|বেতন কম|ভুয়া|নকল|পাসপোর্ট)/.test(q)) {
+    links.push({ to: '/audit', labelBn: 'চুক্তি ফরেনসিক অডিট', labelEn: 'Audit Contract Free' })
+  }
+  if (/(law|আইন|বেতন|remit|রেমিট্যান্স|আরবি|arabic|ivr|হটলাইন|ফোন)/.test(q)) {
+    links.push({ to: '/laws', labelBn: 'আইন, IVR ও আরবি কার্ড', labelEn: 'Laws, IVR & Arabic Hub' })
+  }
+  if (/(docs|pitch|cloudcamp|মডেল|architecture|টিম)/.test(q)) {
+    links.push({ to: '/docs', labelBn: 'CloudCamp পিচ ও ডকস', labelEn: 'CloudCamp Docs & Deck' })
+  }
+  if (links.length === 0) {
+    links.push(
+      { to: '/audit', labelBn: 'চুক্তি যাচাই', labelEn: 'Check Contract' },
+      { to: '/jobs', labelBn: 'জিরো-ফি চাকরি', labelEn: 'Direct Jobs' },
+    )
+  }
+  return links.slice(0, 3)
+}
+
+export function buildPublicChatbotFallback(queryText: string, lang: 'bn' | 'en'): string {
+  const q = queryText.toLowerCase()
+  if (/(passport|পাসপোর্ট)/.test(q)) {
+    return lang === 'bn'
+      ? 'সৌদি ডিসিশন নং ১৬৬ এবং UAE ডিক্রি-ল ৩৩/২০২১ অনুযায়ী মালিক বা কফিল আপনার মূল পাসপোর্ট আটকে রাখতে পারবে না। পাসপোর্ট আটকে রাখলে /cases বা জরুরি BMET ১৬১৩৫ (সৌদি ১৯৯১১) নম্বরে যোগাযোগ করুন।'
+      : 'Under KSA Decision No. 166 and UAE Decree-Law 33/2021, employers cannot confiscate your passport. Preserve evidence in Safe Vault and contact BMET 16135 or MHRSD 19911.'
+  }
+  if (/(fee|টাকা|দালাল|ব্রোকার|3\.5|৩\.৫|লাখ|escrow|এসক্রো)/.test(q)) {
+    return lang === 'bn'
+      ? 'সৌদি আরবের সরকারি সর্বোচ্চ খরচ ১,৬৫,০০০ টাকা এবং মালয়েশিয়া ৭৮,৯৯০ টাকা (অভিবাসন আইন ২০১৩, ধারা ১৯)। কখনোই দালালের হাতে নগদ টাকা দেবেন না; হোম পেজে Smart Fee Escrow ব্যবহার করে টাকা নিরাপদ রাখুন।'
+      : 'Official BMET fee ceilings are BDT 165,000 for Saudi Arabia and BDT 78,990 for Malaysia (Emigration Act 2013, Sec. 19). Use regulated Escrow instead of cash broker payments.'
+  }
+  if (/(job|চাকরি|direct|জিরো|zero)/.test(q)) {
+    return lang === 'bn'
+      ? 'দালাল ছাড়াই /jobs পেজ থেকে ILO C181 জিরো-ফি সরাসরি চাকরিতে আবেদন করুন। এখানে ভিসা ও বিমান ভাড়া ১০০% নিয়োগকর্তা বহন করে এবং কর্মীর ফি ৳০।'
+      : 'Explore /jobs for ILO C181 zero-fee employer-pays vacancies where visa and airfare are 100% funded by verified corporate employers.'
+  }
+  if (/(cloudcamp|জাজ|পিচ|architecture|mcp|rag)/.test(q)) {
+    return lang === 'bn'
+      ? 'ProbashiShield AI একটি CloudCamp BD (CivicSphere AI) ফ্ল্যাগশিপ প্ল্যাটফর্ম: ১৩-মডেল AI ফেইলওভার, ৫০/৫০ Triple-RAG, ৫টি Streamable HTTP MCP সার্ভার (১৮ টুলস), Smart Escrow ও EU CSDDD কমপ্লায়েন্স সাপোর্ট করে।'
+      : 'ProbashiShield AI unites a 13-model AI mesh, 50/50 Triple-RAG benchmark, 5 Streamable HTTP MCP servers (18 tools), Smart Escrow & EU CSDDD compliance. See /docs and /opensource.'
+  }
+  return lang === 'bn'
+    ? 'আমি ProbashiShield AI সহায়ক। আপনার চাকরির চুক্তি যাচাই (/audit), এজেন্সি RL নম্বর (/agency), জিরো-ফি চাকরি (/jobs), কিংবা গালফ শ্রম আইন ও জরুরি আরবি কার্ড (/laws) নিয়ে যেকোনো প্রশ্ন করতে পারেন। জরুরি সাহায্যে ১৬১৩৫-এ কল করুন।'
+    : 'I am your ProbashiShield AI Assistant. Ask me about auditing foreign contracts (/audit), checking BMET agencies (/agency), zero-fee direct jobs (/jobs), or Gulf labor laws (/laws). Emergency helpline: 16135.'
+}

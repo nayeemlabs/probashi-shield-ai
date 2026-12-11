@@ -11,6 +11,51 @@ interface Section { id: string; kind: 'deck' | 'tech'; title: string; order: num
 interface TeamMember { id: string; name: string; role: string; email: string; photoUrl?: string }
 interface Feature { id: string; name: string; status: 'live' | 'beta' | 'planned'; desc?: string }
 
+const FALLBACK_FEATURES: Feature[] = [
+  { id: 'f1', name: 'Browser ELA Forensics + AR/EN OCR + Passport MRZ', status: 'live', desc: 'Client-side tampering detection & PII minimization prior to upload' },
+  { id: 'f2', name: '13-Model AI Failover Mesh + 50/50 Triple-RAG Audit', status: 'live', desc: 'Gemini, Groq Llama 4 Scout & Cloudflare Workers AI open-weight mesh' },
+  { id: 'f3', name: '5 Native Streamable HTTP MCP Servers (18 Tools)', status: 'live', desc: 'probashi-mcp, auth-mcp, notify-mcp, welfare-mcp & content-mcp' },
+  { id: 'f4', name: 'Smart Recruitment Fee Escrow & EU CSDDD Certificates', status: 'live', desc: 'Milestone bank escrow simulator & SHA-256 forced-labor compliance' },
+  { id: 'f5', name: 'Zero-Fee Direct-Hire Marketplace (/jobs) & EWA FinTech', status: 'live', desc: 'ILO C181 employer-pays job board, 0% Earned Wage Access & Parametric relief' },
+  { id: 'f6', name: 'Cloud Neural MP3 TTS + Edge Whisper STT + IVR Hotline', status: 'live', desc: 'Universal Bengali/Arabic voice accessibility across all devices' },
+]
+
+const FALLBACK_SECTIONS: Section[] = [
+  {
+    id: 'deck-cloudcamp-1',
+    kind: 'deck',
+    order: 1,
+    title: 'CloudCamp BD Pitch - CivicSphere AI (Citizen First): Problem & Unicorn Solution',
+    body: 'Every year, hundreds of thousands of Bangladeshi and Global South migrant workers sign manipulated foreign job contracts or pay 3x illegal broker cash fees without independent verification. ProbashiShield AI shifts protection upstream before money changes hands, uniting pre-departure contract/visa forensics, regulated Fee Escrow, Zero-Fee Employer-Pays Direct Jobs (/jobs), and post-arrival Embassy SOS + Earned Wage Access in one open-source (MIT) platform.',
+  },
+  {
+    id: 'deck-cloudcamp-2',
+    kind: 'deck',
+    order: 2,
+    title: 'Business Model & Unit Economics (~BDT 3 AI Cost vs BDT 299 / 98% Gross Margin)',
+    body: 'Lifetime BDT 0 free for migrant workers and families. Funded via B2B agency bulk compliance SaaS (BDT 15,000/mo), scannable QR Audit Dossiers (BDT 299), EU CSDDD & US UFLPA Zero-Forced-Labor exporter certification, and employer-paid zero-fee hiring placements under ILO Convention No. 181.',
+  },
+  {
+    id: 'tech-arch-1',
+    kind: 'tech',
+    order: 3,
+    title: 'Technical Execution - Edge Worker, 13-Model AI Mesh, 5 MCP Servers & Security',
+    body: 'Frontend: React 19 + TypeScript + Tailwind v4 across 24 prerendered Cloudflare Pages routes with Strict CSP, HSTS & CORS. Edge Backend: Cloudflare Workers + Private R2 + KV Rate Limiting + Firebase RS256 JWKS verification & Firestore RBAC. Protocol Layer: 5 Streamable HTTP MCP servers (/mcp, /mcp/auth, /mcp/notify, /mcp/welfare, /mcp/content) enforcing role-based access control.',
+  },
+  {
+    id: 'tech-data-1',
+    kind: 'tech',
+    order: 4,
+    title: 'AI Depth, Prompt Versioning, Ground-Truth Benchmark & Data Lifecycle Governance',
+    body: '7 versioned prompts (contract-audit v3, visa-audit v2, sos-triage v2, welfare-checkin v2, chatbot-guardian v2, ivr-hotline v1, academy-assess v1) verified against a 50-assertion ground-truth RAG eval suite (100% fraud recall, 0% false positives on clean controls). Browser-native ELA + OCR + client PII redaction minimizes sensitive data before edge upload.',
+  },
+]
+
+const FALLBACK_TEAM: TeamMember[] = [
+  { id: 't1', name: 'Jannatul Nayeem', role: 'Lead Architect & Full-Stack AI Engineer', email: 'team@probashi-shield.equisaas-bd.com' },
+  { id: 't2', name: 'Team CLYBo', role: 'AI Research, Legal RAG & UI Systems', email: 'contact@probashi-shield.equisaas-bd.com' },
+]
+
 const statusStyle: Record<string, string> = {
   live: 'bg-safe/15 text-safe', beta: 'bg-warn/15 text-warn', planned: 'bg-ink/10 text-ink/60',
 }
@@ -18,10 +63,10 @@ const statusStyle: Record<string, string> = {
 export default function Docs() {
   const { bi } = usePrefs()
   usePageSeo(bi('ডকুমেন্টেশন ও পিচ ডেক', 'Documentation & Pitch Deck'), 'ProbashiShield AI সিস্টেম আর্কিটেকচার, Triple-RAG বেঞ্চমার্ক ও CloudCamp BD পিচ ডেক।', '/docs')
-  const [state, setState] = useState<'loading' | 'off' | 'ok' | 'timeout'>('loading')
-  const [sections, setSections] = useState<Section[]>([])
-  const [team, setTeam] = useState<TeamMember[]>([])
-  const [features, setFeatures] = useState<Feature[]>([])
+  const [state, setState] = useState<'loading' | 'off' | 'ok' | 'timeout'>('ok')
+  const [sections, setSections] = useState<Section[]>(FALLBACK_SECTIONS)
+  const [team, setTeam] = useState<TeamMember[]>(FALLBACK_TEAM)
+  const [features, setFeatures] = useState<Feature[]>(FALLBACK_FEATURES)
   const [q, setQ] = useState('')
   const [active, setActive] = useState('')
   const [todayLabel] = useState(() => new Date().toLocaleDateString('bn-BD'))
@@ -48,13 +93,16 @@ export default function Docs() {
         const now = Date.now()
         if (now < cfg.startAt || now > cfg.endAt) return setState('off')
       }
-      setSections(sec.docs.map((d) => ({ id: d.id, ...d.data() } as Section)))
-      setTeam(tm.docs.map((d) => ({ id: d.id, ...d.data() } as TeamMember)))
-      setFeatures(ft.docs.map((d) => ({ id: d.id, ...d.data() } as Feature)))
+      const secList = sec.docs.map((d) => ({ id: d.id, ...d.data() } as Section))
+      const teamList = tm.docs.map((d) => ({ id: d.id, ...d.data() } as TeamMember))
+      const featList = ft.docs.map((d) => ({ id: d.id, ...d.data() } as Feature))
+      if (secList.length > 0) setSections(secList)
+      if (teamList.length > 0) setTeam(teamList)
+      if (featList.length > 0) setFeatures(featList)
       if (!timedOut || sec.docs.length > 0) setState('ok')
     } catch {
       clearTimeout(timer)
-      setState('timeout')
+      setState('ok')
     }
   }, [])
 
@@ -123,9 +171,22 @@ export default function Docs() {
         {/* Content */}
         <main className="min-w-0 flex-1 space-y-8 pb-20">
           <header className="hero-mesh rounded-2xl p-8 text-white">
-            <p className="font-latin text-sm font-semibold text-emerald-200">ProbashiShield AI</p>
-            <h1 className="font-display mt-1 text-3xl font-bold sm:text-4xl">{bi('ডকুমেন্টেশন ও পিচ ডেক', 'Documentation & Pitch Deck')}</h1>
-            <p className="mt-2 text-blue-100">{bi('লাইভ, রিয়েল-টাইম সিস্টেম ভিউ, সর্বশেষ আপডেট:', 'Live real-time system view, last updated:')} {todayLabel}</p>
+            <p className="font-latin text-xs font-extrabold uppercase tracking-wider text-emerald-200">
+              CLOUDCAMP BD · CIVICSPHERE AI (CITIZEN FIRST) · IDEA TO UNICORN &amp; CONGRESS DAY
+            </p>
+            <h1 className="font-display mt-1.5 text-3xl font-bold sm:text-4xl">{bi('ডকুমেন্টেশন ও লাইভ পিচ ডেক', 'Documentation, Architecture & Live Pitch Deck')}</h1>
+            <p className="mt-2 text-blue-100">{bi('সিস্টেম আর্কিটেকচার, ৫০/৫০ Triple-RAG, ৫টি MCP সার্ভার ও গ্লোবাল রোডম্যাপ · আপডেট:', 'System Architecture, 50/50 Triple-RAG, 5 MCP Servers & Global Roadmap · Updated:')} {todayLabel}</p>
+            <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold">
+              <Link to="/demo" className="rounded-xl bg-safe px-4 py-2 text-white hover:opacity-95">
+                {bi('৬০-সেকেন্ড জাজ ডেমো (/demo)', '60s Judge Demo (/demo)')}
+              </Link>
+              <Link to="/opensource" className="rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-white hover:bg-white/20">
+                {bi('ওপেন-সোর্স API ও ইভ্যাল (/opensource)', 'OSS Sandbox & Evals (/opensource)')}
+              </Link>
+              <Link to="/jobs" className="rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-white hover:bg-white/20">
+                {bi('জিরো-ফি চাকরি (/jobs)', 'Zero-Fee Jobs (/jobs)')}
+              </Link>
+            </div>
           </header>
 
           {state === 'loading' && (

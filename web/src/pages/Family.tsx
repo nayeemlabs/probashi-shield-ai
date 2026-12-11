@@ -373,7 +373,47 @@ export default function Family() {
               </div>
             )}
 
-            <section className="mt-10 rounded-2xl border border-line bg-white p-6">
+            {workers.length > 0 && (
+              <section className="mt-6 rounded-2xl border border-brand/25 bg-white p-5">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <div>
+                    <span className="font-latin text-[10px] font-bold uppercase tracking-wider text-brand">
+                      FAMILY WELFARE DIGEST REPORT
+                    </span>
+                    <h2 className="mt-0.5 text-base font-extrabold text-ink">
+                      {bi('মাসিক পরিবার নিরাপত্তা ও বেতন সারসংক্ষেপ', 'Monthly Family Welfare Summary Digest')}
+                    </h2>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const summaryLines = workers.map((w) => {
+                          const mDone = Object.values(w.milestones ?? {}).filter(Boolean).length
+                          return `- ${w.name} (${w.country}): Status=${w.status.toUpperCase()}, Milestones=${mDone}/4`
+                        })
+                        const msgBody = encodeURIComponent(
+                          `ProbashiShield AI Family Welfare Digest\n${summaryLines.join('\n')}\nHelpline: BMET 16135 | Live Check: https://probashi-shield.pages.dev/family`,
+                        )
+                        window.open(`https://wa.me/?text=${msgBody}`, '_blank', 'noopener,noreferrer')
+                      }}
+                      className="rounded-xl bg-safe px-4 py-2 text-xs font-bold text-white hover:opacity-95"
+                    >
+                      {bi('WhatsApp ডাইজেস্ট পাঠান', 'Share Digest on WhatsApp')}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => window.print()}
+                      className="rounded-xl border border-line px-4 py-2 text-xs font-bold text-ink hover:border-brand/40"
+                    >
+                      {bi('প্রিন্ট / PDF ডাইজেস্ট', 'Print / PDF Digest')}
+                    </button>
+                  </div>
+                </div>
+              </section>
+            )}
+
+            <section className="mt-6 rounded-2xl border border-line bg-white p-6">
               <h2 className="text-base font-bold text-ink">{bi('প্রবাসী নিরাপত্তা চেকলিস্ট', 'Migrant Safety Checklist')}</h2>
               <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
                 {safetyChecklist.map((item) => (

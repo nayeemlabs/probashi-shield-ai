@@ -82,25 +82,42 @@ export function Nav() {
   }, [sosState, sosCountdown, sendSos])
 
   const primaryLinks = [
-    { to: '/tools', label: bi('২০০+ ফিচার ও ১৯৫ দেশ', '200 Tools & 195 DB') },
     { to: '/audit', label: bi('চুক্তি যাচাই', 'Check Contract') },
     { to: '/agency', label: bi('এজেন্সি যাচাই', 'Check Agency') },
-    { to: '/verify', label: bi('QR যাচাই', 'Verify QR/RL') },
     { to: '/laws', label: bi('আইন ও সহায়তা', 'Laws & Help') },
+    { to: '/tools', label: bi('সব ফিচার (২০০+)', 'All Tools (200+)') },
     { to: '/demo', label: bi('লাইভ ডেমো', 'Live Demo') },
   ]
 
-  const moreLinks = [
-    { to: '/vault', label: bi('নিরাপদ ভল্ট', 'Safe Vault'), sub: bi('পাসপোর্ট ও বেতন খাতা (লগইন)', 'Encrypted wallet & log') },
-    { to: '/jobs', label: bi('জিরো-ফি সরাসরি চাকরি', 'Direct-Hire Jobs'), sub: bi('দালালমুক্ত Employer-Pays পোর্টাল', 'BDT 0 worker fee jobs') },
-    { to: '/family', label: bi('পরিবার ট্র্যাকিং', 'Family Tracking'), sub: bi('নিরাপদ অবস্থান ও মাইলস্টোন', 'Safe landing & alerts') },
-    { to: '/cases', label: bi('মামলা ও অভিযোগ', 'Legal Cases'), sub: bi('প্রমাণ ও আইনি নোটিশ', 'Evidence & notices') },
-    { to: '/eoc', label: bi('দূতাবাস জরুরি (EOC)', 'Embassy EOC'), sub: bi('তাৎক্ষণিক রেসকিউ ডসিয়ার', 'Crisis rescue desk') },
-    { to: '/app', label: bi('এজেন্সি ওয়ার্কস্পেস', 'Agency Portal'), sub: bi('বাল্ক অডিট ও ব্যাজ', 'B2B bulk compliance') },
-    { to: '/business-model', label: bi('প্রাইসিং ও মডেল', 'Pricing & Model'), sub: bi('শ্রমিক ফ্রি · B2B প্ল্যান', '৳0 workers · B2B') },
-    { to: '/docs', label: bi('গাইড ও ডকস', 'Guides & Docs'), sub: bi('বিস্তারিত তথ্য ও পিচ', 'Documentation') },
-    { to: '/opensource', label: bi('ওপেন-সোর্স (MIT)', 'Open-Source'), sub: bi('AI মডেল ও পাবলিক API', 'AI mesh & APIs') },
+  const moreGroups = [
+    {
+      heading: bi('কর্মী ও পরিবার', 'Workers & Family'),
+      items: [
+        { to: '/verify', label: bi('QR ও সার্টিফিকেট যাচাই', 'QR & Badge Verifier'), sub: bi('১ সেকেন্ডে এসক্রো, CSDDD ও RL চেক', '1-sec Escrow, CSDDD & RL check') },
+        { to: '/vault', label: bi('নিরাপদ ভল্ট', 'Safe Vault'), sub: bi('পাসপোর্ট, কন্ট্রাক্ট ও বেতন খাতা', 'Encrypted docs & wage log') },
+        { to: '/family', label: bi('পরিবার ট্র্যাকিং', 'Family Tracking'), sub: bi('নিরাপদ অবস্থান ও ফ্লাইট আপডেট', 'Safe landing & family alerts') },
+        { to: '/cases', label: bi('মামলা ও অভিযোগ', 'Legal Cases'), sub: bi('প্রমাণ ভল্ট ও আইনি নোটিশ', 'Evidence & legal notices') },
+      ],
+    },
+    {
+      heading: bi('চাকরি, এজেন্সি ও দূতাবাস', 'Jobs, Agency & Embassy'),
+      items: [
+        { to: '/jobs', label: bi('জিরো-ফি সরাসরি চাকরি', 'Direct-Hire Jobs'), sub: bi('দালালমুক্ত Employer-Pays পোর্টাল', 'BDT 0 worker fee jobs') },
+        { to: '/eoc', label: bi('দূতাবাস জরুরি (EOC)', 'Embassy EOC'), sub: bi('তাৎক্ষণিক রেসকিউ ডসিয়ার', 'Crisis rescue desk') },
+        { to: '/app', label: bi('এজেন্সি ওয়ার্কস্পেস', 'Agency Portal'), sub: bi('বাল্ক অডিট ও কমপ্লায়েন্স', 'B2B bulk compliance') },
+      ],
+    },
+    {
+      heading: bi('প্ল্যাটফর্ম ও ওপেন-সোর্স', 'Platform & Open-Source'),
+      items: [
+        { to: '/business-model', label: bi('প্রাইসিং ও মডেল', 'Pricing & Model'), sub: bi('শ্রমিক ফ্রি · B2B SaaS', 'BDT 0 workers · B2B') },
+        { to: '/docs', label: bi('গাইড ও ডকস', 'Guides & Docs'), sub: bi('বিস্তারিত ডকুমেন্টেশন ও পিচ', 'Documentation & pitch') },
+        { to: '/opensource', label: bi('ওপেন-সোর্স (MIT) ও API', 'Open-Source & API'), sub: bi('AI মডেল, MCP ও ফায়ারওয়াল', 'AI mesh, MCP & security') },
+      ],
+    },
   ]
+
+  const moreLinks = moreGroups.flatMap((g) => g.items)
 
   const isMoreActive = moreLinks.some((m) => pathname === m.to) || pathname === '/admin'
 
@@ -172,26 +189,35 @@ export function Nav() {
               {moreOpen && (
                 <>
                   <div className="fixed inset-0 z-40" onClick={() => setMoreOpen(false)} aria-hidden="true" />
-                  <div className="absolute right-0 z-50 mt-2 w-[22rem] rounded-2xl border border-line bg-white p-3 shadow-xl">
-                    <div className="grid gap-1">
-                      {moreLinks.map((item) => (
-                        <Link
-                          key={item.to}
-                          to={item.to}
-                          onClick={() => setMoreOpen(false)}
-                          className={`rounded-xl px-3 py-2.5 transition ${
-                            pathname === item.to ? 'bg-brand/10 text-brand' : 'hover:bg-[var(--color-surface-2)]'
-                          }`}
-                        >
-                          <div className="text-xs font-bold text-ink">{item.label}</div>
-                          <div className="text-[11px] text-ink/60">{item.sub}</div>
-                        </Link>
+                  <div className="absolute right-0 z-50 mt-2 max-h-[80vh] w-[24rem] max-w-[92vw] overflow-y-auto rounded-2xl border border-line bg-[var(--color-surface)] p-4 shadow-xl">
+                    <div className="space-y-4">
+                      {moreGroups.map((group) => (
+                        <div key={group.heading}>
+                          <div className="mb-1.5 px-2 font-latin text-[10px] font-bold uppercase tracking-wider text-ink/50">
+                            {group.heading}
+                          </div>
+                          <div className="grid gap-1">
+                            {group.items.map((item) => (
+                              <Link
+                                key={item.to}
+                                to={item.to}
+                                onClick={() => setMoreOpen(false)}
+                                className={`rounded-xl px-3 py-2 transition ${
+                                  pathname === item.to ? 'bg-brand/10 text-brand' : 'hover:bg-[var(--color-surface-2)]'
+                                }`}
+                              >
+                                <div className="text-xs font-bold text-ink">{item.label}</div>
+                                <div className="text-[11px] text-ink/60">{item.sub}</div>
+                              </Link>
+                            ))}
+                          </div>
+                        </div>
                       ))}
                       {isAdmin && (
                         <Link
                           to="/admin"
                           onClick={() => setMoreOpen(false)}
-                          className="mt-1 rounded-xl border border-brand/25 bg-brand/5 px-3 py-2 text-xs font-bold text-brand hover:bg-brand/10"
+                          className="block rounded-xl border border-brand/25 bg-brand/5 px-3 py-2 text-xs font-bold text-brand hover:bg-brand/10"
                         >
                           {bi('অ্যাডমিন কন্ট্রোল প্যানেল', 'Admin Control Panel')}
                         </Link>

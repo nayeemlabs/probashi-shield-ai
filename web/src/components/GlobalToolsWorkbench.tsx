@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { usePrefs } from '../lib/prefs'
 import { speakText } from '../lib/tts'
 import {
@@ -27,9 +27,12 @@ const PILLAR_SHORT_LABELS: Array<{ id: string; bn: string; en: string }> = [
 
 export function GlobalToolsWorkbench({ embedded = false }: { embedded?: boolean }) {
   const { bi, lang } = usePrefs()
-  const [viewMode, setViewMode] = useState<'features' | 'countries'>('features')
+  const [params] = useSearchParams()
+  const initialTab = params.get('tab') === 'countries' ? 'countries' : 'features'
+  const initialPillar = params.get('pillar') || 'p1_global'
+  const [viewMode, setViewMode] = useState<'features' | 'countries'>(initialTab)
   const [caps, setCaps] = useState<CapabilityDefRow[]>([])
-  const [pillar, setPillar] = useState('ALL')
+  const [pillar, setPillar] = useState(initialPillar)
   const [q, setQ] = useState('')
   const [selected, setSelected] = useState<CapabilityDefRow | null>(null)
   const [toolInput, setToolInput] = useState('')
@@ -48,9 +51,13 @@ export function GlobalToolsWorkbench({ embedded = false }: { embedded?: boolean 
       .then((res) => {
         if (!active) return
         setCaps(res.capabilities)
-        if (res.capabilities[0]) {
-          setSelected(res.capabilities[0])
-          setToolInput(res.capabilities[0].sampleInput)
+        const firstInPillar =
+          initialPillar === 'ALL'
+            ? res.capabilities[0]
+            : res.capabilities.find((c) => c.pillarId === initialPillar) ?? res.capabilities[0]
+        if (firstInPillar) {
+          setSelected(firstInPillar)
+          setToolInput(firstInPillar.sampleInput)
         }
       })
       .catch(() => {
@@ -65,7 +72,7 @@ export function GlobalToolsWorkbench({ embedded = false }: { embedded?: boolean 
       })
       .catch(() => {})
     return () => { active = false }
-  }, [bi])
+  }, [bi, initialPillar])
 
   const visibleCaps = useMemo(() => {
     const nq = q.trim().toLowerCase()

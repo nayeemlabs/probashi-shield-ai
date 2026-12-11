@@ -1,4 +1,4 @@
-// tools/prerender.mjs — Generates route-specific pre-rendered HTML & 404.html in web/dist/
+// tools/prerender.mjs - Generates route-specific pre-rendered HTML & 404.html in web/dist/
 // Cloudflare Pages serves <route>.html at /<route> with HTTP 200 (Pretty URLs) and 404.html with HTTP 404.
 
 import fs from 'node:fs'
@@ -78,7 +78,7 @@ function renderShell({ h1, badge, lead, sections, links }) {
     </section>
   </main>
   <footer style="border-top:1px solid #e2e8f0;background:#ffffff;padding:20px 16px;text-align:center;font-size:12px;color:#64748b">
-    © 2026 ProbashiShield AI — ২৪/৭ প্রবাসী নিরাপত্তা ও আইনি সহায়তা | <a href="/privacy" style="color:#0B3D91">Privacy Policy</a> · <a href="/terms" style="color:#0B3D91">Terms of Service</a>
+    &copy; 2026 ProbashiShield AI - ২৪/৭ প্রবাসী নিরাপত্তা ও আইনি সহায়তা | <a href="/privacy" style="color:#0B3D91">Privacy Policy</a> · <a href="/terms" style="color:#0B3D91">Terms of Service</a>
   </footer>
 </div>`
 }
@@ -87,7 +87,7 @@ const ROUTES = [
   {
     routePath: '/',
     file: 'index.html',
-    title: 'প্রবাসীশিল্ড এআই | ProbashiShield AI — ২৪/৭ প্রবাসী নিরাপত্তা ও চুক্তি যাচাই',
+    title: 'প্রবাসীশিল্ড এআই | ProbashiShield AI - ২৪/৭ প্রবাসী নিরাপত্তা ও চুক্তি যাচাই',
     description:
       '১.২ কোটি বাংলাদেশি প্রবাসী শ্রমিকের AI আইনি অভিভাবক: আরবি/ইংরেজি চুক্তিপত্র জালিয়াতি শনাক্ত (ELA + OCR + Triple-RAG), BMET এজেন্সি যাচাই, পাসপোর্ট MRZ ও ২.৫% রেমিট্যান্স ক্যালকুলেটর।',
     canonical: `${SITE}/`,
@@ -111,7 +111,7 @@ const ROUTES = [
   {
     routePath: '/agency',
     file: 'agency.html',
-    title: 'BMET এজেন্সি, কফিল যাচাই ও প্রতারণা রিপোর্ট — ProbashiShield AI',
+    title: 'BMET এজেন্সি, কফিল যাচাই ও প্রতারণা রিপোর্ট - ProbashiShield AI',
     description:
       'RL নম্বর ও কফিল CR নম্বর দিয়ে পাইলট এজেন্সি ট্রাস্ট স্কোর এবং কমিউনিটি প্রতারণা রিপোর্ট যাচাই করুন।',
     canonical: `${SITE}/agency`,
@@ -140,7 +140,7 @@ const ROUTES = [
   {
     routePath: '/laws',
     file: 'laws.html',
-    title: 'গালফ শ্রম আইন, আরবি কার্ড ও ২.৫% রেমিট্যান্স — ProbashiShield AI',
+    title: 'গালফ শ্রম আইন, আরবি কার্ড ও ২.৫% রেমিট্যান্স - ProbashiShield AI',
     description:
       '২৪/৭ AI প্রবাসী অভিভাবক, সৌদি, সংযুক্ত আরব আমিরাত ও কাতারের শ্রম আইন, আরবি ইমার্জেন্সি ভয়েস কার্ড, Qiwa/হুরুব গাইড ও ২.৫% রেমিট্যান্স ক্যালকুলেটর।',
     canonical: `${SITE}/laws`,
@@ -164,7 +164,7 @@ const ROUTES = [
   {
     routePath: '/docs',
     file: 'docs.html',
-    title: 'ডকুমেন্টেশন ও পিচ ডেক — ProbashiShield AI',
+    title: 'ডকুমেন্টেশন ও পিচ ডেক - ProbashiShield AI',
     description:
       'ProbashiShield AI প্রবাসী সুরক্ষা প্ল্যাটফর্মের কার্যপদ্ধতি, নিরাপত্তা আর্কিটেকচার, আইনগত কাঠামো ও পিচ ডেক ওভারভিউ।',
     canonical: `${SITE}/docs`,
@@ -188,7 +188,7 @@ const ROUTES = [
   {
     routePath: '/opensource',
     file: 'opensource.html',
-    title: 'ওপেন-সোর্স (MIT) ও লাইভ API স্যান্ডবক্স — ProbashiShield AI',
+    title: 'ওপেন-সোর্স (MIT) ও লাইভ API স্যান্ডবক্স - ProbashiShield AI',
     description:
       'ProbashiShield AI MIT ওপেন-সোর্স কোড, লাইভ ৬-সোর্স OSINT API প্লেগ্রাউন্ড, ILO সূচক ও ডাউনলোডযোগ্য আইন রুলপ্যাক।',
     canonical: `${SITE}/opensource`,
@@ -212,7 +212,7 @@ const ROUTES = [
   {
     routePath: '/privacy',
     file: 'privacy.html',
-    title: 'গোপনীয়তা নীতি (Privacy Policy) — ProbashiShield AI',
+    title: 'গোপনীয়তা নীতি (Privacy Policy) - ProbashiShield AI',
     description:
       'ProbashiShield AI-তে আপনার পাসপোর্ট, চুক্তি ও ব্যক্তিগত তথ্যের সুরক্ষা, এনক্রিপশন ও ডেটা মুছে ফেলার নীতি।',
     canonical: `${SITE}/privacy`,
@@ -236,7 +236,7 @@ const ROUTES = [
   {
     routePath: '/terms',
     file: 'terms.html',
-    title: 'ব্যবহারের শর্তাবলি (Terms of Service) — ProbashiShield AI',
+    title: 'ব্যবহারের শর্তাবলি (Terms of Service) - ProbashiShield AI',
     description:
       'ProbashiShield AI ব্যবহারের শর্তাবলি, AI আইনি সহায়তা সীমাবদ্ধতা এবং এজেন্সি মডারেশন নীতি।',
     canonical: `${SITE}/terms`,
@@ -261,7 +261,7 @@ const ROUTES = [
   {
     routePath: '/login',
     file: 'login.html',
-    title: 'লগইন / অ্যাকাউন্ট — ProbashiShield AI',
+    title: 'লগইন / অ্যাকাউন্ট - ProbashiShield AI',
     description: 'চুক্তি যাচাই, ডকুমেন্ট ভল্ট, পরিবার ট্র্যাকিং ও SOS সেবার জন্য লগইন করুন।',
     canonical: `${SITE}/login`,
     noindex: true,
@@ -280,7 +280,7 @@ const ROUTES = [
   {
     routePath: '/audit',
     file: 'audit.html',
-    title: 'চুক্তি ও ভিসা ফরেনসিক অডিট — ProbashiShield AI',
+    title: 'চুক্তি ও ভিসা ফরেনসিক অডিট - ProbashiShield AI',
     description: 'আরবি/ইংরেজি চুক্তি ও পাসপোর্ট MRZ যাচাইয়ের জন্য নিরাপদ কর্মক্ষেত্র।',
     canonical: `${SITE}/audit`,
     noindex: true,
@@ -305,7 +305,7 @@ const ROUTES = [
   {
     routePath: '/404',
     file: '404.html',
-    title: '৪০৪ — পেজ পাওয়া যায়নি | ProbashiShield AI',
+    title: '৪০৪ - পেজ পাওয়া যায়নি | ProbashiShield AI',
     description: 'অনুরোধ করা পেজটি খুঁজে পাওয়া যায়নি।',
     canonical: `${SITE}/404`,
     noindex: true,
@@ -325,24 +325,24 @@ const ROUTES = [
 
 // Also generate lightweight noindex shells for private SPA routes so direct hits carry noindex
 const PRIVATE_ROUTES = [
-  { routePath: '/vault', file: 'vault.html', title: 'ডকুমেন্ট ভল্ট ও চেকলিস্ট — ProbashiShield AI' },
-  { routePath: '/family', file: 'family.html', title: 'পরিবার ও নিরাপদ অবস্থান ট্র্যাকিং — ProbashiShield AI' },
-  { routePath: '/eoc', file: 'eoc.html', title: 'দূতাবাস জরুরি সেবা কেন্দ্র — ProbashiShield AI' },
-  { routePath: '/app', file: 'app.html', title: 'এজেন্সি ও এনজিও ওয়ার্কস্পেস — ProbashiShield AI' },
-  { routePath: '/onboarding', file: 'onboarding.html', title: 'এজেন্সি অনবোর্ডিং — ProbashiShield AI' },
-  { routePath: '/cases', file: 'cases.html', title: 'মামলা ব্যবস্থাপনা ও প্রমাণ ভল্ট — ProbashiShield AI' },
-  { routePath: '/console', file: 'console.html', title: 'দূতাবাস কনসোল — ProbashiShield AI' },
-  { routePath: '/admin', file: 'admin.html', title: 'অ্যাডমিন কন্ট্রোল প্যানেল — ProbashiShield AI' },
-  { routePath: '/admin/docs', file: 'admin/docs.html', title: 'অ্যাডমিন ডকস এডিটর — ProbashiShield AI' },
-  { routePath: '/settings', file: 'settings.html', title: 'অ্যাকাউন্ট সেটিংস — ProbashiShield AI' },
-  { routePath: '/register', file: 'register.html', title: 'অ্যাকাউন্ট তৈরি (৪ রোল) — ProbashiShield AI' },
+  { routePath: '/vault', file: 'vault.html', title: 'ডকুমেন্ট ভল্ট ও চেকলিস্ট - ProbashiShield AI' },
+  { routePath: '/family', file: 'family.html', title: 'পরিবার ও নিরাপদ অবস্থান ট্র্যাকিং - ProbashiShield AI' },
+  { routePath: '/eoc', file: 'eoc.html', title: 'দূতাবাস জরুরি সেবা কেন্দ্র - ProbashiShield AI' },
+  { routePath: '/app', file: 'app.html', title: 'এজেন্সি ও এনজিও ওয়ার্কস্পেস - ProbashiShield AI' },
+  { routePath: '/onboarding', file: 'onboarding.html', title: 'এজেন্সি অনবোর্ডিং - ProbashiShield AI' },
+  { routePath: '/cases', file: 'cases.html', title: 'মামলা ব্যবস্থাপনা ও প্রমাণ ভল্ট - ProbashiShield AI' },
+  { routePath: '/console', file: 'console.html', title: 'দূতাবাস কনসোল - ProbashiShield AI' },
+  { routePath: '/admin', file: 'admin.html', title: 'অ্যাডমিন কন্ট্রোল প্যানেল - ProbashiShield AI' },
+  { routePath: '/admin/docs', file: 'admin/docs.html', title: 'অ্যাডমিন ডকস এডিটর - ProbashiShield AI' },
+  { routePath: '/settings', file: 'settings.html', title: 'অ্যাকাউন্ট সেটিংস - ProbashiShield AI' },
+  { routePath: '/register', file: 'register.html', title: 'অ্যাকাউন্ট তৈরি (৪ রোল) - ProbashiShield AI' },
 ]
 
 ROUTES.push(
   {
     routePath: '/demo',
     file: 'demo.html',
-    title: '৬০-সেকেন্ড লাইভ জাজ ও কর্মী ডেমো — ProbashiShield AI',
+    title: '৬০-সেকেন্ড লাইভ জাজ ও কর্মী ডেমো - ProbashiShield AI',
     description: 'কোনো লগইন ছাড়াই Triple-RAG চুক্তি ফরেনসিক, বেতন চুরি বিশ্লেষণ ও সিনথেটিক প্রোফাইল পরীক্ষা করুন।',
     canonical: `${SITE}/demo`,
     noindex: false,
@@ -359,13 +359,13 @@ ROUTES.push(
   {
     routePath: '/business-model',
     file: 'business-model.html',
-    title: 'বিজনেস মডেল, প্রাইসিং ও SaaS রোডম্যাপ — ProbashiShield AI',
+    title: 'বিজনেস মডেল, প্রাইসিং ও SaaS রোডম্যাপ - ProbashiShield AI',
     description: 'শ্রমিকদের জন্য আজীবন ৳০ ফ্রি। B2B এজেন্সি SaaS, ভেরিফায়েড ট্রাস্ট ব্যাজ এবং গ্লোবাল ESG কমপ্লায়েন্স।',
     canonical: `${SITE}/business-model`,
     noindex: false,
     shell: {
       badge: 'REVENUE ARCHITECTURE & EXECUTION PLAN',
-      h1: 'শ্রমিকদের জন্য আজীবন ৳০ ফ্রি — B2B ও গ্লোবাল কমপ্লায়েন্স SaaS',
+      h1: 'শ্রমিকদের জন্য আজীবন ৳০ ফ্রি - B2B ও গ্লোবাল কমপ্লায়েন্স SaaS',
       lead: 'নতুন এজেন্সি পাইলট ৯০ দিন ৳০; B2B প্রো ৳১৫,০০০/মাস ও B2C QR ডসিয়ার ৳২৯৯ (৯৮% মার্জিন)।',
       sections: [
         { h2: 'স্বচ্ছ পাইলট স্টেজ ডিসক্লোজার', body: 'বর্তমানে প্রি-রেভিনিউ পাইলট স্টেজে (Realized Revenue: ৳০) পরিচালিত হচ্ছে।' },

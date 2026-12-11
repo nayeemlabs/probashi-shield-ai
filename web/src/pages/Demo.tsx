@@ -68,9 +68,9 @@ export default function Demo() {
         {/* 3 Mode Switcher Tabs */}
         <div className="grid grid-cols-1 gap-2 rounded-2xl border border-line bg-white p-1.5 sm:inline-grid sm:grid-cols-3">
           {[
-            { id: 'fraud', label: bi('🚨 ভুয়া চুক্তি শনাক্ত (Fraud Trap)', '🚨 Fraudulent Contract Trap') },
-            { id: 'clean', label: bi('✅ বৈধ চুক্তি যাচাই (Clean Control)', '✅ Clean Verified Contract') },
-            { id: 'trends', label: bi('📊 বেতন ও সুরক্ষা গ্রাফ (Analytics)', '📊 Wage & Protection Charts') },
+            { id: 'fraud', label: bi('ভুয়া চুক্তি শনাক্ত (Fraud Trap)', 'Fraudulent Contract Trap') },
+            { id: 'clean', label: bi('বৈধ চুক্তি যাচাই (Clean Control)', 'Clean Verified Contract') },
+            { id: 'trends', label: bi('বেতন ও সুরক্ষা গ্রাফ (Analytics)', 'Wage & Protection Charts') },
           ].map((t) => (
             <button
               key={t.id}
@@ -105,7 +105,7 @@ export default function Demo() {
                 onClick={() => setRanFraud((v) => !v)}
                 className="rounded-xl bg-danger px-4 py-2 text-xs font-bold text-white"
               >
-                ⚡ {ranFraud ? bi('পুনরায় বিশ্লেষণ করুন', 'Re-Run Deterministic Audit') : bi('অডিট চালান', 'Run Audit')}
+                {ranFraud ? bi('পুনরায় বিশ্লেষণ করুন', 'Re-Run Deterministic Audit') : bi('অডিট চালান', 'Run Audit')}
               </button>
             </div>
 
@@ -192,13 +192,13 @@ export default function Demo() {
         {/* Quick Next Actions */}
         <div className="flex flex-wrap gap-3 pt-2">
           <Link to="/audit" className="rounded-xl bg-brand px-5 py-3 text-xs font-bold text-white hover:bg-brand-dark">
-            🛡️ {bi('নিজের চুক্তি যাচাই করুন →', 'Audit Your Own Contract →')}
+            {bi('নিজের চুক্তি যাচাই করুন →', 'Audit Your Own Contract →')}
           </Link>
           <Link to="/register" className="rounded-xl border border-brand/30 bg-brand/5 px-5 py-3 text-xs font-bold text-brand hover:bg-brand/10">
-            🚀 {bi('ফ্রি অ্যাকাউন্ট খুলুন (৪টি রোল)', 'Create Free Account (4 Roles)')}
+            {bi('ফ্রি অ্যাকাউন্ট খুলুন (৪টি রোল)', 'Create Free Account (4 Roles)')}
           </Link>
           <Link to="/business-model" className="rounded-xl border border-line bg-white px-5 py-3 text-xs font-bold text-ink hover:border-brand/40">
-            💼 {bi('বিজনেস মডেল ও প্রাইসিং দেখুন', 'View Business Model & Pricing')}
+            {bi('বিজনেস মডেল ও প্রাইসিং দেখুন', 'View Business Model & Pricing')}
           </Link>
         </div>
       </main>

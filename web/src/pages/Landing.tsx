@@ -5,7 +5,7 @@ import { Footer } from '../components/Footer'
 import { usePrefs } from '../lib/prefs'
 import { usePageSeo } from '../lib/seo'
 import { evaluateAuditWithRAG } from '../lib/rag'
-import { searchGlobalOsint, type OsintSearchResponse } from '../lib/api'
+import { searchGlobalOsint, simulateSmartEscrow, type EscrowSimResult, type OsintSearchResponse } from '../lib/api'
 import { LiveOsintPanel } from '../components/LiveOsintPanel'
 import { startBanglaVoiceInput, supportsVoiceInput } from '../lib/voice'
 import { RiskMeter } from '../ui/Primitives'
@@ -57,6 +57,12 @@ export default function Landing() {
   const [liveOsint, setLiveOsint] = useState<OsintSearchResponse | null>(null)
   const [liveErr, setLiveErr] = useState('')
   const [liveListening, setLiveListening] = useState(false)
+  const [escCountry, setEscCountry] = useState('Saudi Arabia')
+  const [escAmount, setEscAmount] = useState('350000')
+  const [escVisaOk, setEscVisaOk] = useState(true)
+  const [escBoarded, setEscBoarded] = useState(false)
+  const [escBusy, setEscBusy] = useState(false)
+  const [escOut, setEscOut] = useState<EscrowSimResult | null>(null)
   const [customText, setCustomText] = useState('Driver promised 2500 SAR, visa shows Cleaner 800 SAR, Al-Bashaer sponsor, Hasan Dalal fee 350000 BDT')
   const customRag = useMemo(
     () => evaluateAuditWithRAG({ documentText: customText, brokerPromise: customText }),
@@ -72,7 +78,7 @@ export default function Landing() {
       const res = await searchGlobalOsint(q)
       setLiveOsint(res)
     } catch {
-      setLiveErr(bi('লাইভ OSINT অনুসন্ধান ব্যর্থ হয়েছে — আবার চেষ্টা করুন।', 'Live OSINT lookup failed — please retry.'))
+      setLiveErr(bi('লাইভ OSINT অনুসন্ধান ব্যর্থ হয়েছে - আবার চেষ্টা করুন।', 'Live OSINT lookup failed - please retry.'))
     } finally {
       setLiveBusy(false)
     }
@@ -123,33 +129,33 @@ export default function Landing() {
                   to="/demo"
                   className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-6 py-3.5 text-base font-semibold text-white backdrop-blur-sm transition hover:bg-white/20"
                 >
-                  ⚡ {bi('১ মিনিটে লাইভ ডেমো দেখুন', 'Try 60-Second Live Demo')}
+                  {bi('১ মিনিটে লাইভ ডেমো দেখুন', 'Try 60-Second Live Demo')}
                 </Link>
               </div>
 
               {/* Quick 4-Action Mobile-Friendly Tiles */}
               <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                 {[
-                  { to: '/audit', icon: '📄', label: bi('চুক্তি যাচাই', 'Audit Contract') },
-                  { to: '/agency', icon: '🏢', label: bi('এজেন্সি যাচাই', 'Verify Agency') },
-                  { to: '/laws', icon: '⚖️', label: bi('আইন ও আরবি', 'Laws & Arabic') },
-                  { to: '/vault', icon: '🔐', label: bi('নিরাপদ ভল্ট', 'Safe Vault') },
+                  { to: '/audit', icon: '01', label: bi('চুক্তি যাচাই', 'Audit Contract') },
+                  { to: '/agency', icon: '02', label: bi('এজেন্সি যাচাই', 'Verify Agency') },
+                  { to: '/laws', icon: '03', label: bi('আইন ও আরবি', 'Laws & Arabic') },
+                  { to: '/vault', icon: '04', label: bi('নিরাপদ ভল্ট', 'Safe Vault') },
                 ].map((tile) => (
                   <Link
                     key={tile.to}
                     to={tile.to}
                     className="flex min-h-[48px] items-center gap-2 rounded-xl border border-white/15 bg-white/10 px-3 py-2 text-xs font-bold text-white backdrop-blur-xs transition hover:bg-white/20"
                   >
-                    <span className="text-base" aria-hidden="true">{tile.icon}</span>
+                    <span className="rounded-md bg-white/15 px-1.5 py-0.5 font-latin text-[11px] font-extrabold text-emerald-200" aria-hidden="true">{tile.icon}</span>
                     <span className="truncate">{tile.label}</span>
                   </Link>
                 ))}
               </div>
 
               <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-blue-100/85">
-                <span className="flex items-center gap-1.5"><span className="text-emerald-300">✓</span> {t('hero.note')}</span>
-                <span className="flex items-center gap-1.5"><span className="text-emerald-300">✓</span> {bi('শ্রমিকদের জন্য আজীবন ফ্রি', 'Free Forever for Workers')}</span>
-                <span className="flex items-center gap-1.5"><span className="text-emerald-300">✓</span> {bi('সরকারি হেল্পলাইন ১৬১৩৫ যুক্ত', 'BMET Helpline 16135 Ready')}</span>
+                <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-emerald-300" aria-hidden="true" /> {t('hero.note')}</span>
+                <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-emerald-300" aria-hidden="true" /> {bi('শ্রমিকদের জন্য আজীবন ফ্রি', 'Free Forever for Workers')}</span>
+                <span className="flex items-center gap-1.5"><span className="h-1.5 w-1.5 rounded-full bg-emerald-300" aria-hidden="true" /> {bi('সরকারি হেল্পলাইন ১৬১৩৫ যুক্ত', 'BMET Helpline 16135 Ready')}</span>
               </div>
             </div>
 
@@ -180,7 +186,7 @@ export default function Landing() {
                       onClick={() => setPreviewMode('custom')}
                       className={`rounded-md px-2.5 py-1 transition ${previewMode === 'custom' ? 'bg-brand-light text-white' : 'text-blue-200 hover:text-white'}`}
                     >
-                      {bi('✨ লাইভ টেস্ট', '✨ Try Live')}
+                      {bi('লাইভ টেস্ট', 'Try Live')}
                     </button>
                   </div>
                 </div>
@@ -210,7 +216,7 @@ export default function Landing() {
                       </div>
                     </div>
                     <div className="rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-xs text-blue-100">
-                      <span className="font-bold text-emerald-300">🔊 {bi('বাংলা সতর্কতা:', 'Bangla Voice:')}</span> “{bi('সতর্ক হোন! কন্ট্রাক্টে আপনার কাজ ক্লিনার এবং বেতন মাত্র ৮০০ রিয়াল লেখা আছে…', 'Warning! Your contract lists Cleaner at 800 SAR instead of Driver.')}”
+                      <span className="font-bold text-emerald-300">{bi('বাংলা সতর্কতা:', 'Bangla Voice:')}</span> “{bi('সতর্ক হোন! কন্ট্রাক্টে আপনার কাজ ক্লিনার এবং বেতন মাত্র ৮০০ রিয়াল লেখা আছে…', 'Warning! Your contract lists Cleaner at 800 SAR instead of Driver.')}”
                     </div>
                   </div>
                 ) : previewMode === 'clean' ? (
@@ -227,17 +233,17 @@ export default function Landing() {
                     <div className="grid grid-cols-2 gap-2.5">
                       <div className="rounded-xl border border-white/10 bg-white/5 p-3">
                         <div className="text-[11px] text-blue-200/80">{bi('আসল পেশা (Matched)', 'Actual Job (Matched)')}</div>
-                        <div className="mt-1 font-latin font-bold text-emerald-200">Private Driver ✓</div>
+                        <div className="mt-1 font-latin font-bold text-emerald-200">Private Driver</div>
                         <div className="mt-0.5 font-latin text-[11px] text-blue-200/70">100% Consistent</div>
                       </div>
                       <div className="rounded-xl border border-white/10 bg-white/5 p-3">
                         <div className="text-[11px] text-blue-200/80">{bi('মাসিক বেতন (WPS)', 'Monthly Salary (WPS)')}</div>
-                        <div className="mt-1 font-latin font-bold text-emerald-200">2,500 SAR ✓</div>
+                        <div className="mt-1 font-latin font-bold text-emerald-200">2,500 SAR</div>
                         <div className="mt-0.5 font-latin text-[11px] text-blue-200/70">Al-Madinah (95/100)</div>
                       </div>
                     </div>
                     <div className="rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-xs text-blue-100">
-                      <span className="font-bold text-emerald-300">✓ {bi('নিরাপদ সামারি:', 'Safe Summary:')}</span> “{bi('এই চুক্তিটি নিরাপদ। পাসপোর্ট নিজের কাছে রাখা ও বার্ষিক ছুটির অধিকার সংরক্ষিত আছে।', 'Contract verified. Passport custody and annual leave rights are protected.')}”
+                      <span className="font-bold text-emerald-300">{bi('নিরাপদ সামারি:', 'Safe Summary:')}</span> “{bi('এই চুক্তিটি নিরাপদ। পাসপোর্ট নিজের কাছে রাখা ও বার্ষিক ছুটির অধিকার সংরক্ষিত আছে।', 'Contract verified. Passport custody and annual leave rights are protected.')}”
                     </div>
                   </div>
                 ) : (
@@ -255,14 +261,14 @@ export default function Landing() {
                         onClick={() => setCustomText('Driver promised 2500 SAR, visa shows Cleaner 800 SAR, Al-Bashaer sponsor, Hasan Dalal fee 350000 BDT')}
                         className="rounded-md bg-white/10 px-2 py-1 text-blue-100 hover:bg-white/20"
                       >
-                        ⚠️ {bi('ভুয়া অফার', 'Trap Offer')}
+                        {bi('ভুয়া অফার', 'Trap Offer')}
                       </button>
                       <button
                         type="button"
                         onClick={() => setCustomText('Private Driver 2500 SAR via Green Bengal RL-1428, Al-Madinah Logistics, WPS paid, keep own passport')}
                         className="rounded-md bg-white/10 px-2 py-1 text-emerald-200 hover:bg-white/20"
                       >
-                        ✓ {bi('বৈধ অফার', 'Clean Offer')}
+                        {bi('বৈধ অফার', 'Clean Offer')}
                       </button>
                     </div>
                     <div className={`flex items-center justify-between rounded-xl border px-3.5 py-2.5 ${customRag.riskScore >= 60 ? 'border-red-400/30 bg-red-500/15' : 'border-emerald-400/30 bg-emerald-500/15'}`}>
@@ -280,7 +286,7 @@ export default function Landing() {
                       {customRag.findings[0] ? (
                         <><strong className="text-red-300">{customRag.findings[0].citation}:</strong> {customRag.findings[0].titleBn}</>
                       ) : (
-                        <span className="text-emerald-300">✓ {bi('তাৎক্ষণিক টেক্সটে কোনো বড় প্রতারণা বা নিষিদ্ধ ধারা মেলেনি।', 'No red-flag clauses detected in input snippet.')}</span>
+                        <span className="text-emerald-300">{bi('তাৎক্ষণিক টেক্সটে কোনো বড় প্রতারণা বা নিষিদ্ধ ধারা মেলেনি।', 'No red-flag clauses detected in input snippet.')}</span>
                       )}
                     </div>
                   </div>
@@ -368,7 +374,7 @@ export default function Landing() {
                         liveListening ? 'bg-danger text-white animate-pulse' : 'bg-brand/10 text-brand hover:bg-brand/20'
                       }`}
                     >
-                      🎙️
+                      {liveListening ? bi('শুনছি...', 'Listening...') : bi('ভয়েস', 'Speak')}
                     </button>
                   )}
                 </div>
@@ -396,7 +402,7 @@ export default function Landing() {
                   </button>
                 ))}
                 <Link to={liveQuery ? `/agency?q=${encodeURIComponent(liveQuery)}` : '/agency'} className="ml-auto font-bold text-brand hover:underline">
-                  {bi('পূর্ণাঙ্গ এজেন্সি হাব খুলুন ↗', 'Full Directory + BMET Graph ↗')}
+                  {bi('পূর্ণাঙ্গ এজেন্সি হাব খুলুন', 'Full Directory + BMET Graph')}
                 </Link>
               </div>
               {liveErr && <p className="mt-3 text-xs font-bold text-danger">{liveErr}</p>}
@@ -482,6 +488,117 @@ export default function Landing() {
                   <p className="mt-2 text-sm leading-relaxed text-ink/70">{item.desc}</p>
                 </div>
               ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Smart Recruitment Fee Escrow Prototype + Editorial Visual */}
+        <section className="mx-auto max-w-6xl px-4 pt-14">
+          <div className="grid items-center gap-8 rounded-3xl border border-line bg-white p-6 shadow-xs sm:p-10 lg:grid-cols-12">
+            <div className="lg:col-span-5">
+              <div className="overflow-hidden rounded-2xl border border-line bg-[var(--color-surface-2)]">
+                <img
+                  src="/brand/global-escrow-hero.jpg"
+                  alt={bi('নিরাপদ ব্যাংক এসক্রো ও গ্লোবাল অভিবাসন সুরক্ষা', 'Smart Recruitment Fee Escrow and Global Workforce Protection')}
+                  width={800}
+                  height={450}
+                  loading="lazy"
+                  className="h-auto w-full object-cover"
+                />
+              </div>
+              <div className="mt-4 rounded-xl bg-[var(--color-surface-2)] p-4 text-xs leading-relaxed text-ink/75">
+                <strong className="text-ink">{bi('কেন ব্যাংক এসক্রো জরুরি:', 'Why Smart Fee Escrow Matters:')}</strong>{' '}
+                {bi(
+                  'ভিসার টাকা সরাসরি দালালের হাতে না দিয়ে ব্যাংক এসক্রোতে রাখুন। সরকারি সীমার অতিরিক্ত টাকা সাথে সাথে ফেরত পাবেন এবং ফ্লাইট বোর্ডিং কনফার্ম হলেই এজেন্সি পেমেন্ট পাবে।',
+                  'Never hand cash directly to brokers. Lock recruitment fees in regulated escrow: illegal overcharges refund instantly, and agency payout occurs only upon verified flight boarding.',
+                )}
+              </div>
+            </div>
+
+            <div className="space-y-4 lg:col-span-7">
+              <div>
+                <span className="font-latin inline-block rounded-full border border-safe/25 bg-safe/10 px-3 py-1 text-[11px] font-bold text-safe">
+                  SMART RECRUITMENT FEE ESCROW
+                </span>
+                <h2 className="mt-2 text-2xl font-bold text-ink sm:text-3xl">
+                  {bi('টাকা থাকবে নিরাপদ ব্যাংকে, দালালের হাতে নয়', 'Protect Recruitment Fees in Regulated Escrow')}
+                </h2>
+                <p className="mt-1 text-sm text-ink/70">
+                  {bi('গন্তব্য দেশ ও দাবিকৃত টাকার পরিমাণ লিখে ১ ক্লিকে দেখুন এসক্রো কীভাবে আপনার টাকা রক্ষা করে।', 'Enter your destination and demanded fee to see how automated escrow blocks overcharging.')}
+                </p>
+              </div>
+
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="block text-xs font-bold text-ink/75">
+                  {bi('গন্তব্য দেশ', 'Destination Country')}
+                  <select value={escCountry} onChange={(e) => setEscCountry(e.target.value)} className="mt-1 min-h-[44px] w-full rounded-xl border border-line px-3 text-sm font-semibold">
+                    <option value="Saudi Arabia">{bi('সৌদি আরব (সীমা ৳১,৬৫,০০০)', 'Saudi Arabia (Cap BDT 165,000)')}</option>
+                    <option value="Malaysia">{bi('মালয়েশিয়া (সীমা ৳৭৮,৯৯০)', 'Malaysia (Cap BDT 78,990)')}</option>
+                    <option value="UAE">{bi('সংযুক্ত আরব আমিরাত (সীমা ৳১,০৭,৭৮০)', 'UAE (Cap BDT 107,780)')}</option>
+                    <option value="Qatar">{bi('কাতার (সীমা ৳১,০০,৭৮০)', 'Qatar (Cap BDT 100,780)')}</option>
+                  </select>
+                </label>
+                <label className="block text-xs font-bold text-ink/75">
+                  {bi('দালাল বা এজেন্সির দাবিকৃত টাকা (BDT)', 'Demanded Fee (BDT)')}
+                  <input type="number" value={escAmount} onChange={(e) => setEscAmount(e.target.value)} className="mt-1 min-h-[44px] w-full rounded-xl border border-line px-3.5 font-latin text-sm" />
+                </label>
+              </div>
+
+              <div className="flex flex-wrap gap-3 text-xs font-semibold text-ink">
+                <label className="flex items-center gap-2 rounded-xl border border-line px-3.5 py-2.5">
+                  <input type="checkbox" checked={escVisaOk} onChange={(e) => setEscVisaOk(e.target.checked)} className="h-4 w-4 accent-[#0E8F5B]" />
+                  {bi('আসল ভিসা ও BMET কার্ড যাচাই হয়েছে', 'Official Visa & BMET Verified')}
+                </label>
+                <label className="flex items-center gap-2 rounded-xl border border-line px-3.5 py-2.5">
+                  <input type="checkbox" checked={escBoarded} onChange={(e) => setEscBoarded(e.target.checked)} className="h-4 w-4 accent-[#0E8F5B]" />
+                  {bi('বিমানবন্দর বোর্ডিং সম্পন্ন', 'Airport Boarding Confirmed')}
+                </label>
+                <button
+                  type="button"
+                  disabled={escBusy}
+                  onClick={async () => {
+                    setEscBusy(true)
+                    try {
+                      setEscOut(await simulateSmartEscrow({
+                        workerName: 'Migrant Worker',
+                        agencyRl: 'RL-1428',
+                        country: escCountry,
+                        amountBdt: Number(escAmount) || 0,
+                        hasValidVisa: escVisaOk,
+                        hasBmetClearance: escVisaOk,
+                        hasBoardingPass: escBoarded,
+                      }))
+                    } finally {
+                      setEscBusy(false)
+                    }
+                  }}
+                  className="min-h-[44px] rounded-xl bg-brand px-5 py-2.5 text-xs font-bold text-white transition hover:bg-brand-dark disabled:opacity-50"
+                >
+                  {escBusy ? bi('হিসাব হচ্ছে...', 'Checking...') : bi('এসক্রো সুরক্ষা দেখুন', 'Check Escrow Protection')}
+                </button>
+              </div>
+
+              {escOut && (
+                <div className="space-y-3 rounded-2xl border border-safe/30 bg-safe/5 p-4 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2 font-latin font-bold">
+                    <span className="text-brand">{escOut.escrowId} · {escOut.state}</span>
+                    {escOut.autoRefundExcessBdt > 0 && (
+                      <span className="rounded-full bg-danger/15 px-2.5 py-0.5 text-danger">
+                        {bi(`অতিরিক্ত ৳${escOut.autoRefundExcessBdt.toLocaleString('en-US')} অটো-রিফান্ড`, `Excess BDT ${escOut.autoRefundExcessBdt.toLocaleString('en-US')} Auto-Refunded`)}
+                      </span>
+                    )}
+                  </div>
+                  <p className="font-semibold text-ink">{bi(escOut.summaryBn, escOut.summaryEn)}</p>
+                  <div className="grid gap-2 sm:grid-cols-3">
+                    {escOut.milestones.map((m) => (
+                      <div key={m.step} className={`rounded-xl border p-2.5 ${m.done ? 'border-safe/35 bg-white text-safe' : 'border-line bg-white/60 text-ink/60'}`}>
+                        <div className="font-latin text-[10px] font-bold">STEP 0{m.step} · {m.done ? 'DONE' : 'PENDING'}</div>
+                        <div className="mt-0.5 font-bold text-ink">{bi(m.labelBn, m.labelEn)}</div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </section>

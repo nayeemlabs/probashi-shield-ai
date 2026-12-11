@@ -103,9 +103,9 @@ export function CommandAi({ open, onClose }: Props) {
       const matched = hits.length > 0 ? hits.slice(0, 2) : GULF_LABOR_LAW_CORPUS.slice(0, 2)
       setLocalFallback(
         [
-          `⚡ Triple-RAG তাৎক্ষণিক আইনি বিশ্লেষণ (Risk Score: ${rag.riskScore}/100):`,
+          `Triple-RAG তাৎক্ষণিক আইনি বিশ্লেষণ (Risk Score: ${rag.riskScore}/100):`,
           ...matched.map((m) => `• ${m.lawName} (${m.article}): ${m.legalTextBn}`),
-          rag.findings.length > 0 ? `⚠️ সতর্কতা: ${rag.findings[0].titleBn} (${rag.findings[0].citation})` : '',
+          rag.findings.length > 0 ? `সতর্কতা: ${rag.findings[0].titleBn} (${rag.findings[0].citation})` : '',
         ].filter(Boolean).join('\n'),
       )
       return
@@ -120,7 +120,7 @@ export function CommandAi({ open, onClose }: Props) {
       setAiAnswer(res.answer)
       setAiEngine(res.engine)
     } catch {
-      setAiErr(bi('লাইভ AI উত্তর আনা যায়নি — অনুগ্রহ করে পুনরায় চেষ্টা করুন।', 'Could not reach AI engine — please retry.'))
+      setAiErr(bi('লাইভ AI উত্তর আনা যায়নি - অনুগ্রহ করে পুনরায় চেষ্টা করুন।', 'Could not reach AI engine - please retry.'))
     } finally {
       setAiBusy(false)
     }
@@ -171,7 +171,7 @@ export function CommandAi({ open, onClose }: Props) {
             onClick={() => void askLiveAi()}
             className="shrink-0 rounded-lg bg-brand px-3 py-1.5 text-xs font-bold text-white transition hover:bg-brand-dark disabled:opacity-40"
           >
-            {aiBusy ? bi('চিন্তা করছে…', 'Thinking…') : bi('✨ AI-কে বলুন', '✨ Ask AI')}
+            {aiBusy ? bi('চিন্তা করছে…', 'Thinking…') : bi('AI-কে বলুন', 'Ask AI')}
           </button>
           <button
             type="button"
@@ -194,7 +194,7 @@ export function CommandAi({ open, onClose }: Props) {
                   onClick={() => void askLiveAi(p)}
                   className="rounded-full border border-line bg-[var(--color-surface-2)] px-3 py-1 text-[11px] font-semibold text-ink/80 transition hover:border-brand/40 hover:text-brand"
                 >
-                  ✨ {p}
+                  {p}
                 </button>
               ))}
             </div>
@@ -228,7 +228,7 @@ export function CommandAi({ open, onClose }: Props) {
                     onClick={() => jump(`/laws?ask=${encodeURIComponent(trimmed || QUICK_PROMPTS[0])}`)}
                     className="rounded-lg bg-brand px-3 py-1 text-[11px] font-bold text-white"
                   >
-                    {bi('⚖️ পূর্ণাঙ্গ আইনি হাবে খুলুন →', '⚖️ Open in Legal Hub →')}
+                    {bi('পূর্ণাঙ্গ আইনি হাবে খুলুন →', 'Open in Legal Hub →')}
                   </button>
                   <button
                     type="button"
@@ -322,7 +322,7 @@ export function CommandAi({ open, onClose }: Props) {
                     className="block w-full rounded-xl border border-line bg-white px-3 py-2 text-left transition hover:border-brand/40"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-latin text-xs font-bold text-brand">{law.lawName} — {law.article}</span>
+                      <span className="font-latin text-xs font-bold text-brand">{law.lawName} - {law.article}</span>
                       <span className={`font-latin text-[10px] font-bold ${law.violationSeverity === 'CRITICAL' ? 'text-danger' : 'text-warn'}`}>
                         {law.violationSeverity}
                       </span>

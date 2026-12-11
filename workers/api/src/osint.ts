@@ -480,19 +480,19 @@ export async function checkSuspiciousUrl(rawUrl: string): Promise<UrlCheckReport
   }
   if (hasUserinfoSpoof) {
     reasonsBn.push('URL-এ `@` ব্যবহার করে আসল ডোমেইন লুকানোর চেষ্টা (Phishing কৌশল)!')
-    reasonsEn.push('Credential `@` prefix detected — classic URL spoofing phishing trick!')
+    reasonsEn.push('Credential `@` prefix detected - classic URL spoofing phishing trick!')
   }
   if (hasPunycode) {
-    reasonsBn.push('Punycode (xn--) ডোমেইন — ভুয়া বর্ণ ব্যবহার করে নকল সাইট হতে পারে।')
-    reasonsEn.push('Punycode (xn--) IDN domain — potential homograph spoofing.')
+    reasonsBn.push('Punycode (xn--) ডোমেইন - ভুয়া বর্ণ ব্যবহার করে নকল সাইট হতে পারে।')
+    reasonsEn.push('Punycode (xn--) IDN domain - potential homograph spoofing.')
   }
   if (isShortener) {
-    reasonsBn.push('শর্টনার লিংক (bit.ly/tinyurl) — আসল গন্তব্য গোপন করা হয়েছে।')
-    reasonsEn.push('URL shortener hides final destination — never enter passport data.')
+    reasonsBn.push('শর্টনার লিংক (bit.ly/tinyurl) - আসল গন্তব্য গোপন করা হয়েছে।')
+    reasonsEn.push('URL shortener hides final destination - never enter passport data.')
   }
   if (isLookalike) {
-    reasonsBn.push(`সরকারি পোর্টালের নামের মতো নকল ডোমেইন (${hostname}) — ফিশিং ঝুঁকি অত্যন্ত বেশি!`)
-    reasonsEn.push(`Lookalike domain mimicking official visa/labor portal (${hostname}) — high phishing risk!`)
+    reasonsBn.push(`সরকারি পোর্টালের নামের মতো নকল ডোমেইন (${hostname}) - ফিশিং ঝুঁকি অত্যন্ত বেশি!`)
+    reasonsEn.push(`Lookalike domain mimicking official visa/labor portal (${hostname}) - high phishing risk!`)
   }
   if (domainReport && !isOfficialPortal) {
     reasonsBn.push(...domainReport.flagsBn)

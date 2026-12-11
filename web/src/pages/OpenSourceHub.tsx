@@ -35,13 +35,13 @@ const CRITERIA_SCORECARD = [
   {
     name: 'Real-World Impact & Ethical AI (20%)',
     scoreFocus: 'Explainable Citations + Privacy-First',
-    summaryBn: 'ব্ল্যাক-বক্স ভার্ডিক্ট নয় — প্রতিটি ঝুঁকিতে সুনির্দিষ্ট ILO/জাতীয় ধারা ও লাইভ ডোমেইন প্রমাণ থাকে; ব্রাউজার-ফার্স্ট OCR/ELA এবং বাংলা/আরবি ভয়েস অ্যাক্সেসিবিলিটি।',
+    summaryBn: 'ব্ল্যাক-বক্স ভার্ডিক্ট নয় - প্রতিটি ঝুঁকিতে সুনির্দিষ্ট ILO/জাতীয় ধারা ও লাইভ ডোমেইন প্রমাণ থাকে; ব্রাউজার-ফার্স্ট OCR/ELA এবং বাংলা/আরবি ভয়েস অ্যাক্সেসিবিলিটি।',
     summaryEn: 'Explainable legal citations (zero black-box verdicts), browser-side PII minimization prior to upload, explicit non-law-firm disclaimers, and Bangla/Arabic voice output.',
   },
   {
     name: 'Scalability (10%)',
     scoreFocus: '300+ Edge PoPs + Modular JSON Rulepacks',
-    summaryBn: 'সার্ভারলেস গ্লোবাল ডিপ্লয়মেন্ট ও JSON/TS কান্ট্রি রুলপ্যাক আর্কিটেকচার — যেকোনো দেশের কমিউনিটি ডেভেলপার PR দিয়ে নতুন শ্রম আইন যোগ করতে পারেন।',
+    summaryBn: 'সার্ভারলেস গ্লোবাল ডিপ্লয়মেন্ট ও JSON/TS কান্ট্রি রুলপ্যাক আর্কিটেকচার - যেকোনো দেশের কমিউনিটি ডেভেলপার PR দিয়ে নতুন শ্রম আইন যোগ করতে পারেন।',
     summaryEn: 'Serverless edge routing across Cloudflare PoPs, KV rate-protected public registry adapters, and modular statutory rulepacks welcoming open-source community PRs.',
   },
 ]
@@ -121,7 +121,7 @@ export default function OpenSourceHub() {
 
   const [aiModels, setAiModels] = useState<AiModelInfo[]>([])
   const [botChannel, setBotChannel] = useState<'whatsapp' | 'telegram'>('whatsapp')
-  const [botInput, setBotInput] = useState('সৌদি ফ্রি ভিসা ১ লাখ টাকা বেতন, দালাল আজই বিকাশে ৪০ হাজার টাকা অগ্রিম চাচ্ছে — দেব কি?')
+  const [botInput, setBotInput] = useState('সৌদি ফ্রি ভিসা ১ লাখ টাকা বেতন, দালাল আজই বিকাশে ৪০ হাজার টাকা অগ্রিম চাচ্ছে - দেব কি?')
   const [botBusy, setBotBusy] = useState(false)
   const [botOut, setBotOut] = useState<BotWebhookResult | null>(null)
 
@@ -177,7 +177,7 @@ export default function OpenSourceHub() {
               onClick={downloadJsonRulepack}
               className="rounded-xl bg-safe px-5 py-2.5 text-xs font-bold text-white shadow-sm transition hover:brightness-110"
             >
-              ⬇ {bi(`আইন রুলপ্যাক JSON ডাউনলোড (${GULF_LABOR_LAW_CORPUS.length} ধারা)`, `Download Statute Rulepack JSON (${GULF_LABOR_LAW_CORPUS.length} Articles)`)}
+              {bi(`আইন রুলপ্যাক JSON ডাউনলোড (${GULF_LABOR_LAW_CORPUS.length} ধারা)`, `Download Statute Rulepack JSON (${GULF_LABOR_LAW_CORPUS.length} Articles)`)}
             </button>
             <a
               href="https://github.com/nayeemlabs/probashi-shield-ai"
@@ -185,7 +185,7 @@ export default function OpenSourceHub() {
               rel="noreferrer"
               className="rounded-xl border border-white/25 bg-white/10 px-5 py-2.5 font-latin text-xs font-bold text-white transition hover:bg-white/20"
             >
-              GitHub Repository ↗
+              GitHub Repository
             </a>
             <Link
               to="/agency"
@@ -393,7 +393,7 @@ export default function OpenSourceHub() {
               }}
               className="min-h-[44px] rounded-xl bg-safe px-5 text-xs font-bold text-white hover:opacity-95 disabled:opacity-50"
             >
-              {botBusy ? bi('পাঠানো হচ্ছে…', 'Sending…') : bi('🤖 বট টেস্ট করুন', '🤖 Send to Bot')}
+              {botBusy ? bi('পাঠানো হচ্ছে…', 'Sending…') : bi('বট টেস্ট করুন', 'Send to Bot')}
             </button>
           </div>
           {botOut && (

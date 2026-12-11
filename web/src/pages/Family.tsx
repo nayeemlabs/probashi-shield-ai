@@ -131,7 +131,7 @@ export default function Family() {
         createdAt: serverTimestamp(),
       })
       setName(''); setCountry(''); setTab('track'); setMsg(bi('প্রিয়জন যোগ হয়েছে!', 'Worker profile added!'))
-    } catch { setMsg(bi('যোগ করতে ব্যর্থ — আবার চেষ্টা করুন', 'Failed to add — please try again')) }
+    } catch { setMsg(bi('যোগ করতে ব্যর্থ - আবার চেষ্টা করুন', 'Failed to add - please try again')) }
     setBusy(false)
   }
 
@@ -160,7 +160,7 @@ export default function Family() {
       await deleteDoc(doc(db, 'workers', w.id))
       if (w.linkCode) await deleteDoc(doc(db, 'workerCodes', w.linkCode)).catch(() => {})
       setWorkers((prev) => prev.filter((x) => x.id !== w.id))
-      setMsg(bi('প্রোফাইল সরানো হয়েছে ✓', 'Worker removed ✓'))
+      setMsg(bi('প্রোফাইল সরানো হয়েছে', 'Worker removed'))
     } catch {
       setMsg(bi('সরানো যায়নি', 'Failed to remove'))
     }
@@ -170,7 +170,7 @@ export default function Family() {
     try {
       await updateDoc(doc(db, 'workers', workerId), { lastCheckIn: serverTimestamp(), status: 'safe', updatedAt: serverTimestamp() })
       setWorkers((prev) => prev.map((w) => (w.id === workerId ? { ...w, status: 'safe' } : w)))
-      setMsg(bi('নিরাপদ চেক-ইন আপডেট হয়েছে ✓', 'Safe check-in updated ✓'))
+      setMsg(bi('নিরাপদ চেক-ইন আপডেট হয়েছে', 'Safe check-in updated'))
     } catch {
       setMsg(bi('চেক-ইন আপডেট করা যায়নি', 'Failed to update check-in'))
     }
@@ -277,7 +277,7 @@ export default function Family() {
                                 onClick={() => copyCode(w.id, w.linkCode!)}
                                 className="rounded-lg border border-line px-2.5 py-1 text-xs font-semibold text-ink/70 hover:text-brand"
                               >
-                                {copiedId === w.id ? bi('কপি হয়েছে ✓', 'Copied ✓') : bi('কপি', 'Copy')}
+                                {copiedId === w.id ? bi('কপি হয়েছে', 'Copied') : bi('কপি', 'Copy')}
                               </button>
                             </div>
                           )}
@@ -290,14 +290,14 @@ export default function Family() {
                                 onClick={() => checkInSafe(w.id)}
                                 className="rounded-lg bg-safe px-3 py-1.5 text-xs font-bold text-white hover:opacity-90"
                               >
-                                ✓ {bi('আমি নিরাপদ আছি', 'I Am Safe')}
+                                {bi('আমি নিরাপদ আছি', 'I Am Safe')}
                               </button>
                               <button
                                 onClick={() => void removeWorker(w)}
                                 className="rounded-lg border border-danger/30 px-2.5 py-1.5 text-xs font-bold text-danger hover:bg-danger/10"
                                 title="Delete"
                               >
-                                ✕
+                                {bi('মুছুন', 'Delete')}
                               </button>
                             </>
                           )}
@@ -305,7 +305,7 @@ export default function Family() {
                       </div>
                       {activeSos > 0 && (
                         <div className="mt-3 rounded-xl bg-danger/10 p-3 text-sm font-bold text-danger">
-                          ⚠️ {bi(`${activeSos}টি সক্রিয় SOS — দূতাবাসে জরুরি ডসিয়ার পাঠানো হয়েছে`, `${activeSos} Active SOS — Emergency dossier dispatched to Embassy`)}
+                          {bi(`${activeSos}টি সক্রিয় SOS - দূতাবাসে জরুরি ডসিয়ার পাঠানো হয়েছে`, `${activeSos} Active SOS - Emergency dossier dispatched to Embassy`)}
                         </div>
                       )}
 
@@ -316,10 +316,10 @@ export default function Family() {
                         </div>
                         <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
                           {[
-                            { k: 'landed', label: bi('✈️ নিরাপদ অবতরণ', '✈️ Safe Landing') },
-                            { k: 'medical', label: bi('🏥 মেডিকেল পাস', '🏥 Medical Fit') },
-                            { k: 'iqama', label: bi('🪪 আকামা / পারমিট', '🪪 Iqama Issued') },
-                            { k: 'firstPay', label: bi('💰 ১ম WPS বেতন', '💰 1st WPS Salary') },
+                            { k: 'landed', label: bi('নিরাপদ অবতরণ', 'Safe Landing') },
+                            { k: 'medical', label: bi('মেডিকেল পাস', 'Medical Fit') },
+                            { k: 'iqama', label: bi('আকামা / পারমিট', 'Iqama Issued') },
+                            { k: 'firstPay', label: bi('১ম WPS বেতন', '1st WPS Salary') },
                           ].map((m) => {
                             const done = Boolean(w.milestones?.[m.k])
                             return (
@@ -331,7 +331,7 @@ export default function Family() {
                                   done ? 'border-safe/40 bg-safe/10 text-safe' : 'border-line bg-[var(--color-surface-2)]/50 text-ink/70 hover:border-brand/40'
                                 }`}
                               >
-                                {done ? '✓ ' : '○ '}{m.label}
+                                {done ? 'Done: ' : ''}{m.label}
                               </button>
                             )
                           })}
@@ -349,7 +349,7 @@ export default function Family() {
                               onClick={() => void runMonthlyWelfarePing(w, true, true)}
                               className="rounded-lg bg-safe px-3 py-1.5 text-[11px] font-bold text-white hover:opacity-90 disabled:opacity-50"
                             >
-                              ✓ {bi('বেতন ও পাসপোর্ট ঠিক আছে', 'Salary & Passport OK')}
+                              {bi('বেতন ও পাসপোর্ট ঠিক আছে', 'Salary & Passport OK')}
                             </button>
                             <button
                               type="button"
@@ -357,7 +357,7 @@ export default function Family() {
                               onClick={() => void runMonthlyWelfarePing(w, false, false)}
                               className="rounded-lg bg-danger px-3 py-1.5 text-[11px] font-bold text-white hover:opacity-90 disabled:opacity-50"
                             >
-                              ⚠️ {bi('বেতন/পাসপোর্ট সমস্যা রিপোর্ট', 'Report Wage/Passport Issue')}
+                              {bi('বেতন/পাসপোর্ট সমস্যা রিপোর্ট', 'Report Wage/Passport Issue')}
                             </button>
                           </div>
                         </div>
@@ -378,7 +378,7 @@ export default function Family() {
               <ul className="mt-3 grid gap-2.5 sm:grid-cols-2">
                 {safetyChecklist.map((item) => (
                   <li key={item.en} className="flex items-start gap-2 rounded-xl bg-[var(--color-surface-2)] p-3 text-xs font-medium text-ink/80">
-                    <span className="font-bold text-safe">✓</span>
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-safe" aria-hidden="true" />
                     <span>{bi(item.bn, item.en)}</span>
                   </li>
                 ))}

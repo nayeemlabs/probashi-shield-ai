@@ -55,9 +55,9 @@ export default function Login() {
       setBusy(true)
       try {
         await resetPassword(email.trim())
-        setNotice(bi('পাসওয়ার্ড রিসেট লিংক আপনার ইমেইলে পাঠানো হয়েছে ✓ ইনবক্স বা স্প্যাম ফোল্ডার দেখুন।', 'Password reset link sent to your email ✓ Check Inbox or Spam.'))
+        setNotice(bi('পাসওয়ার্ড রিসেট লিংক আপনার ইমেইলে পাঠানো হয়েছে ইনবক্স বা স্প্যাম ফোল্ডার দেখুন।', 'Password reset link sent to your email Check Inbox or Spam.'))
       } catch {
-        setError(bi('রিসেট ইমেইল পাঠানো যায়নি — সঠিক ইমেইল দিন।', 'Could not send reset email — verify the address.'))
+        setError(bi('রিসেট ইমেইল পাঠানো যায়নি - সঠিক ইমেইল দিন।', 'Could not send reset email - verify the address.'))
       } finally {
         setBusy(false)
       }
@@ -128,10 +128,10 @@ export default function Login() {
               </div>
               <div className="grid grid-cols-2 gap-2">
                 {[
-                  { id: 'worker', label: bi('👷 প্রবাসী কর্মী', '👷 Migrant Worker'), sub: bi('অডিট, ভল্ট ও SOS', 'Audit, Vault & SOS') },
-                  { id: 'family', label: bi('🏠 পরিবার', '🏠 Family Member'), sub: bi('মাইলস্টোন ও ট্র্যাকিং', 'Milestones & Alerts') },
-                  { id: 'agency', label: bi('🏢 এজেন্সি / এনজিও', '🏢 Agency / NGO'), sub: bi('বাল্ক অডিট ও ব্যাজ', 'Bulk Audits & Badge') },
-                  { id: 'embassy', label: bi('🏛️ দূতাবাস / EOC', '🏛️ Embassy / EOC'), sub: bi('রেসকিউ ও SLA', 'Rescue & SLA') },
+                  { id: 'worker', label: bi('প্রবাসী কর্মী', 'Migrant Worker'), sub: bi('অডিট, ভল্ট ও SOS', 'Audit, Vault & SOS') },
+                  { id: 'family', label: bi('পরিবার', 'Family Member'), sub: bi('মাইলস্টোন ও ট্র্যাকিং', 'Milestones & Alerts') },
+                  { id: 'agency', label: bi('এজেন্সি / এনজিও', 'Agency / NGO'), sub: bi('বাল্ক অডিট ও ব্যাজ', 'Bulk Audits & Badge') },
+                  { id: 'embassy', label: bi('দূতাবাস / EOC', 'Embassy / EOC'), sub: bi('রেসকিউ ও SLA', 'Rescue & SLA') },
                 ].map((r) => (
                   <button
                     key={r.id}

@@ -232,7 +232,7 @@ export default function Vault() {
       })
       setDocs((prev) => [{ id: created.id, docType, title: docTitle.trim() || docType, fileKey: key, expiryDate }, ...prev])
       setDocTitle(''); setExpiryDate(''); setDocFile(null)
-      setMsg(bi('ডকুমেন্ট নিরাপদে ভল্টে সংরক্ষিত হয়েছে ✓', 'Document securely saved to Vault ✓'))
+      setMsg(bi('ডকুমেন্ট নিরাপদে ভল্টে সংরক্ষিত হয়েছে', 'Document securely saved to Vault'))
     } catch (e2) {
       setErr(`${bi('আপলোড ব্যর্থ', 'Upload failed')}: ${String((e2 as Error)?.message ?? e2)}`)
     } finally {
@@ -270,7 +270,7 @@ export default function Vault() {
       const entry: WageLog = { id: ref.id, month, currency, expected: exp, received: rec, overtimeHrs: ot, status: wageStatus, note: wageNote.trim() }
       setWages((prev) => [entry, ...prev].sort((a, b) => b.month.localeCompare(a.month)))
       setWageNote('')
-      setMsg(bi('বেতন রেকর্ড সেভ হয়েছে ✓', 'Wage entry saved ✓'))
+      setMsg(bi('বেতন রেকর্ড সেভ হয়েছে', 'Wage entry saved'))
     } catch {
       setErr(bi('বেতন রেকর্ড সেভ করা যায়নি', 'Failed to save wage log'))
     } finally {
@@ -282,7 +282,7 @@ export default function Vault() {
     try {
       await deleteDoc(doc(db, 'wageLogs', id))
       setWages((prev) => prev.filter((w) => w.id !== id))
-      setMsg(bi('বেতন এন্ট্রি মুছে ফেলা হয়েছে ✓', 'Wage entry deleted ✓'))
+      setMsg(bi('বেতন এন্ট্রি মুছে ফেলা হয়েছে', 'Wage entry deleted'))
     } catch {
       setErr(bi('মুছে ফেলা যায়নি', 'Could not delete wage entry'))
     }
@@ -311,7 +311,7 @@ export default function Vault() {
         status: 'active',
         createdAt: serverTimestamp(),
       })
-      setMsg(bi('বকেয়া বেতনের প্রমাণসহ দূতাবাস EOC-তে SOS পাঠানো হয়েছে ✓', 'Unpaid wage evidence SOS sent to Embassy EOC ✓'))
+      setMsg(bi('বকেয়া বেতনের প্রমাণসহ দূতাবাস EOC-তে SOS পাঠানো হয়েছে', 'Unpaid wage evidence SOS sent to Embassy EOC'))
     } catch {
       setErr(bi('SOS পাঠানো যায়নি', 'Failed to send SOS'))
     }
@@ -323,7 +323,7 @@ export default function Vault() {
     setCardBusy(true); setMsg(''); setErr('')
     try {
       await setDoc(doc(db, 'users', user.uid), { safetyCard: card, updatedAt: serverTimestamp() }, { merge: true })
-      setMsg(bi('জরুরি সেফটি কার্ড সংরক্ষিত হয়েছে ✓', 'Emergency Safety Card saved ✓'))
+      setMsg(bi('জরুরি সেফটি কার্ড সংরক্ষিত হয়েছে', 'Emergency Safety Card saved'))
     } catch {
       setErr(bi('কার্ড সেভ করা যায়নি', 'Failed to save Safety Card'))
     } finally {
@@ -343,7 +343,7 @@ export default function Vault() {
 
     ctx.fillStyle = '#FFFFFF'
     ctx.font = 'bold 28px sans-serif'
-    ctx.fillText('PROBASHISHIELD AI — WORKER EMERGENCY ID', 32, 54)
+    ctx.fillText('PROBASHISHIELD AI - WORKER EMERGENCY ID', 32, 54)
 
     ctx.font = 'bold 30px sans-serif'
     ctx.fillText(card.fullName || 'Migrant Worker', 32, 150)
@@ -405,7 +405,7 @@ export default function Vault() {
           </div>
           {(tab === 'wages' || tab === 'card') && (
             <button onClick={() => window.print()} className="no-print min-h-[48px] rounded-xl border border-line bg-white px-4 py-2 text-xs font-bold text-ink hover:border-brand/40">
-              🖨️ {bi('প্রিন্ট করুন', 'Print')}
+              {bi('প্রিন্ট করুন', 'Print')}
             </button>
           )}
         </div>
@@ -413,10 +413,10 @@ export default function Vault() {
         {/* Tabs */}
         <div className="no-print mt-6 flex flex-wrap gap-2">
           {[
-            { id: 'docs', label: bi('🔐 ডকুমেন্ট ভল্ট ও মেয়াদ', '🔐 Document Vault & Expiry') },
-            { id: 'checklist', label: bi(`✅ প্রি-ডিপার্চার চেকলিস্ট (${doneCount}/${CHECKLIST_STEPS.length})`, `✅ Departure Checklist (${doneCount}/${CHECKLIST_STEPS.length})`) },
-            { id: 'wages', label: bi('📒 মাসিক বেতন খাতা', '📒 Wage Ledger') },
-            { id: 'card', label: bi('🪪 জরুরি সেফটি কার্ড', '🪪 Safety & Medical Card') },
+            { id: 'docs', label: bi('ডকুমেন্ট ভল্ট ও মেয়াদ', 'Document Vault & Expiry') },
+            { id: 'checklist', label: bi(`প্রি-ডিপার্চার চেকলিস্ট (${doneCount}/${CHECKLIST_STEPS.length})`, `Departure Checklist (${doneCount}/${CHECKLIST_STEPS.length})`) },
+            { id: 'wages', label: bi('মাসিক বেতন খাতা', 'Wage Ledger') },
+            { id: 'card', label: bi('জরুরি সেফটি কার্ড', 'Safety & Medical Card') },
           ].map((tItem) => (
             <button
               key={tItem.id}
@@ -449,7 +449,7 @@ export default function Vault() {
                 <input value={docTitle} onChange={(e) => setDocTitle(e.target.value)} placeholder={bi('যেমন: আমার সৌদি ভিসা কপি', 'e.g. Saudi Work Visa Copy')} className="w-full rounded-xl border border-line px-3 py-2.5 text-sm outline-none focus:border-brand" />
               </div>
               <div>
-                <label className="mb-1 block text-xs font-bold text-ink/70">{bi('মেয়াদ শেষের তারিখ (ঐচ্ছিক — অ্যালার্টের জন্য)', 'Expiry Date (Optional — for alerts)')}</label>
+                <label className="mb-1 block text-xs font-bold text-ink/70">{bi('মেয়াদ শেষের তারিখ (ঐচ্ছিক - অ্যালার্টের জন্য)', 'Expiry Date (Optional - for alerts)')}</label>
                 <input type="date" value={expiryDate} onChange={(e) => setExpiryDate(e.target.value)} className="w-full rounded-xl border border-line px-3 py-2.5 font-latin text-sm outline-none focus:border-brand" />
               </div>
               <div>
@@ -486,7 +486,7 @@ export default function Vault() {
                   }}
                   className="mt-2 min-h-[44px] w-full rounded-xl border border-safe/35 bg-safe/10 py-2 text-xs font-bold text-safe hover:bg-safe/15 disabled:opacity-50"
                 >
-                  {receiptBusy ? bi('বিশ্লেষণ চলছে…', 'Extracting…') : bi('🤖 রসিদ যাচাই করুন', '🤖 Extract & Check Fee Cap')}
+                  {receiptBusy ? bi('বিশ্লেষণ চলছে…', 'Extracting…') : bi('রসিদ যাচাই করুন', 'Extract & Check Fee Cap')}
                 </button>
                 {receiptResult && (
                   <div className={`mt-3 rounded-xl border p-3 text-xs ${receiptResult.exceedsLegalCeiling ? 'border-danger/30 bg-danger/5' : 'border-safe/30 bg-safe/5'}`}>
@@ -645,8 +645,8 @@ export default function Vault() {
                           'Warning: Exceeding 6 months of net income to repay migration debt triggers ILO Debt Bondage risk. Negotiate fees down against BMET caps.',
                         )
                       : bi(
-                          'আপনার অভিবাসন ব্যয় ৬ মাসের মধ্যে উঠে আসবে—আর্থিকভাবে তুলনামূলক নিরাপদ অনুপাত।',
-                          'Break-even is within 6 months — financially safer migration debt ratio.',
+                          'আপনার অভিবাসন ব্যয় ৬ মাসের মধ্যে উঠে আসবে, আর্থিকভাবে তুলনামূলক নিরাপদ অনুপাত।',
+                          'Break-even is within 6 months - financially safer migration debt ratio.',
                         )}
                   </div>
                 </div>
@@ -685,7 +685,7 @@ export default function Vault() {
                   </div>
                   <div className={`mt-3 rounded-xl border p-3.5 text-xs ${eligible ? 'border-safe/30 bg-safe/5 text-ink' : 'border-warn/30 bg-warn/5 text-warn'}`}>
                     <div className="font-bold text-safe">
-                      {eligible ? bi('✅ প্রাথমিক যোগ্য: মাসিক কিস্তি ~৳', '✅ Eligible: Est. 24-mo EMI ~৳') + pkbMonthlyEmi.toLocaleString('en-US') : bi('⚠️ সরকারি ঋণের জন্য BMET নিবন্ধন ও বৈধ ভিসা প্রয়োজন।', '⚠️ BMET registration and valid visa required for PKB loan.')}
+                      {eligible ? bi('প্রাথমিক যোগ্য: মাসিক কিস্তি ~৳', 'Eligible: Est. 24-mo EMI ~৳') + pkbMonthlyEmi.toLocaleString('en-US') : bi('সরকারি ঋণের জন্য BMET নিবন্ধন ও বৈধ ভিসা প্রয়োজন।', 'BMET registration and valid visa required for PKB loan.')}
                     </div>
                     <p className="mt-1 text-ink/80">
                       {bi(
@@ -721,11 +721,11 @@ export default function Vault() {
             {unpaidCount >= 2 && (
               <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-danger/30 bg-danger/10 p-5">
                 <div>
-                  <div className="font-bold text-danger">⚠️ {bi(`গুরুতর সতর্কতা: ${unpaidCount}টি মাসে বেতন বকেয়া বা আংশিক!`, `Critical Alert: ${unpaidCount} months of unpaid/partial wages!`)}</div>
+                  <div className="font-bold text-danger">{bi(`গুরুতর সতর্কতা: ${unpaidCount}টি মাসে বেতন বকেয়া বা আংশিক!`, `Critical Alert: ${unpaidCount} months of unpaid/partial wages!`)}</div>
                   <p className="mt-1 text-xs text-ink/80">{bi('WPS শ্রম আইন অনুযায়ী আপনি দূতাবাস EOC-তে তাৎক্ষণিক অভিযোগ পাঠাতে পারেন।', 'Under WPS labor law, you can immediately escalate wage evidence to the Embassy EOC.')}</p>
                 </div>
                 <button onClick={sendWageDisputeSos} className="no-print rounded-xl bg-danger px-4 py-2.5 text-xs font-bold text-white hover:opacity-90">
-                  🚨 {bi('বকেয়া বেতন SOS পাঠান', 'Send Wage Dispute SOS')}
+                  {bi('বকেয়া বেতন SOS পাঠান', 'Send Wage Dispute SOS')}
                 </button>
               </div>
             )}
@@ -752,7 +752,7 @@ export default function Vault() {
                     }}
                     className="min-h-[48px] rounded-xl bg-brand px-5 py-2.5 text-xs font-bold text-white hover:bg-brand-dark disabled:opacity-50"
                   >
-                    {predictBusy ? bi('বিশ্লেষণ চলছে…', 'Predicting…') : bi('🤖 AI ঝুঁকি পূর্বাভাস দেখুন', '🤖 Run AI Risk Predictor')}
+                    {predictBusy ? bi('বিশ্লেষণ চলছে…', 'Predicting…') : bi('AI ঝুঁকি পূর্বাভাস দেখুন', 'Run AI Risk Predictor')}
                   </button>
                 </div>
 
@@ -831,7 +831,7 @@ export default function Vault() {
                       }}
                       className="rounded-lg border border-brand/30 bg-brand/5 px-2.5 py-1 font-latin text-[11px] font-bold text-brand hover:bg-brand/10"
                     >
-                      ⬇ Export CSV
+                      Export CSV
                     </button>
                   )}
                 </div>
@@ -902,7 +902,7 @@ export default function Vault() {
                         className="no-print rounded-lg border border-danger/30 px-2 py-1 text-[11px] font-bold text-danger hover:bg-danger/10"
                         title={bi('মুছুন', 'Delete')}
                       >
-                        ✕
+                        {bi('মুছুন', 'Delete')}
                       </button>
                     </div>
                   </div>
@@ -947,10 +947,10 @@ export default function Vault() {
 
                 <div className="mt-5 grid items-center gap-5 sm:grid-cols-12">
                   <dl className="space-y-2 text-sm sm:col-span-8">
-                    <div className="flex justify-between gap-2"><dt className="text-blue-200">{bi('পাসপোর্ট:', 'Passport:')}</dt><dd className="font-latin font-bold">{card.passportNo || '—'}</dd></div>
-                    <div className="flex justify-between gap-2"><dt className="text-blue-200">{bi('দেশ:', 'Country:')}</dt><dd className="font-bold">{card.country || '—'}</dd></div>
+                    <div className="flex justify-between gap-2"><dt className="text-blue-200">{bi('পাসপোর্ট:', 'Passport:')}</dt><dd className="font-latin font-bold">{card.passportNo || '-'}</dd></div>
+                    <div className="flex justify-between gap-2"><dt className="text-blue-200">{bi('দেশ:', 'Country:')}</dt><dd className="font-bold">{card.country || '-'}</dd></div>
                     <div className="flex justify-between gap-2"><dt className="text-blue-200">{bi('মেডিকেল নোট:', 'Medical:')}</dt><dd className="font-medium">{card.medicalNotes || bi('কিছু নেই', 'None')}</dd></div>
-                    <div className="flex justify-between gap-2"><dt className="text-blue-200">{bi('পরিবার:', 'Family:')}</dt><dd className="font-latin font-bold text-emerald-200">{card.familyPhone || '—'}</dd></div>
+                    <div className="flex justify-between gap-2"><dt className="text-blue-200">{bi('পরিবার:', 'Family:')}</dt><dd className="font-latin font-bold text-emerald-200">{card.familyPhone || '-'}</dd></div>
                     <div className="flex justify-between gap-2"><dt className="text-blue-200">{bi('দূতাবাস:', 'Embassy:')}</dt><dd className="font-latin font-bold text-amber-200">{card.embassyHotline}</dd></div>
                   </dl>
                   <div className="flex justify-center sm:col-span-4">
@@ -965,14 +965,14 @@ export default function Vault() {
                   onClick={downloadSafetyCardPng}
                   className="flex-1 rounded-xl bg-safe py-3 text-sm font-bold text-white shadow-sm hover:opacity-90"
                 >
-                  📥 {bi('লক-স্ক্রিন PNG কার্ড ডাউনলোড করুন', 'Download Lock-Screen PNG Card')}
+                  {bi('লক-স্ক্রিন PNG কার্ড ডাউনলোড করুন', 'Download Lock-Screen PNG Card')}
                 </button>
                 <button
                   type="button"
                   onClick={() => window.print()}
                   className="rounded-xl border border-line bg-white px-5 py-3 text-sm font-bold text-ink hover:border-brand/40"
                 >
-                  🖨️ {bi('কার্ড প্রিন্ট / PDF', 'Print / Save PDF')}
+                  {bi('কার্ড প্রিন্ট / PDF', 'Print / Save PDF')}
                 </button>
               </div>
 
@@ -1004,14 +1004,14 @@ export default function Vault() {
                         const nextCard = { ...card, fullName: res.fullName, passportNo: res.passportNumber }
                         setCard(nextCard)
                         setPassportExpiryCheck(res.expiryDate)
-                        setMrzMsg(bi(`✓ অটো-ফিল সম্পন্ন: ${res.fullName} (${res.passportNumber}), মেয়াদ: ${res.expiryDate}`, `✓ Auto-filled: ${res.fullName} (${res.passportNumber}), Exp: ${res.expiryDate}`))
+                        setMrzMsg(bi(`অটো-ফিল সম্পন্ন: ${res.fullName} (${res.passportNumber}), মেয়াদ: ${res.expiryDate}`, `Auto-filled: ${res.fullName} (${res.passportNumber}), Exp: ${res.expiryDate}`))
                         if (user) {
                           void setDoc(doc(db, 'users', user.uid), { safetyCard: nextCard, updatedAt: serverTimestamp() }, { merge: true })
                         }
                       }}
                       className="rounded-xl bg-brand px-4 py-2 text-xs font-bold text-white hover:bg-brand-dark"
                     >
-                      ⚡ {bi('MRZ থেকে অটো-ফিল ও সেভ', 'Auto-Fill & Sync Vault')}
+                      {bi('MRZ থেকে অটো-ফিল ও সেভ', 'Auto-Fill & Sync Vault')}
                     </button>
                     <button
                       type="button"
@@ -1069,11 +1069,11 @@ export default function Vault() {
                         localStorage.setItem('ps_offline_sos_q', JSON.stringify(cur))
                         setQueuedSosCount(cur.length)
                         setOfflineSosNote('')
-                        setSyncNotice(bi('অফলাইন কিউতে সেভ হয়েছে — ইন্টারনেট আসামাত্র স্বয়ংক্রিয়ভাবে এমব্যাসিতে যাবে।', 'Saved in Offline PWA Queue — will auto-sync immediately when online.'))
+                        setSyncNotice(bi('অফলাইন কিউতে সেভ হয়েছে - ইন্টারনেট আসামাত্র স্বয়ংক্রিয়ভাবে এমব্যাসিতে যাবে।', 'Saved in Offline PWA Queue - will auto-sync immediately when online.'))
                       }}
                       className="min-h-[40px] rounded-xl bg-danger px-4 text-xs font-bold text-white hover:opacity-95 disabled:opacity-50"
                     >
-                      🆘 {bi('জরুরি কিউ / পাঠান', 'Queue / Send SOS')}
+                      {bi('জরুরি কিউ / পাঠান', 'Queue / Send SOS')}
                     </button>
                   </div>
                   {syncNotice && <p className="mt-2 text-xs font-semibold text-safe">{syncNotice}</p>}
@@ -1101,7 +1101,7 @@ export default function Vault() {
                     return (
                       <span className={`rounded-xl px-3 py-2 text-xs font-bold ${blocked ? 'bg-danger/10 text-danger' : 'bg-safe/10 text-safe'}`}>
                         {blocked
-                          ? bi(`সতর্কতা! মাত্র ${daysLeft} দিন বাকি — এয়ারপোর্টে ইমিগ্রেশন আটকে দিতে পারে (নবায়ন করুন)।`, `ALERT: Only ${daysLeft} days left (<180d) — Airlines/Immigration may deny boarding. Renew now!`)
+                          ? bi(`সতর্কতা! মাত্র ${daysLeft} দিন বাকি - এয়ারপোর্টে ইমিগ্রেশন আটকে দিতে পারে (নবায়ন করুন)।`, `ALERT: Only ${daysLeft} days left (<180d) - Airlines/Immigration may deny boarding. Renew now!`)
                           : bi(`নিরাপদ: ${daysLeft} দিন মেয়াদ বাকি আছে (>= ১৮০ দিন)।`, `SAFE FOR TRAVEL: ${daysLeft} days remaining (>= 180d).`)}
                       </span>
                     )

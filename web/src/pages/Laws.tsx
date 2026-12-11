@@ -67,11 +67,11 @@ const CURRENCY_RATE: Record<string, { label: string; labelEn: string; bdt: numbe
 
 const HOTLINES = [
   { country: 'বাংলাদেশ (BMET ও প্রবাসী কল্যাণ)', countryEn: 'Bangladesh (BMET & Probashi Welfare)', number: '16135', note: '২৪/৭ সরকারি প্রবাসী হেল্পলাইন (ফ্রি)', noteEn: '24/7 Official Migrant Helpline (Free)' },
-  { country: 'সৌদি আরব — বাংলাদেশ দূতাবাস (রিয়াদ)', countryEn: 'Saudi Arabia — Bangladesh Embassy (Riyadh)', number: '+966 11 419 5300', note: 'শ্রম উইং ও জরুরি পাসপোর্ট সহায়তা', noteEn: 'Labor Wing & Emergency Passport Support' },
-  { country: 'সৌদি আরব — কনস্যুলেট জেনারেল (জেদ্দা)', countryEn: 'Saudi Arabia — Consulate General (Jeddah)', number: '+966 12 687 8465', note: 'পশ্চিম অঞ্চল শ্রম ও আটক সহায়তা', noteEn: 'Western Region Labor & Detention Help' },
-  { country: 'সংযুক্ত আরব আমিরাত (আবুধাবি দূতাবাস)', countryEn: 'UAE — Bangladesh Embassy (Abu Dhabi)', number: '+971 2 446 5100', note: 'শ্রম ও কনস্যুলার ইমার্জেন্সি', noteEn: 'Labor & Consular Emergency Desk' },
-  { country: 'কাতার (দোহা দূতাবাস)', countryEn: 'Qatar — Bangladesh Embassy (Doha)', number: '+974 4467 1927', note: 'জরুরি শ্রম কল্যাণ ডেস্ক', noteEn: 'Emergency Labor Welfare Desk' },
-  { country: 'মালয়েশিয়া (কুয়ালালামপুর হাইকমিশন)', countryEn: 'Malaysia — High Commission (Kuala Lumpur)', number: '+60 3 2604 0946', note: 'শ্রমিক সুরক্ষা ও বৈধতা সহায়তা', noteEn: 'Worker Protection & Legalization Help' },
+  { country: 'সৌদি আরব - বাংলাদেশ দূতাবাস (রিয়াদ)', countryEn: 'Saudi Arabia - Bangladesh Embassy (Riyadh)', number: '+966 11 419 5300', note: 'শ্রম উইং ও জরুরি পাসপোর্ট সহায়তা', noteEn: 'Labor Wing & Emergency Passport Support' },
+  { country: 'সৌদি আরব - কনস্যুলেট জেনারেল (জেদ্দা)', countryEn: 'Saudi Arabia - Consulate General (Jeddah)', number: '+966 12 687 8465', note: 'পশ্চিম অঞ্চল শ্রম ও আটক সহায়তা', noteEn: 'Western Region Labor & Detention Help' },
+  { country: 'সংযুক্ত আরব আমিরাত (আবুধাবি দূতাবাস)', countryEn: 'UAE - Bangladesh Embassy (Abu Dhabi)', number: '+971 2 446 5100', note: 'শ্রম ও কনস্যুলার ইমার্জেন্সি', noteEn: 'Labor & Consular Emergency Desk' },
+  { country: 'কাতার (দোহা দূতাবাস)', countryEn: 'Qatar - Bangladesh Embassy (Doha)', number: '+974 4467 1927', note: 'জরুরি শ্রম কল্যাণ ডেস্ক', noteEn: 'Emergency Labor Welfare Desk' },
+  { country: 'মালয়েশিয়া (কুয়ালালামপুর হাইকমিশন)', countryEn: 'Malaysia - High Commission (Kuala Lumpur)', number: '+60 3 2604 0946', note: 'শ্রমিক সুরক্ষা ও বৈধতা সহায়তা', noteEn: 'Worker Protection & Legalization Help' },
 ]
 
 interface PhraseCard {
@@ -147,7 +147,7 @@ const COUNTRY_GUIDES = [
     portalName: 'ICP Smart Services / MOHRE',
     portalUrl: 'https://smartservices.icp.gov.ae',
     docs: ['ভ্যালিড এন্ট্রি পারমিট', 'MOHRE অফার লেটার (বাংলা/ইংরেজি)', 'পুলিশ ক্লিয়ারেন্স', 'BMET ক্লিয়ারেন্স'],
-    warning: 'ভিজিট ভিসায় কাজের কথা বলে নিয়ে গেলে তা অবৈধ — অবশ্যই MOHRE Offer Letter দেখে নিন।',
+    warning: 'ভিজিট ভিসায় কাজের কথা বলে নিয়ে গেলে তা অবৈধ - অবশ্যই MOHRE Offer Letter দেখে নিন।',
   },
   {
     country: 'কাতার (Qatar)',
@@ -325,10 +325,10 @@ export default function Laws() {
       onEnd: () => setPlayingCardId(null),
       onError: (reason) => {
         if (reason === 'no-voice') {
-          setTtsNotice('আরবি ভয়েস প্যাক সীমিত — প্রয়োজন হলে “বড় স্ক্রিনে দেখান” সামনে ধরুন।')
+          setTtsNotice('আরবি ভয়েস প্যাক সীমিত - প্রয়োজন হলে “বড় স্ক্রিনে দেখান” সামনে ধরুন।')
         } else {
           setPlayingCardId(null)
-          setTtsNotice('এই ডিভাইসে আরবি ভয়েস বাজানো যায়নি — “বড় স্ক্রিনে দেখান” ব্যবহার করুন।')
+          setTtsNotice('এই ডিভাইসে আরবি ভয়েস বাজানো যায়নি - “বড় স্ক্রিনে দেখান” ব্যবহার করুন।')
         }
       },
     })
@@ -348,7 +348,7 @@ export default function Laws() {
       onEnd: () => setSpeakingIdx(null),
       onError: (reason) => {
         if (reason === 'no-voice') {
-          setTtsNotice('আপনার ডিভাইসে বাংলা ভয়েস প্যাক নেই — ফলাফল পড়তে ব্রাউজারে Bangla TTS চালু করুন বা পর্দায় দেখুন।')
+          setTtsNotice('আপনার ডিভাইসে বাংলা ভয়েস প্যাক নেই - ফলাফল পড়তে ব্রাউজারে Bangla TTS চালু করুন বা পর্দায় দেখুন।')
         } else {
           setSpeakingIdx(null)
         }
@@ -376,7 +376,7 @@ export default function Laws() {
       setChatHistory([...baseHistory, { role: 'assistant', text: res.answer, engine: res.engine }])
     } catch {
       setChatHistory(baseHistory)
-      setChatErr('AI উত্তর আনা যায়নি — কিছুক্ষণ পর আবার চেষ্টা করুন।')
+      setChatErr('AI উত্তর আনা যায়নি - কিছুক্ষণ পর আবার চেষ্টা করুন।')
     } finally {
       setChatBusy(false)
     }
@@ -424,11 +424,11 @@ export default function Laws() {
         {/* Consolidated 5 Primary Tabs */}
         <div className="mt-6 grid grid-cols-2 gap-2 rounded-2xl border border-line bg-white p-1.5 sm:inline-grid sm:grid-cols-5">
           {[
-            { id: 'ai', label: bi('🤖 AI অভিভাবক', '🤖 AI Guardian') },
-            { id: 'interview', label: bi('🎙️ ইন্টারভিউ কোচ', '🎙️ Interview Coach') },
-            { id: 'guide', label: bi('⚖️ দেশ ও শ্রম আইন', '⚖️ Laws & Guides') },
-            { id: 'phrases', label: bi('🗣️ আরবি ও হটলাইন', '🗣️ Arabic & Help') },
-            { id: 'calc', label: bi('🧮 বেতন ও রেমিট্যান্স', '🧮 Pay & Remit') },
+            { id: 'ai', label: bi('AI অভিভাবক', 'AI Guardian') },
+            { id: 'interview', label: bi('ইন্টারভিউ কোচ', 'Interview Coach') },
+            { id: 'guide', label: bi('দেশ ও শ্রম আইন', 'Laws & Guides') },
+            { id: 'phrases', label: bi('আরবি ও হটলাইন', 'Arabic & Help') },
+            { id: 'calc', label: bi('বেতন ও রেমিট্যান্স', 'Pay & Remit') },
           ].map((item) => (
             <button
               key={item.id}
@@ -450,7 +450,7 @@ export default function Laws() {
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-line pb-4">
               <div>
                 <h2 className="text-lg font-bold text-ink">{bi('২৪/৭ AI প্রবাসী অভিভাবক (বাংলা + ভয়েস)', '24/7 AI Migrant Guardian (Bangla & English)')}</h2>
-                <p className="text-xs text-ink/60">{bi('গালফ শ্রম আইন ও BMET নিয়ম অনুযায়ী সরাসরি উত্তর পান — টাইপ করুন বা মুখে বলুন।', 'Get answers grounded in Gulf labor law & BMET rules — type or speak.')}</p>
+                <p className="text-xs text-ink/60">{bi('গালফ শ্রম আইন ও BMET নিয়ম অনুযায়ী সরাসরি উত্তর পান - টাইপ করুন বা মুখে বলুন।', 'Get answers grounded in Gulf labor law & BMET rules - type or speak.')}</p>
               </div>
               <div className="flex flex-wrap items-center gap-2">
                 <label className="flex items-center gap-1.5 rounded-xl border border-line bg-[var(--color-surface-2)] px-2.5 py-1.5 text-xs">
@@ -528,7 +528,7 @@ export default function Laws() {
                             onClick={() => { setTab('guide'); setGuideSection('laws') }}
                             className="rounded-full border border-brand/25 bg-brand/8 px-2.5 py-0.5 font-latin text-[10px] font-bold text-brand hover:bg-brand/15"
                           >
-                            ⚖️ {c}
+                            {c}
                           </button>
                         ))}
                       </div>
@@ -538,10 +538,10 @@ export default function Laws() {
                         <span className="font-latin">Engine: {m.engine ?? 'ai'}</span>
                         <div className="flex items-center gap-3">
                           <Link to="/audit" className="font-bold text-safe hover:underline">
-                            📄 {bi('চুক্তি অডিট ও অভিযোগ খসড়া →', 'Audit Contract / Draft Petition →')}
+                            {bi('চুক্তি অডিট ও অভিযোগ খসড়া →', 'Audit Contract / Draft Petition →')}
                           </Link>
                           <button type="button" onClick={() => speakBangla(m.text, idx)} className="font-bold text-brand hover:underline">
-                            {speakingIdx === idx ? `⏹️ ${bi('থামান', 'Stop')}` : `🔊 ${bi('বাংলায় শুনুন', 'Listen')}`}
+                            {speakingIdx === idx ? `${bi('থামান', 'Stop')}` : `${bi('বাংলায় শুনুন', 'Listen')}`}
                           </button>
                         </div>
                       </div>
@@ -571,7 +571,7 @@ export default function Laws() {
                   }}
                   className={`rounded-xl px-4 py-2.5 text-xs font-bold ${listening ? 'bg-danger text-white animate-pulse' : 'border border-line bg-[var(--color-surface-2)] text-ink'}`}
                 >
-                  {listening ? bi('🎙️ শুনছি…', '🎙️ Listening…') : bi('🎙️ বলুন', '🎙️ Speak')}
+                  {listening ? bi('শুনছি…', 'Listening…') : bi('বলুন', 'Speak')}
                 </button>
               )}
               <button
@@ -627,8 +627,8 @@ export default function Laws() {
                   onChange={(e) => setIvStage(e.target.value as 'airport' | 'employer')}
                   className="min-h-[44px] rounded-xl border border-line bg-white px-3 text-sm font-medium outline-none focus:border-brand"
                 >
-                  <option value="airport">{bi('✈️ এয়ারপোর্ট ইমিগ্রেশন', '✈️ Airport Immigration')}</option>
-                  <option value="employer">{bi('🏢 নিয়োগকর্তা / HR', '🏢 Employer / HR')}</option>
+                  <option value="airport">{bi('এয়ারপোর্ট ইমিগ্রেশন', 'Airport Immigration')}</option>
+                  <option value="employer">{bi('নিয়োগকর্তা / HR', 'Employer / HR')}</option>
                 </select>
                 <input
                   value={ivJob}
@@ -648,7 +648,7 @@ export default function Laws() {
                 <input
                   value={ivAnswer}
                   onChange={(e) => setIvAnswer(e.target.value)}
-                  placeholder={bi('আপনার অনুশীলন উত্তর লিখুন (ঐচ্ছিক — প্রথম প্রশ্নের জন্য খালি রাখুন)', 'Type your practice answer (optional — leave blank for first question)')}
+                  placeholder={bi('আপনার অনুশীলন উত্তর লিখুন (ঐচ্ছিক - প্রথম প্রশ্নের জন্য খালি রাখুন)', 'Type your practice answer (optional - leave blank for first question)')}
                   className="min-h-[46px] flex-1 rounded-xl border border-line px-3.5 text-sm outline-none focus:border-brand"
                 />
                 <button
@@ -671,14 +671,14 @@ export default function Laws() {
                       })
                       setIvResult(res)
                     } catch {
-                      setIvErr(bi('ইন্টারভিউ সিমুলেশন ব্যর্থ হয়েছে — আবার চেষ্টা করুন।', 'Interview simulation failed — please retry.'))
+                      setIvErr(bi('ইন্টারভিউ সিমুলেশন ব্যর্থ হয়েছে - আবার চেষ্টা করুন।', 'Interview simulation failed - please retry.'))
                     } finally {
                       setIvBusy(false)
                     }
                   }}
                   className="min-h-[46px] rounded-xl bg-brand px-5 py-2.5 text-xs font-bold text-white transition hover:bg-brand-dark disabled:opacity-50"
                 >
-                  {ivBusy ? bi('প্রশ্ন তৈরি হচ্ছে…', 'Generating…') : ivResult ? bi('উত্তর মূল্যায়ন ও পরের প্রশ্ন', 'Evaluate & Next Question') : bi('🎙️ মক ইন্টারভিউ শুরু করুন', '🎙️ Start Mock Interview')}
+                  {ivBusy ? bi('প্রশ্ন তৈরি হচ্ছে…', 'Generating…') : ivResult ? bi('উত্তর মূল্যায়ন ও পরের প্রশ্ন', 'Evaluate & Next Question') : bi('মক ইন্টারভিউ শুরু করুন', 'Start Mock Interview')}
                 </button>
               </div>
 
@@ -696,7 +696,7 @@ export default function Laws() {
                         onClick={() => speakText(ivResult.questionEn, { lang: 'en-US', rate: 0.9 })}
                         className="rounded-lg border border-line bg-white px-2.5 py-1 text-[11px] font-bold text-ink hover:border-brand/40"
                       >
-                        🔊 {bi('ইংরেজিতে শুনুন', 'Listen EN')}
+                        {bi('ইংরেজিতে শুনুন', 'Listen EN')}
                       </button>
                     )}
                   </div>
@@ -706,11 +706,11 @@ export default function Laws() {
                     <div className="mt-1.5 text-ink/85">{ivResult.questionBn}</div>
                   </div>
                   <div className="rounded-xl border border-safe/25 bg-safe/5 p-3.5 text-xs text-ink/90">
-                    <div className="font-bold text-safe">{bi('✅ আদর্শ উত্তর (বাংলায়):', '✅ Ideal Answer Guide:')}</div>
+                    <div className="font-bold text-safe">{bi('আদর্শ উত্তর (বাংলায়):', 'Ideal Answer Guide:')}</div>
                     <div className="mt-1">{ivResult.idealAnswerBn}</div>
                   </div>
                   <div className="rounded-xl border border-brand/20 bg-white p-3.5 text-xs text-ink/85">
-                    <div className="font-bold text-brand">{bi('💡 কোচিং টিপস:', '💡 Coaching Tip:')}</div>
+                    <div className="font-bold text-brand">{bi('কোচিং টিপস:', 'Coaching Tip:')}</div>
                     <div className="mt-1">{ivResult.coachingTipBn}</div>
                     {ivResult.warningFlagsBn.length > 0 && (
                       <ul className="mt-2 list-disc pl-4 text-danger">
@@ -755,7 +755,7 @@ export default function Laws() {
                     }}
                     className="min-h-[38px] rounded-xl bg-safe px-4 text-xs font-bold text-white hover:opacity-95 disabled:opacity-50"
                   >
-                    {quizBusy ? bi('লোড হচ্ছে…', 'Loading…') : bi('🎯 নতুন AI কুইজ', '🎯 Generate AI Quiz')}
+                    {quizBusy ? bi('লোড হচ্ছে…', 'Loading…') : bi('নতুন AI কুইজ', 'Generate AI Quiz')}
                   </button>
                 </div>
               </div>
@@ -803,9 +803,9 @@ export default function Laws() {
             {/* Segmented Sub-Navigation */}
             <div className="flex flex-wrap gap-2 rounded-2xl border border-line bg-white p-2">
               {[
-                { id: 'laws', label: bi('⚖️ গালফ শ্রম আইন', '⚖️ Gulf Labor Laws') },
-                { id: 'countries', label: bi('🌍 ৬-দেশীয় ভিসা গাইড', '🌍 6-Country Visa Guide') },
-                { id: 'qiwa', label: bi('🛡️ Qiwa ও হুরুব গাইড', '🛡️ Qiwa & Huroob Guide') },
+                { id: 'laws', label: bi('গালফ শ্রম আইন', 'Gulf Labor Laws') },
+                { id: 'countries', label: bi('৬-দেশীয় ভিসা গাইড', '6-Country Visa Guide') },
+                { id: 'qiwa', label: bi('Qiwa ও হুরুব গাইড', 'Qiwa & Huroob Guide') },
               ].map((sub) => (
                 <button
                   key={sub.id}
@@ -868,7 +868,7 @@ export default function Laws() {
                           <span className="font-latin rounded-md bg-brand/10 px-2.5 py-1 text-xs font-bold text-brand">
                             {art.jurisdiction}
                           </span>
-                          <h3 className="font-bold text-ink">{art.lawName} — {art.article}</h3>
+                          <h3 className="font-bold text-ink">{art.lawName} - {art.article}</h3>
                         </div>
                         <span className={`rounded-full px-3 py-0.5 font-latin text-xs font-bold ${
                           art.violationSeverity === 'CRITICAL' ? 'bg-danger/10 text-danger' : 'bg-warn/10 text-warn'
@@ -885,7 +885,7 @@ export default function Laws() {
                             onClick={() => speakArabic(art.legalTextAr!)}
                             className="shrink-0 rounded-lg bg-brand/10 px-3 py-1.5 text-xs font-bold text-brand hover:bg-brand/20"
                           >
-                            🔊 আরবি
+                            আরবি
                           </button>
                         </div>
                       )}
@@ -925,14 +925,14 @@ export default function Laws() {
                           rel="noreferrer"
                           className="rounded-lg bg-brand/10 px-2.5 py-1 font-latin text-xs font-bold text-brand hover:bg-brand/20"
                         >
-                          {g.portalName} ↗
+                          {g.portalName}
                         </a>
                       </div>
                       <div className="mt-3 text-xs font-bold text-ink/60">{bi('প্রয়োজনীয় কাগজপত্র:', 'Required documents:')}</div>
                       <ul className="mt-2 flex flex-wrap gap-1.5">
                         {g.docs.map((d) => (
                           <li key={d} className="rounded-lg bg-[var(--color-surface-2)] px-2.5 py-1 text-xs font-medium text-ink/85">
-                            ✓ {d}
+                            {d}
                           </li>
                         ))}
                       </ul>
@@ -992,7 +992,7 @@ export default function Laws() {
                   {bi('অর্থ-ভিত্তিক (AI Semantic) শ্রম আইন অনুসন্ধান', 'Semantic AI Labor Law Retrieval')}
                 </h3>
                 <p className="mt-0.5 text-xs text-ink/65">
-                  {bi('নিজের ভাষায় সমস্যা লিখুন — @cf/baai/bge-m3 ভেক্টর সার্চ সঠিক ধারা খুঁজে দেবে।', 'Describe any issue naturally — @cf/baai/bge-m3 vector search retrieves the closest statute.')}
+                  {bi('নিজের ভাষায় সমস্যা লিখুন - @cf/baai/bge-m3 ভেক্টর সার্চ সঠিক ধারা খুঁজে দেবে।', 'Describe any issue naturally - @cf/baai/bge-m3 vector search retrieves the closest statute.')}
                 </p>
                 <form
                   onSubmit={async (e) => {
@@ -1048,7 +1048,7 @@ export default function Laws() {
                 </h3>
                 <ul className="mt-3 space-y-2 text-xs text-ink/80">
                   {[
-                    bi('টাকা দেওয়ার আগে প্রাথমিক রক্ত ও বুক এক্স-রে (TB/Hepatitis B/C) স্ক্রিনিং করান — গামকা "Unfit" হলে পুরো ভিসা বাতিল হয়।', 'Run preliminary CBC, Hepatitis B/C, and chest X-ray before paying any agency fee — GAMCA UNFIT cancels the visa.'),
+                    bi('টাকা দেওয়ার আগে প্রাথমিক রক্ত ও বুক এক্স-রে (TB/Hepatitis B/C) স্ক্রিনিং করান - গামকা "Unfit" হলে পুরো ভিসা বাতিল হয়।', 'Run preliminary CBC, Hepatitis B/C, and chest X-ray before paying any agency fee - GAMCA UNFIT cancels the visa.'),
                     bi('রক্তচাপ ও ডায়াবেটিস পরীক্ষা (সকালে খালি পেটে যাওয়া নিরাপদ; পরীক্ষার ২ দিন আগে ভারী তৈলাক্ত খাবার এড়িয়ে চলুন)।', 'Fast 8 hours before Wafid blood test and control blood pressure/sugar to avoid temporary hold.'),
                     bi('ড্রাইভার/ইলেকট্রিশিয়ান পদের জন্য কালার ভিশন টেস্ট (Ishihara) আগেই চেক করুন।', 'Check Ishihara color-vision beforehand for Driver and Electrician trades.'),
                   ].map((tip) => (
@@ -1082,7 +1082,7 @@ export default function Laws() {
                     }}
                     className="mt-2 min-h-[38px] w-full rounded-xl bg-safe text-xs font-bold text-white hover:opacity-95 disabled:opacity-50"
                   >
-                    {medBusy ? bi('বিশ্লেষণ হচ্ছে…', 'Analyzing…') : bi('🩺 AI মেডিকেল ফিটনেস চেক', '🩺 Run AI Medical Prep')}
+                    {medBusy ? bi('বিশ্লেষণ হচ্ছে…', 'Analyzing…') : bi('AI মেডিকেল ফিটনেস চেক', 'Run AI Medical Prep')}
                   </button>
                   {medResult && (
                     <div className="mt-2.5 rounded-xl border border-line bg-[var(--color-surface-2)]/60 p-3 text-xs">
@@ -1149,8 +1149,8 @@ export default function Laws() {
               <div className="rounded-2xl border border-brand/20 bg-brand/5 p-4 text-xs text-ink/80">
                 <span className="font-bold text-brand">{bi('ব্যবহারবিধি:', 'How to use:')}</span>{' '}
                 {bi(
-                  'পুলিশ, হাসপাতাল বা শ্রম অফিসে কথা বলতে না পারলে নিচের যেকোনো কার্ডে “🔊 আরবি বাজান” চাপুন অথবা “বড় স্ক্রিনে দেখান” চেপে ফোনটি সামনে ধরুন।',
-                  'At police, hospitals, or labor offices, tap “🔊 Play Arabic” or “Show Fullscreen” to present clearly.',
+                  'পুলিশ, হাসপাতাল বা শ্রম অফিসে কথা বলতে না পারলে নিচের যেকোনো কার্ডে “আরবি বাজান” চাপুন অথবা “বড় স্ক্রিনে দেখান” চেপে ফোনটি সামনে ধরুন।',
+                  'At police, hospitals, or labor offices, tap “Play Arabic” or “Show Fullscreen” to present clearly.',
                 )}
               </div>
               {ttsNotice && (
@@ -1162,10 +1162,10 @@ export default function Laws() {
               {/* Real-Time 2-Way Voice & Dialect Translator (Bangla <-> Gulf Arabic <-> Malay <-> English) */}
               <div className="rounded-2xl border border-brand/25 bg-white p-5">
                 <span className="font-latin inline-flex rounded-full bg-brand/10 px-2.5 py-0.5 text-[10px] font-bold text-brand">
-                  2-WAY LIVE VOICE BRIDGE · BANGLA ↔ GULF ARABIC ↔ MALAY
+                  2-WAY LIVE VOICE BRIDGE · BANGLA / GULF ARABIC / MALAY
                 </span>
                 <h3 className="mt-1 text-base font-extrabold text-ink">
-                  {bi('রিয়েল-টাইম ২-মুখী ভয়েস ট্রান্সলেটর (হাসপাতাল, পুলিশ ও কফিল)', 'Real-Time 2-Way Voice Translator (Bangla ↔ Arabic ↔ Malay)')}
+                  {bi('রিয়েল-টাইম ২-মুখী ভয়েস ট্রান্সলেটর (হাসপাতাল, পুলিশ ও কফিল)', 'Real-Time 2-Way Voice Translator (Bangla / Arabic / Malay)')}
                 </h3>
                 <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
                   <select value={trFrom} onChange={(e) => setTrFrom(e.target.value)} className="min-h-[42px] rounded-xl border border-line px-3 text-xs font-bold">
@@ -1207,7 +1207,7 @@ export default function Laws() {
                       }}
                       className={`min-h-[42px] rounded-xl border px-3 text-xs font-bold ${trListening ? 'border-danger bg-danger text-white' : 'border-brand/30 bg-brand/5 text-brand'}`}
                     >
-                      {trListening ? bi('🎙️ শুনছি…', '🎙️ Listening…') : bi('🎙️ মুখে বলুন', '🎙️ Speak')}
+                      {trListening ? bi('শুনছি…', 'Listening…') : bi('মুখে বলুন', 'Speak')}
                     </button>
                   )}
                 </div>
@@ -1215,7 +1215,7 @@ export default function Laws() {
                   <input
                     value={trText}
                     onChange={(e) => setTrText(e.target.value)}
-                    placeholder={bi('বাংলা বা আরবিতে লিখুন — যেমন: আমার ডাক্তার দেখানো দরকার, আমার বুকে ব্যথা...', 'Type or speak e.g. I need a doctor / My salary has not been paid for 2 months...')}
+                    placeholder={bi('বাংলা বা আরবিতে লিখুন - যেমন: আমার ডাক্তার দেখানো দরকার, আমার বুকে ব্যথা...', 'Type or speak e.g. I need a doctor / My salary has not been paid for 2 months...')}
                     className="min-h-[44px] flex-1 rounded-xl border border-line px-3.5 text-xs outline-none focus:border-brand"
                   />
                   <button
@@ -1233,7 +1233,7 @@ export default function Laws() {
                     }}
                     className="min-h-[44px] rounded-xl bg-brand px-5 text-xs font-bold text-white hover:bg-brand-dark disabled:opacity-50"
                   >
-                    {trBusy ? bi('অনুবাদ হচ্ছে…', 'Translating…') : bi('🔊 অনুবাদ ও বাজান', '🔊 Translate & Speak')}
+                    {trBusy ? bi('অনুবাদ হচ্ছে…', 'Translating…') : bi('অনুবাদ ও বাজান', 'Translate & Speak')}
                   </button>
                 </div>
                 {trResult && (
@@ -1245,7 +1245,7 @@ export default function Laws() {
                         onClick={() => speakText(trResult.translated, { lang: trResult.ttsLang, rate: 0.9 })}
                         className="rounded-lg border border-line bg-white px-2.5 py-1 text-[11px] font-bold text-brand"
                       >
-                        🔊 {bi('আবার বাজান', 'Replay')}
+                        {bi('আবার বাজান', 'Replay')}
                       </button>
                     </div>
                     <p dir="auto" className="mt-1.5 text-base font-extrabold text-ink">{trResult.translated}</p>
@@ -1264,7 +1264,7 @@ export default function Laws() {
                 </h3>
                 <div className="mt-3 grid gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
                   {[
-                    { title: bi('অন্যের ব্যাগ/প্যাকেট বহন নিষেধ', 'Never Carry Unknown Parcels'), desc: bi('বিমানবন্দরে পরিচিত বা অপরিচিত কারও দেওয়া খাবার/ওষুধ/প্যাকেট বহন করবেন না — মাদক আইনে মৃত্যুদণ্ড হতে পারে।', 'Never carry sealed bags or medicine packets for anyone at the airport — strict liability drug laws apply.') },
+                    { title: bi('অন্যের ব্যাগ/প্যাকেট বহন নিষেধ', 'Never Carry Unknown Parcels'), desc: bi('বিমানবন্দরে পরিচিত বা অপরিচিত কারও দেওয়া খাবার/ওষুধ/প্যাকেট বহন করবেন না - মাদক আইনে মৃত্যুদণ্ড হতে পারে।', 'Never carry sealed bags or medicine packets for anyone at the airport - strict liability drug laws apply.') },
                     { title: bi('ডাক্তারি প্রেসক্রিপশন ছাড়া ওষুধ নয়', 'Restricted Painkillers & Sedatives'), desc: bi('Tramadol, Diazepam বা ঘুমের/ব্যথার ওষুধ গালফে নিষিদ্ধ; প্রয়োজনীয় ওষুধের জন্য মূল ইংরেজি প্রেসক্রিপশন ও রসিদ রাখুন।', 'Controlled painkillers/sedatives require an attested English doctor prescription in GCC airports.') },
                     { title: bi('পান/সুপারি/তামাক ও জর্দা সীমা', 'Betel Leaf, Zarda & Tobacco Bans'), desc: bi('সিঙ্গাপুর ও গালফে তামাক/জর্দা/পান-সুপারি নিষিদ্ধ বা চড়া জরিমানা।', 'Smokeless tobacco, Zarda, and betel leaf face heavy fines or detention in GCC & Singapore.') },
                   ].map((item) => (
@@ -1292,7 +1292,7 @@ export default function Laws() {
                         onClick={() => speakArabic(card.ar, card.id)}
                         className="flex-1 rounded-xl bg-brand py-2 text-xs font-bold text-white hover:bg-brand-dark"
                       >
-                        {playingCardId === card.id ? bi('🔊 বাজছে…', '🔊 Playing…') : bi('🔊 আরবি বাজান', '🔊 Play Arabic')}
+                        {playingCardId === card.id ? bi('বাজছে…', 'Playing…') : bi('আরবি বাজান', 'Play Arabic')}
                       </button>
                       <button
                         onClick={() => setBigCard(card)}
@@ -1479,7 +1479,7 @@ export default function Laws() {
                 {macroStats && (
                   <div className="grid grid-cols-2 gap-2.5 rounded-xl border border-brand/20 bg-brand/5 p-3 font-latin text-xs">
                     <div>
-                      <div className="text-[10px] text-ink/60">{macroStats.countryName} GDP/Capita ({macroStats.year ?? '—'})</div>
+                      <div className="text-[10px] text-ink/60">{macroStats.countryName} GDP/Capita ({macroStats.year ?? '-'})</div>
                       <div className="font-extrabold text-brand">
                         {macroStats.gdpPerCapitaUsd !== null ? `$${macroStats.gdpPerCapitaUsd.toLocaleString('en-US')}` : 'N/A'}
                       </div>
@@ -1656,7 +1656,7 @@ export default function Laws() {
                   onClick={() => speakArabic(bigCard.ar)}
                   className="min-h-[48px] rounded-xl bg-brand px-6 py-3 text-sm font-bold text-white hover:bg-brand-dark"
                 >
-                  🔊 আবার শুনুন
+                  আবার শুনুন
                 </button>
                 <button
                   onClick={() => setBigCard(null)}

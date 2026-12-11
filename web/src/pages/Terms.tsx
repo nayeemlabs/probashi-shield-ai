@@ -29,7 +29,7 @@ export default function Terms() {
           <h2 className="text-lg font-bold text-brand">{bi('১. AI সহায়তার সীমাবদ্ধতা', '1. Informational Decision Aid (Not Legal Representation)')}</h2>
           <p>
             {bi(
-              'ProbashiShield AI চুক্তিপত্রের অসংগতি ও শ্রম আইনের ধারা খুঁজে পেতে সাহায্য করে। এটি আনুষ্ঠানিক আইনি পরামর্শ বা আদালতের আইনজীবীর বিকল্প নয়—চূড়ান্ত আইনি পদক্ষেপের আগে অনুমোদিত আইনজীবী, BMET বা বাংলাদেশ দূতাবাসের পরামর্শ নিন।',
+              'ProbashiShield AI চুক্তিপত্রের অসংগতি ও শ্রম আইনের ধারা খুঁজে পেতে সাহায্য করে। এটি আনুষ্ঠানিক আইনি পরামর্শ বা আদালতের আইনজীবীর বিকল্প নয়, চূড়ান্ত আইনি পদক্ষেপের আগে অনুমোদিত আইনজীবী, BMET বা বাংলাদেশ দূতাবাসের পরামর্শ নিন।',
               'ProbashiShield AI highlights contract discrepancies and cites statutory Gulf/Bangladesh labor rules as an informational aid. It does not substitute for licensed legal counsel, BMET, or official Embassy representation.',
             )}
           </p>

@@ -153,8 +153,8 @@ export default function Cases() {
           if (daysLeft <= 15) {
             computedAlerts.push(
               bi(
-                `⏰ হুরুব আপত্তি সময়সীমা: "${c.title}" মামলায় মাত্র ${Math.max(0, daysLeft)} দিন বাকি (Qiwa ১৫-দিন SLA)।`,
-                `⏰ Huroob Objection Deadline: ${Math.max(0, daysLeft)} days left for "${c.title}".`,
+                `হুরুব আপত্তি সময়সীমা: "${c.title}" মামলায় মাত্র ${Math.max(0, daysLeft)} দিন বাকি (Qiwa ১৫-দিন SLA)।`,
+                `Huroob Objection Deadline: ${Math.max(0, daysLeft)} days left for "${c.title}".`,
               ),
             )
           }
@@ -168,8 +168,8 @@ export default function Cases() {
           if (days <= 90) {
             computedAlerts.push(
               bi(
-                `🪪 ডকুমেন্ট মেয়াদ সতর্কতা: "${d.data().title}" আর ${Math.max(0, days)} দিন পর মেয়াদ শেষ হবে।`,
-                `🪪 Expiry Alert: "${d.data().title}" expires in ${Math.max(0, days)} days.`,
+                `ডকুমেন্ট মেয়াদ সতর্কতা: "${d.data().title}" আর ${Math.max(0, days)} দিন পর মেয়াদ শেষ হবে।`,
+                `Expiry Alert: "${d.data().title}" expires in ${Math.max(0, days)} days.`,
               ),
             )
           }
@@ -180,8 +180,8 @@ export default function Cases() {
         if (unpaid >= 2) {
           computedAlerts.push(
             bi(
-              `💸 বেতন বকেয়া সতর্কতা: আপনার বেতন খাতায় ${unpaid} মাসের বকেয়া রয়েছে — নিচে মজুরি চুরি মামলা দায়ের করুন।`,
-              `💸 Unpaid Wage Trigger: ${unpaid} unpaid months logged in Vault — file a formal Wage Theft case below.`,
+              `বেতন বকেয়া সতর্কতা: আপনার বেতন খাতায় ${unpaid} মাসের বকেয়া রয়েছে - নিচে মজুরি চুরি মামলা দায়ের করুন।`,
+              `Unpaid Wage Trigger: ${unpaid} unpaid months logged in Vault - file a formal Wage Theft case below.`,
             ),
           )
         }
@@ -243,7 +243,7 @@ export default function Cases() {
       setCases((prev) => [created, ...prev])
       setSelectedId(ref.id)
       setTitle(''); setEntity(''); setDesc('')
-      setMsg(bi('মামলা দায়ের হয়েছে ✓ এখন প্রমাণ ফাইল (SHA-256) সংযুক্ত করুন।', 'Case filed ✓ Attach SHA-256 evidence files on the right.'))
+      setMsg(bi('মামলা দায়ের হয়েছে এখন প্রমাণ ফাইল (SHA-256) সংযুক্ত করুন।', 'Case filed Attach SHA-256 evidence files on the right.'))
     } catch {
       setErr(bi('মামলা দায়ের করা যায়নি', 'Failed to file case'))
     } finally {
@@ -276,7 +276,7 @@ export default function Cases() {
       })
       setEvidence((prev) => [{ id: ref.id, ...entry }, ...prev])
       setEvents((prev) => [...prev, { id: `${Date.now()}`, type: 'evidence.locked', note: `Locked ${file.name} (SHA-256: ${hashVal.slice(0, 12)}…)`, actorEmail: user.email ?? '' }])
-      setMsg(bi('প্রমাণ ফাইল অপরিবর্তনীয় SHA-256 হ্যাশসহ লক হয়েছে ✓', 'Evidence locked with immutable SHA-256 hash ✓'))
+      setMsg(bi('প্রমাণ ফাইল অপরিবর্তনীয় SHA-256 হ্যাশসহ লক হয়েছে', 'Evidence locked with immutable SHA-256 hash'))
     } catch (e2) {
       setErr(`${bi('প্রমাণ আপলোড ব্যর্থ', 'Evidence upload failed')}: ${String((e2 as Error)?.message ?? e2)}`)
     } finally {
@@ -318,7 +318,7 @@ export default function Cases() {
       setEvents((prev) => [...prev, { id: evRef.id, type: 'worker.update', note: text, actorEmail: user.email ?? '' }])
       await updateDoc(doc(db, 'cases', selectedCase.id), { notes: text, updatedAt: serverTimestamp() }).catch(() => {})
       setWorkerNote('')
-      setMsg(bi('মামলার আপডেট যোগ হয়েছে ✓', 'Case update note added ✓'))
+      setMsg(bi('মামলার আপডেট যোগ হয়েছে', 'Case update note added'))
     } catch {
       setErr(bi('মন্তব্য যোগ করা যায়নি', 'Failed to add update note'))
     }
@@ -392,7 +392,7 @@ export default function Cases() {
                 {bi('আমার মামলা', 'My Cases')}
               </button>
               <button type="button" onClick={() => setMode('console')} className={`rounded-lg px-3.5 py-2 ${mode === 'console' ? 'bg-brand text-white' : 'text-ink/70'}`}>
-                🛡️ {bi('দূতাবাস / এনজিও কনসোল', 'Embassy / NGO Console')}
+                {bi('দূতাবাস / এনজিও কনসোল', 'Embassy / NGO Console')}
               </button>
             </div>
           )}
@@ -417,7 +417,7 @@ export default function Cases() {
             <div className="space-y-3 lg:col-span-5">
               <div className="flex items-center justify-between">
                 <span className="font-latin text-[11px] font-bold tracking-wider text-brand">B2G TRIAGE FILTERS</span>
-                <Link to="/eoc" className="text-xs font-bold text-danger hover:underline">🚨 {bi('লাইভ SOS কিউ দেখুন →', 'Open Live SOS EOC →')}</Link>
+                <Link to="/eoc" className="text-xs font-bold text-danger hover:underline">{bi('লাইভ SOS কিউ দেখুন →', 'Open Live SOS EOC →')}</Link>
               </div>
               <div className="grid grid-cols-2 gap-2">
                 <select value={filterCountry} onChange={(e) => setFilterCountry(e.target.value)} className="rounded-xl border border-line px-3 py-2 text-xs">
@@ -530,7 +530,7 @@ export default function Cases() {
                       onClick={() => void buildDossier()}
                       className="rounded-xl bg-brand px-4 py-2 text-xs font-bold text-white hover:bg-brand-dark disabled:opacity-50"
                     >
-                      {dossierBusy ? bi('তৈরি হচ্ছে…', 'Generating…') : bi('📄 ১-ক্লিক লিগ্যাল ডসিয়ার', '📄 Generate Case Dossier')}
+                      {dossierBusy ? bi('তৈরি হচ্ছে…', 'Generating…') : bi('১-ক্লিক লিগ্যাল ডসিয়ার', 'Generate Case Dossier')}
                     </button>
                   </div>
                   <p className="mt-3 rounded-xl bg-[var(--color-surface-2)] p-3.5 text-xs leading-relaxed text-ink/85">{selectedCase.description}</p>
@@ -576,11 +576,11 @@ export default function Cases() {
                         <div key={ev.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-line bg-[var(--color-surface-2)] p-3 text-xs">
                           <div className="min-w-0">
                             <div className="truncate font-bold text-ink">{ev.fileName}</div>
-                            <div className="font-latin text-[10px] text-safe">🔒 SHA-256: {ev.sha256.slice(0, 28)}…</div>
+                            <div className="font-latin text-[10px] text-safe">SHA-256: {ev.sha256.slice(0, 28)}…</div>
                           </div>
                           <div className="flex items-center gap-2">
                             {ev.mapsUrl && (
-                              <a href={ev.mapsUrl} target="_blank" rel="noreferrer" className="font-latin text-[11px] font-bold text-brand hover:underline">📍 GPS</a>
+                              <a href={ev.mapsUrl} target="_blank" rel="noreferrer" className="font-latin text-[11px] font-bold text-brand hover:underline">GPS</a>
                             )}
                             <button type="button" onClick={() => void openProtectedFile(ev.r2Key)} className="rounded-lg bg-brand/10 px-2.5 py-1 text-[11px] font-bold text-brand">
                               {bi('দেখুন', 'View')}
@@ -624,7 +624,7 @@ export default function Cases() {
             <div className="max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-line bg-white p-6 shadow-2xl">
               <div className="flex items-center justify-between border-b border-line pb-3">
                 <span className="font-latin text-xs font-bold text-brand">OFFICIAL WELFARE CASE DOSSIER · {dossier.engine}</span>
-                <button onClick={() => setDossier(null)} className="rounded-lg border border-line px-2.5 py-1 text-xs font-bold">✕</button>
+                <button onClick={() => setDossier(null)} className="rounded-lg border border-line px-2.5 py-1 text-xs font-bold">{bi('বন্ধ', 'Close')}</button>
               </div>
               <h2 className="mt-3 text-xl font-bold text-ink">{selectedCase.title}</h2>
               <div className="mt-3 space-y-3 text-xs leading-relaxed">
@@ -636,13 +636,13 @@ export default function Cases() {
                   </div>
                 </div>
                 <div className="rounded-xl border border-safe/25 bg-safe/5 p-3 text-safe">
-                  <strong>🔒 Chain of Custody:</strong> {dossier.custodySummaryBn}
+                  <strong>Chain of Custody:</strong> {dossier.custodySummaryBn}
                 </div>
                 <div dir="auto" className="rounded-xl border border-line bg-[var(--color-surface-2)] p-3.5 font-latin text-ink">{dossier.officialNoticeArEn}</div>
                 <div className="rounded-xl border border-brand/20 bg-brand/5 p-3 text-ink">{dossier.recommendedActionBn}</div>
               </div>
               <div className="no-print mt-5 flex justify-end gap-2">
-                <button type="button" onClick={() => window.print()} className="rounded-xl bg-brand px-5 py-2 text-xs font-bold text-white">🖨️ Print / Save PDF</button>
+                <button type="button" onClick={() => window.print()} className="rounded-xl bg-brand px-5 py-2 text-xs font-bold text-white">Print / Save PDF</button>
               </div>
             </div>
           </div>
@@ -686,7 +686,7 @@ export default function Cases() {
             }}
             className="mt-3 min-h-[44px] rounded-xl bg-brand px-5 py-2 text-xs font-bold text-white hover:bg-brand-dark disabled:opacity-50"
           >
-            {letterBusy ? bi('চিঠি তৈরি হচ্ছে…', 'Drafting Notice…') : bi('✍️ আরবি + ইংরেজি নোটিশ তৈরি করুন', '✍️ Draft Bilingual Notice')}
+            {letterBusy ? bi('চিঠি তৈরি হচ্ছে…', 'Drafting Notice…') : bi('আরবি + ইংরেজি নোটিশ তৈরি করুন', 'Draft Bilingual Notice')}
           </button>
           {letterResult && (
             <div className="mt-4 grid gap-3 md:grid-cols-2">

@@ -64,7 +64,7 @@ export default function Settings() {
       const dataUrl = canvas.toDataURL('image/jpeg', 0.82)
       await setDoc(doc(db, 'users', user.uid), { photoURL: dataUrl, updatedAt: serverTimestamp() }, { merge: true })
       setProfile((p) => ({ ...p, photoURL: dataUrl }))
-      setMsg(bi('প্রোফাইল ছবি আপডেট হয়েছে ✓', 'Profile photo updated ✓'))
+      setMsg(bi('প্রোফাইল ছবি আপডেট হয়েছে', 'Profile photo updated'))
       setTimeout(() => setMsg(''), 2500)
     } catch {
       setErr(bi('ছবি আপডেট করা যায়নি', 'Failed to process image'))
@@ -86,7 +86,7 @@ export default function Settings() {
         },
         { merge: true },
       )
-      setMsg(bi('প্রোফাইল তথ্য সংরক্ষিত হয়েছে ✓', 'Profile settings saved ✓'))
+      setMsg(bi('প্রোফাইল তথ্য সংরক্ষিত হয়েছে', 'Profile settings saved'))
       setTimeout(() => setMsg(''), 2500)
     } catch {
       setErr(bi('সেভ করা যায়নি', 'Failed to save profile'))
@@ -172,7 +172,7 @@ export default function Settings() {
               <dd className="flex items-center gap-2 truncate font-latin font-medium">
                 <span className="truncate">{user.email}</span>
                 <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${user.emailVerified ? 'bg-safe/15 text-safe' : 'bg-warn/15 text-warn'}`}>
-                  {user.emailVerified ? 'Verified ✓' : 'Unverified'}
+                  {user.emailVerified ? 'Verified' : 'Unverified'}
                 </span>
               </dd>
             </div>
@@ -188,14 +188,14 @@ export default function Settings() {
                   setMsg(''); setErr('')
                   try {
                     await resetPassword(user.email!)
-                    setMsg(bi('পাসওয়ার্ড পরিবর্তনের লিংক আপনার ইমেইলে পাঠানো হয়েছে ✓', 'Password reset link sent to your email ✓'))
+                    setMsg(bi('পাসওয়ার্ড পরিবর্তনের লিংক আপনার ইমেইলে পাঠানো হয়েছে', 'Password reset link sent to your email'))
                   } catch {
                     setErr(bi('রিসেট লিংক পাঠানো যায়নি', 'Could not send password reset email'))
                   }
                 }}
                 className="min-h-[48px] rounded-xl border border-brand/30 bg-brand/8 px-4 py-2 text-xs font-bold text-brand hover:bg-brand/15"
               >
-                🔑 {bi('পাসওয়ার্ড পরিবর্তন / রিসেট', 'Reset Password')}
+                {bi('পাসওয়ার্ড পরিবর্তন / রিসেট', 'Reset Password')}
               </button>
             )}
             <button
@@ -211,14 +211,14 @@ export default function Settings() {
               }}
               className="min-h-[48px] rounded-xl border border-line bg-[var(--color-surface-2)] px-4 py-2 text-xs font-bold text-ink hover:border-brand/40"
             >
-              ⬇ {bi('প্রোফাইল JSON ডাউনলোড', 'Export Data JSON')}
+              {bi('প্রোফাইল JSON ডাউনলোড', 'Export Data JSON')}
             </button>
             <button
               type="button"
               onClick={() => void signOut()}
               className="min-h-[48px] rounded-xl border border-danger/30 bg-danger/8 px-4 py-2 text-xs font-bold text-danger hover:bg-danger/15"
             >
-              🚪 {bi('লগ আউট', 'Sign Out')}
+              {bi('লগ আউট', 'Sign Out')}
             </button>
           </div>
         </section>

@@ -231,7 +231,7 @@ export default function Admin() {
     try {
       await setDoc(doc(db, 'agencies', a.id), { ...a, updatedAt: serverTimestamp() }, { merge: true })
       await writeLog('agency.update', a.id, `Updated agency ${a.name} (${a.trustScore}/100, ${a.status})`)
-      flash(bi(`এজেন্সি সেভ হয়েছে: ${a.name} ✓`, `Saved agency: ${a.name} ✓`))
+      flash(bi(`এজেন্সি সেভ হয়েছে: ${a.name}`, `Saved agency: ${a.name}`))
     } catch (e) {
       setErr(`${bi('এজেন্সি সেভ ব্যর্থ', 'Agency save failed')}: ${String((e as Error)?.message ?? e)}`)
     }
@@ -256,7 +256,7 @@ export default function Admin() {
       setAgencies((prev) => [{ id: ref.id, ...newObj }, ...prev])
       setNewAgencyName(''); setNewAgencyRl(''); setNewAgencyProp('')
       await writeLog('agency.create', ref.id, `Created agency ${newObj.name}`)
-      flash(bi('নতুন এজেন্সি যোগ হয়েছে ✓', 'New agency added ✓'))
+      flash(bi('নতুন এজেন্সি যোগ হয়েছে', 'New agency added'))
     } catch (e2) {
       setErr(String((e2 as Error)?.message ?? e2))
     }
@@ -277,7 +277,7 @@ export default function Admin() {
     try {
       await setDoc(doc(db, 'kafils', k.id), { ...k, updatedAt: serverTimestamp() }, { merge: true })
       await writeLog('kafil.update', k.id, `Updated Kafil ${k.nameEn} (${k.trustScore}/100)`)
-      flash(bi(`কফিল সেভ হয়েছে: ${k.nameEn} ✓`, `Saved Kafil: ${k.nameEn} ✓`))
+      flash(bi(`কফিল সেভ হয়েছে: ${k.nameEn}`, `Saved Kafil: ${k.nameEn}`))
     } catch (e) {
       setErr(String((e as Error)?.message ?? e))
     }
@@ -301,7 +301,7 @@ export default function Admin() {
       setKafils((prev) => [{ id: ref.id, ...payload }, ...prev])
       setNewKafilName(''); setNewKafilCr('')
       await writeLog('kafil.create', ref.id, `Created Kafil ${payload.nameEn}`)
-      flash(bi('নতুন কফিল যোগ হয়েছে ✓', 'New Kafil added ✓'))
+      flash(bi('নতুন কফিল যোগ হয়েছে', 'New Kafil added'))
     } catch (e2) {
       setErr(String((e2 as Error)?.message ?? e2))
     }
@@ -331,7 +331,7 @@ export default function Admin() {
       })
       setReports((prev) => prev.map((x) => (x.id === r.id ? { ...r, status: finalStatus } : x)))
       await writeLog(`scamReport.${finalStatus}`, r.id, `${finalStatus.toUpperCase()} report on ${r.targetName}`)
-      flash(`Report ${finalStatus}: ${r.targetName} ✓`)
+      flash(`Report ${finalStatus}: ${r.targetName}`)
     } catch (e) {
       setErr(String((e as Error)?.message ?? e))
     }
@@ -364,7 +364,7 @@ export default function Admin() {
       }
       setClaims((prev) => prev.map((x) => (x.id === c.id ? { ...x, status: decision } : x)))
       await writeLog(`agencyClaim.${decision}`, c.id, `${decision.toUpperCase()} RL claim for ${c.agencyName}`)
-      flash(`Agency claim ${decision}: ${c.agencyName} ✓`)
+      flash(`Agency claim ${decision}: ${c.agencyName}`)
     } catch (e) {
       setErr(String((e as Error)?.message ?? e))
     }
@@ -378,7 +378,7 @@ export default function Admin() {
         updatedAt: serverTimestamp(),
       })
       await writeLog('agencyRequest.update', req.id, `Updated partner request ${req.org} -> ${req.status}`)
-      flash(`Partner request updated: ${req.org} ✓`)
+      flash(`Partner request updated: ${req.org}`)
     } catch (e) {
       setErr(String((e as Error)?.message ?? e))
     }
@@ -406,7 +406,7 @@ export default function Admin() {
         setFeatures(s.docs.map((d) => ({ id: d.id, ...d.data() } as FeatureItem)))
       }
       await writeLog('feature.save', f.id || 'new', `Saved feature ${f.name} (${f.status})`)
-      flash(`Feature saved: ${f.name} ✓`)
+      flash(`Feature saved: ${f.name}`)
     } catch (e) {
       setErr(String((e as Error)?.message ?? e))
     }
@@ -431,7 +431,7 @@ export default function Admin() {
     try {
       await setDoc(doc(db, 'docsConfig', 'revenue'), { items: revenue, updatedAt: serverTimestamp() })
       await writeLog('revenue.update', 'docsConfig/revenue', 'Updated platform revenue & pricing cards')
-      flash(bi('রাজস্ব ও প্রাইসিং কার্ড সেভ হয়েছে ✓', 'Revenue & pricing cards saved ✓'))
+      flash(bi('রাজস্ব ও প্রাইসিং কার্ড সেভ হয়েছে', 'Revenue & pricing cards saved'))
     } catch (e) {
       setErr(String((e as Error)?.message ?? e))
     }
@@ -512,10 +512,10 @@ export default function Admin() {
           </div>
           <div className="flex flex-wrap gap-2">
             <Link to="/admin/docs" className="rounded-xl border border-line bg-white px-4 py-2 text-xs font-bold text-ink hover:border-brand/40 hover:text-brand">
-              📝 {bi('/docs ও টিম এডিটর', '/docs & Team Editor')}
+              {bi('/docs ও টিম এডিটর', '/docs & Team Editor')}
             </Link>
             <Link to="/console" className="rounded-xl bg-brand px-4 py-2 text-xs font-bold text-white hover:bg-brand-dark">
-              🛡️ {bi('দূতাবাস কনসোল', 'Embassy Console')}
+              {bi('দূতাবাস কনসোল', 'Embassy Console')}
             </Link>
           </div>
         </div>
@@ -523,11 +523,11 @@ export default function Admin() {
         {/* Navigation Tabs */}
         <div className="mt-6 flex flex-wrap gap-2 rounded-2xl border border-line bg-white p-1.5">
           {[
-            { id: 'overview', label: bi('📊 ওভারভিউ ও গ্রাফ', '📊 Overview & Graphs') },
-            { id: 'registry', label: bi(`🏢 এজেন্সি/কফিল এডিটর (${agencies.length + kafils.length})`, `🏢 Agencies & Kafils (${agencies.length + kafils.length})`) },
-            { id: 'moderation', label: bi(`⚖️ মডারেশন ও অনুরোধ (${reports.length + claims.length + partnerReqs.length})`, `⚖️ Moderation & Claims`) },
-            { id: 'platform', label: bi('⚙️ ফিচার ও প্রাইসিং এডিটর', '⚙️ Features & Pricing') },
-            { id: 'logs', label: bi(`🔐 অডিট লগ (${logs.length})`, `🔐 Audit Logs`) },
+            { id: 'overview', label: bi('ওভারভিউ ও গ্রাফ', 'Overview & Graphs') },
+            { id: 'registry', label: bi(`এজেন্সি/কফিল এডিটর (${agencies.length + kafils.length})`, `Agencies & Kafils (${agencies.length + kafils.length})`) },
+            { id: 'moderation', label: bi(`মডারেশন ও অনুরোধ (${reports.length + claims.length + partnerReqs.length})`, `Moderation & Claims`) },
+            { id: 'platform', label: bi('ফিচার ও প্রাইসিং এডিটর', 'Features & Pricing') },
+            { id: 'logs', label: bi(`অডিট লগ (${logs.length})`, `Audit Logs`) },
           ].map((tItem) => (
             <button
               key={tItem.id}
@@ -556,7 +556,7 @@ export default function Admin() {
               ].map((s) => (
                 <div key={s.label} className="flex items-center justify-between rounded-xl border border-safe/30 bg-safe/5 px-4 py-3 text-xs">
                   <span className="font-bold text-ink/70">{s.label}</span>
-                  <span className="font-latin font-bold text-safe">✓ {s.val}</span>
+                  <span className="font-latin font-bold text-safe">{s.val}</span>
                 </div>
               ))}
             </div>
@@ -706,8 +706,8 @@ export default function Admin() {
                       <input type="number" min={0} value={a.complaintCount} onChange={(e) => setAgencies(agencies.map((x) => (x.id === a.id ? { ...x, complaintCount: +e.target.value } : x)))} className="mt-1 w-full rounded-xl border border-line px-3 py-1.5 font-latin font-bold text-ink" />
                     </label>
                     <div className="flex items-end gap-2">
-                      <button type="button" onClick={() => void saveAgency(a)} className="flex-1 rounded-xl bg-safe py-2 font-bold text-white hover:opacity-90">✓ Save</button>
-                      <button type="button" onClick={() => void removeAgency(a.id, a.name)} className="rounded-xl border border-danger/30 px-3 py-2 font-bold text-danger hover:bg-danger/10">✕</button>
+                      <button type="button" onClick={() => void saveAgency(a)} className="flex-1 rounded-xl bg-safe py-2 font-bold text-white hover:opacity-90">Save</button>
+                      <button type="button" onClick={() => void removeAgency(a.id, a.name)} className="rounded-xl border border-danger/30 px-3 py-2 font-bold text-danger hover:bg-danger/10">Delete</button>
                     </div>
                   </div>
                   <input value={a.notesBn} onChange={(e) => setAgencies(agencies.map((x) => (x.id === a.id ? { ...x, notesBn: e.target.value } : x)))} placeholder="Notes (Bangla)" className="w-full rounded-xl border border-line px-3 py-2 text-ink/80" />
@@ -747,8 +747,8 @@ export default function Admin() {
                       className="min-w-0 flex-1 rounded-xl border border-line px-3 py-2 font-latin"
                     />
                     <div className="flex items-end gap-2">
-                      <button type="button" onClick={() => void saveKafil(k)} className="rounded-xl bg-safe px-4 py-2 font-bold text-white">✓ Save</button>
-                      <button type="button" onClick={() => void removeKafil(k.id, k.nameEn)} className="rounded-xl border border-danger/30 px-3 py-2 font-bold text-danger">✕</button>
+                      <button type="button" onClick={() => void saveKafil(k)} className="rounded-xl bg-safe px-4 py-2 font-bold text-white">Save</button>
+                      <button type="button" onClick={() => void removeKafil(k.id, k.nameEn)} className="rounded-xl border border-danger/30 px-3 py-2 font-bold text-danger">Delete</button>
                     </div>
                   </div>
                 </div>
@@ -775,9 +775,9 @@ export default function Admin() {
                       </div>
                       <textarea rows={2} value={r.reason} onChange={(e) => setReports(reports.map((x) => (x.id === r.id ? { ...x, reason: e.target.value } : x)))} className="w-full rounded-lg border border-line px-2.5 py-1.5" />
                       <div className="flex flex-wrap gap-2">
-                        <button type="button" onClick={() => void saveReportEdits(r, 'verified')} className="rounded-lg bg-safe px-3 py-1 font-bold text-white">✓ Verify & Save</button>
-                        <button type="button" onClick={() => void saveReportEdits(r, 'rejected')} className="rounded-lg border border-warn/40 px-3 py-1 font-bold text-warn">✕ Reject</button>
-                        <button type="button" onClick={() => void removeReport(r)} className="rounded-lg border border-danger/30 px-2.5 py-1 font-bold text-danger">🗑️</button>
+                        <button type="button" onClick={() => void saveReportEdits(r, 'verified')} className="rounded-lg bg-safe px-3 py-1 font-bold text-white">Verify & Save</button>
+                        <button type="button" onClick={() => void saveReportEdits(r, 'rejected')} className="rounded-lg border border-warn/40 px-3 py-1 font-bold text-warn">Reject</button>
+                        <button type="button" onClick={() => void removeReport(r)} className="rounded-lg border border-danger/30 px-2.5 py-1 font-bold text-danger">Delete</button>
                       </div>
                     </div>
                   ))}
@@ -798,8 +798,8 @@ export default function Admin() {
                         <p className="mt-1 text-ink/70">{c.phone} · {c.licenseNote}</p>
                         {c.status === 'pending' && (
                           <div className="mt-2 flex gap-2">
-                            <button type="button" onClick={() => void resolveClaim(c, 'approved')} className="rounded-lg bg-brand px-3 py-1 font-bold text-white">✓ Approve</button>
-                            <button type="button" onClick={() => void resolveClaim(c, 'rejected')} className="rounded-lg border border-danger/30 px-3 py-1 font-bold text-danger">✕ Reject</button>
+                            <button type="button" onClick={() => void resolveClaim(c, 'approved')} className="rounded-lg bg-brand px-3 py-1 font-bold text-white">Approve</button>
+                            <button type="button" onClick={() => void resolveClaim(c, 'rejected')} className="rounded-lg border border-danger/30 px-3 py-1 font-bold text-danger">Reject</button>
                           </div>
                         )}
                       </div>
@@ -826,7 +826,7 @@ export default function Admin() {
                         <div className="flex gap-2">
                           <input value={pr.adminNote ?? ''} onChange={(e) => setPartnerReqs(partnerReqs.map((x) => (x.id === pr.id ? { ...x, adminNote: e.target.value } : x)))} placeholder="Admin note…" className="flex-1 rounded-lg border border-line px-2.5 py-1" />
                           <button type="button" onClick={() => void savePartnerReq(pr)} className="rounded-lg bg-brand px-3 py-1 font-bold text-white">Save</button>
-                          <button type="button" onClick={() => void removePartnerReq(pr.id, pr.org)} className="rounded-lg border border-danger/30 px-2.5 py-1 font-bold text-danger">✕</button>
+                          <button type="button" onClick={() => void removePartnerReq(pr.id, pr.org)} className="rounded-lg border border-danger/30 px-2.5 py-1 font-bold text-danger">Delete</button>
                         </div>
                       </div>
                     ))}
@@ -847,7 +847,7 @@ export default function Admin() {
                   <h2 className="mt-1 text-lg font-bold text-ink">{bi('রাজস্ব ও প্রাইসিং কার্ড এডিট করুন', 'Edit Revenue & Unit Economics')}</h2>
                 </div>
                 <button type="button" onClick={() => void saveRevenueCards()} className="rounded-xl bg-brand px-4 py-2 text-xs font-bold text-white hover:bg-brand-dark">
-                  ✓ {bi('সবগুলো সেভ করুন', 'Save Pricing Cards')}
+                  {bi('সবগুলো সেভ করুন', 'Save Pricing Cards')}
                 </button>
               </div>
               <div className="mt-4 grid gap-4 sm:grid-cols-3">
@@ -876,7 +876,7 @@ export default function Admin() {
                 </button>
               </div>
               <div className="mt-4 space-y-2.5">
-                {features.length === 0 ? <p className="text-xs text-ink/55">No features stored yet — click "+ Add Feature" to populate `/docs`.</p> : features.map((f, idx) => (
+                {features.length === 0 ? <p className="text-xs text-ink/55">No features stored yet - click "+ Add Feature" to populate `/docs`.</p> : features.map((f, idx) => (
                   <div key={f.id || `new-${idx}`} className="grid gap-2 rounded-xl border border-line bg-[var(--color-surface-2)] p-3 text-xs sm:grid-cols-12">
                     <input value={f.name} onChange={(e) => setFeatures(features.map((x, i) => (i === idx ? { ...x, name: e.target.value } : x)))} placeholder="Feature Name" className="rounded-lg border border-line px-3 py-1.5 font-bold sm:col-span-4" />
                     <select value={f.status} onChange={(e) => setFeatures(features.map((x, i) => (i === idx ? { ...x, status: e.target.value as FeatureItem['status'] } : x)))} className="rounded-lg border border-line px-2 py-1.5 font-latin font-bold sm:col-span-2">
@@ -887,7 +887,7 @@ export default function Admin() {
                     <input value={f.desc ?? ''} onChange={(e) => setFeatures(features.map((x, i) => (i === idx ? { ...x, desc: e.target.value } : x)))} placeholder="Short description" className="rounded-lg border border-line px-3 py-1.5 sm:col-span-4" />
                     <div className="flex gap-1.5 sm:col-span-2">
                       <button type="button" onClick={() => void saveFeature(f)} className="flex-1 rounded-lg bg-safe px-2 py-1.5 font-bold text-white">Save</button>
-                      <button type="button" onClick={() => void removeFeature(f)} className="rounded-lg border border-danger/30 px-2.5 py-1.5 font-bold text-danger">✕</button>
+                      <button type="button" onClick={() => void removeFeature(f)} className="rounded-lg border border-danger/30 px-2.5 py-1.5 font-bold text-danger">Delete</button>
                     </div>
                   </div>
                 ))}
@@ -923,7 +923,7 @@ export default function Admin() {
                     }}
                     className="min-h-[44px] rounded-xl border border-brand/30 bg-brand/8 px-3.5 py-1.5 font-latin text-xs font-bold text-brand hover:bg-brand/15"
                   >
-                    ⬇ Export JSON
+                    Export JSON
                   </button>
                 </div>
               </div>

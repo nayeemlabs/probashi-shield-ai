@@ -28,7 +28,7 @@ export default function BusinessModel() {
             REVENUE ARCHITECTURE &amp; EXECUTION PLAN
           </span>
           <h1 className="font-display mt-3 text-3xl font-extrabold sm:text-4xl">
-            {bi('শ্রমিকদের জন্য আজীবন ৳০ ফ্রি — B2B ও গ্লোবাল কমপ্লায়েন্স ফান্ডেড SaaS', '৳0 Forever for Workers. Partner & Enterprise-Funded Global SaaS.')}
+            {bi('শ্রমিকদের জন্য আজীবন ৳০ ফ্রি - B2B ও গ্লোবাল কমপ্লায়েন্স ফান্ডেড SaaS', '৳0 Forever for Workers. Partner & Enterprise-Funded Global SaaS.')}
           </h1>
           <p className="mt-2 max-w-3xl text-xs leading-relaxed text-blue-100/90 sm:text-sm">
             {bi(
@@ -45,9 +45,9 @@ export default function BusinessModel() {
             <div className="mt-3 font-latin text-3xl font-extrabold text-safe">৳0 Forever</div>
             <h2 className="mt-1 text-base font-bold text-ink">{bi('কোর শ্রমিক সুরক্ষা', 'Core Worker Protection')}</h2>
             <ul className="mt-3 space-y-2 text-xs text-ink/80">
-              <li>✓ {bi('চুক্তি ও ভিসা OCR + ELA ফরেনসিক', 'Contract & Visa OCR + ELA Forensics')}</li>
-              <li>✓ {bi('২৪/৭ বাংলা AI অভিভাবক ও আরবি ভয়েস কার্ড', '24/7 Bangla AI Guardian & Arabic Voice Cards')}</li>
-              <li>✓ {bi('পাসপোর্ট ভল্ট ও ইমার্জেন্সি GPS SOS', 'Encrypted Passport Vault & GPS SOS')}</li>
+              <li>{bi('চুক্তি ও ভিসা OCR + ELA ফরেনসিক', 'Contract & Visa OCR + ELA Forensics')}</li>
+              <li>{bi('২৪/৭ বাংলা AI অভিভাবক ও আরবি ভয়েস কার্ড', '24/7 Bangla AI Guardian & Arabic Voice Cards')}</li>
+              <li>{bi('পাসপোর্ট ভল্ট ও ইমার্জেন্সি GPS SOS', 'Encrypted Passport Vault & GPS SOS')}</li>
             </ul>
           </div>
 
@@ -56,9 +56,9 @@ export default function BusinessModel() {
             <div className="mt-3 font-latin text-3xl font-extrabold text-brand">৳15,000<span className="text-sm font-semibold text-ink/60">/mo*</span></div>
             <h2 className="mt-1 text-base font-bold text-ink">{bi('৯০-দিন ফ্রি পাইলট → প্রো প্ল্যান', '90-Day Free Pilot → Pro SaaS')}</h2>
             <ul className="mt-3 space-y-2 text-xs text-ink/80">
-              <li>✓ {bi('বাল্ক চুক্তি কমপ্লায়েন্স ও Compliance API', 'Bulk Contract Audits & ps_live_ API Keys')}</li>
-              <li>✓ {bi('লাইভ এম্বেডেবল SVG ভেরিফায়েড ব্যাজ', 'Live Embeddable SVG Verified Trust Badge')}</li>
-              <li>✓ {bi('Kafil অভিযোগ-ইতিহাস ও WPS ড্যাশবোর্ড', 'Kafil History & WPS Tracking Dashboard')}</li>
+              <li>{bi('বাল্ক চুক্তি কমপ্লায়েন্স ও Compliance API', 'Bulk Contract Audits & ps_live_ API Keys')}</li>
+              <li>{bi('লাইভ এম্বেডেবল SVG ভেরিফায়েড ব্যাজ', 'Live Embeddable SVG Verified Trust Badge')}</li>
+              <li>{bi('Kafil অভিযোগ-ইতিহাস ও WPS ড্যাশবোর্ড', 'Kafil History & WPS Tracking Dashboard')}</li>
             </ul>
           </div>
 
@@ -67,9 +67,9 @@ export default function BusinessModel() {
             <div className="mt-3 font-latin text-3xl font-extrabold text-ink">৳299<span className="text-sm font-semibold text-ink/60"> / dossier*</span></div>
             <h2 className="mt-1 text-base font-bold text-ink">{bi('ভেরিফায়েড সার্টিফিকেট ও গ্লোবাল ESG', 'QR Audit Certificate & EU CSDDD')}</h2>
             <ul className="mt-3 space-y-2 text-xs text-ink/80">
-              <li>✓ {bi('~৳৩ AI খরচ বনাম ৳২৯৯ (৯৮% মার্জিন)', '~৳3 AI inference cost vs ৳299 (98% margin)')}</li>
-              <li>✓ {bi('ইউরোপীয় বায়ারদের জন্য Forced-Labor-Free রিপোর্ট', 'EU CSDDD Forced-Labor-Free Audit Export')}</li>
-              <li>✓ {bi('এমব্যাসি EOC কেস ও SLA লাইসেন্সিং', 'Embassy EOC & Welfare SLA Licensing')}</li>
+              <li>{bi('~৳৩ AI খরচ বনাম ৳২৯৯ (৯৮% মার্জিন)', '~৳3 AI inference cost vs ৳299 (98% margin)')}</li>
+              <li>{bi('ইউরোপীয় বায়ারদের জন্য Forced-Labor-Free রিপোর্ট', 'EU CSDDD Forced-Labor-Free Audit Export')}</li>
+              <li>{bi('এমব্যাসি EOC কেস ও SLA লাইসেন্সিং', 'Embassy EOC & Welfare SLA Licensing')}</li>
             </ul>
           </div>
         </section>
@@ -108,10 +108,10 @@ export default function BusinessModel() {
 
         <div className="flex flex-wrap gap-3">
           <Link to="/demo" className="rounded-xl bg-brand px-5 py-3 text-xs font-bold text-white hover:bg-brand-dark">
-            ⚡ {bi('৬০-সেকেন্ড লাইভ ডেমো দেখুন', 'Launch 60-Second Judge Demo')}
+            {bi('৬০-সেকেন্ড লাইভ ডেমো দেখুন', 'Launch 60-Second Judge Demo')}
           </Link>
           <Link to="/app" className="rounded-xl border border-line bg-white px-5 py-3 text-xs font-bold text-ink hover:border-brand/40">
-            🏢 {bi('B2B এজেন্সি ওয়ার্কস্পেস খুলুন →', 'Open B2B Agency Workspace →')}
+            {bi('B2B এজেন্সি ওয়ার্কস্পেস খুলুন →', 'Open B2B Agency Workspace →')}
           </Link>
         </div>
       </main>

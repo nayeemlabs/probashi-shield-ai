@@ -968,3 +968,87 @@ export async function getGlobalCorridors(): Promise<{ totalCorridors: number; gl
   if (!res.ok) throw new Error(`global corridors failed (${res.status})`)
   return res.json()
 }
+
+export interface EscrowSimResult {
+  escrowId: string
+  workerName: string
+  agencyRl: string
+  country: string
+  depositedBdt: number
+  legalCapBdt: number
+  lockedLegalBdt: number
+  autoRefundExcessBdt: number
+  state: string
+  milestones: Array<{ step: number; labelBn: string; labelEn: string; done: boolean }>
+  summaryBn: string
+  summaryEn: string
+}
+
+export async function simulateSmartEscrow(payload: {
+  workerName: string
+  agencyRl: string
+  country: string
+  amountBdt: number
+  hasValidVisa: boolean
+  hasBmetClearance: boolean
+  hasBoardingPass: boolean
+}): Promise<EscrowSimResult> {
+  const res = await fetch(`${API_URL}/api/escrow/simulate`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  if (!res.ok) throw new Error(`escrow simulate failed (${res.status})`)
+  return res.json()
+}
+
+export interface EsgCertificateResult {
+  certificateId: string
+  sha256Signature: string
+  orgName: string
+  buyerBrand: string
+  corridor: string
+  workersAudited: number
+  complianceScore: number
+  status: string
+  standards: string[]
+  issuedAt: string
+}
+
+export async function issueEsgCertificate(payload: {
+  orgName: string
+  buyerBrand: string
+  corridor: string
+  workersAudited: number
+  zeroWorkerFee: boolean
+  passportSelfCustody: boolean
+  wpsVerified: boolean
+}): Promise<EsgCertificateResult> {
+  const user = auth.currentUser
+  if (!user) throw new Error('not-authenticated')
+  const token = await user.getIdToken()
+  const res = await fetch(`${API_URL}/api/b2b/esg-certificate`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  if (!res.ok) throw new Error(`esg certificate failed (${res.status})`)
+  return res.json()
+}
+
+export interface DefaultRadarAlert {
+  id: string
+  employer: string
+  city: string
+  signalCount: number
+  unpaidMonthsAvg: number
+  alertLevel: 'RED_FREEZE' | 'AMBER_WATCH' | 'GREEN_CLEAR'
+  reasonBn: string
+  reasonEn: string
+}
+
+export async function getCollectiveDefaultRadar(): Promise<{ updatedAt: string; activeCorridors: number; alerts: DefaultRadarAlert[] }> {
+  const res = await fetch(`${API_URL}/api/osint/default-radar`)
+  if (!res.ok) throw new Error(`default radar failed (${res.status})`)
+  return res.json()
+}

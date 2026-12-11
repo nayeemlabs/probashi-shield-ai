@@ -74,8 +74,8 @@ export function Nav() {
   useEffect(() => {
     if (sosState !== 'counting') return
     if (sosCountdown <= 0) {
-      void sendSos()
-      return
+      const dispatchTimer = setTimeout(() => { void sendSos() }, 0)
+      return () => clearTimeout(dispatchTimer)
     }
     const timer = setTimeout(() => setSosCountdown((c) => c - 1), 1000)
     return () => clearTimeout(timer)
@@ -187,7 +187,7 @@ export function Nav() {
                           onClick={() => setMoreOpen(false)}
                           className="mt-1 rounded-xl border border-brand/25 bg-brand/5 px-3 py-2 text-xs font-bold text-brand hover:bg-brand/10"
                         >
-                          ⚙️ {bi('অ্যাডমিন কন্ট্রোল প্যানেল', 'Admin Control Panel')}
+                          {bi('অ্যাডমিন কন্ট্রোল প্যানেল', 'Admin Control Panel')}
                         </Link>
                       )}
                     </div>
@@ -221,7 +221,7 @@ export function Nav() {
               className="whitespace-nowrap rounded-xl border border-line bg-[var(--color-surface)] px-2.5 py-2 text-xs font-bold text-ink/80 transition hover:border-brand/40 hover:text-brand"
               aria-label="Toggle theme"
             >
-              {theme === 'dark' ? '☀' : '☾'}
+              {theme === 'dark' ? bi('লাইট', 'Light') : bi('ডার্ক', 'Dark')}
             </button>
             {user && (
               <Link to="/settings" className="hidden shrink-0 sm:block" title="Profile settings">
@@ -331,7 +331,7 @@ export function Nav() {
               }}
               className="mt-4 flex w-full items-center justify-between rounded-xl border border-brand/25 bg-brand/5 px-3.5 py-2.5 text-left text-xs font-bold text-brand"
             >
-              <span>🔍 {bi('দ্রুত অনুসন্ধান', 'Quick Search')}</span>
+              <span>{bi('দ্রুত অনুসন্ধান', 'Quick Search')}</span>
               <span className="font-latin text-[10px]">Ctrl+K</span>
             </button>
 
@@ -408,14 +408,14 @@ export function Nav() {
                 <span className="h-3 w-3 animate-pulse rounded-full bg-danger" />
                 <h2 className="text-lg font-bold text-danger">{bi('জরুরি SOS অ্যালার্ট', 'Emergency SOS Alert')}</h2>
               </div>
-              <button onClick={() => setSosOpen(false)} className="rounded-lg border border-line px-2.5 py-1 text-xs font-bold">✕</button>
+              <button onClick={() => setSosOpen(false)} className="rounded-lg border border-line px-2.5 py-1 text-xs font-bold">{bi('বন্ধ', 'Close')}</button>
             </div>
 
             {sosState === 'sent' ? (
               <div className="mt-4 space-y-3">
                 <div className="rounded-xl border border-safe/30 bg-safe/10 p-4 text-sm font-bold text-safe">
-                  ✓ {bi('SOS পাঠানো হয়েছে! দূতাবাস EOC ও পরিবারকে তাৎক্ষণিক জানানো হয়েছে।', 'SOS sent! Embassy EOC & family have been notified.')}
-                  {sosResult?.hasGps && <span className="mt-1 block text-xs font-medium">📍 {bi('আপনার GPS লোকেশন যুক্ত হয়েছে।', 'Your GPS location was attached.')}</span>}
+                  {bi('SOS পাঠানো হয়েছে! দূতাবাস EOC ও পরিবারকে তাৎক্ষণিক জানানো হয়েছে।', 'SOS sent! Embassy EOC & family have been notified.')}
+                  {sosResult?.hasGps && <span className="mt-1 block text-xs font-medium">{bi('আপনার GPS লোকেশন যুক্ত হয়েছে।', 'Your GPS location was attached.')}</span>}
                 </div>
                 {sosResult?.plan && (
                   <div className="rounded-xl border border-line bg-[var(--color-surface-2)] p-3.5 text-xs leading-relaxed text-ink/85">
@@ -443,7 +443,7 @@ export function Nav() {
                       }}
                       className={`rounded-lg px-2.5 py-1 text-xs font-bold ${sosListening ? 'bg-danger text-white animate-pulse' : 'bg-brand/10 text-brand'}`}
                     >
-                      {sosListening ? bi('🎙️ শুনছি…', '🎙️ Listening…') : bi('🎙️ মুখে বলুন', '🎙️ Speak')}
+                      {sosListening ? bi('শুনছি...', 'Listening...') : bi('মুখে বলুন', 'Speak')}
                     </button>
                   )}
                 </div>
@@ -454,7 +454,7 @@ export function Nav() {
                   placeholder={bi('যেমন: কফিল পাসপোর্ট আটকে রেখেছে / বেতন দিচ্ছে না', 'e.g. Sponsor took my passport / unpaid salary')}
                   className="w-full rounded-xl border border-line px-3.5 py-2.5 text-sm outline-none focus:border-danger"
                 />
-                {sosState === 'error' && <p className="text-xs font-bold text-danger">{bi('SOS পাঠাতে সমস্যা হয়েছে — আবার চেষ্টা করুন।', 'Failed to send SOS — please try again.')}</p>}
+                {sosState === 'error' && <p className="text-xs font-bold text-danger">{bi('SOS পাঠাতে সমস্যা হয়েছে, আবার চেষ্টা করুন।', 'Failed to send SOS, please try again.')}</p>}
                 {sosState === 'counting' ? (
                   <div className="rounded-xl border border-danger/35 bg-danger/10 p-4 text-center">
                     <div className="font-latin text-3xl font-extrabold text-danger">{sosCountdown}</div>

@@ -75,7 +75,6 @@ export function RiskMeter({
               : 'bg-safe/15 text-safe'
         }`}
       >
-        <span>{isHigh ? '⛔' : isWarn ? '⚠️' : '✅'}</span>
         <span>{statusLabel}</span>
       </span>
     </div>
@@ -121,7 +120,7 @@ export function VerdictBanner({
           </h2>
           <p className="mt-1.5 text-sm leading-relaxed text-ink/85">{reason}</p>
           <p className="mt-2 text-xs text-ink/60">
-            ℹ️ {bi('এটি তথ্যমূলক সহায়তা, আইনজীবীর বিকল্প নয়। জরুরি হলে ১৬১৩৫-এ কল করুন।', 'Informational audit support, not legal counsel. For emergencies call 16135.')}
+            {bi('এটি তথ্যমূলক সহায়তা, আইনজীবীর বিকল্প নয়। জরুরি হলে ১৬১৩৫-এ কল করুন।', 'Informational audit support, not legal counsel. For emergencies call 16135.')}
           </p>
         </div>
         <div className="shrink-0">
@@ -170,7 +169,7 @@ export function Stepper({
                       : 'bg-[var(--color-surface-2)] text-ink/70'
                 }`}
               >
-                {done ? '✓' : s.n}
+                {done ? 'OK' : s.n}
               </span>
               <span className="line-clamp-2 text-xs font-bold leading-snug sm:text-sm">
                 {s.title}
@@ -197,15 +196,15 @@ export function HelpFab() {
         >
           <div className="flex items-center justify-between border-b border-line pb-2.5">
             <div className="text-sm font-bold text-brand">
-              📞 {bi('তাৎক্ষণিক সাহায্য', 'Quick Help (24/7)')}
+              {bi('তাৎক্ষণিক সাহায্য', 'Quick Help (24/7)')}
             </div>
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="flex h-8 w-8 items-center justify-center rounded-lg border border-line text-xs font-bold text-ink/70 hover:bg-[var(--color-surface-2)]"
+              className="flex h-8 items-center justify-center rounded-lg border border-line px-2.5 text-xs font-bold text-ink/70 hover:bg-[var(--color-surface-2)]"
               aria-label={bi('বন্ধ করুন', 'Close')}
             >
-              ✕
+              {bi('বন্ধ', 'Close')}
             </button>
           </div>
           <div className="mt-3 space-y-2">
@@ -214,14 +213,14 @@ export function HelpFab() {
               className="flex min-h-[48px] items-center justify-between rounded-xl bg-safe px-3.5 py-2 text-xs font-bold text-white transition hover:opacity-95"
             >
               <span>{bi('BMET প্রবাসী হেল্পলাইন', 'BMET Expatriate Helpline')}</span>
-              <span className="font-latin text-sm font-extrabold">16135 ↗</span>
+              <span className="font-latin text-sm font-extrabold">16135</span>
             </a>
             <a
               href="tel:19911"
               className="flex min-h-[48px] items-center justify-between rounded-xl border border-brand/30 bg-brand/8 px-3.5 py-2 text-xs font-bold text-brand transition hover:bg-brand/15"
             >
               <span>{bi('সৌদি শ্রম আদালত (MHRSD)', 'Saudi Labor Court')}</span>
-              <span className="font-latin text-sm font-extrabold">19911 ↗</span>
+              <span className="font-latin text-sm font-extrabold">19911</span>
             </a>
             <div className="grid grid-cols-2 gap-2 pt-1 text-xs font-bold">
               <Link
@@ -229,14 +228,14 @@ export function HelpFab() {
                 onClick={() => setOpen(false)}
                 className="flex min-h-[44px] items-center justify-center rounded-xl border border-line bg-[var(--color-surface-2)] px-2 text-center text-ink/80 hover:border-brand/40"
               >
-                🗣️ {bi('আরবি কার্ড', 'Arabic Cards')}
+                {bi('আরবি কার্ড', 'Arabic Cards')}
               </Link>
               <Link
                 to="/audit"
                 onClick={() => setOpen(false)}
                 className="flex min-h-[44px] items-center justify-center rounded-xl border border-line bg-[var(--color-surface-2)] px-2 text-center text-ink/80 hover:border-brand/40"
               >
-                📄 {bi('চুক্তি যাচাই', 'Audit Contract')}
+                {bi('চুক্তি যাচাই', 'Audit Contract')}
               </Link>
             </div>
           </div>
@@ -250,7 +249,9 @@ export function HelpFab() {
         aria-label={bi('সাহায্য ও ১৬১৩৫ হটলাইন', 'Help & 16135 Hotline')}
         className="flex min-h-[48px] items-center gap-2 rounded-full border border-brand/25 bg-white px-4 py-2.5 text-xs font-extrabold text-brand shadow-lg transition hover:border-brand hover:bg-brand hover:text-white"
       >
-        <span aria-hidden="true">📞</span>
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4 shrink-0">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+        </svg>
         <span>{bi('সাহায্য · ১৬১৩৫', 'Help · 16135')}</span>
       </button>
     </div>

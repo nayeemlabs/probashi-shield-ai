@@ -86,7 +86,7 @@ export function extractReceiptFallback(text: string): ReceiptParseResult {
       ? `সতর্কতা! রসিদে ৳${maxAmt.toLocaleString('en-US')} উল্লেখ রয়েছে যা সরকারি অভিবাসন ব্যয় সীমা (৳১,৬৫,০০০)-এর বেশি।`
       : maxAmt > 0
         ? `রসিদে ৳${maxAmt.toLocaleString('en-US')} শনাক্ত হয়েছে। বৈধ BMET রসিদ ও ব্যাংক রসিদ সংরক্ষণ করুন।`
-        : 'রসিদের অঙ্ক স্পষ্ট নয় — পরিষ্কার ছবি তুলে আবার চেষ্টা করুন।',
+        : 'রসিদের অঙ্ক স্পষ্ট নয় - পরিষ্কার ছবি তুলে আবার চেষ্টা করুন।',
     engine: 'deterministic-ocr-parser',
   }
 }
@@ -129,7 +129,7 @@ export function buildDeterministicSafeContract(input: ContractGenInput): Contrac
     contractTextBn: [
       'নিরাপদ ও শ্রম আইনসম্মত চাকরির চুক্তিপত্র',
       `১. পক্ষগণ: নিয়োগকর্তা "${input.employerName}" ও কর্মী "${input.workerName}" (এজেন্সি: ${input.agencyRl || 'BMET যাচাইকৃত'})।`,
-      `২. পদবি: শুধুমাত্র "${input.jobTitle}" (${input.country}) — লিখিত সম্মতি ছাড়া পেশা পরিবর্তন নিষিদ্ধ।`,
+      `২. পদবি: শুধুমাত্র "${input.jobTitle}" (${input.country}) - লিখিত সম্মতি ছাড়া পেশা পরিবর্তন নিষিদ্ধ।`,
       `৩. মাসিক বেতন (WPS): প্রতি মাসের ১ তারিখে ব্যাংকে সরাসরি ${input.salaryAmount} ${input.currency} পরিশোধ বাধ্যতামূলক।`,
       `৪. কর্মঘণ্টা: দৈনিক ${hours} ঘণ্টা; অতিরিক্ত কাজের জন্য ১.৫ গুণ ওভারটাইম ভাতা প্রযোজ্য।`,
       `৫. পাসপোর্ট হেফাজত: পাসপোর্ট ও মূল কাগজপত্র সর্বদা কর্মীর নিজের কাছেই থাকবে।`,

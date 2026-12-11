@@ -7,7 +7,7 @@ import { usePageSeo } from '../lib/seo'
 export default function NotFound() {
   const { bi } = usePrefs()
   usePageSeo(
-    bi('৪০৪ — পেজ পাওয়া যায়নি', '404 — Page Not Found'),
+    bi('৪০৪ - পেজ পাওয়া যায়নি', '404 - Page Not Found'),
     bi('অনুরোধ করা পেজটি খুঁজে পাওয়া যায়নি।', 'The requested page could not be found.'),
     '/404',
     { noindex: true },

@@ -1,4 +1,4 @@
-# ProbashiShield AI (v2.0) — Public Platform Guide (llms-full.txt)
+# ProbashiShield AI (v2.0) - Public Platform Guide (llms-full.txt)
 
 ## Overview
 - **Product Name:** ProbashiShield AI (প্রবাসীশিল্ড এআই)

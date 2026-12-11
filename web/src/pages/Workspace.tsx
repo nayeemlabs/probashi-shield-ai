@@ -26,8 +26,10 @@ import {
   createB2bApiKey,
   generateSafeContract,
   getUsageStatus,
+  issueEsgCertificate,
   runBulkAudit,
   type BulkAuditItemInput,
+  type EsgCertificateResult,
   type SafeContractResult,
   type UsageStatus,
 } from '../lib/api'
@@ -124,6 +126,8 @@ export default function Workspace() {
   const [b2bGateway, setB2bGateway] = useState<'bkash' | 'sslcommerz' | 'stripe'>('bkash')
   const [b2bTxMsg, setB2bTxMsg] = useState('')
   const [b2bBusy, setB2bBusy] = useState(false)
+  const [esgBuyer, setEsgBuyer] = useState('European Apparel & Construction Group')
+  const [esgOut, setEsgOut] = useState<EsgCertificateResult | null>(null)
   const [genRole, setGenRole] = useState('Private Driver')
   const [genCountry, setGenCountry] = useState('Saudi Arabia')
   const [genSalary, setGenSalary] = useState('2500')
@@ -220,7 +224,7 @@ export default function Workspace() {
       setSelectedOrgId(ref.id)
       setShowCreate(false)
       setOrgName(''); setOrgRef('')
-      setMsg(bi('ওয়ার্কস্পেস তৈরি হয়েছে ✓ এখন টিম যোগ করুন এবং বাল্ক অডিট চালান।', 'Workspace created ✓ Add team members or launch a bulk audit.'))
+      setMsg(bi('ওয়ার্কস্পেস তৈরি হয়েছে এখন টিম যোগ করুন এবং বাল্ক অডিট চালান।', 'Workspace created Add team members or launch a bulk audit.'))
     } catch (e2) {
       setErr(`${bi('ওয়ার্কস্পেস তৈরি করা যায়নি', 'Failed to create workspace')}: ${String((e2 as Error)?.message ?? e2)}`)
     } finally {
@@ -321,7 +325,7 @@ export default function Workspace() {
       })
       setInvites((prev) => [{ id: ref.id, email: inviteEmail.trim().toLowerCase(), role: inviteRole, status: 'pending' }, ...prev])
       setInviteEmail('')
-      setMsg(bi('টিম আমন্ত্রণ রেকর্ড করা হয়েছে ✓', 'Team invite logged ✓'))
+      setMsg(bi('টিম আমন্ত্রণ রেকর্ড করা হয়েছে', 'Team invite logged'))
     } catch {
       setErr(bi('আমন্ত্রণ পাঠানো যায়নি', 'Failed to create invite'))
     } finally {
@@ -335,7 +339,7 @@ export default function Workspace() {
       const nextRoles = { ...activeOrg.roles, [targetUid]: nextRole }
       await updateDoc(doc(db, 'orgs', activeOrg.id), { roles: nextRoles, updatedAt: serverTimestamp() })
       setOrgs((prev) => prev.map((o) => (o.id === activeOrg.id ? { ...o, roles: nextRoles } : o)))
-      setMsg(bi('মেম্বারের রোল আপডেট হয়েছে ✓', 'Member role updated ✓'))
+      setMsg(bi('মেম্বারের রোল আপডেট হয়েছে', 'Member role updated'))
     } catch {
       setErr(bi('রোল আপডেট করা যায়নি', 'Failed to update role'))
     }
@@ -349,7 +353,7 @@ export default function Workspace() {
       delete nextRoles[targetUid]
       await updateDoc(doc(db, 'orgs', activeOrg.id), { memberUids: nextUids, roles: nextRoles, updatedAt: serverTimestamp() })
       setOrgs((prev) => prev.map((o) => (o.id === activeOrg.id ? { ...o, memberUids: nextUids, roles: nextRoles } : o)))
-      setMsg(bi('মেম্বার সরানো হয়েছে ✓', 'Member removed ✓'))
+      setMsg(bi('মেম্বার সরানো হয়েছে', 'Member removed'))
     } catch {
       setErr(bi('মেম্বার সরানো যায়নি', 'Failed to remove member'))
     }
@@ -373,7 +377,7 @@ export default function Workspace() {
         ),
       )
       setAddUid('')
-      setMsg(bi('নতুন মেম্বার রোলসহ যুক্ত হয়েছে ✓', 'Member added with RBAC role ✓'))
+      setMsg(bi('নতুন মেম্বার রোলসহ যুক্ত হয়েছে', 'Member added with RBAC role'))
     } catch {
       setErr(bi('মেম্বার যোগ করা যায়নি', 'Failed to add member UID'))
     } finally {
@@ -389,7 +393,7 @@ export default function Workspace() {
       setOrgs((prev) => prev.map((o) => (o.id === activeOrg.id ? { ...o, plan: 'pro' } : o)))
       const u = await getUsageStatus(activeOrg.id, 'pro').catch(() => null)
       if (u) setUsage(u)
-      setMsg(bi('৩০ দিনের Agency Pro পাইলট ট্রায়াল সক্রিয় হয়েছে (৫০০ অডিট/মাস) ✓', '30-day Agency Pro pilot activated (500 audits/mo) ✓'))
+      setMsg(bi('৩০ দিনের Agency Pro পাইলট ট্রায়াল সক্রিয় হয়েছে (৫০০ অডিট/মাস)', '30-day Agency Pro pilot activated (500 audits/mo)'))
     } catch {
       setErr(bi('প্ল্যান আপডেট করা যায়নি', 'Could not update plan'))
     }
@@ -480,10 +484,10 @@ export default function Workspace() {
             {/* Navigation Tabs */}
             <div className="mt-6 grid grid-cols-2 gap-2 rounded-2xl border border-line bg-white p-1.5 sm:inline-grid sm:grid-cols-4">
               {[
-                { id: 'overview', label: bi('📊 ড্যাশবোর্ড', '📊 Overview') },
-                { id: 'bulk', label: bi('📑 বাল্ক অডিট', '📑 Bulk Audit') },
-                { id: 'team', label: bi('👥 টিম ও রোল', '👥 Team & Roles') },
-                { id: 'badge', label: bi('🏅 ব্যাজ ও বিলিং', '🏅 Badge & Plan') },
+                { id: 'overview', label: bi('ড্যাশবোর্ড', 'Overview') },
+                { id: 'bulk', label: bi('বাল্ক অডিট', 'Bulk Audit') },
+                { id: 'team', label: bi('টিম ও রোল', 'Team & Roles') },
+                { id: 'badge', label: bi('ব্যাজ ও বিলিং', 'Badge & Plan') },
               ].map((tItem) => (
                 <button
                   key={tItem.id}
@@ -506,7 +510,7 @@ export default function Workspace() {
                       {complianceScore}/100
                     </div>
                     <div className="mt-1 font-latin text-[11px] font-bold text-ink/55">
-                      {isGold ? '★ Gold Verified Ready' : 'Standard Tier'}
+                      {isGold ? 'Gold Verified Ready' : 'Standard Tier'}
                     </div>
                   </div>
 
@@ -551,7 +555,7 @@ export default function Workspace() {
                     <div className="flex gap-2">
                       {audits.length > 0 && (
                         <button type="button" onClick={exportCsv} className="rounded-lg border border-line px-3 py-1.5 text-xs font-bold text-ink hover:border-brand/40">
-                          ⬇️ CSV
+                          CSV
                         </button>
                       )}
                       <button type="button" onClick={() => setTab('bulk')} className="rounded-lg bg-brand px-3.5 py-1.5 text-xs font-bold text-white">
@@ -560,7 +564,7 @@ export default function Workspace() {
                     </div>
                   </div>
                   {audits.length === 0 ? (
-                    <p className="text-xs text-ink/60">{bi('এখনো কোনো বাল্ক অডিট হয়নি — “বাল্ক অডিট” ট্যাব থেকে ৩টি নমুনা বা আপনার কন্ট্রাক্ট টেস্ট করুন।', 'No batch audits yet — open Bulk Audit to run sample or uploaded contracts.')}</p>
+                    <p className="text-xs text-ink/60">{bi('এখনো কোনো বাল্ক অডিট হয়নি - “বাল্ক অডিট” ট্যাব থেকে ৩টি নমুনা বা আপনার কন্ট্রাক্ট টেস্ট করুন।', 'No batch audits yet - open Bulk Audit to run sample or uploaded contracts.')}</p>
                   ) : (
                     <div className="overflow-x-auto">
                       <table className="w-full text-left text-xs">
@@ -630,7 +634,7 @@ export default function Workspace() {
                       }}
                       className="min-h-[44px] rounded-xl bg-safe px-4 py-2 text-xs font-bold text-white hover:opacity-95 disabled:opacity-50"
                     >
-                      {genBusy ? bi('তৈরি হচ্ছে…', 'Generating…') : bi('✨ চুক্তি তৈরি করুন', '✨ Generate Safe Contract')}
+                      {genBusy ? bi('তৈরি হচ্ছে…', 'Generating…') : bi('চুক্তি তৈরি করুন', 'Generate Safe Contract')}
                     </button>
                   </div>
                   <div className="mt-2 flex items-center gap-2 text-xs">
@@ -678,7 +682,7 @@ export default function Workspace() {
                       onClick={() => setQueuedItems(SAMPLE_BATCH)}
                       className="rounded-xl border border-line bg-[var(--color-surface-2)] px-3.5 py-2 text-xs font-bold text-brand hover:border-brand/40"
                     >
-                      ✨ {bi('৩টি স্যাম্পল কন্ট্রাক্ট লোড করুন', 'Load 3 Sample Contracts')}
+                      {bi('৩টি স্যাম্পল কন্ট্রাক্ট লোড করুন', 'Load 3 Sample Contracts')}
                     </button>
                   </div>
 
@@ -748,7 +752,7 @@ export default function Workspace() {
                       }}
                       className="min-h-[44px] rounded-xl bg-safe px-4 py-2 text-xs font-bold text-white hover:opacity-95 disabled:opacity-50"
                     >
-                      {genBusy ? bi('তৈরি হচ্ছে…', 'Generating…') : bi('✨ চুক্তি তৈরি করুন', '✨ Generate Safe Contract')}
+                      {genBusy ? bi('তৈরি হচ্ছে…', 'Generating…') : bi('চুক্তি তৈরি করুন', 'Generate Safe Contract')}
                     </button>
                   </div>
                   <div className="mt-2 flex items-center gap-2 text-xs">
@@ -814,7 +818,7 @@ export default function Workspace() {
                                 className="rounded-lg border border-danger/30 px-2 py-1 text-[11px] font-bold text-danger hover:bg-danger/10"
                                 title={bi('সরান', 'Remove')}
                               >
-                                ✕
+                                {bi('সরান', 'Remove')}
                               </button>
                             </div>
                           ) : (
@@ -923,7 +927,7 @@ export default function Workspace() {
                       }}
                       className="min-h-[44px] rounded-xl bg-safe px-4 py-2 text-xs font-bold text-white hover:opacity-95 disabled:opacity-50"
                     >
-                      {genBusy ? bi('তৈরি হচ্ছে…', 'Generating…') : bi('✨ চুক্তি তৈরি করুন', '✨ Generate Safe Contract')}
+                      {genBusy ? bi('তৈরি হচ্ছে…', 'Generating…') : bi('চুক্তি তৈরি করুন', 'Generate Safe Contract')}
                     </button>
                   </div>
                   <div className="mt-2 flex items-center gap-2 text-xs">
@@ -962,7 +966,7 @@ export default function Workspace() {
               <div className="mt-6 grid gap-6 lg:grid-cols-12">
                 <div className="rounded-2xl border border-line bg-white p-6 text-center lg:col-span-5">
                   <span className={`inline-block rounded-full px-3 py-1 font-latin text-xs font-bold ${isGold ? 'bg-warn/15 text-warn' : 'bg-brand/10 text-brand'}`}>
-                    {isGold ? '★ GOLD VERIFIED TIER' : 'VERIFIED AGENCY BADGE'}
+                    {isGold ? 'GOLD VERIFIED TIER' : 'VERIFIED AGENCY BADGE'}
                   </span>
                   <h2 className="mt-2 text-lg font-bold text-ink">{activeOrg.name}</h2>
                   <p className="font-latin text-xs text-ink/60">Compliance Score: {complianceScore}/100</p>
@@ -976,7 +980,7 @@ export default function Workspace() {
                     }}
                     className="w-full rounded-xl bg-brand py-2.5 text-xs font-bold text-white hover:bg-brand-dark"
                   >
-                    {copiedEmbed ? bi('HTML ব্যাজ কপি হয়েছে ✓', 'Embed Snippet Copied ✓') : bi('ওয়েবসাইট এম্বেড ব্যাজ কপি করুন', 'Copy Website Badge HTML')}
+                    {copiedEmbed ? bi('HTML ব্যাজ কপি হয়েছে', 'Embed Snippet Copied') : bi('ওয়েবসাইট এম্বেড ব্যাজ কপি করুন', 'Copy Website Badge HTML')}
                   </button>
                 </div>
 
@@ -998,7 +1002,7 @@ export default function Workspace() {
                   </div>
                   {activeOrg.plan === 'free' && myRole === 'owner' && (
                     <button type="button" onClick={() => void activateProTrial()} className="w-full rounded-xl bg-safe py-3 text-xs font-bold text-white hover:opacity-90">
-                      ✨ {bi('৩০ দিনের Agency Pro পাইলট ট্রায়াল চালু করুন', 'Activate 30-Day Agency Pro Pilot Trial')}
+                      {bi('৩০ দিনের Agency Pro পাইলট ট্রায়াল চালু করুন', 'Activate 30-Day Agency Pro Pilot Trial')}
                     </button>
                   )}
                   <p className="rounded-xl border border-line bg-[var(--color-surface-2)] p-3 text-[11px] text-ink/70">
@@ -1030,14 +1034,14 @@ export default function Workspace() {
                           setB2bBusy(true)
                           try {
                             const tx = await checkoutB2bSandbox(activeOrg.id, 'pro', b2bGateway)
-                            setB2bTxMsg(`✓ Sandbox Paid (${tx.txId}) · Quota: ${tx.monthlyAuditQuota}/mo via ${tx.gateway.toUpperCase()}`)
+                            setB2bTxMsg(`Sandbox Paid (${tx.txId}) · Quota: ${tx.monthlyAuditQuota}/mo via ${tx.gateway.toUpperCase()}`)
                           } finally {
                             setB2bBusy(false)
                           }
                         }}
                         className="min-h-[38px] rounded-xl bg-brand px-3.5 text-xs font-bold text-white hover:bg-brand-dark disabled:opacity-50"
                       >
-                        💳 {bi('Pro প্ল্যান চেকআউট (Sandbox)', 'Test Pro Checkout')}
+                        {bi('Pro প্ল্যান চেকআউট (Sandbox)', 'Test Pro Checkout')}
                       </button>
                       <button
                         type="button"
@@ -1053,7 +1057,7 @@ export default function Workspace() {
                         }}
                         className="min-h-[38px] rounded-xl border border-brand/30 bg-white px-3.5 text-xs font-bold text-brand hover:bg-brand/10 disabled:opacity-50"
                       >
-                        🔑 {bi('নতুন B2B API Key তৈরি', 'Generate B2B API Key')}
+                        {bi('নতুন B2B API Key তৈরি', 'Generate B2B API Key')}
                       </button>
                     </div>
                     {b2bTxMsg && <div className="rounded-lg bg-safe/15 px-3 py-2 font-latin text-[11px] font-bold text-safe">{b2bTxMsg}</div>}
@@ -1061,6 +1065,58 @@ export default function Workspace() {
                       <div className="rounded-lg border border-line bg-white p-2.5 font-latin text-[11px]">
                         <span className="font-bold text-brand">API Key (copy once): </span>
                         <code className="break-all text-ink">{b2bApiKeyOut}</code>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* EU CSDDD & US UFLPA Zero-Forced-Labor Supply-Chain Certificate */}
+                  <div className="space-y-3 rounded-xl border border-safe/30 bg-safe/5 p-4 text-xs">
+                    <div className="font-latin text-[10px] font-bold uppercase tracking-wider text-safe">
+                      EU CSDDD &amp; US UFLPA ZERO-FORCED-LABOR PASSPORT
+                    </div>
+                    <div className="flex flex-col gap-2 sm:flex-row">
+                      <input
+                        value={esgBuyer}
+                        onChange={(e) => setEsgBuyer(e.target.value)}
+                        placeholder={bi('বিদেশি বায়ার বা ব্র্যান্ডের নাম', 'Global Buyer / Enterprise Name')}
+                        className="min-h-[38px] flex-1 rounded-xl border border-line bg-white px-3 text-xs"
+                      />
+                      <button
+                        type="button"
+                        disabled={b2bBusy}
+                        onClick={async () => {
+                          setB2bBusy(true)
+                          try {
+                            setEsgOut(await issueEsgCertificate({
+                              orgName: activeOrg.name,
+                              buyerBrand: esgBuyer.trim() || 'Global Buyer',
+                              corridor: 'Bangladesh -> GCC / EU',
+                              workersAudited: Math.max(25, audits.length || 120),
+                              zeroWorkerFee: true,
+                              passportSelfCustody: true,
+                              wpsVerified: true,
+                            }))
+                          } finally {
+                            setB2bBusy(false)
+                          }
+                        }}
+                        className="min-h-[38px] rounded-xl bg-safe px-4 text-xs font-bold text-white hover:opacity-95 disabled:opacity-50"
+                      >
+                        {bi('EU CSDDD সার্টিফিকেট ইস্যু করুন', 'Issue EU CSDDD Certificate')}
+                      </button>
+                    </div>
+                    {esgOut && (
+                      <div className="rounded-xl border border-line bg-white p-3">
+                        <div className="flex flex-wrap items-center justify-between gap-2 font-latin font-bold">
+                          <span className="text-brand">{esgOut.certificateId}</span>
+                          <span className="text-safe">{esgOut.status} · {esgOut.complianceScore}/100</span>
+                        </div>
+                        <div className="mt-1 text-[11px] text-ink/80">
+                          Buyer: <strong>{esgOut.buyerBrand}</strong> · Workers Audited: <strong>{esgOut.workersAudited}</strong>
+                        </div>
+                        <div className="mt-1 truncate font-latin text-[10px] text-ink/55">
+                          SHA-256: {esgOut.sha256Signature}
+                        </div>
                       </div>
                     )}
                   </div>

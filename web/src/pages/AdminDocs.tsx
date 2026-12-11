@@ -92,7 +92,7 @@ export default function AdminDocs() {
         startAt: cfg.startAt ? new Date(cfg.startAt).getTime() : null,
         endAt: cfg.endAt ? new Date(cfg.endAt).getTime() : null,
       })
-      notify(bi('সেটিংস সেভ হয়েছে ✓', 'Settings saved ✓'))
+      notify(bi('সেটিংস সেভ হয়েছে', 'Settings saved'))
     } catch (e) {
       setErr(String((e as Error)?.message ?? e))
     }
@@ -117,7 +117,7 @@ export default function AdminDocs() {
       }
       const s = await getDocs(collection(db, 'docsSections'))
       setSections(s.docs.map((d) => ({ id: d.id, ...d.data() } as DocsSec)).sort((a, b) => (a.order ?? 0) - (b.order ?? 0)))
-      notify(bi('সেকশন সেভ হয়েছে ✓', 'Section saved ✓'))
+      notify(bi('সেকশন সেভ হয়েছে', 'Section saved'))
     } catch (e) {
       setErr(String((e as Error)?.message ?? e))
     }
@@ -131,7 +131,7 @@ export default function AdminDocs() {
     try {
       await deleteDoc(doc(db, 'docsSections', sec.id))
       setSections((prev) => prev.filter((x) => x.id !== sec.id))
-      notify(bi('সেকশন মুছে ফেলা হয়েছে ✓', 'Section deleted ✓'))
+      notify(bi('সেকশন মুছে ফেলা হয়েছে', 'Section deleted'))
     } catch (e) {
       setErr(String((e as Error)?.message ?? e))
     }
@@ -157,7 +157,7 @@ export default function AdminDocs() {
             <h1 className="font-display mt-1 text-3xl font-bold text-ink">{bi('/docs ও টিম ম্যানেজমেন্ট', '/docs & Team Editor')}</h1>
           </div>
           <a href="/docs" target="_blank" rel="noreferrer" className="rounded-xl border border-line bg-white px-4 py-2 text-xs font-bold text-ink hover:border-brand/40">
-            {bi('পাবলিক ভিউ ↗', 'Public View ↗')}
+            {bi('পাবলিক ভিউ', 'Public View')}
           </a>
         </div>
 
@@ -204,7 +204,7 @@ export default function AdminDocs() {
                   </select>
                   <input type="number" value={s.order} onChange={(e) => setSections(sections.map((x, i) => (i === idx ? { ...x, order: +e.target.value } : x)))} className="w-20 rounded-xl border border-line px-2 font-latin text-xs" title="order" />
                   <button onClick={() => void saveSection(s)} className="rounded-xl bg-safe px-4 py-2 text-xs font-bold text-white hover:opacity-90">{bi('সেভ', 'Save')}</button>
-                  <button onClick={() => void removeSection(s)} className="rounded-xl bg-danger px-3 py-2 text-xs font-bold text-white">✕</button>
+                  <button onClick={() => void removeSection(s)} className="rounded-xl bg-danger px-3 py-2 text-xs font-bold text-white">{bi('মুছুন', 'Delete')}</button>
                 </div>
                 <textarea value={s.body} onChange={(e) => setSections(sections.map((x, i) => (i === idx ? { ...x, body: e.target.value } : x)))} rows={4} className="mt-2.5 w-full rounded-xl border border-line px-3 py-2 text-xs leading-relaxed" />
               </div>
@@ -238,7 +238,7 @@ export default function AdminDocs() {
                     onClick={async () => {
                       try {
                         await setDoc(doc(db, 'team', m.id), { name: m.name, role: m.role, email: m.email, photoUrl: m.photoUrl })
-                        notify(bi('টিম সেভ ✓', 'Team member saved ✓'))
+                        notify(bi('টিম সেভ', 'Team member saved'))
                       } catch (e) { setErr(String((e as Error)?.message ?? e)) }
                     }}
                     className="rounded-xl bg-brand px-3 py-2 font-bold text-white"
@@ -254,7 +254,7 @@ export default function AdminDocs() {
                     }}
                     className="rounded-xl bg-danger px-3 py-2 font-bold text-white"
                   >
-                    ✕
+                    {bi('মুছুন', 'Delete')}
                   </button>
                 </div>
               </div>

@@ -139,14 +139,14 @@ export default function Eoc() {
                   href="tel:16135"
                   className="inline-flex min-h-[48px] items-center rounded-xl bg-safe px-4 py-2 text-xs font-bold text-white hover:opacity-95"
                 >
-                  📞 BMET 16135
+                  BMET 16135
                 </a>
               </div>
             </div>
 
             {filtered.length === 0 ? (
               <div className="mt-6 rounded-2xl border border-line bg-white p-10 text-center">
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-safe/10 text-xl font-bold text-safe">✓</div>
+                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-safe/10 font-latin text-sm font-extrabold text-safe">OK</div>
                 <p className="mt-3 font-bold text-ink">{bi('এই ফিল্টারে কোনো জরুরি ঘটনা নেই', 'No emergencies in this filter')}</p>
                 <p className="mt-1 text-sm text-ink/60">{bi('সবাই নিরাপদে আছে; নতুন SOS এলে রিয়েল-টাইমে এখানে দেখা যাবে।', 'Everyone is safe; new SOS incidents stream here in real time.')}</p>
               </div>
@@ -156,7 +156,7 @@ export default function Eoc() {
                   <div key={i.id} className="rounded-2xl border border-line bg-white p-5 shadow-xs">
                     <div className="flex items-center justify-between gap-4">
                       <div>
-                        <div className="font-bold text-ink">{i.workerName ?? 'প্রবাসী'} · {i.country ?? '—'}</div>
+                        <div className="font-bold text-ink">{i.workerName ?? 'প্রবাসী'} · {i.country ?? '-'}</div>
                         <div className="mt-0.5 text-xs text-ink/60">
                           {i.location ?? bi('লোকেশন প্রক্রিয়াধীন', 'Location pending')}
                           {i.createdAt?.toDate ? ` · ${i.createdAt.toDate().toLocaleString('bn-BD')}` : ''}
@@ -175,11 +175,11 @@ export default function Eoc() {
                         onClick={() => setDossier(i)}
                         className="rounded-lg border border-brand/30 bg-brand/5 px-3.5 py-1.5 text-xs font-bold text-brand hover:bg-brand/10"
                       >
-                        📄 {bi('রেসকিউ ডসিয়ার', 'Rescue Dossier')}
+                        {bi('রেসকিউ ডসিয়ার', 'Rescue Dossier')}
                       </button>
                       {i.mapsUrl && (
                         <a href={i.mapsUrl} target="_blank" rel="noreferrer" className="rounded-lg border border-safe/30 bg-safe/10 px-3 py-1.5 text-xs font-bold text-safe hover:bg-safe/15">
-                          📍 {bi('GPS ম্যাপ', 'GPS Map')}
+                          {bi('GPS ম্যাপ', 'GPS Map')}
                         </a>
                       )}
                       {i.status === 'active' && (
@@ -208,7 +208,7 @@ export default function Eoc() {
                   <span className="font-latin text-xs font-bold text-danger">EMBASSY RESCUE DOSSIER</span>
                   <h2 className="text-xl font-bold text-ink">{dossier.workerName ?? 'Migrant Worker'}</h2>
                 </div>
-                <button onClick={() => setDossier(null)} className="rounded-lg border border-line px-3 py-1 text-xs font-bold">✕</button>
+                <button onClick={() => setDossier(null)} className="rounded-lg border border-line px-3 py-1 text-xs font-bold">{bi('বন্ধ', 'Close')}</button>
               </div>
               <dl className="mt-4 space-y-2.5 text-sm">
                 <div className="flex justify-between"><dt className="text-ink/60">Incident ID</dt><dd className="font-latin font-bold">{dossier.id}</dd></div>
@@ -216,7 +216,7 @@ export default function Eoc() {
                 <div className="flex justify-between"><dt className="text-ink/60">Severity Score</dt><dd className={`font-latin font-extrabold ${severityColor(dossier.severity)}`}>{dossier.severity} / 100</dd></div>
                 <div className="flex justify-between gap-4"><dt className="text-ink/60">Location</dt><dd className="text-right font-medium">{dossier.location ?? 'GPS Telemetry Pending'}</dd></div>
                 {dossier.mapsUrl && (
-                  <div className="flex justify-between"><dt className="text-ink/60">GPS Map Link</dt><dd><a href={dossier.mapsUrl} target="_blank" rel="noreferrer" className="font-latin font-bold text-brand underline">Open Google Maps ↗</a></dd></div>
+                  <div className="flex justify-between"><dt className="text-ink/60">GPS Map Link</dt><dd><a href={dossier.mapsUrl} target="_blank" rel="noreferrer" className="font-latin font-bold text-brand underline">Open Google Maps</a></dd></div>
                 )}
                 <div className="flex justify-between"><dt className="text-ink/60">Status</dt><dd className="font-bold">{statusBn[dossier.status] ?? dossier.status}</dd></div>
               </dl>

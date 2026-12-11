@@ -37,7 +37,7 @@ export function LiveOsintPanel({
             LIVE OPEN-SOURCE OSINT VERIFICATION
           </span>
           <h2 className="mt-1.5 text-lg font-bold text-ink">
-            {bi(`“${result.query}” — রিয়েল-টাইম পাবলিক রেজিস্ট্রি ফলাফল`, `Live Public Registry Results for “${result.query}”`)}
+            {bi(`“${result.query}” - রিয়েল-টাইম পাবলিক রেজিস্ট্রি ফলাফল`, `Live Public Registry Results for “${result.query}”`)}
           </h2>
         </div>
         <div className="flex flex-wrap items-center gap-1.5 font-latin text-[11px] text-ink/60">
@@ -100,13 +100,13 @@ export function LiveOsintPanel({
             <div className="rounded-lg bg-white/80 p-2.5 border border-line">
               <div className="text-[10px] text-ink/55">Mail Servers (MX)</div>
               <div className={`font-bold ${result.domainReport.hasMx ? 'text-safe' : 'text-danger'}`}>
-                {result.domainReport.hasMx ? `✓ Active (${result.domainReport.mxHosts.length})` : '✗ Missing'}
+                {result.domainReport.hasMx ? `Active (${result.domainReport.mxHosts.length})` : 'Missing'}
               </div>
             </div>
             <div className="rounded-lg bg-white/80 p-2.5 border border-line">
               <div className="text-[10px] text-ink/55">Anti-Spoof (SPF/DMARC)</div>
               <div className="font-bold text-ink">
-                SPF {result.domainReport.hasSpf ? '✓' : '✗'} · DMARC {result.domainReport.hasDmarc ? '✓' : '✗'}
+                SPF {result.domainReport.hasSpf ? 'Pass' : 'Missing'} · DMARC {result.domainReport.hasDmarc ? 'Pass' : 'Missing'}
               </div>
             </div>
           </div>
@@ -145,7 +145,7 @@ export function LiveOsintPanel({
                 <span className={`shrink-0 rounded-full px-2.5 py-0.5 font-latin text-[10px] font-bold ${
                   g.status === 'ACTIVE' ? 'bg-safe/15 text-safe' : 'bg-warn/15 text-warn'
                 }`}>
-                  {g.status} ↗
+                  {g.status}
                 </span>
               </a>
             ))}
@@ -173,7 +173,7 @@ export function LiveOsintPanel({
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold text-ink">{k.title}</span>
                       <span className="font-latin rounded bg-[var(--color-surface-2)] px-1.5 py-0.5 text-[10px] font-semibold uppercase text-brand">
-                        {k.source} ↗
+                        {k.source}
                       </span>
                     </div>
                     <p className="mt-1 line-clamp-2 text-[11px] text-ink/65">{k.snippet}</p>
@@ -200,7 +200,7 @@ export function LiveOsintPanel({
                     <div className="flex items-center justify-between gap-2">
                       <span className="line-clamp-2 text-xs font-bold text-ink">{p.displayName}</span>
                       <span className="font-latin shrink-0 rounded bg-safe/10 px-2 py-0.5 text-[10px] font-bold text-safe">
-                        MAP ↗
+                        MAP
                       </span>
                     </div>
                     <div className="mt-1 font-latin text-[10px] text-ink/50">

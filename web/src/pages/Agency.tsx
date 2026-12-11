@@ -10,14 +10,14 @@ import { db } from '../lib/firebase'
 import { collection, addDoc, getDocs, limit, orderBy, query, serverTimestamp } from 'firebase/firestore'
 import { GRAPH_AGENCIES, GRAPH_KAFILS, type AgencyNode, type KafilNode } from '../lib/rag'
 import { usePageSeo } from '../lib/seo'
-import { analyzeAgencyBrief, checkVisaUrl, getAgencyBadgeUrl, searchGlobalOsint, type AgencyBriefResult, type OsintSearchResponse, type UrlCheckResult } from '../lib/api'
+import { analyzeAgencyBrief, checkVisaUrl, getAgencyBadgeUrl, getCollectiveDefaultRadar, searchGlobalOsint, type AgencyBriefResult, type DefaultRadarAlert, type OsintSearchResponse, type UrlCheckResult } from '../lib/api'
 import { LiveOsintPanel } from '../components/LiveOsintPanel'
 
 type AgencyRow = AgencyNode & { source?: string; verification?: { level?: string } }
 
 const benefits = [
-  { bn: 'বাল্ক চুক্তি অডিট — প্রতিটি কন্ট্রাক্ট স্বয়ংক্রিয় AI যাচাই', en: 'Bulk contract audits — automated AI verification for every placement' },
-  { bn: '"Verified Trust Badge" — সৎ এজেন্সিদের জন্য ডিজিটাল সিল', en: '"Verified Trust Badge" — scannable QR digital seal for ethical agencies' },
+  { bn: 'বাল্ক চুক্তি অডিট - প্রতিটি কন্ট্রাক্ট স্বয়ংক্রিয় AI যাচাই', en: 'Bulk contract audits - automated AI verification for every placement' },
+  { bn: '"Verified Trust Badge" - সৎ এজেন্সিদের জন্য ডিজিটাল সিল', en: '"Verified Trust Badge" - scannable QR digital seal for ethical agencies' },
   { bn: 'কফিলের অভিযোগ-ইতিহাস ও WPS ট্র্যাকিং রিপোর্ট', en: 'Kafil complaint history & WPS compliance tracking reports' },
   { bn: 'BMET কমপ্লায়েন্স ড্যাশবোর্ড ও মাসিক স্বচ্ছতা স্কোর', en: 'BMET compliance dashboard & monthly transparency score' },
 ]
@@ -41,7 +41,7 @@ function AgencyForm() {
       })
       setDone(bi('অনুরোধ পাঠানো হয়েছে! আমাদের টিম শীঘ্রই যোগাযোগ করবে।', 'Request sent! Our team will contact you shortly.'))
       setOrg(''); setPhone(''); setMsg('')
-    } catch { setDone(bi('পাঠাতে ব্যর্থ — আবার চেষ্টা করুন', 'Failed to send — please try again')) }
+    } catch { setDone(bi('পাঠাতে ব্যর্থ - আবার চেষ্টা করুন', 'Failed to send - please try again')) }
     setBusy(false)
   }
 
@@ -101,6 +101,13 @@ export default function Agency() {
   const [ddSalary, setDdSalary] = useState('1800 SAR')
   const [ddBusy, setDdBusy] = useState(false)
   const [ddResult, setDdResult] = useState<AgencyBriefResult | null>(null)
+  const [radarAlerts, setRadarAlerts] = useState<DefaultRadarAlert[]>([])
+
+  useEffect(() => {
+    getCollectiveDefaultRadar()
+      .then((r) => setRadarAlerts(r.alerts))
+      .catch(() => {})
+  }, [])
   const videoRef = useRef<HTMLVideoElement | null>(null)
   const streamRef = useRef<MediaStream | null>(null)
 
@@ -116,7 +123,7 @@ export default function Agency() {
     setCamMsg('')
     const Detector = (window as unknown as { BarcodeDetector?: new (opts: { formats: string[] }) => { detect: (el: ImageBitmapSource) => Promise<Array<{ rawValue?: string }>> } }).BarcodeDetector
     if (!navigator.mediaDevices?.getUserMedia) {
-      setCamMsg(bi('এই ব্রাউজারে ক্যামেরা সাপোর্ট নেই — QR ছবি আপলোড করুন।', 'Camera API unavailable — upload a QR image below.'))
+      setCamMsg(bi('এই ব্রাউজারে ক্যামেরা সাপোর্ট নেই - QR ছবি আপলোড করুন।', 'Camera API unavailable - upload a QR image below.'))
       return
     }
     try {
@@ -128,7 +135,7 @@ export default function Agency() {
           videoRef.current.srcObject = stream
           await videoRef.current.play().catch(() => {})
           if (!Detector) {
-            setCamMsg(bi('ক্যামেরা চালু হয়েছে — সরাসরি QR ডিকোডের জন্য নিচের "📷 QR ছবি স্ক্যান" বাটন বা Chrome/Edge ব্যবহার করুন।', 'Camera active — use Chrome/Android BarcodeDetector or upload QR photo.'))
+            setCamMsg(bi('ক্যামেরা চালু হয়েছে - সরাসরি QR ডিকোডের জন্য নিচের "QR ছবি স্ক্যান" বাটন বা Chrome/Edge ব্যবহার করুন।', 'Camera active - use Chrome/Android BarcodeDetector or upload QR photo.'))
             return
           }
           const detector = new Detector({ formats: ['qr_code'] })
@@ -162,7 +169,7 @@ export default function Agency() {
     setCamMsg('')
     const Detector = (window as unknown as { BarcodeDetector?: new (opts: { formats: string[] }) => { detect: (el: ImageBitmapSource) => Promise<Array<{ rawValue?: string }>> } }).BarcodeDetector
     if (!Detector) {
-      setCamMsg(bi('এই ব্রাউজারে QR ইমেজ ডিকোডার নেই — লিংকটি সরাসরি বক্সে পেস্ট করুন।', 'BarcodeDetector not supported in this browser — paste URL directly.'))
+      setCamMsg(bi('এই ব্রাউজারে QR ইমেজ ডিকোডার নেই - লিংকটি সরাসরি বক্সে পেস্ট করুন।', 'BarcodeDetector not supported in this browser - paste URL directly.'))
       return
     }
     try {
@@ -283,9 +290,9 @@ export default function Agency() {
       })
       setReports((prev) => [{ id: ref.id, targetName: targetName.trim(), rlOrPhone: rlOrPhone.trim(), country: reportCountry, category: reportCat, reason: reason.trim(), status: 'pending' }, ...prev])
       setTargetName(''); setRlOrPhone(''); setReason('')
-      setReportMsg(bi('রিপোর্ট জমা হয়েছে — অ্যাডমিন যাচাইয়ের পর ভেরিফায়েড সতর্কতা হিসেবে দেখাবে ✓', 'Scam report submitted — visible with moderation badge after review ✓'))
+      setReportMsg(bi('রিপোর্ট জমা হয়েছে - অ্যাডমিন যাচাইয়ের পর ভেরিফায়েড সতর্কতা হিসেবে দেখাবে', 'Scam report submitted - visible with moderation badge after review'))
     } catch {
-      setReportMsg(bi('রিপোর্ট পাঠানো যায়নি — আবার চেষ্টা করুন', 'Failed to submit report — please retry'))
+      setReportMsg(bi('রিপোর্ট পাঠানো যায়নি - আবার চেষ্টা করুন', 'Failed to submit report - please retry'))
     } finally {
       setReportBusy(false)
     }
@@ -307,9 +314,9 @@ export default function Agency() {
         createdAt: serverTimestamp(),
       })
       setClaimPhone(''); setClaimNote('')
-      setClaimMsg(bi('মালিকানা দাবি জমা হয়েছে — অ্যাডমিন যাচাই করে ব্যাজ সক্রিয় করবেন ✓', 'Ownership claim submitted — an admin will verify your RL documents ✓'))
+      setClaimMsg(bi('মালিকানা দাবি জমা হয়েছে - অ্যাডমিন যাচাই করে ব্যাজ সক্রিয় করবেন', 'Ownership claim submitted - an admin will verify your RL documents'))
     } catch {
-      setClaimMsg(bi('অনুরোধ পাঠানো যায়নি — আবার চেষ্টা করুন', 'Could not submit claim — please retry'))
+      setClaimMsg(bi('অনুরোধ পাঠানো যায়নি - আবার চেষ্টা করুন', 'Could not submit claim - please retry'))
     } finally {
       setClaimBusy(false)
     }
@@ -357,7 +364,7 @@ export default function Agency() {
                 const res = await searchGlobalOsint(q || d, d || undefined)
                 setOsintResult(res)
               } catch {
-                setOsintErr(bi('লাইভ রেজিস্ট্রি অনুসন্ধান ব্যর্থ হয়েছে — আবার চেষ্টা করুন।', 'Live OSINT lookup failed — please retry.'))
+                setOsintErr(bi('লাইভ রেজিস্ট্রি অনুসন্ধান ব্যর্থ হয়েছে - আবার চেষ্টা করুন।', 'Live OSINT lookup failed - please retry.'))
               } finally {
                 setOsintBusy(false)
               }
@@ -382,7 +389,7 @@ export default function Agency() {
                 disabled={osintBusy || (!queryText.trim() && !domainInput.trim())}
                 className="min-h-[48px] flex-1 rounded-xl bg-brand px-5 py-3 text-xs font-bold text-white transition hover:bg-brand-dark disabled:opacity-50 sm:flex-none"
               >
-                {osintBusy ? bi('খোঁজা হচ্ছে…', 'Searching…') : bi('🔍 লাইভ OSINT সার্চ', '🔍 Live OSINT Search')}
+                {osintBusy ? bi('খোঁজা হচ্ছে…', 'Searching…') : bi('লাইভ OSINT সার্চ', 'Live OSINT Search')}
               </button>
               {(queryText || domainInput || osintResult) && (
                 <button
@@ -447,6 +454,43 @@ export default function Agency() {
 
         <LiveOsintPanel result={osintResult} loading={osintBusy} />
 
+        {/* Collective Employer Default & Wage-Delay Early-Warning Radar */}
+        {radarAlerts.length > 0 && (
+          <section className="mt-6 rounded-2xl border border-line bg-white p-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span className="font-latin inline-block rounded-full bg-danger/10 px-2.5 py-0.5 text-[10px] font-bold text-danger">
+                  COLLECTIVE COMPANY DEFAULT RADAR
+                </span>
+                <h2 className="mt-1 text-base font-extrabold text-ink">
+                  {bi('বিদেশি কোম্পানির বেতন-বকেয়া আগাম সতর্কতা রাডার', 'Collective Employer Wage-Delay Early-Warning Radar')}
+                </h2>
+              </div>
+            </div>
+            <div className="mt-3 grid gap-3 md:grid-cols-3">
+              {radarAlerts.map((al) => {
+                const tone =
+                  al.alertLevel === 'RED_FREEZE'
+                    ? 'border-danger/35 bg-danger/5 text-danger'
+                    : al.alertLevel === 'AMBER_WATCH'
+                      ? 'border-warn/35 bg-warn/5 text-warn'
+                      : 'border-safe/35 bg-safe/5 text-safe'
+                return (
+                  <div key={al.id} className={`rounded-xl border p-3.5 text-xs ${tone}`}>
+                    <div className="flex items-center justify-between font-latin text-[10px] font-extrabold">
+                      <span>{al.alertLevel.replace('_', ' ')}</span>
+                      <span>{al.signalCount} {bi('রিপোর্ট', 'Signals')}</span>
+                    </div>
+                    <div className="mt-1 text-sm font-bold text-ink">{al.employer}</div>
+                    <div className="font-latin text-[11px] text-ink/60">{al.city}</div>
+                    <p className="mt-1.5 leading-relaxed text-ink/80">{bi(al.reasonBn, al.reasonEn)}</p>
+                  </div>
+                )
+              })}
+            </div>
+          </section>
+        )}
+
         {/* QR / Fake Visa Link & Lookalike URL Inspector + Live SVG Trust Badge */}
         <div className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
           <div className="rounded-2xl border border-line bg-white p-5 lg:col-span-2">
@@ -456,7 +500,7 @@ export default function Agency() {
                   SSRF-SAFE PHISHING &amp; LOOKALIKE GUARD
                 </span>
                 <h2 className="mt-1 text-base font-extrabold text-ink">
-                  {bi('🔗 ভুয়া ভিসা লিংক / QR URL চেকার', '🔗 Fake Visa Link & QR URL Inspector')}
+                  {bi('ভুয়া ভিসা লিংক / QR URL চেকার', 'Fake Visa Link & QR URL Inspector')}
                 </h2>
               </div>
             </div>
@@ -502,10 +546,10 @@ export default function Agency() {
                 onClick={() => (camOpen ? stopQrCamera() : void startQrCamera())}
                 className="min-h-[44px] rounded-xl border border-brand/30 bg-brand/5 px-3.5 py-2.5 text-xs font-bold text-brand hover:bg-brand/10"
               >
-                {camOpen ? bi('⏹ ক্যামেরা বন্ধ', '⏹ Stop Cam') : bi('📷 লাইভ QR ক্যামেরা', '📷 Live QR Cam')}
+                {camOpen ? bi('ক্যামেরা বন্ধ', 'Stop Cam') : bi('লাইভ QR ক্যামেরা', 'Live QR Cam')}
               </button>
               <label className="flex min-h-[44px] cursor-pointer items-center justify-center rounded-xl border border-line bg-[var(--color-surface-2)] px-3 py-2.5 text-xs font-bold text-ink/80 hover:border-brand/40">
-                🖼️ {bi('QR ছবি', 'QR Photo')}
+                {bi('QR ছবি', 'QR Photo')}
                 <input type="file" accept="image/*" onChange={(ev) => void scanQrFromImage(ev)} className="hidden" />
               </label>
             </form>
@@ -571,7 +615,7 @@ export default function Agency() {
               }}
               className="mt-3 min-h-[40px] w-full rounded-xl border border-line bg-white px-3 py-2 text-xs font-bold text-ink transition hover:border-brand/40 hover:text-brand"
             >
-              {badgeCopied ? bi('✅ কোড কপি হয়েছে!', '✅ Embed HTML Copied!') : bi('📋 Embed HTML কপি করুন', '📋 Copy Embed HTML')}
+              {badgeCopied ? bi('কোড কপি হয়েছে!', 'Embed HTML Copied!') : bi('Embed HTML কপি করুন', 'Copy Embed HTML')}
             </button>
           </div>
         </div>
@@ -645,7 +689,7 @@ export default function Agency() {
                           onClick={() => { setCopiedEmbed(false); setQrAgency(a) }}
                           className="flex-1 rounded-lg border border-brand/30 bg-brand/5 py-1.5 text-xs font-bold text-brand hover:bg-brand/10"
                         >
-                          🔍 {bi('QR সার্টিফিকেট', 'QR Certificate')}
+                          {bi('QR সার্টিফিকেট', 'QR Certificate')}
                         </button>
                         {a.rlNumber && (
                           <button
@@ -653,7 +697,7 @@ export default function Agency() {
                             className="rounded-lg border border-line bg-[var(--color-surface-2)] px-2.5 py-1.5 text-xs font-bold text-ink/80 hover:border-brand/40"
                             title={bi('এজেন্সি মালিকানা দাবি করুন / আপিল', 'Claim or appeal this RL profile')}
                           >
-                            ✓ {bi('ক্লেইম', 'Claim')}
+                            {bi('ক্লেইম', 'Claim')}
                           </button>
                         )}
                         <button
@@ -661,7 +705,7 @@ export default function Agency() {
                           className="rounded-lg bg-safe/10 px-2.5 py-1.5 text-xs font-bold text-safe hover:bg-safe/20"
                           title="Share on WhatsApp"
                         >
-                          📲 WA
+                          WA
                         </button>
                       </div>
                     </div>
@@ -674,7 +718,7 @@ export default function Agency() {
 
         {queryText && agencies.length === 0 && (
           <div className="mt-6 rounded-2xl border border-line bg-white p-4 text-xs font-medium text-ink/70">
-            {bi(`“${queryText}”-এর জন্য কোনো রিক্রুটিং এজেন্সি রেকর্ড নেই —`, `No recruiting agency profile for “${queryText}” —`)} {kafils.length > 0 ? bi('নিচে কফিল/নিয়োগকর্তা রেকর্ড দেখুন।', 'see Kafil/Employer records below.') : bi('অন্য নাম বা RL নম্বর দিয়ে খুঁজুন।', 'try another name or RL number.')}
+            {bi(`“${queryText}”-এর জন্য কোনো রিক্রুটিং এজেন্সি রেকর্ড নেই -`, `No recruiting agency profile for “${queryText}” -`)} {kafils.length > 0 ? bi('নিচে কফিল/নিয়োগকর্তা রেকর্ড দেখুন।', 'see Kafil/Employer records below.') : bi('অন্য নাম বা RL নম্বর দিয়ে খুঁজুন।', 'try another name or RL number.')}
           </div>
         )}
 
@@ -703,7 +747,7 @@ export default function Agency() {
                     </ul>
                   ) : (
                     <div className="mt-3 rounded-xl border border-safe/20 bg-safe/5 p-3 text-xs font-semibold text-safe">
-                      ✓ {bi('কোনো বকেয়া বেতন বা পাসপোর্ট আটকের অভিযোগ নেই', 'Zero unpaid wage or passport retention complaints')}
+                      {bi('কোনো বকেয়া বেতন বা পাসপোর্ট আটকের অভিযোগ নেই', 'Zero unpaid wage or passport retention complaints')}
                     </div>
                   )}
                 </div>
@@ -719,7 +763,7 @@ export default function Agency() {
         {/* Progressive Disclosure: Advanced Graphs, BMET Fee Caps & AI Due Diligence */}
         <details className="mt-8 rounded-2xl border border-line bg-white p-5">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-extrabold text-brand">
-            <span>📊 {bi('বিস্তারিত বিশ্লেষণ (নেটওয়ার্ক গ্রাফ, প্রতারণার চার্ট, সরকারি ফি সীমা ও AI মূল্যায়ন)', 'Advanced Analytics (Network Graph, Scam Charts, BMET Caps & AI Due Diligence)')}</span>
+            <span>{bi('বিস্তারিত বিশ্লেষণ (নেটওয়ার্ক গ্রাফ, প্রতারণার চার্ট, সরকারি ফি সীমা ও AI মূল্যায়ন)', 'Advanced Analytics (Network Graph, Scam Charts, BMET Caps & AI Due Diligence)')}</span>
             <span className="rounded-lg bg-brand/10 px-2.5 py-1 text-xs font-bold text-brand">{bi('দেখুন ▾', 'Expand ▾')}</span>
           </summary>
 
@@ -877,7 +921,7 @@ export default function Agency() {
             <ul className="mt-4 space-y-3">
               {benefits.map((b) => (
                 <li key={b.en} className="flex items-start gap-2.5 text-sm">
-                  <span className="mt-0.5 font-bold text-safe">✓</span>
+                  <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-safe" aria-hidden="true" />
                   <span className="text-ink/80">{bi(b.bn, b.en)}</span>
                 </li>
               ))}
@@ -889,7 +933,7 @@ export default function Agency() {
 
           <div className="rounded-2xl border border-line bg-white p-6">
             <h2 className="text-xl font-bold text-ink">{bi('ভেরিফায়েড ব্যাজের জন্য আবেদন করুন', 'Apply for Verified Badge')}</h2>
-            <p className="mt-1 text-xs text-ink/60">{bi('নিচের ফর্ম পূরণ করুন — আমাদের টিম যাচাই করে যোগাযোগ করবে।', 'Complete the form below — our team will verify and reach out.')}</p>
+            <p className="mt-1 text-xs text-ink/60">{bi('নিচের ফর্ম পূরণ করুন - আমাদের টিম যাচাই করে যোগাযোগ করবে।', 'Complete the form below - our team will verify and reach out.')}</p>
             <AgencyForm />
           </div>
         </div>
@@ -931,7 +975,7 @@ export default function Agency() {
             }}
             className="mt-3 min-h-[42px] rounded-xl bg-brand px-5 text-xs font-bold text-white hover:bg-brand-dark disabled:opacity-50"
           >
-            {ddBusy ? bi('বিশ্লেষণ হচ্ছে…', 'Analyzing…') : bi('🤖 AI অফার যাচাই করুন', '🤖 Run AI Due Diligence')}
+            {ddBusy ? bi('বিশ্লেষণ হচ্ছে…', 'Analyzing…') : bi('AI অফার যাচাই করুন', 'Run AI Due Diligence')}
           </button>
           {ddResult && (
             <div className={`mt-4 rounded-xl border p-4 text-xs ${
@@ -983,7 +1027,7 @@ export default function Agency() {
           <div className="rounded-2xl border border-line bg-white p-6 md:col-span-7">
             <h2 className="text-lg font-bold text-ink">{bi('সাম্প্রতিক কমিউনিটি প্রতারণা সতর্কতা', 'Recent Community Scam Alerts')}</h2>
             {reports.length === 0 ? (
-              <p className="mt-4 text-xs text-ink/55">{bi('এখনো কোনো কমিউনিটি রিপোর্ট নেই — প্রতারণার তথ্য দিলে এখানে দেখা যাবে।', 'No community scam reports yet — submitted alerts appear here.')}</p>
+              <p className="mt-4 text-xs text-ink/55">{bi('এখনো কোনো কমিউনিটি রিপোর্ট নেই - প্রতারণার তথ্য দিলে এখানে দেখা যাবে।', 'No community scam reports yet - submitted alerts appear here.')}</p>
             ) : (
               <div className="mt-4 space-y-3">
                 {reports.map((r) => (
@@ -992,14 +1036,14 @@ export default function Agency() {
                       <span className="font-bold text-danger">{r.targetName} {r.rlOrPhone ? `(${r.rlOrPhone})` : ''}</span>
                       <div className="flex flex-wrap items-center gap-1.5">
                         <span className={`rounded-full px-2 py-0.5 font-latin text-[10px] font-bold ${r.status === 'verified' ? 'bg-safe/15 text-safe' : 'bg-warn/15 text-warn'}`}>
-                          {r.status === 'verified' ? bi('✓ যাচাইকৃত', '✓ Verified') : bi('⏳ রিভিউ চলছে', '⏳ Pending Review')}
+                          {r.status === 'verified' ? bi('যাচাইকৃত', 'Verified') : bi('রিভিউ চলছে', 'Pending Review')}
                         </span>
                         <span className="rounded-full bg-white px-2.5 py-0.5 font-semibold text-ink/70">{r.country} · {r.category}</span>
                         <button
-                          onClick={() => shareWhatsApp(`⚠️ ProbashiShield Scam Alert:\nTarget: ${r.targetName} (${r.rlOrPhone || 'Unregistered'})\nCountry: ${r.country} | Issue: ${r.category}\nDetails: ${r.reason}\nVerify before paying: https://probashi-shield.pages.dev/agency`)}
+                          onClick={() => shareWhatsApp(`ProbashiShield Scam Alert:\nTarget: ${r.targetName} (${r.rlOrPhone || 'Unregistered'})\nCountry: ${r.country} | Issue: ${r.category}\nDetails: ${r.reason}\nVerify before paying: https://probashi-shield.pages.dev/agency`)}
                           className="rounded-lg bg-safe/15 px-2 py-0.5 font-bold text-safe hover:bg-safe/25"
                         >
-                          📲 WA
+                          WA
                         </button>
                       </div>
                     </div>
@@ -1017,7 +1061,7 @@ export default function Agency() {
             <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl border border-line bg-white p-6 text-center shadow-2xl">
               <div className="flex items-center justify-between border-b border-line pb-3">
                 <span className="font-latin text-xs font-bold text-brand">PROBASHISHIELD QR TRUST CERTIFICATE</span>
-                <button onClick={() => setQrAgency(null)} className="rounded-lg border border-line px-2.5 py-1 text-xs font-bold">✕</button>
+                <button onClick={() => setQrAgency(null)} className="rounded-lg border border-line px-2.5 py-1 text-xs font-bold">{bi('বন্ধ', 'Close')}</button>
               </div>
               <h3 className="mt-4 text-lg font-bold text-ink">{qrAgency.name}</h3>
               <p className="font-latin text-xs text-ink/60">{qrAgency.rlNumber || 'UNREGISTERED'} · Trust Score: {qrAgency.trustScore}/100</p>
@@ -1035,10 +1079,10 @@ export default function Agency() {
                   }}
                   className="flex-1 rounded-xl bg-brand py-2.5 text-xs font-bold text-white hover:bg-brand-dark"
                 >
-                  {copiedEmbed ? bi('ব্যাজ HTML কপি হয়েছে ✓', 'Embed HTML Copied ✓') : bi('HTML ব্যাজ কপি করুন', 'Copy Embed Badge')}
+                  {copiedEmbed ? bi('ব্যাজ HTML কপি হয়েছে', 'Embed HTML Copied') : bi('HTML ব্যাজ কপি করুন', 'Copy Embed Badge')}
                 </button>
                 <button onClick={() => window.print()} className="rounded-xl border border-line px-4 py-2.5 text-xs font-bold text-ink">
-                  🖨️ {bi('প্রিন্ট', 'Print')}
+                  {bi('প্রিন্ট', 'Print')}
                 </button>
               </div>
             </div>
@@ -1050,7 +1094,7 @@ export default function Agency() {
             <div className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-3xl border border-line bg-white p-6 shadow-2xl">
               <div className="flex items-center justify-between border-b border-line pb-3">
                 <span className="font-latin text-xs font-bold text-brand">AGENCY PROFILE CLAIM & RIGHT OF REPLY</span>
-                <button onClick={() => setClaimAgency(null)} className="rounded-lg border border-line px-2.5 py-1 text-xs font-bold">✕</button>
+                <button onClick={() => setClaimAgency(null)} className="rounded-lg border border-line px-2.5 py-1 text-xs font-bold">{bi('বন্ধ', 'Close')}</button>
               </div>
               <h3 className="mt-4 text-base font-bold text-ink">{claimAgency.name}</h3>
               <p className="font-latin text-xs text-ink/60">{claimAgency.rlNumber}</p>

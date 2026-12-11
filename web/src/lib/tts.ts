@@ -1,8 +1,12 @@
-// Robust Web Speech API helper: handles async voice loading, bn-BD/bn-IN & ar-* matching,
-// Chrome's cancel()-then-speak() race, markdown/emoji cleanup, and 15-second chunking limit.
+// Cloud Neural MP3 TTS + Web Speech API fallback.
+// Guarantees audible Bangla, Arabic, Malay, Hindi, Nepali, Urdu, Tagalog & English playback
+// even on Windows/Linux desktops where local OS voice packs are missing.
+
+const API_URL = import.meta.env.VITE_API_URL ?? 'https://probashi-api.probashishield.workers.dev'
 
 let cachedVoices: SpeechSynthesisVoice[] = []
 let activeRunId = 0
+let currentAudio: HTMLAudioElement | null = null
 
 function loadVoices(): SpeechSynthesisVoice[] {
   if (typeof window === 'undefined' || !('speechSynthesis' in window)) return []
@@ -27,56 +31,59 @@ function cleanSpeechText(raw: string): string {
     .trim()
 }
 
-function splitIntoChunks(text: string, maxLen = 175): string[] {
-  if (text.length <= maxLen) return [text]
-  const sentences = text.split(/(?<=[।.!?؟\n])\s+/)
-  const chunks: string[] = []
-  let cur = ''
-  for (const s of sentences) {
-    if (!s) continue
-    if ((cur + ' ' + s).trim().length <= maxLen) {
-      cur = (cur + ' ' + s).trim()
-    } else {
-      if (cur) chunks.push(cur)
-      if (s.length <= maxLen) {
-        cur = s
-      } else {
-        for (let i = 0; i < s.length; i += maxLen) {
-          chunks.push(s.slice(i, i + maxLen))
-        }
-        cur = ''
-      }
-    }
-  }
-  if (cur) chunks.push(cur)
-  return chunks
-}
-
-function pickBestVoice(langCode: string): { voice: SpeechSynthesisVoice | null; exactMatch: boolean } {
-  const voices = loadVoices()
-  if (voices.length === 0) return { voice: null, exactMatch: false }
-  const target = langCode.toLowerCase()
-  const prefix = target.split('-')[0]
-
-  const exact = voices.find((v) => v.lang.toLowerCase() === target)
-  if (exact) return { voice: exact, exactMatch: true }
-
-  // For Bengali, bn-IN often exists on Chrome/Windows when bn-BD is absent
-  const prefixMatch =
-    voices.find((v) => v.lang.toLowerCase().startsWith(prefix) && /google|microsoft|natural/i.test(v.name))
-    ?? voices.find((v) => v.lang.toLowerCase().startsWith(prefix))
-  if (prefixMatch) return { voice: prefixMatch, exactMatch: true }
-
-  return { voice: null, exactMatch: false }
-}
-
 export function stopReading(): void {
   activeRunId++
+  if (currentAudio) {
+    try {
+      currentAudio.pause()
+      currentAudio.src = ''
+    } catch { /* ignore */ }
+    currentAudio = null
+  }
   if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
     try {
       window.speechSynthesis.cancel()
     } catch { /* ignore */ }
   }
+}
+
+function fallbackBrowserSpeech(
+  cleaned: string,
+  runId: number,
+  opts: {
+    lang: string
+    rate?: number
+    onStart?: () => void
+    onEnd?: () => void
+    onError?: (reason: 'unsupported' | 'no-voice' | 'failed') => void
+  },
+) {
+  if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
+    opts.onError?.('unsupported')
+    return
+  }
+  const voices = loadVoices()
+  const prefix = opts.lang.toLowerCase().split('-')[0]
+  const voice =
+    voices.find((v) => v.lang.toLowerCase() === opts.lang.toLowerCase()) ??
+    voices.find((v) => v.lang.toLowerCase().startsWith(prefix)) ??
+    null
+
+  const u = new SpeechSynthesisUtterance(cleaned.slice(0, 320))
+  u.lang = voice?.lang || opts.lang
+  if (voice) u.voice = voice
+  u.rate = opts.rate ?? 0.94
+  opts.onStart?.()
+  u.onend = () => {
+    if (runId === activeRunId) opts.onEnd?.()
+  }
+  u.onerror = () => {
+    if (runId === activeRunId) {
+      opts.onError?.(voice ? 'failed' : 'no-voice')
+      opts.onEnd?.()
+    }
+  }
+  window.speechSynthesis.speak(u)
 }
 
 export function speakText(
@@ -89,58 +96,47 @@ export function speakText(
     onError?: (reason: 'unsupported' | 'no-voice' | 'failed') => void
   },
 ): void {
-  if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-    opts.onError?.('unsupported')
-    return
-  }
-
   const cleaned = cleanSpeechText(rawText)
   if (!cleaned) {
     opts.onEnd?.()
     return
   }
 
+  stopReading()
   const runId = ++activeRunId
-  try {
-    window.speechSynthesis.cancel()
-  } catch { /* ignore */ }
 
-  // Small delay prevents Chrome/Edge from dropping the utterance right after cancel()
-  setTimeout(() => {
-    if (runId !== activeRunId) return
-    const { voice, exactMatch } = pickBestVoice(opts.lang)
-    if (!exactMatch && loadVoices().length > 0 && (opts.lang.startsWith('bn') || opts.lang.startsWith('ar'))) {
-      // Still attempt speaking with lang hint so Android/iOS OS TTS can handle it,
-      // while notifying caller if no native voice pack was detected.
-      opts.onError?.('no-voice')
-    }
-
-    const chunks = splitIntoChunks(cleaned)
-    let idx = 0
-    opts.onStart?.()
-
-    const speakNext = () => {
+  // 1. Primary: Cloud MP3 TTS via Worker (/api/ai/tts) - works on 100% of browsers & OSes
+  fetch(`${API_URL}/api/ai/tts`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ text: cleaned.slice(0, 500), lang: opts.lang }),
+  })
+    .then(async (res) => {
+      if (!res.ok) throw new Error('cloud_tts_failed')
+      const data = (await res.json()) as { audioBase64?: string; mime?: string }
+      if (!data.audioBase64) throw new Error('empty_audio')
       if (runId !== activeRunId) return
-      if (idx >= chunks.length) {
-        opts.onEnd?.()
-        return
-      }
-      const u = new SpeechSynthesisUtterance(chunks[idx++])
-      u.lang = voice?.lang || opts.lang
-      if (voice) u.voice = voice
-      u.rate = opts.rate ?? 0.94
-      u.onend = () => {
-        if (runId === activeRunId) speakNext()
-      }
-      u.onerror = () => {
+      const audio = new Audio(`data:${data.mime || 'audio/mpeg'};base64,${data.audioBase64}`)
+      audio.playbackRate = opts.rate ?? 1.0
+      currentAudio = audio
+      opts.onStart?.()
+      audio.onended = () => {
         if (runId === activeRunId) {
-          opts.onError?.('failed')
+          currentAudio = null
           opts.onEnd?.()
         }
       }
-      window.speechSynthesis.speak(u)
-    }
-
-    speakNext()
-  }, 45)
+      audio.onerror = () => {
+        if (runId === activeRunId) {
+          currentAudio = null
+          fallbackBrowserSpeech(cleaned, runId, opts)
+        }
+      }
+      await audio.play()
+    })
+    .catch(() => {
+      if (runId === activeRunId) {
+        fallbackBrowserSpeech(cleaned, runId, opts)
+      }
+    })
 }

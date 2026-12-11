@@ -450,7 +450,7 @@ export default function Audit() {
   function shareAuditWhatsApp() {
     if (!ragReport) return
     const text = [
-      `🛡️ ProbashiShield AI Audit Report`,
+      `ProbashiShield AI Audit Report`,
       `Risk Score: ${ragReport.riskScore}/100 (${ragReport.overallRisk})`,
       `Profession: ${ragReport.extractedProfession}`,
       `Salary: SAR ${ragReport.extractedSalarySAR}${ragReport.discrepancies.salaryMismatch ? ` (-${ragReport.discrepancies.salaryDeficitPct}% deficit)` : ''}`,
@@ -480,8 +480,8 @@ export default function Audit() {
             </h1>
             <p className="mt-1.5 max-w-2xl text-sm text-ink/70">
               {bi(
-                'আরবি বা ইংরেজি চুক্তির ছবি দিন — AI ও গালফ শ্রম আইন দিয়ে ৩ সেকেন্ডে আসল সত্য যাচাই করুন।',
-                'Upload an Arabic/English contract or visa — verify real profession, salary, and legal traps in seconds.',
+                'আরবি বা ইংরেজি চুক্তির ছবি দিন - AI ও গালফ শ্রম আইন দিয়ে ৩ সেকেন্ডে আসল সত্য যাচাই করুন।',
+                'Upload an Arabic/English contract or visa - verify real profession, salary, and legal traps in seconds.',
               )}
             </p>
           </div>
@@ -491,13 +491,13 @@ export default function Audit() {
                 onClick={shareAuditWhatsApp}
                 className="rounded-xl bg-safe px-4 py-2 text-xs font-bold text-white shadow-xs transition hover:opacity-90"
               >
-                📲 {bi('WhatsApp-এ পাঠান', 'Share on WhatsApp')}
+                {bi('WhatsApp-এ পাঠান', 'Share on WhatsApp')}
               </button>
               <button
                 onClick={() => window.print()}
                 className="rounded-xl border border-line bg-white px-4 py-2 text-xs font-bold text-ink shadow-xs transition hover:border-brand/40 hover:text-brand"
               >
-                🖨️ {bi('প্রিন্ট / PDF', 'Print / PDF')}
+                {bi('প্রিন্ট / PDF', 'Print / PDF')}
               </button>
               <button
                 type="button"
@@ -525,7 +525,7 @@ export default function Audit() {
                 }}
                 className="rounded-xl border border-brand/25 bg-brand/5 px-4 py-2 font-latin text-xs font-bold text-brand transition hover:bg-brand/10"
               >
-                ⬇ JSON Dossier
+                JSON Dossier
               </button>
             </div>
           )}
@@ -566,7 +566,7 @@ export default function Audit() {
               <div className="rounded-2xl border border-line bg-white p-4">
                 <div className="mb-2.5 flex items-center justify-between gap-2">
                   <span className="text-xs font-bold text-ink/75">
-                    {bi('দ্রুত পরীক্ষা — নমুনা ডকুমেন্ট:', 'Quick test — sample documents:')}
+                    {bi('দ্রুত পরীক্ষা - নমুনা ডকুমেন্ট:', 'Quick test - sample documents:')}
                   </span>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -681,7 +681,7 @@ export default function Audit() {
                           listening ? 'bg-danger text-white animate-pulse' : 'bg-[var(--color-surface-2)] text-brand hover:bg-brand/10'
                         }`}
                       >
-                        {listening ? bi('🎙️ শুনছি…', '🎙️ Listening…') : bi('🎙️ মুখে বলুন', '🎙️ Voice Input')}
+                        {listening ? bi('শুনছি…', 'Listening…') : bi('মুখে বলুন', 'Voice Input')}
                       </button>
                     )}
                     {supportsEdgeAudioRecording() && (
@@ -704,7 +704,7 @@ export default function Audit() {
                           whisperBusy ? 'bg-danger text-white animate-pulse' : 'bg-safe/10 text-safe hover:bg-safe/20'
                         }`}
                       >
-                        {whisperBusy ? 'Whisper 6s…' : '🧠 Whisper AI'}
+                        {whisperBusy ? 'Whisper 6s…' : 'Whisper AI'}
                       </button>
                     )}
                   </div>
@@ -717,7 +717,7 @@ export default function Audit() {
                   className="w-full rounded-xl border border-line bg-[var(--color-surface-2)]/50 px-3.5 py-2.5 text-sm outline-none transition focus:border-brand focus:bg-white"
                 />
                 <p className="mt-1.5 text-[11px] text-ink/55">
-                  {bi('টাইপ না করতে পারলে মুখে বলুন — AI প্রতিশ্রুতি ও আসল চুক্তির অমিল ধরবে।', 'Or speak in Bangla — AI compares spoken promises against written contract terms.')}
+                  {bi('টাইপ না করতে পারলে মুখে বলুন - AI প্রতিশ্রুতি ও আসল চুক্তির অমিল ধরবে।', 'Or speak in Bangla - AI compares spoken promises against written contract terms.')}
                 </p>
               </div>
 
@@ -820,7 +820,7 @@ export default function Audit() {
                                 : 'border-line bg-[var(--color-surface-2)] text-ink/50'
                           }`}
                         >
-                          <span>{done ? '✓' : active ? '●' : `${ag.s}.`}</span>
+                          <span>{done ? 'OK' : active ? '...' : `${ag.s}.`}</span>
                           <span className="truncate">{ag.t}</span>
                         </div>
                       )
@@ -837,7 +837,7 @@ export default function Audit() {
                       <h3 className="text-base font-bold text-ink">{bi('পাসপোর্ট MRZ ডিকোডার', 'Passport MRZ Decoder')}</h3>
                     </div>
                     <span className={`rounded-full px-3 py-1 text-xs font-bold ${mrzResult.checkDigitsValid && mrzResult.sixMonthRuleOk ? 'bg-safe/10 text-safe' : 'bg-danger/10 text-danger'}`}>
-                      {mrzResult.checkDigitsValid ? bi('✓ চেক ডিজিট বৈধ', '✓ Check Digits Valid') : bi('⚠️ চেক ডিজিট অমিল', '⚠️ Check Digit Mismatch')} · {mrzResult.sixMonthRuleOk ? bi('৬+ মাস মেয়াদ আছে', '6+ Mo Valid') : bi('মেয়াদ ৬ মাসের কম!', '< 6 Mo Validity!')}
+                      {mrzResult.checkDigitsValid ? bi('চেক ডিজিট বৈধ', 'Check Digits Valid') : bi('চেক ডিজিট অমিল', 'Check Digit Mismatch')} · {mrzResult.sixMonthRuleOk ? bi('৬+ মাস মেয়াদ আছে', '6+ Mo Valid') : bi('মেয়াদ ৬ মাসের কম!', '< 6 Mo Validity!')}
                     </span>
                   </div>
                   <div className="mt-3 grid grid-cols-2 gap-3 text-xs sm:grid-cols-4">
@@ -917,13 +917,13 @@ export default function Audit() {
                         onClick={() => playVoiceSummary(ragReport.banglaVoiceSummary)}
                         className="no-print flex items-center gap-2 rounded-xl bg-brand px-4 py-2.5 text-sm font-bold text-white transition hover:bg-brand-dark"
                       >
-                        <span>{speaking ? bi('⏹️ ভয়েস বন্ধ করুন', '⏹️ Stop Voice') : bi('🔊 বাংলায় শুনুন', '🔊 Listen in Bangla')}</span>
+                        <span>{speaking ? bi('ভয়েস বন্ধ করুন', 'Stop Voice') : bi('বাংলায় শুনুন', 'Listen in Bangla')}</span>
                       </button>
                       <button
                         onClick={shareAuditWhatsApp}
                         className="no-print flex items-center gap-2 rounded-xl bg-safe px-4 py-2.5 text-sm font-bold text-white transition hover:opacity-90"
                       >
-                        <span>📲 {bi('WhatsApp', 'WhatsApp')}</span>
+                        <span>{bi('WhatsApp', 'WhatsApp')}</span>
                       </button>
                     </div>
                   </div>
@@ -935,7 +935,7 @@ export default function Audit() {
                       <div className="mt-1 font-bold text-ink">{ragReport.extractedProfession}</div>
                       {ragReport.discrepancies.professionMismatch && (
                         <span className="mt-1 inline-block text-xs font-semibold text-danger">
-                          ⚠️ {bi('প্রতিশ্রুতি ছিল:', 'Promised:')} {ragReport.discrepancies.promisedProfession ?? 'Driver'}
+                          {bi('প্রতিশ্রুতি ছিল:', 'Promised:')} {ragReport.discrepancies.promisedProfession ?? 'Driver'}
                         </span>
                       )}
                     </div>
@@ -952,7 +952,7 @@ export default function Audit() {
                       </div>
                       {ragReport.discrepancies.salaryMismatch && (
                         <span className="mt-1 inline-block text-xs font-semibold text-danger">
-                          ⚠️ {bi('প্রতিশ্রুত বেতন:', 'Promised:')} SAR {ragReport.discrepancies.promisedSalary}
+                          {bi('প্রতিশ্রুত বেতন:', 'Promised:')} SAR {ragReport.discrepancies.promisedSalary}
                         </span>
                       )}
                     </div>
@@ -972,7 +972,7 @@ export default function Audit() {
                         <span className="text-xs font-bold uppercase text-ink/60">{bi('এজেন্সি স্ট্যাটাস (BMET)', 'Agency Status (BMET)')}</span>
                         <div className="mt-1 text-sm font-bold text-ink">{ragReport.agencyVerification.name}</div>
                         <span className={`text-xs font-semibold ${ragReport.agencyVerification.status === 'VERIFIED_ACTIVE' ? 'text-safe' : 'text-danger'}`}>
-                          {ragReport.agencyVerification.status === 'VERIFIED_ACTIVE' ? bi('✓ BMET লাইসেন্সধারী অনুমোদিত', '✓ BMET Licensed Active') : bi('🚨 অননুমোদিত দালাল', '🚨 Unlicensed Broker')}
+                          {ragReport.agencyVerification.status === 'VERIFIED_ACTIVE' ? bi('BMET লাইসেন্সধারী অনুমোদিত', 'BMET Licensed Active') : bi('অননুমোদিত দালাল', 'Unlicensed Broker')}
                         </span>
                       </div>
                     )}
@@ -1005,12 +1005,12 @@ export default function Audit() {
                     <div className="flex flex-wrap gap-2">
                       {aiStructured?.crossDocMismatch && (
                         <span className="rounded-full border border-danger/30 bg-danger/10 px-3 py-1 text-xs font-bold text-danger">
-                          ⚠️ {bi('ডুয়াল-ডকুমেন্ট অমিল:', 'Dual-Doc Mismatch:')} {aiStructured.mismatchReason || bi('নাম/পেশা/বেতন অমিল', 'Name/Role/Salary')}
+                          {bi('ডুয়াল-ডকুমেন্ট অমিল:', 'Dual-Doc Mismatch:')} {aiStructured.mismatchReason || bi('নাম/পেশা/বেতন অমিল', 'Name/Role/Salary')}
                         </span>
                       )}
                       {aiStructured?.employer && (
                         <span className="rounded-full border border-brand/20 bg-brand/5 px-3 py-1 font-latin text-xs font-semibold text-brand">
-                          AI: {aiStructured.profession || '—'} · {aiStructured.salary || 0} {aiStructured.currency || 'SAR'}
+                          AI: {aiStructured.profession || '-'} · {aiStructured.salary || 0} {aiStructured.currency || 'SAR'}
                         </span>
                       )}
                       {engine && (
@@ -1023,7 +1023,7 @@ export default function Audit() {
                           title={grounding.citedStatutes.join(', ')}
                           className="rounded-full border border-brand/25 bg-brand/8 px-3 py-1 font-latin text-[11px] font-bold text-brand"
                         >
-                          ✓ Grounding {grounding.groundingScore}% ({grounding.citedStatutes.length} laws)
+                          Grounding {grounding.groundingScore}% ({grounding.citedStatutes.length} laws)
                         </span>
                       )}
                       {evidenceHash && (
@@ -1031,7 +1031,7 @@ export default function Audit() {
                           title={`SHA-256 Chain of Custody: ${evidenceHash}`}
                           className="rounded-full border border-safe/30 bg-safe/10 px-3 py-1 font-latin text-[11px] font-bold text-safe"
                         >
-                          🔒 SHA-256: {evidenceHash.slice(0, 12)}…
+                          SHA-256: {evidenceHash.slice(0, 12)}…
                         </span>
                       )}
                     </div>
@@ -1047,10 +1047,10 @@ export default function Audit() {
                     }`}>
                       <div className="flex flex-wrap items-center justify-between gap-2 font-latin">
                         <span className="font-extrabold text-ink">
-                          🌐 Domain Spoof Check: {domainAudit.domain}
+                          Domain Spoof Check: {domainAudit.domain}
                         </span>
                         <span className="font-bold">
-                          Risk: {domainAudit.riskLevel} · Age: {domainAudit.domainAgeDays ?? '?'}d · MX {domainAudit.hasMx ? '✓' : '✗'} · SPF {domainAudit.hasSpf ? '✓' : '✗'}
+                          Risk: {domainAudit.riskLevel} · Age: {domainAudit.domainAgeDays ?? '?'}d · MX {domainAudit.hasMx ? 'Yes' : 'No'} · SPF {domainAudit.hasSpf ? 'Yes' : 'No'}
                         </span>
                       </div>
                       {domainAudit.flagsBn.length > 0 && (
@@ -1063,9 +1063,9 @@ export default function Audit() {
                     </div>
                   )}
                   <div className="mt-4 rounded-xl border border-line bg-[var(--color-surface-2)]/70 p-3 text-[11px] text-ink/65">
-                    ⚖️ <strong>{bi('এথিক্যাল AI ও স্বচ্ছতা:', 'Ethical AI & Accountability:')}</strong>{' '}
+                     <strong>{bi('এথিক্যাল AI ও স্বচ্ছতা:', 'Ethical AI & Accountability:')}</strong>{' '}
                     {bi(
-                      'প্রতিটি ঝুঁকি স্কোর নির্দিষ্ট শ্রম আইন ও নথি প্রমাণের ভিত্তিতে ব্যাখ্যা করা হয়েছে। এটি তথ্যমূলক সহায়তা — চূড়ান্ত আইনি পদক্ষেপের জন্য BMET (১৬১৩৫) বা অনুমোদিত আইনজীবীর পরামর্শ নিন।',
+                      'প্রতিটি ঝুঁকি স্কোর নির্দিষ্ট শ্রম আইন ও নথি প্রমাণের ভিত্তিতে ব্যাখ্যা করা হয়েছে। এটি তথ্যমূলক সহায়তা - চূড়ান্ত আইনি পদক্ষেপের জন্য BMET (১৬১৩৫) বা অনুমোদিত আইনজীবীর পরামর্শ নিন।',
                       'Every risk indicator cites explicit labor statutes or live OSINT/ELA evidence. This tool assists worker verification and is not formal legal counsel.',
                     )}
                   </div>
@@ -1122,9 +1122,9 @@ export default function Audit() {
                   </div>
                   <div className="mt-3 flex flex-wrap gap-2">
                     {[
-                      { action: 'negotiate' as const, label: bi('💬 দালালকে WhatsApp জবাব', '💬 Broker WhatsApp Reply') },
-                      { action: 'complaint_bmet' as const, label: bi('⚖️ BMET অভিযোগপত্র', '⚖️ BMET Petition') },
-                      { action: 'complaint_ksa' as const, label: bi('🇸🇦 সৌদি শ্রম আদালত (AR/EN)', '🇸🇦 KSA Labor Notice (AR/EN)') },
+                      { action: 'negotiate' as const, label: bi('দালালকে WhatsApp জবাব', 'Broker WhatsApp Reply') },
+                      { action: 'complaint_bmet' as const, label: bi('BMET অভিযোগপত্র', 'BMET Petition') },
+                      { action: 'complaint_ksa' as const, label: bi('সৌদি শ্রম আদালত (AR/EN)', 'KSA Labor Notice (AR/EN)') },
                     ].map((btn) => (
                       <button
                         key={btn.action}
@@ -1175,7 +1175,7 @@ export default function Audit() {
                               onClick={() => copySnippet('wa', copilotResult.whatsappMsgBn)}
                               className="rounded-lg border border-line px-3 py-1 text-[11px] font-bold text-ink hover:border-brand/40"
                             >
-                              {copiedField === 'wa' ? bi('কপি হয়েছে ✓', 'Copied ✓') : bi('কপি করুন', 'Copy Text')}
+                              {copiedField === 'wa' ? bi('কপি হয়েছে', 'Copied') : bi('কপি করুন', 'Copy Text')}
                             </button>
                             <a
                               href={`https://wa.me/?text=${encodeURIComponent(copilotResult.whatsappMsgBn)}`}
@@ -1183,7 +1183,7 @@ export default function Audit() {
                               rel="noreferrer"
                               className="rounded-lg bg-safe px-3 py-1 text-[11px] font-bold text-white"
                             >
-                              📲 {bi('WhatsApp-এ খুলুন', 'Open WhatsApp')}
+                              {bi('WhatsApp-এ খুলুন', 'Open WhatsApp')}
                             </a>
                           </div>
                         </div>
@@ -1197,7 +1197,7 @@ export default function Audit() {
                             onClick={() => copySnippet('bmet', copilotResult.formalPetitionBn)}
                             className="rounded-lg border border-line px-3 py-1 text-[11px] font-bold text-ink hover:border-brand/40"
                           >
-                            {copiedField === 'bmet' ? bi('কপি হয়েছে ✓', 'Copied ✓') : bi('আবেদনপত্র কপি করুন', 'Copy Petition')}
+                            {copiedField === 'bmet' ? bi('কপি হয়েছে', 'Copied') : bi('আবেদনপত্র কপি করুন', 'Copy Petition')}
                           </button>
                         </div>
                       )}
@@ -1210,7 +1210,7 @@ export default function Audit() {
                             onClick={() => copySnippet('ksa', copilotResult.arabicEnglishNotice)}
                             className="rounded-lg border border-line px-3 py-1 text-[11px] font-bold text-ink hover:border-brand/40"
                           >
-                            {copiedField === 'ksa' ? bi('কপি হয়েছে ✓', 'Copied ✓') : bi('আরবি/ইংরেজি নোটিশ কপি করুন', 'Copy AR/EN Notice')}
+                            {copiedField === 'ksa' ? bi('কপি হয়েছে', 'Copied') : bi('আরবি/ইংরেজি নোটিশ কপি করুন', 'Copy AR/EN Notice')}
                           </button>
                         </div>
                       )}
@@ -1269,7 +1269,7 @@ export default function Audit() {
                             className="rounded-lg border border-danger/25 px-2 py-0.5 text-[11px] font-bold text-danger hover:bg-danger/10"
                             title={bi('মুছুন', 'Delete')}
                           >
-                            ✕
+                            {bi('মুছুন', 'Delete')}
                           </button>
                         </div>
                       </div>
@@ -1284,7 +1284,7 @@ export default function Audit() {
                   onClick={() => void openQrAuditCertificate()}
                   className="rounded-xl bg-brand px-5 py-2.5 text-xs font-bold text-white shadow-xs hover:bg-brand-dark"
                 >
-                  📜 {bi('হাইলাইটেড QR ভেরিফায়েড অডিট সার্টিফিকেট (PDF / প্রিন্ট)', 'Generate QR-Verified Official Audit Certificate (PDF)')}
+                  {bi('হাইলাইটেড QR ভেরিফায়েড অডিট সার্টিফিকেট (PDF / প্রিন্ট)', 'Generate QR-Verified Official Audit Certificate (PDF)')}
                 </button>
               </div>
 
@@ -1339,7 +1339,7 @@ export default function Audit() {
 
               <div className="no-print mt-5 flex justify-end gap-2">
                 <button type="button" onClick={() => window.print()} className="rounded-xl bg-brand px-5 py-2 text-xs font-bold text-white">
-                  🖨️ {bi('PDF সেভ / প্রিন্ট করুন', 'Print / Save PDF')}
+                  {bi('PDF সেভ / প্রিন্ট করুন', 'Print / Save PDF')}
                 </button>
                 <button type="button" onClick={() => setShowCertModal(false)} className="rounded-xl border border-line px-4 py-2 text-xs font-bold text-ink">
                   {bi('বন্ধ করুন', 'Close')}
@@ -1352,7 +1352,7 @@ export default function Audit() {
         {/* Progressive Disclosure: Extra Verification Tools (keeps main contract audit clean for everyday users) */}
         <details className="no-print mt-8 rounded-2xl border border-line bg-white p-5">
           <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-extrabold text-brand">
-            <span>🧰 {bi('আরও যাচাই টুলস (দালালের মেসেজ স্ক্যানার, বেতন তুলনা ও শর্ত সংশোধন)', 'More Verification Tools (Broker Chat Scanner, Reality Diff & AI Clause Rewriter)')}</span>
+            <span>{bi('আরও যাচাই টুলস (দালালের মেসেজ স্ক্যানার, বেতন তুলনা ও শর্ত সংশোধন)', 'More Verification Tools (Broker Chat Scanner, Reality Diff & AI Clause Rewriter)')}</span>
             <span className="rounded-lg bg-brand/10 px-2.5 py-1 text-xs font-bold text-brand">{bi('খুলুন ▾', 'Open ▾')}</span>
           </summary>
 
@@ -1366,7 +1366,7 @@ export default function Audit() {
               {bi('দালালের WhatsApp / Facebook মেসেজ স্ক্যানার', 'Broker WhatsApp / Facebook Offer Scam Scanner')}
             </h2>
             <p className="mt-0.5 text-xs text-ink/65">
-              {bi('দালালের পাঠানো চাকরির মেসেজ পেস্ট করুন — ফ্রি-ভিসা ফাঁদ, বিকাশ অগ্রিম দাবি ও ভুয়া বেতন প্রলোভন সাথে সাথে ধরুন।', 'Paste any recruiter WhatsApp/Facebook offer text to catch tourist-visa traps and advance-payment scams.')}
+              {bi('দালালের পাঠানো চাকরির মেসেজ পেস্ট করুন - ফ্রি-ভিসা ফাঁদ, বিকাশ অগ্রিম দাবি ও ভুয়া বেতন প্রলোভন সাথে সাথে ধরুন।', 'Paste any recruiter WhatsApp/Facebook offer text to catch tourist-visa traps and advance-payment scams.')}
             </p>
             <textarea
               rows={3}
@@ -1388,7 +1388,7 @@ export default function Audit() {
               }}
               className="mt-2 min-h-[42px] rounded-xl bg-brand px-4 py-2 text-xs font-bold text-white hover:bg-brand-dark disabled:opacity-50"
             >
-              {brokerMsgBusy ? bi('স্ক্যান হচ্ছে…', 'Scanning…') : bi('🔍 মেসেজ স্ক্যান করুন', '🔍 Scan Offer Message')}
+              {brokerMsgBusy ? bi('স্ক্যান হচ্ছে…', 'Scanning…') : bi('মেসেজ স্ক্যান করুন', 'Scan Offer Message')}
             </button>
             {brokerMsgResult && (
               <div className={`mt-3 rounded-xl border p-3 text-xs ${brokerMsgResult.riskLevel === 'HIGH' ? 'border-danger/35 bg-danger/5 text-danger' : 'border-warn/35 bg-warn/5 text-warn'}`}>
@@ -1436,7 +1436,7 @@ export default function Audit() {
                   </div>
                   <div className="mt-1 text-ink/80">
                     {overHours > 0
-                      ? bi(`দৈনিক ${overHours} ঘণ্টা অতিরিক্ত ডিউটি — KSA ধারা ১০৭ অনুযায়ী ১.৫x ওভারটাইম ছাড়া এই চুক্তি সই করবেন না।`, `${overHours} extra daily hours above standard 8h — verify 1.5x overtime clause before signing.`)
+                      ? bi(`দৈনিক ${overHours} ঘণ্টা অতিরিক্ত ডিউটি - KSA ধারা ১০৭ অনুযায়ী ১.৫x ওভারটাইম ছাড়া এই চুক্তি সই করবেন না।`, `${overHours} extra daily hours above standard 8h - verify 1.5x overtime clause before signing.`)
                       : bi('কাজের সময় ৮ ঘণ্টার স্ট্যান্ডার্ড সীমার মধ্যে আছে।', 'Working hours align with standard 8-hour statutory shift.')}
                   </div>
                 </div>
@@ -1454,7 +1454,7 @@ export default function Audit() {
             {bi('সন্দেহজনক চুক্তির শর্ত সংশোধন ও বৈধ পাল্টা শর্ত (AI Rewriter)', 'AI Contract Clause Rewriter & Lawful Counter-Offer')}
           </h2>
           <p className="mt-0.5 text-xs text-ink/65">
-            {bi('চুক্তির যেকোনো অন্যায্য শর্ত পেস্ট করুন — AI সেটিকে সৌদি/গালফ শ্রম আইনসম্মত ইংরেজি ও আরবি শর্তে বদলে দেবে।', 'Paste any unfair contract clause to get a lawful English + Arabic counter-clause ready to demand before signing.')}
+            {bi('চুক্তির যেকোনো অন্যায্য শর্ত পেস্ট করুন - AI সেটিকে সৌদি/গালফ শ্রম আইনসম্মত ইংরেজি ও আরবি শর্তে বদলে দেবে।', 'Paste any unfair contract clause to get a lawful English + Arabic counter-clause ready to demand before signing.')}
           </p>
           <div className="mt-3 flex flex-col gap-2 sm:flex-row">
             <select value={clauseCountry} onChange={(e) => setClauseCountry(e.target.value)} className="min-h-[42px] rounded-xl border border-line px-3 text-xs font-bold sm:w-44">
@@ -1483,7 +1483,7 @@ export default function Audit() {
               }}
               className="min-h-[42px] rounded-xl bg-brand px-4 text-xs font-bold text-white hover:bg-brand-dark disabled:opacity-50"
             >
-              {clauseBusy ? bi('সংশোধন হচ্ছে…', 'Rewriting…') : bi('✍️ বৈধ শর্ত তৈরি করুন', '✍️ Rewrite Lawful Clause')}
+              {clauseBusy ? bi('সংশোধন হচ্ছে…', 'Rewriting…') : bi('বৈধ শর্ত তৈরি করুন', 'Rewrite Lawful Clause')}
             </button>
           </div>
           {clauseOut && (

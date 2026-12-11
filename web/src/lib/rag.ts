@@ -1,4 +1,4 @@
-// ProbashiShield AI — Triple-RAG Engine
+// ProbashiShield AI - Triple-RAG Engine
 // Contextual RAG (Gulf Labor Laws) + Graph RAG (Agency-Kafil-Complaint Knowledge Graph) + Discrepancy Engine
 
 // ==========================================
@@ -138,7 +138,7 @@ export const GULF_LABOR_LAW_CORPUS: LaborLawArticle[] = [
     id: 'ILO-C181',
     jurisdiction: 'ILO Global',
     lawName: 'ILO Private Employment Agencies Convention (No. 181)',
-    article: 'Article 7 — Employer-Pays Principle',
+    article: 'Article 7 - Employer-Pays Principle',
     topic: 'recruitment_fee',
     legalTextEn: 'Private employment agencies shall not charge directly or indirectly, in whole or in part, any recruitment fees or related costs to migrant workers.',
     legalTextBn: 'আইএলও কনভেনশন ১৮১ (“Employer-Pays Principle”) অনুযায়ী অভিবাসী শ্রমিকদের কাছ থেকে অতিরিক্ত নিয়োগ ফি আদায় আন্তর্জাতিকভাবে নিষিদ্ধ।',
@@ -442,7 +442,7 @@ export function evaluateAuditWithRAG(params: {
       titleBn: 'বেতন পরিশোধে মালিকের স্বেচ্ছাচারিতা (ক্লজ ৪)',
       titleEn: 'Discretionary / Deferred Wage Payment Clause',
       severity: 'HIGH',
-      descriptionBn: 'মালিকের ইচ্ছা হলে বা টাকা থাকলে বেতন দেবে—এই শর্ত সম্পূর্ণ বেআইনি। সৌদি WPS আইন অনুযায়ী প্রতি মাসের ১ তারিখে ব্যাংক একাউন্টে বেতন দেওয়া বাধ্যতামূলক।',
+      descriptionBn: 'মালিকের ইচ্ছা হলে বা টাকা থাকলে বেতন দেবে, এই শর্ত সম্পূর্ণ বেআইনি। সৌদি WPS আইন অনুযায়ী প্রতি মাসের ১ তারিখে ব্যাংক একাউন্টে বেতন দেওয়া বাধ্যতামূলক।',
       descriptionEn: 'Clause states wages paid at employer discretion or deferred. Direct violation of mandatory Wage Protection System electronic deposit.',
       citation: 'KSA Labor Law Article 90',
     })
@@ -468,7 +468,7 @@ export function evaluateAuditWithRAG(params: {
       titleBn: 'জোরপূর্বক কাজ পরিবর্তনের অবৈধ ক্ষমতা (ক্লজ ১১)',
       titleEn: 'Unilateral Reassignment to Farm/Domestic Labor',
       severity: 'HIGH',
-      descriptionBn: 'মালিক ইচ্ছেমতো কাজ পরিবর্তন করে গৃহস্থালি বা কৃষি কাজে বাধ্য করতে পারবে—এই শর্ত আইনত অবৈধ।',
+      descriptionBn: 'মালিক ইচ্ছেমতো কাজ পরিবর্তন করে গৃহস্থালি বা কৃষি কাজে বাধ্য করতে পারবে, এই শর্ত আইনত অবৈধ।',
       descriptionEn: 'Gives employer right to assign domestic or cleaning duties anywhere in KSA without worker consent.',
       citation: 'KSA Labor Law Article 38 & 58',
     })
@@ -537,13 +537,13 @@ export function evaluateAuditWithRAG(params: {
   }
 
   const factBasedReportMarkdown = `
-# ProbashiShield AI — Fact-Based Audit Report
-**Risk Level:** ${overallRisk} (${riskScore}/100)  
-**Date:** ${new Date().toISOString().split('T')[0]}  
+# ProbashiShield AI - Fact-Based Audit Report
+**Risk Level:** ${overallRisk} (${riskScore}/100)
+**Date:** ${new Date().toISOString().split('T')[0]}
 
 ### Summary of Extraction
-- **Extracted Profession:** ${actualProf} ${professionMismatch ? '⚠️ (Promised: Driver)' : '✅'}
-- **Monthly Salary:** SAR ${actualSal} ${salaryMismatch ? `⚠️ (-${deficitPct}% Deficit vs SAR ${promisedSal})` : '✅'}
+- **Extracted Profession:** ${actualProf} ${professionMismatch ? '(Mismatch: Promised Driver)' : '(Verified)'}
+- **Monthly Salary:** SAR ${actualSal} ${salaryMismatch ? `(-${deficitPct}% Deficit vs SAR ${promisedSal})` : '(Verified)'}
 - **Employer / Kafil:** ${kafilInfo ? `${kafilInfo.nameEn} (Trust: ${kafilInfo.trustScore}/100)` : 'Verified'}
 - **Recruiting Agency:** ${agencyInfo ? `${agencyInfo.name} (${agencyInfo.status})` : 'BMET Registered'}
 

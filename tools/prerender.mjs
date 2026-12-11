@@ -28,11 +28,12 @@ function escHtml(str) {
 function renderShell({ h1, badge, lead, sections, links }) {
   const navLinks = [
     { href: '/', label: 'হোম (Home)' },
-    { href: '/agency', label: 'এজেন্সি যাচাই (Agency Hub)' },
+    { href: '/tools', label: '২০০+ ফিচার ও ১৯৫ দেশ (Tools)' },
+    { href: '/audit', label: 'চুক্তি যাচাই (Audit)' },
+    { href: '/agency', label: 'এজেন্সি যাচাই (Agency)' },
+    { href: '/verify', label: 'QR যাচাই (Verify)' },
     { href: '/laws', label: 'আইন ও হেল্পলাইন (Laws)' },
     { href: '/docs', label: 'ডকুমেন্টেশন (Docs)' },
-    { href: '/privacy', label: 'গোপনীয়তা নীতি (Privacy)' },
-    { href: '/terms', label: 'শর্তাবলি (Terms)' },
   ]
   const extraLinks = links?.length ? links : navLinks
   return `<div style="min-height:100vh;background:#f8fafc;color:#0f172a;font-family:'Noto Sans Bengali','Inter',system-ui,sans-serif">
@@ -93,9 +94,9 @@ const ROUTES = [
     canonical: `${SITE}/`,
     noindex: false,
     shell: {
-      badge: 'PRE-DEPARTURE GUARDIAN · BANGLADESH MIGRANT PROTECTION',
-      h1: '২৪/৭ প্রবাসী নিরাপত্তা ও চুক্তি যাচাই (ProbashiShield AI)',
-      lead: 'বিদেশ যাওয়ার আগে আরবি/ইংরেজি চাকরির চুক্তিপত্র, BMET রিক্রুটিং এজেন্সি RL নম্বর, পাসপোর্ট MRZ এবং গালফ শ্রম আইন যাচাই করুন। প্রবাসে বিপদে পড়লে পরিবার ও দূতাবাসের সাথে জরুরি GPS SOS শেয়ার করুন।',
+      badge: 'v2.0 GLOBAL GUARDIAN · 195 COUNTRIES · 200 LIVE FEATURES',
+      h1: '২৪/৭ প্রবাসী নিরাপত্তা, ১৯৫ দেশ ও ২০০+ লাইভ AI টুলস (ProbashiShield AI)',
+      lead: 'পৃথিবীর ১৯৫টি দেশের বাংলাদেশ দূতাবাস, ২০০টি লাইভ AI ও ফিনটেক টুল, আরবি/ইংরেজি চুক্তি ফরেনসিক, BMET এজেন্সি যাচাই ও জরুরি GPS SOS সেবা এখন একই প্ল্যাটফর্মে।',
       sections: [
         {
           h2: '১. চাকরির চুক্তিপত্র ও পাসপোর্ট ফরেনসিক যাচাই',

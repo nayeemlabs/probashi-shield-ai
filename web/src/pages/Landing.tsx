@@ -7,6 +7,7 @@ import { usePageSeo } from '../lib/seo'
 import { evaluateAuditWithRAG } from '../lib/rag'
 import { searchGlobalOsint, simulateSmartEscrow, type EscrowSimResult, type OsintSearchResponse } from '../lib/api'
 import { LiveOsintPanel } from '../components/LiveOsintPanel'
+import { GlobalToolsWorkbench } from '../components/GlobalToolsWorkbench'
 import { startBanglaVoiceInput, supportsVoiceInput } from '../lib/voice'
 import { RiskMeter } from '../ui/Primitives'
 
@@ -103,7 +104,7 @@ export default function Landing() {
                   <img src="/brand/logo-1024.png" alt="" className="h-5 w-5 object-contain" />
                 </span>
                 <span className="text-xs font-semibold tracking-wide text-blue-100">
-                  {bi('প্রবাসী ও পরিবারের জন্য ১০০% ফ্রি ডিজিটাল সুরক্ষা', '100% Free Digital Protection for Migrant Workers')}
+                  {bi('v2.0 গ্লোবাল প্ল্যাটফর্ম · ১৯৫ দেশ · ৬১ মিশন · ২০০+ লাইভ ফিচার', 'v2.0 Global Shield · 195 Countries · 61 Missions · 200 Live Tools')}
                 </span>
               </div>
 
@@ -117,19 +118,26 @@ export default function Landing() {
                 {t('hero.desc')}
               </p>
 
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <div className="mt-8 flex flex-wrap gap-3">
                 <Link
                   to="/audit"
-                  className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl bg-safe px-7 py-3.5 text-base font-bold text-white shadow-lg shadow-black/20 transition hover:brightness-110"
+                  className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-xl bg-safe px-6 py-3 text-sm font-bold text-white shadow-lg shadow-black/20 transition hover:brightness-110 sm:text-base"
                 >
                   <span>{t('hero.cta1')}</span>
-                  <span aria-hidden="true">→</span>
+                  <span aria-hidden="true">-&gt;</span>
+                </Link>
+                <Link
+                  to="/tools"
+                  className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-xl bg-white px-5 py-3 text-sm font-extrabold text-[#071E4A] shadow-lg shadow-black/20 transition hover:bg-blue-50 sm:text-base"
+                >
+                  <span>{bi('২০০+ ফিচার ও ১৯৫ দেশ', 'Explore 200 Tools & 195 DB')}</span>
+                  <span aria-hidden="true">-&gt;</span>
                 </Link>
                 <Link
                   to="/demo"
-                  className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-6 py-3.5 text-base font-semibold text-white backdrop-blur-sm transition hover:bg-white/20"
+                  className="inline-flex min-h-[50px] items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-5 py-3 text-sm font-semibold text-white backdrop-blur-sm transition hover:bg-white/20"
                 >
-                  {bi('১ মিনিটে লাইভ ডেমো দেখুন', 'Try 60-Second Live Demo')}
+                  {bi('লাইভ ডেমো', '60s Live Demo')}
                 </Link>
               </div>
 
@@ -137,9 +145,9 @@ export default function Landing() {
               <div className="mt-6 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
                 {[
                   { to: '/audit', icon: '01', label: bi('চুক্তি যাচাই', 'Audit Contract') },
-                  { to: '/agency', icon: '02', label: bi('এজেন্সি যাচাই', 'Verify Agency') },
-                  { to: '/laws', icon: '03', label: bi('আইন ও আরবি', 'Laws & Arabic') },
-                  { to: '/vault', icon: '04', label: bi('নিরাপদ ভল্ট', 'Safe Vault') },
+                  { to: '/agency', icon: '02', label: bi('এজেন্সি ও OSINT', 'Agency & OSINT') },
+                  { to: '/tools', icon: '03', label: bi('২০০+ ফিচার', '200 Live Tools') },
+                  { to: '/verify', icon: '04', label: bi('QR/RL যাচাই', 'Public Verifier') },
                 ].map((tile) => (
                   <Link
                     key={tile.to}
@@ -307,12 +315,12 @@ export default function Landing() {
         <section className="border-b border-line bg-white">
           <div className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-4 py-8 text-center lg:grid-cols-4">
             <div>
-              <div className="text-2xl font-extrabold text-brand sm:text-3xl">{bi('১৯০+ দেশ', '190+ Countries')}</div>
-              <div className="mt-1 text-xs font-medium text-ink/65 sm:text-sm">{bi('গ্লোবাল সাপ্লাই-চেইন ও প্রবাসী সুরক্ষা', 'Global Workforce & RMG Readiness')}</div>
+              <div className="text-2xl font-extrabold text-brand sm:text-3xl">{bi('১৯৫ দেশ', '195 Countries')}</div>
+              <div className="mt-1 text-xs font-medium text-ink/65 sm:text-sm">{bi('৬১ আবাসিক ও ১৩৪ সমবর্তী দূতাবাস', '61 Resident + 134 Concurrent Missions')}</div>
             </div>
             <div>
-              <div className="text-2xl font-extrabold text-safe sm:text-3xl">{bi('৬টি লাইভ API', '6 Live APIs')}</div>
-              <div className="mt-1 text-xs font-medium text-ink/65 sm:text-sm">{bi('GLEIF · RDAP · DNS · Wikidata · OSM', 'Real-Time Public OSINT Search')}</div>
+              <div className="text-2xl font-extrabold text-safe sm:text-3xl">{bi('২০০+ ফিচার', '200+ Features')}</div>
+              <div className="mt-1 text-xs font-medium text-ink/65 sm:text-sm">{bi('১০ পিলারে প্রবাসী, এসক্রো ও AI টুল', '10 Pillars · Live Edge Worker')}</div>
             </div>
             <div>
               <div className="font-latin text-2xl font-extrabold text-brand sm:text-3xl">50 / 50</div>
@@ -362,6 +370,13 @@ export default function Landing() {
                 </Link>
               ))}
             </div>
+          </div>
+        </section>
+
+        {/* Embedded Interactive 200-Feature & 195-Country Command Workbench Directly on Homepage */}
+        <section className="border-b border-line bg-[var(--color-surface-2)]/40 py-10">
+          <div className="mx-auto max-w-7xl px-4">
+            <GlobalToolsWorkbench embedded />
           </div>
         </section>
 

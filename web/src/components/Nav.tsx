@@ -82,16 +82,16 @@ export function Nav() {
   }, [sosState, sosCountdown, sendSos])
 
   const primaryLinks = [
+    { to: '/tools', label: bi('২০০+ ফিচার ও ১৯৫ দেশ', '200 Tools & 195 DB') },
     { to: '/audit', label: bi('চুক্তি যাচাই', 'Check Contract') },
     { to: '/agency', label: bi('এজেন্সি যাচাই', 'Check Agency') },
+    { to: '/verify', label: bi('QR যাচাই', 'Verify QR/RL') },
     { to: '/laws', label: bi('আইন ও সহায়তা', 'Laws & Help') },
-    { to: '/vault', label: bi('নিরাপদ ভল্ট', 'Safe Vault') },
     { to: '/demo', label: bi('লাইভ ডেমো', 'Live Demo') },
   ]
 
   const moreLinks = [
-    { to: '/tools', label: bi('২০০+ টুলস ও ১৯৫ দেশ', '200 Tools & 195 Countries'), sub: bi('দূতাবাস, এজেন্সি ও AI টুলবক্স', 'Embassies & 200 Features') },
-    { to: '/verify', label: bi('সার্টিফিকেট যাচাই', 'Verify Badges/QR'), sub: bi('এসক্রো, CSDDD ও RL ভেরিফায়ার', 'Escrow, CSDDD & RL Check') },
+    { to: '/vault', label: bi('নিরাপদ ভল্ট', 'Safe Vault'), sub: bi('পাসপোর্ট ও বেতন খাতা (লগইন)', 'Encrypted wallet & log') },
     { to: '/jobs', label: bi('জিরো-ফি সরাসরি চাকরি', 'Direct-Hire Jobs'), sub: bi('দালালমুক্ত Employer-Pays পোর্টাল', 'BDT 0 worker fee jobs') },
     { to: '/family', label: bi('পরিবার ট্র্যাকিং', 'Family Tracking'), sub: bi('নিরাপদ অবস্থান ও মাইলস্টোন', 'Safe landing & alerts') },
     { to: '/cases', label: bi('মামলা ও অভিযোগ', 'Legal Cases'), sub: bi('প্রমাণ ও আইনি নোটিশ', 'Evidence & notices') },
@@ -131,19 +131,22 @@ export function Nav() {
             </div>
           </Link>
 
-          {/* Clean, Spacious 5-Link Primary Desktop Navigation + Grouped More Dropdown */}
-          <nav aria-label="Main navigation" className="hidden items-center gap-1.5 lg:gap-2 md:flex">
+          {/* Clean 6-Link Primary Desktop Navigation + Grouped More Dropdown */}
+          <nav aria-label="Main navigation" className="hidden items-center gap-1 lg:gap-1.5 md:flex">
             {primaryLinks.map((l) => {
               const active = pathname === l.to
+              const isTools = l.to === '/tools'
               return (
                 <Link
                   key={l.to}
                   to={l.to}
                   onClick={() => setMoreOpen(false)}
-                  className={`whitespace-nowrap rounded-xl px-3.5 py-2 text-sm font-semibold transition-colors ${
+                  className={`whitespace-nowrap rounded-xl px-2.5 lg:px-3 py-2 text-xs lg:text-sm font-semibold transition-colors ${
                     active
                       ? 'bg-brand/10 font-bold text-brand'
-                      : 'text-ink/75 hover:bg-[var(--color-surface-2)] hover:text-brand'
+                      : isTools
+                        ? 'border border-brand/25 bg-brand/5 font-bold text-brand hover:bg-brand/10'
+                        : 'text-ink/75 hover:bg-[var(--color-surface-2)] hover:text-brand'
                   }`}
                 >
                   {l.label}

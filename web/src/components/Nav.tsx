@@ -15,10 +15,15 @@ export function Nav() {
   const { t, lang, bi, toggleLang, theme, toggleTheme } = usePrefs()
   const { pathname } = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
+  const [moreOpen, setMoreOpen] = useState(false)
   const [cmdOpen, setCmdOpen] = useState(false)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setMoreOpen(false)
+        setMenuOpen(false)
+      }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
         setCmdOpen((v) => !v)
@@ -76,18 +81,25 @@ export function Nav() {
     return () => clearTimeout(timer)
   }, [sosState, sosCountdown, sendSos])
 
-  const links = [
-    { to: '/demo', label: bi('ডেমো', 'Demo') },
-    { to: '/audit', label: bi('অডিট', 'Audit') },
-    { to: '/vault', label: bi('ভল্ট', 'Vault') },
-    { to: '/agency', label: bi('এজেন্সি', 'Agencies') },
-    { to: '/laws', label: bi('AI ও আইন', 'AI & Laws') },
-    { to: '/cases', label: bi('মামলা', 'Cases') },
-    { to: '/app', label: bi('ওয়ার্কস্পেস', 'Workspace') },
-    { to: '/family', label: bi('পরিবার', 'Family') },
-    { to: '/business-model', label: bi('মডেল', 'Pricing') },
-    { to: '/eoc', label: 'EOC' },
+  const primaryLinks = [
+    { to: '/audit', label: bi('চুক্তি যাচাই', 'Check Contract') },
+    { to: '/agency', label: bi('এজেন্সি যাচাই', 'Check Agency') },
+    { to: '/laws', label: bi('আইন ও সহায়তা', 'Laws & Help') },
+    { to: '/vault', label: bi('নিরাপদ ভল্ট', 'Safe Vault') },
+    { to: '/demo', label: bi('লাইভ ডেমো', 'Live Demo') },
   ]
+
+  const moreLinks = [
+    { to: '/family', label: bi('পরিবার ট্র্যাকিং', 'Family Tracking'), sub: bi('নিরাপদ অবস্থান ও মাইলস্টোন', 'Safe landing & alerts') },
+    { to: '/cases', label: bi('মামলা ও অভিযোগ', 'Legal Cases'), sub: bi('প্রমাণ ও আইনি নোটিশ', 'Evidence & notices') },
+    { to: '/eoc', label: bi('দূতাবাস জরুরি (EOC)', 'Embassy EOC'), sub: bi('তাৎক্ষণিক রেসকিউ ডসিয়ার', 'Crisis rescue desk') },
+    { to: '/app', label: bi('এজেন্সি ওয়ার্কস্পেস', 'Agency Portal'), sub: bi('বাল্ক অডিট ও ব্যাজ', 'B2B bulk compliance') },
+    { to: '/business-model', label: bi('প্রাইসিং ও মডেল', 'Pricing & Model'), sub: bi('শ্রমিক ফ্রি · B2B প্ল্যান', '৳0 workers · B2B') },
+    { to: '/docs', label: bi('গাইড ও ডকস', 'Guides & Docs'), sub: bi('বিস্তারিত তথ্য ও পিচ', 'Documentation') },
+    { to: '/opensource', label: bi('ওপেন-সোর্স (MIT)', 'Open-Source'), sub: bi('AI মডেল ও পাবলিক API', 'AI mesh & APIs') },
+  ]
+
+  const isMoreActive = moreLinks.some((m) => pathname === m.to) || pathname === '/admin'
 
   function openSosModal() {
     setSosNote('')
@@ -98,10 +110,14 @@ export function Nav() {
 
   return (
     <>
-      <header className="no-print sticky top-0 z-40 border-b border-line bg-white/90 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-3 px-4">
-          <Link to="/" className="flex shrink-0 items-center gap-2.5 whitespace-nowrap" onClick={() => setMenuOpen(false)}>
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[var(--color-surface-2)] p-1 ring-1 ring-line">
+      <header className="no-print sticky top-0 z-40 border-b border-line bg-white/95 backdrop-blur-md">
+        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
+          <Link
+            to="/"
+            className="flex shrink-0 items-center gap-3 whitespace-nowrap"
+            onClick={() => { setMenuOpen(false); setMoreOpen(false) }}
+          >
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--color-surface-2)] p-1.5 ring-1 ring-line">
               <img src="/brand/logo-1024.png" alt="ProbashiShield" width={28} height={28} fetchPriority="high" className="h-7 w-7 object-contain" />
             </div>
             <div className="leading-tight">
@@ -112,69 +128,81 @@ export function Nav() {
             </div>
           </Link>
 
-          {/* Spacious Desktop Navigation */}
-          <nav className="hidden items-center gap-0.5 text-xs lg:gap-1 lg:text-sm md:flex">
-            {links.map((l) => {
+          {/* Clean, Spacious 5-Link Primary Desktop Navigation + Grouped More Dropdown */}
+          <nav aria-label="Main navigation" className="hidden items-center gap-1.5 lg:gap-2 md:flex">
+            {primaryLinks.map((l) => {
               const active = pathname === l.to
               return (
                 <Link
                   key={l.to}
                   to={l.to}
-                  className={`whitespace-nowrap rounded-xl px-2.5 py-2 font-medium transition-colors lg:px-3 ${
+                  onClick={() => setMoreOpen(false)}
+                  className={`whitespace-nowrap rounded-xl px-3.5 py-2 text-sm font-semibold transition-colors ${
                     active
                       ? 'bg-brand/10 font-bold text-brand'
-                      : 'text-ink/70 hover:bg-[var(--color-surface-2)] hover:text-brand'
+                      : 'text-ink/75 hover:bg-[var(--color-surface-2)] hover:text-brand'
                   }`}
                 >
                   {l.label}
                 </Link>
               )
             })}
-            <Link
-              to="/docs"
-              className={`whitespace-nowrap rounded-xl px-2.5 py-2 font-medium transition-colors ${
-                pathname === '/docs' ? 'bg-brand/10 font-bold text-brand' : 'text-ink/60 hover:bg-[var(--color-surface-2)] hover:text-brand'
-              }`}
-            >
-              {bi('ডকস', 'Docs')}
-            </Link>
-            <Link
-              to="/opensource"
-              className={`whitespace-nowrap rounded-xl px-2.5 py-2 font-latin text-xs font-bold transition-colors ${
-                pathname === '/opensource' ? 'bg-safe/15 text-safe' : 'text-safe hover:bg-safe/10'
-              }`}
-            >
-              OSS
-            </Link>
-            {isAdmin && (
-              <Link
-                to="/admin"
-                className={`whitespace-nowrap rounded-xl px-3 py-1.5 font-latin text-xs font-bold transition-colors ${
-                  pathname === '/admin'
-                    ? 'bg-brand text-white'
-                    : 'border border-line text-brand hover:bg-brand/10'
+
+            <div className="relative">
+              <button
+                type="button"
+                onClick={() => setMoreOpen((v) => !v)}
+                aria-expanded={moreOpen}
+                className={`inline-flex items-center gap-1 whitespace-nowrap rounded-xl px-3.5 py-2 text-sm font-semibold transition-colors ${
+                  isMoreActive || moreOpen
+                    ? 'bg-brand/10 font-bold text-brand'
+                    : 'text-ink/75 hover:bg-[var(--color-surface-2)] hover:text-brand'
                 }`}
               >
-                ADMIN
-              </Link>
-            )}
+                <span>{bi('আরও', 'More')}</span>
+                <span className="text-[10px]">{moreOpen ? '▲' : '▾'}</span>
+              </button>
+
+              {moreOpen && (
+                <>
+                  <div className="fixed inset-0 z-40" onClick={() => setMoreOpen(false)} aria-hidden="true" />
+                  <div className="absolute right-0 z-50 mt-2 w-[22rem] rounded-2xl border border-line bg-white p-3 shadow-xl">
+                    <div className="grid gap-1">
+                      {moreLinks.map((item) => (
+                        <Link
+                          key={item.to}
+                          to={item.to}
+                          onClick={() => setMoreOpen(false)}
+                          className={`rounded-xl px-3 py-2.5 transition ${
+                            pathname === item.to ? 'bg-brand/10 text-brand' : 'hover:bg-[var(--color-surface-2)]'
+                          }`}
+                        >
+                          <div className="text-xs font-bold text-ink">{item.label}</div>
+                          <div className="text-[11px] text-ink/60">{item.sub}</div>
+                        </Link>
+                      ))}
+                      {isAdmin && (
+                        <Link
+                          to="/admin"
+                          onClick={() => setMoreOpen(false)}
+                          className="mt-1 rounded-xl border border-brand/25 bg-brand/5 px-3 py-2 text-xs font-bold text-brand hover:bg-brand/10"
+                        >
+                          ⚙️ {bi('অ্যাডমিন কন্ট্রোল প্যানেল', 'Admin Control Panel')}
+                        </Link>
+                      )}
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
           </nav>
 
-          {/* Actions */}
-          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
-            <button
-              type="button"
-              onClick={() => setCmdOpen(true)}
-              className="hidden items-center gap-1.5 whitespace-nowrap rounded-xl border border-line bg-[var(--color-surface-2)] px-2.5 py-1.5 font-latin text-xs font-bold text-ink/75 transition hover:border-brand/40 hover:text-brand sm:inline-flex"
-              title={bi('AI কমান্ড ও দ্রুত অনুসন্ধান (Ctrl+K)', 'AI Command & Search (Ctrl+K)')}
-            >
-              <span className="text-brand">⌘K</span>
-              <span className="hidden lg:inline">AI</span>
-            </button>
+          {/* Clean Right Action Controls */}
+          <div className="flex shrink-0 items-center gap-2">
             {user && (
               <button
                 onClick={openSosModal}
-                className="flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-danger px-3 py-1.5 text-xs font-bold text-white shadow-xs transition hover:opacity-90"
+                className="flex items-center gap-1.5 whitespace-nowrap rounded-xl bg-danger px-3.5 py-2 text-xs font-bold text-white shadow-xs transition hover:opacity-90"
                 title="Emergency SOS"
               >
                 <span className="inline-block h-2 w-2 animate-pulse rounded-full bg-white" />
@@ -183,14 +211,14 @@ export function Nav() {
             )}
             <button
               onClick={toggleLang}
-              className="whitespace-nowrap rounded-xl border border-line bg-[var(--color-surface)] px-2.5 py-1.5 font-latin text-xs font-bold text-ink/75 transition hover:border-brand/40 hover:text-brand"
+              className="whitespace-nowrap rounded-xl border border-line bg-[var(--color-surface)] px-3 py-2 font-latin text-xs font-bold text-ink/80 transition hover:border-brand/40 hover:text-brand"
               aria-label="Toggle language"
             >
               {lang === 'bn' ? 'EN' : 'বাং'}
             </button>
             <button
               onClick={toggleTheme}
-              className="whitespace-nowrap rounded-xl border border-line bg-[var(--color-surface)] px-2.5 py-1.5 text-xs font-bold text-ink/75 transition hover:border-brand/40 hover:text-brand"
+              className="whitespace-nowrap rounded-xl border border-line bg-[var(--color-surface)] px-2.5 py-2 text-xs font-bold text-ink/80 transition hover:border-brand/40 hover:text-brand"
               aria-label="Toggle theme"
             >
               {theme === 'dark' ? '☀' : '☾'}
@@ -200,21 +228,21 @@ export function Nav() {
                 <img
                   src={user.photoURL || '/brand/logo-1024.png'}
                   alt="Profile"
-                  className="h-8 w-8 rounded-full border border-line object-cover transition hover:border-brand"
+                  className="h-9 w-9 rounded-full border border-line object-cover transition hover:border-brand"
                 />
               </Link>
             )}
             {loading ? null : user ? (
               <button
                 onClick={() => signOut()}
-                className="hidden whitespace-nowrap rounded-xl border border-line bg-[var(--color-surface-2)] px-3.5 py-1.5 text-xs font-semibold text-ink transition hover:border-brand/40 sm:inline-flex"
+                className="hidden whitespace-nowrap rounded-xl border border-line bg-[var(--color-surface-2)] px-4 py-2 text-xs font-semibold text-ink transition hover:border-brand/40 sm:inline-flex"
               >
                 {t('nav.logout')}
               </button>
             ) : (
               <Link
                 to="/login"
-                className="whitespace-nowrap rounded-xl bg-brand px-4 py-2 text-xs font-semibold text-white transition hover:bg-brand-dark sm:text-sm"
+                className="whitespace-nowrap rounded-xl bg-brand px-4 py-2 text-xs font-bold text-white transition hover:bg-brand-dark sm:text-sm"
               >
                 {t('nav.login')}
               </Link>
@@ -224,50 +252,62 @@ export function Nav() {
               className="rounded-xl border border-line p-2 text-ink/80 hover:bg-[var(--color-surface-2)] md:hidden"
               aria-label="Open menu"
             >
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                 {menuOpen ? <path d="M18 6L6 18M6 6l12 12" /> : <path d="M3 6h18M3 12h18M3 18h18" />}
               </svg>
             </button>
           </div>
         </div>
 
-        {/* Mobile Drawer */}
+        {/* Clean Grouped Mobile Drawer */}
         {menuOpen && (
-          <div className="border-t border-line bg-white px-4 py-4 md:hidden">
-            <button
-              type="button"
-              onClick={() => {
-                setMenuOpen(false)
-                setCmdOpen(true)
-              }}
-              className="mb-3 flex w-full items-center justify-between rounded-xl border border-brand/25 bg-brand/8 px-3.5 py-2.5 text-left text-xs font-bold text-brand"
-            >
-              <span>✨ {bi('AI কমান্ড ও তাৎক্ষণিক সার্চ', 'AI Command & Quick Search')}</span>
-              <span className="font-latin text-[10px]">⌘K</span>
-            </button>
-            <div className="grid grid-cols-2 gap-2">
-              {[...links, { to: '/docs', label: bi('ডকস', 'Docs') }].map((l) => {
+          <div className="max-h-[80vh] overflow-y-auto border-t border-line bg-white px-4 py-5 md:hidden">
+            <div className="mb-2 font-latin text-[10px] font-bold uppercase tracking-wider text-ink/55">
+              {bi('প্রধান সেবা', 'Main Services')}
+            </div>
+            <div className="grid grid-cols-2 gap-2.5">
+              {primaryLinks.map((l) => {
                 const active = pathname === l.to
                 return (
                   <Link
                     key={l.to}
                     to={l.to}
                     onClick={() => setMenuOpen(false)}
-                    className={`rounded-xl border px-3 py-2.5 text-sm font-semibold ${
+                    className={`rounded-xl border px-3.5 py-3 text-sm font-bold ${
                       active
                         ? 'border-brand/40 bg-brand/10 text-brand'
-                        : 'border-line bg-[var(--color-surface-2)] text-ink/80'
+                        : 'border-line bg-[var(--color-surface-2)] text-ink'
                     }`}
                   >
                     {l.label}
                   </Link>
                 )
               })}
+            </div>
+
+            <div className="mb-2 mt-5 font-latin text-[10px] font-bold uppercase tracking-wider text-ink/55">
+              {bi('পরিবার, এজেন্সি ও অন্যান্য', 'Family, Agencies & More')}
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              {moreLinks.map((l) => (
+                <Link
+                  key={l.to}
+                  to={l.to}
+                  onClick={() => setMenuOpen(false)}
+                  className={`rounded-xl border px-3 py-2.5 text-xs font-semibold ${
+                    pathname === l.to
+                      ? 'border-brand/40 bg-brand/10 text-brand'
+                      : 'border-line bg-white text-ink/80'
+                  }`}
+                >
+                  {l.label}
+                </Link>
+              ))}
               {user && (
                 <Link
                   to="/settings"
                   onClick={() => setMenuOpen(false)}
-                  className="rounded-xl border border-line bg-[var(--color-surface-2)] px-3 py-2.5 text-sm font-semibold text-ink/80"
+                  className="rounded-xl border border-line bg-white px-3 py-2.5 text-xs font-semibold text-ink/80"
                 >
                   {bi('প্রোফাইল সেটিংস', 'Settings')}
                 </Link>
@@ -276,12 +316,25 @@ export function Nav() {
                 <Link
                   to="/admin"
                   onClick={() => setMenuOpen(false)}
-                  className="rounded-xl border border-brand/30 bg-brand/10 px-3 py-2.5 text-sm font-bold text-brand"
+                  className="rounded-xl border border-brand/30 bg-brand/10 px-3 py-2.5 text-xs font-bold text-brand"
                 >
                   Admin Portal
                 </Link>
               )}
             </div>
+
+            <button
+              type="button"
+              onClick={() => {
+                setMenuOpen(false)
+                setCmdOpen(true)
+              }}
+              className="mt-4 flex w-full items-center justify-between rounded-xl border border-brand/25 bg-brand/5 px-3.5 py-2.5 text-left text-xs font-bold text-brand"
+            >
+              <span>🔍 {bi('দ্রুত অনুসন্ধান', 'Quick Search')}</span>
+              <span className="font-latin text-[10px]">Ctrl+K</span>
+            </button>
+
             {user && (
               <button
                 onClick={() => {

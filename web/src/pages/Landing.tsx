@@ -17,7 +17,7 @@ const pillars = [
     icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-6 w-6"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h4"/></svg>,
     titleKey: 'feat.1.title',
     descKey: 'feat.1.desc',
-    tag: 'ELA + OCR + Triple-RAG',
+    tag: 'চুক্তি ও বেতন যাচাই',
   },
   {
     to: '/agency',
@@ -25,7 +25,7 @@ const pillars = [
     icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-6 w-6"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>,
     titleKey: 'feat.2.title',
     descKey: 'feat.2.desc',
-    tag: 'BMET 3-Tier Graph',
+    tag: 'এজেন্সি ও ভিসা লিংক',
   },
   {
     to: '/vault',
@@ -33,7 +33,7 @@ const pillars = [
     icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-6 w-6"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>,
     titleKey: 'feat.3.title',
     descKey: 'feat.3.desc',
-    tag: 'Vault + Wage Ledger',
+    tag: 'পাসপোর্ট ও বেতন খাতা',
   },
   {
     to: '/eoc',
@@ -41,7 +41,7 @@ const pillars = [
     icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-6 w-6"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>,
     titleKey: 'feat.4.title',
     descKey: 'feat.4.desc',
-    tag: 'GPS SOS + Embassy EOC',
+    tag: 'জরুরি SOS ও দূতাবাস',
   },
 ]
 
@@ -92,8 +92,8 @@ export default function Landing() {
                 <span className="flex h-6 w-6 items-center justify-center rounded-full bg-white p-0.5">
                   <img src="/brand/logo-1024.png" alt="" className="h-5 w-5 object-contain" />
                 </span>
-                <span className="font-latin text-xs font-semibold tracking-wide text-blue-100">
-                  ProbashiShield AI v2.0 · Open-Source (MIT) Global Workforce OS
+                <span className="text-xs font-semibold tracking-wide text-blue-100">
+                  {bi('প্রবাসী ও পরিবারের জন্য ১০০% ফ্রি ডিজিটাল সুরক্ষা', '100% Free Digital Protection for Migrant Workers')}
                 </span>
               </div>
 
@@ -116,10 +116,10 @@ export default function Landing() {
                   <span aria-hidden="true">→</span>
                 </Link>
                 <Link
-                  to="/laws"
+                  to="/demo"
                   className="inline-flex min-h-[52px] items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-6 py-3.5 text-base font-semibold text-white backdrop-blur-sm transition hover:bg-white/20"
                 >
-                  {bi('AI অভিভাবক ও আইন', 'AI Guardian & Laws')}
+                  ⚡ {bi('১ মিনিটে লাইভ ডেমো দেখুন', 'Try 60-Second Live Demo')}
                 </Link>
               </div>
 
@@ -142,10 +142,10 @@ export default function Landing() {
                 ))}
               </div>
 
-              <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-blue-100/80">
+              <div className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-blue-100/85">
                 <span className="flex items-center gap-1.5"><span className="text-emerald-300">✓</span> {t('hero.note')}</span>
-                <span className="flex items-center gap-1.5"><span className="text-emerald-300">✓</span> RS256 Zero-Trust Security</span>
-                <span className="flex items-center gap-1.5"><span className="text-emerald-300">✓</span> 50/50 RAG Benchmark</span>
+                <span className="flex items-center gap-1.5"><span className="text-emerald-300">✓</span> {bi('শ্রমিকদের জন্য আজীবন ফ্রি', 'Free Forever for Workers')}</span>
+                <span className="flex items-center gap-1.5"><span className="text-emerald-300">✓</span> {bi('সরকারি হেল্পলাইন ১৬১৩৫ যুক্ত', 'BMET Helpline 16135 Ready')}</span>
               </div>
             </div>
 
@@ -155,8 +155,8 @@ export default function Landing() {
                 <div className="flex items-center justify-between border-b border-white/10 pb-3">
                   <div className="flex items-center gap-2">
                     <span className="h-2.5 w-2.5 rounded-full bg-emerald-400" />
-                    <span className="font-latin text-xs font-bold tracking-wide text-blue-100">
-                      TRIPLE-RAG SIMULATOR
+                    <span className="text-xs font-bold tracking-wide text-blue-100">
+                      {bi('লাইভ চুক্তি যাচাই প্রিভিউ', 'LIVE CONTRACT CHECK PREVIEW')}
                     </span>
                   </div>
                   <div className="flex rounded-lg bg-white/10 p-0.5 text-[11px] font-bold">

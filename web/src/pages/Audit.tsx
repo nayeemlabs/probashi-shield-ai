@@ -1349,8 +1349,15 @@ export default function Audit() {
           </div>
         )}
 
+        {/* Progressive Disclosure: Extra Verification Tools (keeps main contract audit clean for everyday users) */}
+        <details className="no-print mt-8 rounded-2xl border border-line bg-white p-5">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-extrabold text-brand">
+            <span>🧰 {bi('আরও যাচাই টুলস (দালালের মেসেজ স্ক্যানার, বেতন তুলনা ও শর্ত সংশোধন)', 'More Verification Tools (Broker Chat Scanner, Reality Diff & AI Clause Rewriter)')}</span>
+            <span className="rounded-lg bg-brand/10 px-2.5 py-1 text-xs font-bold text-brand">{bi('খুলুন ▾', 'Open ▾')}</span>
+          </summary>
+
         {/* AI Broker WhatsApp/Facebook Offer Message Scanner + Contract Promise vs Reality Diff */}
-        <div className="mt-8 grid gap-5 lg:grid-cols-2">
+        <div className="mt-5 grid gap-5 lg:grid-cols-2">
           <div className="rounded-2xl border border-line bg-white p-5">
             <span className="font-latin inline-flex rounded-full bg-danger/10 px-2.5 py-0.5 text-[10px] font-bold text-danger">
               AI BROKER CHAT SCAM SCANNER
@@ -1493,6 +1500,7 @@ export default function Audit() {
             </div>
           )}
         </div>
+        </details>
       </main>
       <Footer />
     </div>

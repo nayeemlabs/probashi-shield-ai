@@ -716,8 +716,15 @@ export default function Agency() {
           <p className="mt-6 text-xs text-ink/55">{bi(`“${queryText}”-এর সাথে মিলে এমন কোনো আলাদা কফিল রেকর্ড নেই।`, `No separate Kafil record matching “${queryText}”.`)}</p>
         )}
 
+        {/* Progressive Disclosure: Advanced Graphs, BMET Fee Caps & AI Due Diligence */}
+        <details className="mt-8 rounded-2xl border border-line bg-white p-5">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-extrabold text-brand">
+            <span>📊 {bi('বিস্তারিত বিশ্লেষণ (নেটওয়ার্ক গ্রাফ, প্রতারণার চার্ট, সরকারি ফি সীমা ও AI মূল্যায়ন)', 'Advanced Analytics (Network Graph, Scam Charts, BMET Caps & AI Due Diligence)')}</span>
+            <span className="rounded-lg bg-brand/10 px-2.5 py-1 text-xs font-bold text-brand">{bi('দেখুন ▾', 'Expand ▾')}</span>
+          </summary>
+
         {/* Interactive GraphRAG Network */}
-        <div className="mt-8 rounded-2xl border border-line bg-white p-6">
+        <div className="mt-5 rounded-2xl border border-line bg-white p-6">
           <span className="font-latin text-[10px] font-bold uppercase tracking-wider text-brand">
             INTERACTIVE GRAPHRAG SPONSOR &amp; AGENCY NETWORK
           </span>
@@ -942,6 +949,7 @@ export default function Agency() {
             </div>
           )}
         </div>
+        </details>
 
         {/* Community Scam Reports */}
         <section className="mt-10 grid gap-6 md:grid-cols-12">

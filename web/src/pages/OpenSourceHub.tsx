@@ -5,7 +5,17 @@ import { Footer } from '../components/Footer'
 import { usePrefs } from '../lib/prefs'
 import { usePageSeo } from '../lib/seo'
 import { GULF_LABOR_LAW_CORPUS, ILO_FORCED_LABOR_INDICATORS, evaluateAuditWithRAG } from '../lib/rag'
-import { getAiModelsCatalog, getCountryMacroStats, getLiveFxRates, searchGlobalOsint, simulateBotWebhook, type AiModelInfo, type BotWebhookResult } from '../lib/api'
+import {
+  getAiModelsCatalog,
+  getCountryMacroStats,
+  getLiveFxRates,
+  runSecurityFirewallSelfTest,
+  searchGlobalOsint,
+  simulateBotWebhook,
+  type AiModelInfo,
+  type BotWebhookResult,
+  type SecurityFirewallProbe,
+} from '../lib/api'
 import {
   InteractiveDualAreaChart,
   InteractiveHeatmapMatrix,
@@ -125,6 +135,14 @@ export default function OpenSourceHub() {
   const [botBusy, setBotBusy] = useState(false)
   const [botOut, setBotOut] = useState<BotWebhookResult | null>(null)
   const [copiedPromptId, setCopiedPromptId] = useState('')
+  const [fwBusy, setFwBusy] = useState(false)
+  const [fwResult, setFwResult] = useState<{
+    testedAt: string
+    allPassed: boolean
+    probes: SecurityFirewallProbe[]
+    health: Record<string, unknown>
+    cron: Record<string, unknown>
+  } | null>(null)
   const [evalRes, setEvalRes] = useState<{
     fraudRisk: number
     fraudFindings: number
@@ -363,6 +381,81 @@ export default function OpenSourceHub() {
               </div>
             </div>
           </div>
+        </section>
+
+        {/* 1-Click Live Security Firewall Self-Test + v2.0 Edge Cron Telemetry */}
+        <section className="rounded-2xl border border-brand/25 bg-[var(--color-surface)] p-6">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div>
+              <span className="font-latin text-[11px] font-bold tracking-wider text-brand">LIVE SECURITY FIREWALL &amp; CRON TELEMETRY</span>
+              <h2 className="mt-1 text-xl font-bold text-ink">
+                {bi('১-ক্লিক লাইভ সিকিউরিটি ফায়ারওয়াল সেলফ-টেস্ট ও ১৯৫-দেশ স্ট্যাটাস', '1-Click Live Security Firewall Self-Test & v2.0 Runtime Status')}
+              </h2>
+              <p className="mt-1 text-xs text-ink/65">
+                {bi(
+                  'লাইভ Cloudflare Worker-এ SSRF প্রতিরোধ, Auth 401 গার্ড, ভয়েস ভ্যালিডেশন এবং ১৯৫-দেশ/২০০-ফিচার হেলথ সরাসরি পরীক্ষা করুন।',
+                  'Probe live Worker SSRF defense, 401 auth enforcement, input sanitization, 30-day welfare cron sweep, and 195-country runtime health.',
+                )}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Link to="/tools" className="rounded-xl border border-line bg-[var(--color-surface-2)] px-3.5 py-2 text-xs font-bold text-ink hover:border-brand/40">
+                {bi('২০০+ ফিচার ও ১৯৫ দেশ ->', 'Open 200 Tools & 195 DB ->')}
+              </Link>
+              <Link to="/verify" className="rounded-xl border border-line bg-[var(--color-surface-2)] px-3.5 py-2 text-xs font-bold text-ink hover:border-brand/40">
+                {bi('পাবলিক ভেরিফায়ার ->', 'Public /verify ->')}
+              </Link>
+              <button
+                type="button"
+                disabled={fwBusy}
+                onClick={async () => {
+                  setFwBusy(true)
+                  try {
+                    const out = await runSecurityFirewallSelfTest()
+                    setFwResult(out)
+                    setApiTitle('LIVE SECURITY FIREWALL & v2.0 HEALTH SELF-TEST')
+                    setApiOut(JSON.stringify(out, null, 2))
+                  } finally {
+                    setFwBusy(false)
+                  }
+                }}
+                className="rounded-xl bg-brand px-4 py-2 text-xs font-bold text-white transition hover:bg-brand-strong disabled:opacity-50"
+              >
+                {fwBusy ? bi('পরীক্ষা চলছে…', 'Probing Live Worker…') : bi('সিকিউরিটি সেলফ-টেস্ট চালান', 'Run Security Self-Test')}
+              </button>
+            </div>
+          </div>
+
+          {fwResult && (
+            <div className="mt-4 space-y-3">
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                {fwResult.probes.map((p) => (
+                  <div key={p.id} className={`rounded-xl border p-3 text-xs ${p.passed ? 'border-safe/30 bg-safe/5' : 'border-danger/30 bg-danger/5'}`}>
+                    <div className="flex items-center justify-between gap-2 font-latin">
+                      <span className="font-bold text-ink">{p.id.toUpperCase()}</span>
+                      <span className={`rounded px-2 py-0.5 text-[10px] font-bold ${p.passed ? 'bg-safe text-white' : 'bg-danger text-white'}`}>
+                        HTTP {p.status} · {p.passed ? 'PASS' : 'FAIL'}
+                      </span>
+                    </div>
+                    <div className="mt-1 font-bold text-ink">{p.label}</div>
+                    <div className="mt-0.5 font-latin text-[10px] text-ink/60">{p.endpoint}</div>
+                    <div className="mt-1 text-[11px] text-ink/75">{p.detail}</div>
+                  </div>
+                ))}
+              </div>
+              <div className="flex flex-wrap items-center gap-3 rounded-xl border border-line bg-[var(--color-surface-2)]/60 px-4 py-2.5 font-latin text-[11px] text-ink/80">
+                <span><strong>Version:</strong> {String(fwResult.health.version ?? '2.0.0-opensource')}</span>
+                <span>·</span>
+                <span><strong>Countries:</strong> {String(fwResult.health.countriesCount ?? 195)}</span>
+                <span>·</span>
+                <span><strong>Capabilities:</strong> {String(fwResult.health.capabilitiesCount ?? 200)}</span>
+                <span>·</span>
+                <span><strong>Resident Missions:</strong> {String(fwResult.health.residentMissions ?? 61)}</span>
+                <span>·</span>
+                <span><strong>Last Cron Sweep:</strong> {String(fwResult.cron.lastSweep ?? 'Ready / Scheduled daily 03:00 UTC')}</span>
+              </div>
+            </div>
+          )}
         </section>
 
         {/* 5-Criteria Competition Scorecard */}

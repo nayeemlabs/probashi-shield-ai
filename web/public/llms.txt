@@ -10,6 +10,8 @@
 - Open-Source Hub (MIT) & Live API Sandbox: https://probashi-shield.pages.dev/opensource
 - Documentation & Feature Matrix (CloudCamp BD CivicSphere AI): https://probashi-shield.pages.dev/docs
 - Interactive Zero-Login Demo: https://probashi-shield.pages.dev/demo
+- 200 Tools & 195-Country BD Embassy Registry: https://probashi-shield.pages.dev/tools
+- 1-Second Public Artifact Verifier (QR/RL/Escrow/CSDDD): https://probashi-shield.pages.dev/verify
 - Privacy Policy: https://probashi-shield.pages.dev/privacy
 - Terms of Service: https://probashi-shield.pages.dev/terms
 
@@ -17,6 +19,8 @@
 - Pre-departure employment contract & passport check tools (login required for personal uploads)
 - Gulf & Global labor law guidance across 14 corridors (GCC, ASEAN, UK, EU, Japan, South Korea, Canada/USA, South Asia & Africa/MENA hubs) and 10-language voice/dialect support
 - Zero-Fee Direct-Hire Employer-Pays Marketplace, Smart Recruitment Fee Escrow, EU CSDDD Supply-Chain Certificates, and Collective Employer Default Radar
+- 195 Sovereign Countries & Bangladesh Diplomatic Mission Directory (61 resident + 134 concurrent missions) paired with 200 live executable AI, Escrow, Security & FinTech tools across 10 pillars (`/tools`)
+- Zero-login Public Credential Verifier (`/verify`) for Escrow references, CSDDD supply-chain certificates, and BMET RL trust licenses
 - Zero-Interest Earned Wage Access (EWA) & Parametric Migrant Micro-Insurance triggers plus Offline W3C Verifiable Digital Worker Wallet
 - Feature-phone compatible Toll-Free IVR AI Phone Hotline routing and AI Trade Skill Certification Academy
 - Migration fee & wage deficit calculator, 2.5% legal remittance calculator, and BMET/Embassy helplines (16135)

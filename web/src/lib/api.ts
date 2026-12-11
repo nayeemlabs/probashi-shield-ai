@@ -1304,3 +1304,211 @@ export async function askPublicChatbot(payload: {
   if (!res.ok) throw new Error(`chatbot failed (${res.status})`)
   return res.json()
 }
+
+export interface GlobalCountryRow {
+  iso2: string
+  iso3: string
+  nameEn: string
+  region: string
+  currency: string
+  dialCode: string
+  localEmergencyDial: string
+  bangladeshMission: {
+    presence: string
+    station: string
+    officialDirectoryUrl: string
+    bmetCentralHelpline: string
+    osmEmbassyLookupTag: string
+  }
+  laborAndImmigration: {
+    immigrationPortal: string
+    minWageStandard: string
+    bdGovtFeeCeiling: string
+    statuteReference: string
+    passportCustodyProtected: boolean
+  }
+  osintAgencyConnectors: string[]
+}
+
+export async function fetchGlobalCountries(region = 'ALL', q = ''): Promise<{
+  summary: { totalCountries: number; residentBangladeshMissions: number; concurrentMissions: number; regions: Array<{ region: string; count: number }> }
+  totalMatched: number
+  countries: GlobalCountryRow[]
+}> {
+  const qs = new URLSearchParams()
+  if (region && region !== 'ALL') qs.set('region', region)
+  if (q.trim()) qs.set('q', q.trim())
+  const res = await fetch(`${API_URL}/api/countries?${qs.toString()}`)
+  if (!res.ok) throw new Error(`countries fetch failed (${res.status})`)
+  return res.json()
+}
+
+export interface CapabilityDefRow {
+  num: number
+  id: string
+  pillarId: string
+  pillarBn: string
+  pillarEn: string
+  nameBn: string
+  nameEn: string
+  descBn: string
+  descEn: string
+  sampleInput: string
+  placeholderBn: string
+  placeholderEn: string
+}
+
+export interface CapabilityRunResult {
+  num: number
+  id: string
+  nameBn: string
+  nameEn: string
+  verdict: 'PASS' | 'WARN' | 'ALERT' | 'INFO'
+  score: number
+  resultBn: string
+  resultEn: string
+  recommendationBn: string
+  recommendationEn: string
+  citation: string
+  telemetry: {
+    pillarId: string
+    durationMs: number
+    engine: string
+    tokenSavedPct: number
+    privacyMode: string
+  }
+}
+
+export async function fetchAllCapabilities(pillar = 'ALL', q = ''): Promise<{
+  totalCapabilities: number
+  matchedCount: number
+  capabilities: CapabilityDefRow[]
+}> {
+  const qs = new URLSearchParams()
+  if (pillar && pillar !== 'ALL') qs.set('pillar', pillar)
+  if (q.trim()) qs.set('q', q.trim())
+  const res = await fetch(`${API_URL}/api/capabilities?${qs.toString()}`)
+  if (!res.ok) throw new Error(`capabilities fetch failed (${res.status})`)
+  return res.json()
+}
+
+export async function runCapabilityTool(id: string, input: string): Promise<CapabilityRunResult> {
+  const res = await fetch(`${API_URL}/api/capability/run`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ id, input }),
+  })
+  if (!res.ok) throw new Error(`capability run failed (${res.status})`)
+  return res.json()
+}
+
+export interface PublicVerifyResult {
+  valid: boolean
+  artifactType: string
+  issuer: string
+  entity: string
+  trustScore: number
+  status: string
+  badgeSvgUrl?: string
+  detailsBn: string
+  detailsEn: string
+}
+
+export async function verifyPublicCredential(code: string): Promise<PublicVerifyResult> {
+  const res = await fetch(`${API_URL}/api/verify/public`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify({ code }),
+  })
+  if (!res.ok) throw new Error(`verify failed (${res.status})`)
+  return res.json()
+}
+
+export interface SecurityFirewallProbe {
+  id: string
+  label: string
+  endpoint: string
+  expected: string
+  status: number
+  passed: boolean
+  detail: string
+}
+
+export async function runSecurityFirewallSelfTest(): Promise<{
+  testedAt: string
+  allPassed: boolean
+  probes: SecurityFirewallProbe[]
+  health: Record<string, unknown>
+  cron: Record<string, unknown>
+}> {
+  const [ssrfRes, ewaRes, adminRes, sttRes, healthRes, cronRes] = await Promise.all([
+    fetch(`${API_URL}/api/osint/url-check`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ url: 'http://127.0.0.1/admin' }),
+    }).catch(() => null),
+    fetch(`${API_URL}/api/fintech/ewa-eligibility`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ workerId: 'probe' }),
+    }).catch(() => null),
+    fetch(`${API_URL}/api/admin/stats`).catch(() => null),
+    fetch(`${API_URL}/api/ai/stt-public`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({}),
+    }).catch(() => null),
+    fetch(`${API_URL}/api/health`).catch(() => null),
+    fetch(`${API_URL}/api/welfare/cron-status`).catch(() => null),
+  ])
+
+  const health = healthRes?.ok ? ((await healthRes.json().catch(() => ({}))) as Record<string, unknown>) : {}
+  const cron = cronRes?.ok ? ((await cronRes.json().catch(() => ({}))) as Record<string, unknown>) : {}
+
+  const probes: SecurityFirewallProbe[] = [
+    {
+      id: 'ssrf-guard',
+      label: 'SSRF Localhost / Internal IP Guard',
+      endpoint: 'POST /api/osint/url-check',
+      expected: '400/403 Blocked',
+      status: ssrfRes?.status ?? 0,
+      passed: ssrfRes?.status === 400 || ssrfRes?.status === 403,
+      detail: 'Blocked loopback 127.0.0.1/admin lookup',
+    },
+    {
+      id: 'ewa-auth',
+      label: 'Fintech EWA Zero-Auth Reject',
+      endpoint: 'POST /api/fintech/ewa-eligibility',
+      expected: '401 Unauthorized',
+      status: ewaRes?.status ?? 0,
+      passed: ewaRes?.status === 401,
+      detail: 'Requires verified Firebase RS256 ID token',
+    },
+    {
+      id: 'admin-rbac',
+      label: 'Admin RBAC Fail-Closed Guard',
+      endpoint: 'GET /api/admin/stats',
+      expected: '401 Unauthorized',
+      status: adminRes?.status ?? 0,
+      passed: adminRes?.status === 401,
+      detail: 'Denies unauthenticated R2/platform queries',
+    },
+    {
+      id: 'stt-validation',
+      label: 'Audio Input Payload Validator',
+      endpoint: 'POST /api/ai/stt-public',
+      expected: '400 Bad Request',
+      status: sttRes?.status ?? 0,
+      passed: sttRes?.status === 400,
+      detail: 'Rejects empty or oversized audio buffers',
+    },
+  ]
+
+  return {
+    testedAt: new Date().toISOString(),
+    allPassed: probes.every((p) => p.passed),
+    probes,
+    health,
+    cron,
+  }
+}

@@ -10,6 +10,9 @@ dist/
 firestore-debug.log
 ui-debug.log
 
+# Version 1 full frozen codebase snapshot
+version-1/
+
 # Font license: Alinur Tatsama (Lipighor) files must not be redistributed
 *Alinur*
 AlinurTatsama.zip

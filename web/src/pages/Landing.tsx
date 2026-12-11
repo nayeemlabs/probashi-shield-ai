@@ -327,6 +327,44 @@ export default function Landing() {
           </div>
         </section>
 
+        {/* v2.0 4-Role Guided Discovery + 195-Country Quick Launcher */}
+        <section className="border-b border-line bg-[var(--color-surface)] py-5">
+          <div className="mx-auto max-w-6xl px-4">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span className="rounded-full bg-brand/10 px-2.5 py-0.5 font-latin text-[10px] font-bold uppercase tracking-wider text-brand">v2.0 Global Launch</span>
+                <span className="text-xs font-bold text-ink">{bi('আপনার ভূমিকা অনুযায়ী শুরু করুন (১৯৫ দেশ · ২০০+ লাইভ টুলস)', 'Start by Role (195 Countries · 200 Live Features)')}</span>
+              </div>
+              <div className="flex flex-wrap gap-2 text-xs font-bold">
+                <Link to="/verify" className="rounded-lg border border-brand/30 bg-brand/5 px-2.5 py-1 text-brand hover:bg-brand/10">
+                  {bi('১-সেকেন্ড QR/RL যাচাই', '1-Sec Public Verifier')}
+                </Link>
+                <Link to="/tools" className="rounded-lg bg-brand px-2.5 py-1 text-white hover:bg-brand-strong">
+                  {bi('২০০+ ফিচার ও দূতাবাস হাব', 'Explore 200+ Tools')}
+                </Link>
+              </div>
+            </div>
+            <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+              {[
+                { to: '/audit', role: bi('প্রবাসী কর্মী', 'Migrant Worker'), title: bi('চুক্তি + PII গোপন রেখে অডিট', 'Contract + PII-Safe Audit'), meta: bi('ফ্রি AI + আইনি রেডলাইন', 'Free Triple-RAG Audit') },
+                { to: '/family', role: bi('পরিবার ও অভিভাবক', 'Family Shield'), title: bi('ফ্লাইট, বেতন ও SOS ট্র্যাক', 'Flight, Pay & SOS Track'), meta: bi('২৪/৭ দূতাবাস অ্যালার্ট', '24/7 Mission Link') },
+                { to: '/agency', role: bi('এজেন্সি ও বায়ার', 'Agency & Buyer'), title: bi('CSDDD, RL স্কোর ও জিরো-ফি', 'CSDDD, RL & Zero-Fee'), meta: bi('লাইভ ব্যাজ ও পাবলিক যাচাই', 'Verified Compliance') },
+                { to: '/tools', role: bi('১৯৫-দেশ ও ২০০ ফিচার', '195 Countries & 200 Tools'), title: bi('দূতাবাস ডিরেক্টরি ও API', 'Mission DB & Calculators'), meta: bi('৬১ আবাসিক মিশন সংযুক্ত', '61 Resident BD Missions') },
+              ].map((item) => (
+                <Link
+                  key={item.to + item.role}
+                  to={item.to}
+                  className="group rounded-xl border border-line bg-[var(--color-surface-2)]/60 p-3 transition hover:border-brand/50 hover:bg-brand/5"
+                >
+                  <div className="font-latin text-[10px] font-bold uppercase tracking-wider text-brand">{item.role}</div>
+                  <div className="mt-1 text-xs font-bold text-ink group-hover:text-brand sm:text-sm">{item.title}</div>
+                  <div className="mt-0.5 text-[11px] text-ink/60">{item.meta}</div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+
         {/* Instant Realistic Multi-Source Global Search Bar */}
         <section className="border-b border-line bg-[var(--color-surface-2)]/60 py-10">
           <div className="mx-auto max-w-5xl px-4">

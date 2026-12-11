@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type ChangeEvent, type FormEvent } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import QRCode from 'qrcode'
 import { Nav } from '../components/Nav'
 import { Footer } from '../components/Footer'
@@ -438,6 +438,12 @@ export default function Agency() {
                 {item.q}{item.d ? ` (${item.d})` : ''}
               </button>
             ))}
+            <Link
+              to="/tools"
+              className="ms-auto rounded-lg border border-brand/30 bg-brand/5 px-2.5 py-1 font-bold text-brand hover:bg-brand/10"
+            >
+              {bi('১৯৫ দেশের দূতাবাস ডিরেক্টরি ->', '195-Country BD Embassy Registry ->')}
+            </Link>
           </div>
 
           <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2 text-xs font-semibold text-ink/65">
@@ -691,6 +697,13 @@ export default function Agency() {
                         >
                           {bi('QR সার্টিফিকেট', 'QR Certificate')}
                         </button>
+                        <Link
+                          to={`/verify?verify=${encodeURIComponent(a.rlNumber || a.name)}`}
+                          className="rounded-lg border border-line bg-[var(--color-surface)] px-2.5 py-1.5 text-xs font-bold text-ink/80 hover:border-brand/40 hover:text-brand"
+                          title={bi('পাবলিক ভেরিফায়ারে যাচাই করুন', 'Open in Public Verifier')}
+                        >
+                          {bi('যাচাই', 'Verify')}
+                        </Link>
                         {a.rlNumber && (
                           <button
                             onClick={() => { setClaimMsg(''); setClaimAgency(a) }}

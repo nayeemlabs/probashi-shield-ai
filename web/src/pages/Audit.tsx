@@ -29,6 +29,7 @@ import { parsePassportMrz, type PassportMrzResult } from '../lib/mrz'
 import { usePageSeo } from '../lib/seo'
 import { usePrefs } from '../lib/prefs'
 import { Stepper, VerdictBanner } from '../ui/Primitives'
+import { BackendTraceHud } from '../components/BackendTraceHud'
 import { redactSensitivePii } from '../lib/prompts'
 
 const ENGINE_LABEL: Record<string, string> = {
@@ -179,6 +180,7 @@ export default function Audit() {
   const [clauseOut, setClauseOut] = useState<ClauseRewriteResult | null>(null)
   const [maskPii, setMaskPii] = useState(true)
   const [piiMaskedCount, setPiiMaskedCount] = useState(0)
+  const [elaMode, setElaMode] = useState<'split' | 'orig' | 'heat'>('split')
 
   async function openQrAuditCertificate() {
     const hashRef = (evidenceHash || 'SHA256-PREFLIGHT-AUDIT').slice(0, 16).toUpperCase()
@@ -847,6 +849,17 @@ export default function Audit() {
                       )
                     })}
                   </div>
+                  <div className="mt-3">
+                    <BackendTraceHud
+                      activeEngine={engine}
+                      attempts={engineAttempts}
+                      ocrChars={ocrText.length}
+                      maskedPiiCount={piiMaskedCount}
+                      citedLaws={grounding?.citedStatutes?.length ?? ragReport?.findings?.length ?? 0}
+                      sha256={evidenceHash}
+                      running={state === 'uploading'}
+                    />
+                  </div>
                 </div>
               )}
 
@@ -877,14 +890,34 @@ export default function Audit() {
                       <h3 className="text-sm font-bold text-ink">{bi('ছবি ফরেনসিকস (Error Level Analysis)', 'Image Forensics (Error Level Analysis)')}</h3>
                       <p className="text-xs text-ink/55">{bi('হোয়াইটনার, এডিট বা নম্বর বসানো অংশ হিটম্যাপে উজ্জ্বল দেখায়।', 'Edited regions and overlaid text appear brighter on the heatmap.')}</p>
                     </div>
-                    <span className={`rounded-full px-3 py-1 text-xs font-bold ${forensics.score > 15 ? 'bg-danger/10 text-danger' : forensics.score > 5 ? 'bg-warn/10 text-warn' : 'bg-safe/10 text-safe'}`}>
-                      {forensics.score > 15 ? bi('সন্দেহজনক', 'Suspicious') : forensics.score > 5 ? bi('মাঝারি', 'Moderate') : bi('পরিষ্কার', 'Clean')} · {forensics.score}%
-                    </span>
+                    <div className="flex flex-wrap items-center gap-2">
+                      {forensics.heat && (
+                        <div className="inline-flex rounded-lg border border-line bg-[var(--color-surface-2)] p-0.5 text-[11px] font-bold">
+                          {(['split', 'orig', 'heat'] as const).map((m) => (
+                            <button
+                              key={m}
+                              type="button"
+                              onClick={() => setElaMode(m)}
+                              className={`rounded-md px-2 py-1 transition ${elaMode === m ? 'bg-white text-brand shadow-xs' : 'text-ink/60 hover:text-ink'}`}
+                            >
+                              {m === 'split' ? bi('স্প্লিট', 'Split') : m === 'orig' ? bi('আসল', 'Original') : bi('হিটম্যাপ', 'Heatmap')}
+                            </button>
+                          ))}
+                        </div>
+                      )}
+                      <span className={`rounded-full px-3 py-1 text-xs font-bold ${forensics.score > 15 ? 'bg-danger/10 text-danger' : forensics.score > 5 ? 'bg-warn/10 text-warn' : 'bg-safe/10 text-safe'}`}>
+                        {forensics.score > 15 ? bi('সন্দেহজনক', 'Suspicious') : forensics.score > 5 ? bi('মাঝারি', 'Moderate') : bi('পরিষ্কার', 'Clean')} · {forensics.score}%
+                      </span>
+                    </div>
                   </div>
                   {forensics.heat && (
-                    <div className="mt-4 grid gap-3 sm:grid-cols-2">
-                      {preview && <img src={preview} alt="Original" className="max-h-48 w-full rounded-xl border border-line bg-[var(--color-surface-2)] object-contain" />}
-                      <img src={forensics.heat} alt="ELA heatmap" className="max-h-48 w-full rounded-xl border border-line bg-black object-contain" />
+                    <div className={`mt-4 grid gap-3 ${elaMode === 'split' ? 'sm:grid-cols-2' : 'grid-cols-1'}`}>
+                      {preview && elaMode !== 'heat' && (
+                        <img src={preview} alt="Original" className={`${elaMode === 'orig' ? 'max-h-80' : 'max-h-48'} w-full rounded-xl border border-line bg-[var(--color-surface-2)] object-contain`} />
+                      )}
+                      {elaMode !== 'orig' && (
+                        <img src={forensics.heat} alt="ELA heatmap" className={`${elaMode === 'heat' ? 'max-h-80' : 'max-h-48'} w-full rounded-xl border border-line bg-black object-contain`} />
+                      )}
                     </div>
                   )}
                 </div>

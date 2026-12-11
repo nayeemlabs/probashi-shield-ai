@@ -90,6 +90,8 @@ export function Nav() {
   ]
 
   const moreLinks = [
+    { to: '/tools', label: bi('২০০+ টুলস ও ১৯৫ দেশ', '200 Tools & 195 Countries'), sub: bi('দূতাবাস, এজেন্সি ও AI টুলবক্স', 'Embassies & 200 Features') },
+    { to: '/verify', label: bi('সার্টিফিকেট যাচাই', 'Verify Badges/QR'), sub: bi('এসক্রো, CSDDD ও RL ভেরিফায়ার', 'Escrow, CSDDD & RL Check') },
     { to: '/jobs', label: bi('জিরো-ফি সরাসরি চাকরি', 'Direct-Hire Jobs'), sub: bi('দালালমুক্ত Employer-Pays পোর্টাল', 'BDT 0 worker fee jobs') },
     { to: '/family', label: bi('পরিবার ট্র্যাকিং', 'Family Tracking'), sub: bi('নিরাপদ অবস্থান ও মাইলস্টোন', 'Safe landing & alerts') },
     { to: '/cases', label: bi('মামলা ও অভিযোগ', 'Legal Cases'), sub: bi('প্রমাণ ও আইনি নোটিশ', 'Evidence & notices') },

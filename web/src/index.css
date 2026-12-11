@@ -46,7 +46,7 @@
   --font-arabic: 'Noto Naskh Arabic', 'Noto Sans Bengali', serif;
 }
 
-/* Dark theme token overrides — WCAG 2.2 AA midnight slate elevation */
+/* Dark theme token overrides - WCAG 2.2 AA midnight slate elevation */
 .dark {
   color-scheme: dark;
   --color-brand: #6FA0FF;

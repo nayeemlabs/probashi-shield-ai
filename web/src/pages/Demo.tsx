@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { Nav } from '../components/Nav'
 import { Footer } from '../components/Footer'
 import { InteractiveDualAreaChart, InteractiveRadarChart } from '../components/InteractiveCharts'
+import { BackendTraceHud } from '../components/BackendTraceHud'
 import { usePrefs } from '../lib/prefs'
 import { usePageSeo } from '../lib/seo'
 import { evaluateAuditWithRAG } from '../lib/rag'
@@ -108,6 +109,14 @@ export default function Demo() {
                 {ranFraud ? bi('পুনরায় বিশ্লেষণ করুন', 'Re-Run Deterministic Audit') : bi('অডিট চালান', 'Run Audit')}
               </button>
             </div>
+
+            <BackendTraceHud
+              activeEngine="Triple-RAG v3"
+              ocrChars={DEMO_FRAUD_TEXT.length}
+              maskedPiiCount={2}
+              citedLaws={fraudReport.findings.length}
+              running={!ranFraud}
+            />
 
             <div className="grid gap-4 md:grid-cols-2">
               <div className="rounded-2xl border border-line bg-white p-5">

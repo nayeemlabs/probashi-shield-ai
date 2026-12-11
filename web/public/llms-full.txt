@@ -21,3 +21,5 @@
    - MIT open-source overview, downloadable JSON statute rulepacks, 7-prompt versioned library, live Ground-Truth RAG Eval Runner, and public OSINT sandbox.
 6. **Documentation (`/docs`), Judge Demo (`/demo`) & Legal (`/privacy`, `/terms`)**:
    - CloudCamp BD CivicSphere AI (Citizen First) live pitch deck, zero-login 60s forensic simulator, data privacy protections (PII redaction), and persistent zero-login AI Chatbot Assistant (`16135` quick help).
+   - **Global 195-Country & 200-Capability Hub (`/tools`):** Live interactive directory covering all 195 sovereign countries (61 resident Bangladesh diplomatic missions + 134 concurrent embassies), BMET/ILO/EU CSDDD fee caps, and 200 live executable AI & financial protection capabilities across 10 pillars.
+   - **Public Artifact & Certificate Verifier (`/verify`):** 1-second zero-login verification portal for Escrow Split hashes (`ESC-*`), EU CSDDD Supply-Chain Audits (`CSDDD-*`), and BMET Agency RL licenses (`RL-*`) with direct Trust Badge links.

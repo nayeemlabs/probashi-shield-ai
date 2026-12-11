@@ -7,6 +7,7 @@ import { usePrefs } from '../lib/prefs'
 import { useAuth } from '../lib/auth'
 import {
   askGuardianStream,
+  assessTradeAcademy,
   checkMedicalPrep,
   fetchWorkplaceQuiz,
   getCountryMacroStats,
@@ -15,10 +16,13 @@ import {
   getSalaryBenchmarks,
   semanticLawSearch,
   simulateInterview,
+  simulateIvrHotline,
   translateDialect,
+  type AcademyAssessResult,
   type ChatTurn,
   type GlobalCorridorRow,
   type InterviewSimResult,
+  type IvrSimResult,
   type MedicalPrepResult,
   type SalaryBenchmarkRow,
   type SemanticLawMatch,
@@ -243,6 +247,14 @@ export default function Laws() {
   const [quizPick, setQuizPick] = useState<number | null>(null)
   const [globalCorridors, setGlobalCorridors] = useState<GlobalCorridorRow[]>([])
   const [corridorRegion, setCorridorRegion] = useState('ALL')
+  const [acadTrade, setAcadTrade] = useState('AC Technician')
+  const [acadCountry, setAcadCountry] = useState('Saudi Arabia')
+  const [acadAns, setAcadAns] = useState('')
+  const [acadBusy, setAcadBusy] = useState(false)
+  const [acadRes, setAcadRes] = useState<AcademyAssessResult | null>(null)
+  const [ivrRl, setIvrRl] = useState('RL-1428')
+  const [ivrBusy, setIvrBusy] = useState(false)
+  const [ivrRes, setIvrRes] = useState<IvrSimResult | null>(null)
 
   useEffect(() => {
     getGlobalCorridors()
@@ -794,6 +806,77 @@ export default function Laws() {
                 </div>
               )}
             </div>
+
+            {/* AI Trade Skill, Workplace Safety & Arabic Pronunciation Certification Academy */}
+            <div className="mt-6 rounded-2xl border border-safe/30 bg-white p-5">
+              <span className="font-latin text-[10px] font-bold uppercase tracking-wider text-safe">
+                AI TRADE SKILL &amp; SAFETY CERTIFICATION ACADEMY
+              </span>
+              <h3 className="mt-1 text-base font-extrabold text-ink">
+                {bi('পেশাগত দক্ষতা, সেফটি ও কাজের আরবি সার্টিফিকেশন টেস্ট', 'Trade Safety & Arabic Readiness Certification')}
+              </h3>
+              <p className="mt-1 text-xs text-ink/65">
+                {bi('জিরো-ফি সরাসরি চাকরিতে অগ্রাধিকার পেতে আপনার ট্রেডের নিরাপত্তা ও বেতন অধিকার সম্পর্কিত উত্তর পরীক্ষা করুন।', 'Assess workplace safety and contract rights to qualify for priority Direct-Hire placements.')}
+              </p>
+              <div className="mt-3 grid gap-2.5 sm:grid-cols-3">
+                <select value={acadTrade} onChange={(e) => setAcadTrade(e.target.value)} className="min-h-[42px] rounded-xl border border-line px-3 text-xs font-bold">
+                  <option value="AC Technician">AC Technician</option>
+                  <option value="Driver">Driver</option>
+                  <option value="Construction Safety">Construction Safety</option>
+                </select>
+                <select value={acadCountry} onChange={(e) => setAcadCountry(e.target.value)} className="min-h-[42px] rounded-xl border border-line px-3 text-xs font-bold">
+                  <option value="Saudi Arabia">Saudi Arabia</option>
+                  <option value="UAE">UAE</option>
+                  <option value="Qatar">Qatar</option>
+                  <option value="Malaysia">Malaysia</option>
+                </select>
+                <button
+                  type="button"
+                  disabled={acadBusy || !acadAns.trim()}
+                  onClick={async () => {
+                    setAcadBusy(true)
+                    try {
+                      setAcadRes(await assessTradeAcademy({ trade: acadTrade, country: acadCountry, answerText: acadAns.trim() }))
+                    } finally {
+                      setAcadBusy(false)
+                    }
+                  }}
+                  className="min-h-[42px] rounded-xl bg-safe px-4 text-xs font-bold text-white hover:opacity-95 disabled:opacity-50"
+                >
+                  {acadBusy ? bi('মূল্যায়ন হচ্ছে...', 'Scoring...') : bi('দক্ষতা মূল্যায়ন করুন', 'Assess Trade Readiness')}
+                </button>
+              </div>
+              <textarea
+                rows={2}
+                value={acadAns}
+                onChange={(e) => setAcadAns(e.target.value)}
+                placeholder={bi('উদাহরণ: কাজ শুরু করার আগে হেলমেট ও গ্লাভস পরব, পাসপোর্ট নিজের কাছে রাখব এবং ব্যাংকের মাধ্যমে WPS বেতন নেব।', 'e.g. I wear safety helmet and gloves, keep my own passport, and verify bank WPS salary.')}
+                className="mt-2.5 w-full rounded-xl border border-line px-3.5 py-2 text-xs outline-none focus:border-safe"
+              />
+              {acadRes && (
+                <div className="mt-3 space-y-2.5 rounded-xl border border-safe/25 bg-safe/5 p-4 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2 font-latin font-extrabold">
+                    <span className="text-safe">{acadRes.certifiedTier} · Score {acadRes.readinessScore}/100</span>
+                    <span className="text-[10px] text-ink/55">{acadRes.engine}</span>
+                  </div>
+                  <p className="font-semibold text-ink">{bi(acadRes.feedbackBn, acadRes.feedbackEn)}</p>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {acadRes.keyTermsAr.map((term) => (
+                      <div key={term.ar} className="rounded-lg border border-line bg-white p-2.5">
+                        <p dir="rtl" className="text-sm font-bold text-brand dark:text-blue-200">{term.ar}</p>
+                        <p className="mt-1 font-semibold text-ink">{term.translitBn}</p>
+                        <div className="mt-1 flex items-center justify-between gap-2">
+                          <span className="text-[11px] text-ink/65">{term.meaningBn}</span>
+                          <button type="button" onClick={() => speakArabic(term.ar)} className="rounded-md bg-brand px-2.5 py-1 text-[10px] font-bold text-white">
+                            {bi('শুনুন', 'Play')}
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         )}
 
@@ -1099,10 +1182,10 @@ export default function Laws() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
                     <span className="font-latin inline-flex rounded-full bg-brand/10 px-2.5 py-0.5 text-[10px] font-bold text-brand">
-                      GLOBAL 10-CORRIDOR WORKFORCE PROTECTIONS · 150M+ MIGRANTS
+                      GLOBAL {globalCorridors.length}-CORRIDOR WORKFORCE PROTECTIONS · 150M+ MIGRANTS
                     </span>
                     <h3 className="mt-1 text-base font-extrabold text-ink">
-                      {bi('বিশ্বব্যাপী ১০টি অভিবাসন করিডোরের ন্যূনতম বেতন ও শ্রম আইন', 'Global Destination Labor Laws, Minimum Wages & Official Portals')}
+                      {bi(`বিশ্বব্যাপী ${globalCorridors.length}টি অভিবাসন করিডোরের ন্যূনতম বেতন ও শ্রম আইন`, `Global Destination & Origin Corridors (${globalCorridors.length} Active)`)}
                     </h3>
                   </div>
                   <select
@@ -1110,12 +1193,14 @@ export default function Laws() {
                     onChange={(e) => setCorridorRegion(e.target.value)}
                     className="min-h-[38px] rounded-xl border border-line px-3 font-latin text-xs font-bold"
                   >
-                    <option value="ALL">All Regions (10 Corridors)</option>
+                    <option value="ALL">All Regions ({globalCorridors.length} Corridors)</option>
                     <option value="GCC">GCC (Middle East)</option>
                     <option value="ASEAN">ASEAN (Malaysia / SG)</option>
                     <option value="Europe">Europe (UK / EU)</option>
                     <option value="East Asia">East Asia (Japan / Korea)</option>
                     <option value="Americas">Americas (Canada / USA)</option>
+                    <option value="South Asia Hub">South Asia Hub (IN/NP/PK)</option>
+                    <option value="Africa & MENA">Africa &amp; MENA Corridors</option>
                   </select>
                 </div>
                 <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -1304,6 +1389,63 @@ export default function Laws() {
                   </div>
                 ))}
               </div>
+            </div>
+
+            {/* Toll-Free Feature-Phone IVR AI Hotline Simulator */}
+            <div className="rounded-2xl border border-brand/25 bg-white p-5">
+              <span className="font-latin text-[10px] font-bold uppercase tracking-wider text-brand">
+                TOLL-FREE FEATURE-PHONE IVR AI HOTLINE
+              </span>
+              <h2 className="mt-1 text-lg font-extrabold text-ink">
+                {bi('বাটন ফোন ও কণ্ঠভিত্তিক টোল-ফ্রি AI হটলাইন (ইন্টারনেট ছাড়াই)', 'Feature-Phone IVR AI Hotline Simulator (DTMF + Bangla Voice)')}
+              </h2>
+              <p className="mt-1 text-xs text-ink/65">
+                {bi('যাদের স্মার্টফোন বা পড়ার সুযোগ নেই তারা কল করে বাটন চেপেই বাংলায় অডিও গাইড ও এজেন্সি যাচাই তথ্য পাবেন।', 'Supports workers using basic feature phones with numeric DTMF menus and spoken Bengali replies.')}
+              </p>
+              <div className="mt-3 flex flex-wrap items-center gap-2">
+                <input
+                  value={ivrRl}
+                  onChange={(e) => setIvrRl(e.target.value)}
+                  placeholder="RL-1428"
+                  className="min-h-[40px] w-32 rounded-xl border border-line px-3 font-latin text-xs font-bold"
+                />
+                {[
+                  { digit: '0', label: bi('০ · মেইন মেনু', '0 · Main Menu') },
+                  { digit: '1', label: bi('১ · জরুরি SOS', '1 · Emergency SOS') },
+                  { digit: '2', label: bi('২ · এজেন্সি যাচাই', '2 · Check Agency RL') },
+                  { digit: '3', label: bi('৩ · সরকারি ফি ও বেতন', '3 · Fee & Wage Law') },
+                ].map((btn) => (
+                  <button
+                    key={btn.digit}
+                    type="button"
+                    disabled={ivrBusy}
+                    onClick={async () => {
+                      setIvrBusy(true)
+                      try {
+                        const res = await simulateIvrHotline({ digit: btn.digit, rlNumber: ivrRl })
+                        setIvrRes(res)
+                        speakBangla(res.spokenPromptBn)
+                      } finally {
+                        setIvrBusy(false)
+                      }
+                    }}
+                    className="min-h-[40px] rounded-xl border border-brand/30 bg-brand/5 px-3.5 text-xs font-bold text-brand hover:bg-brand/15 disabled:opacity-50"
+                  >
+                    {btn.label}
+                  </button>
+                ))}
+              </div>
+              {ivrRes && (
+                <div className="mt-3 rounded-xl border border-line bg-[var(--color-surface-2)]/60 p-4 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-2 font-latin font-bold text-brand">
+                    <span>ACTION: {ivrRes.actionCode} (DTMF: {ivrRes.dtmfSelected})</span>
+                    <button type="button" onClick={() => speakBangla(ivrRes.spokenPromptBn)} className="rounded-lg bg-brand px-3 py-1 text-[11px] font-bold text-white">
+                      {bi('আবার শুনুন', 'Replay Audio')}
+                    </button>
+                  </div>
+                  <p className="mt-1.5 leading-relaxed font-semibold text-ink">{bi(ivrRes.spokenPromptBn, ivrRes.spokenPromptEn)}</p>
+                </div>
+              )}
             </div>
 
             {/* Embassy & Government Emergency Hotlines */}

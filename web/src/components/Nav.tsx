@@ -90,6 +90,7 @@ export function Nav() {
   ]
 
   const moreLinks = [
+    { to: '/jobs', label: bi('জিরো-ফি সরাসরি চাকরি', 'Direct-Hire Jobs'), sub: bi('দালালমুক্ত Employer-Pays পোর্টাল', 'BDT 0 worker fee jobs') },
     { to: '/family', label: bi('পরিবার ট্র্যাকিং', 'Family Tracking'), sub: bi('নিরাপদ অবস্থান ও মাইলস্টোন', 'Safe landing & alerts') },
     { to: '/cases', label: bi('মামলা ও অভিযোগ', 'Legal Cases'), sub: bi('প্রমাণ ও আইনি নোটিশ', 'Evidence & notices') },
     { to: '/eoc', label: bi('দূতাবাস জরুরি (EOC)', 'Embassy EOC'), sub: bi('তাৎক্ষণিক রেসকিউ ডসিয়ার', 'Crisis rescue desk') },

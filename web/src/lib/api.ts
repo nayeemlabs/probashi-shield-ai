@@ -956,14 +956,23 @@ export async function fetchWorkplaceQuiz(country: string, topic: string): Promis
 
 export interface GlobalCorridorRow {
   region: string
+  originHubs?: string
   country: string
+  currency?: string
   minWage: string
   maxFee: string
   portal: string
   keyRight: string
+  rulepackId?: string
 }
 
-export async function getGlobalCorridors(): Promise<{ totalCorridors: number; globalTam: string; corridors: GlobalCorridorRow[] }> {
+export async function getGlobalCorridors(): Promise<{
+  totalCorridors: number
+  globalTam: string
+  supportedVoiceLocales?: string[]
+  activeSendingHubs?: number
+  corridors: GlobalCorridorRow[]
+}> {
   const res = await fetch(`${API_URL}/api/osint/global-corridors`)
   if (!res.ok) throw new Error(`global corridors failed (${res.status})`)
   return res.json()
@@ -1050,5 +1059,226 @@ export interface DefaultRadarAlert {
 export async function getCollectiveDefaultRadar(): Promise<{ updatedAt: string; activeCorridors: number; alerts: DefaultRadarAlert[] }> {
   const res = await fetch(`${API_URL}/api/osint/default-radar`)
   if (!res.ok) throw new Error(`default radar failed (${res.status})`)
+  return res.json()
+}
+
+export interface EwaEligibilityResult {
+  ewaId: string
+  currency: string
+  monthlySalary: number
+  daysWorked: number
+  accruedForeign: number
+  eligibleAdvanceForeign: number
+  fxRateToBdt: number
+  bankBaseBdt: number
+  bdIncentive25PctBdt: number
+  officialTotalBdt: number
+  hundiComparisonBdt: number
+  savingsVsHundiBdt: number
+  interestRatePct: number
+  eligibilityStatus: string
+  railsSupported: string[]
+  summaryBn: string
+  summaryEn: string
+}
+
+export async function checkEwaEligibility(payload: {
+  monthlySalary: number
+  daysWorked: number
+  currency: string
+}): Promise<EwaEligibilityResult> {
+  const user = auth.currentUser
+  if (!user) throw new Error('not-authenticated')
+  const token = await user.getIdToken()
+  const res = await fetch(`${API_URL}/api/fintech/ewa-eligibility`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  if (!res.ok) throw new Error(`ewa eligibility failed (${res.status})`)
+  return res.json()
+}
+
+export interface ParametricInsuranceResult {
+  claimId: string
+  triggerType: string
+  oracleVerified: boolean
+  payoutBdt: number
+  settlementRail: string
+  evidenceSha256: string
+  reasonBn: string
+  reasonEn: string
+}
+
+export async function triggerParametricInsurance(payload: {
+  triggerType: 'WAGE_ARREARS_2M' | 'HUROOB_DEFENSE' | 'GAMCA_UNFIT_REFUND' | 'REPATRIATION_SOS'
+  unpaidMonths?: number
+  feePaidBdt?: number
+  evidenceHash?: string
+}): Promise<ParametricInsuranceResult> {
+  const user = auth.currentUser
+  if (!user) throw new Error('not-authenticated')
+  const token = await user.getIdToken()
+  const res = await fetch(`${API_URL}/api/insurance/trigger`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  if (!res.ok) throw new Error(`insurance trigger failed (${res.status})`)
+  return res.json()
+}
+
+export interface DirectHireJobRow {
+  id: string
+  employer: string
+  employerCrOrLei: string
+  city: string
+  country: string
+  trade: string
+  salaryAmount: number
+  currency: string
+  estimatedBdtMonthly: number
+  workerFeeBdt: number
+  employerPaysAllCosts: boolean
+  escrowBonded: boolean
+  housingAndFood: string
+  minRequiredScore: number
+  openSlots: number
+  verifiedBadgeId: string
+}
+
+export async function fetchDirectHireJobs(country = '', q = ''): Promise<{
+  standard: string
+  totalOpenings: number
+  jobs: DirectHireJobRow[]
+}> {
+  const qs = new URLSearchParams()
+  if (country && country !== 'ALL') qs.set('country', country)
+  if (q.trim()) qs.set('q', q.trim())
+  const res = await fetch(`${API_URL}/api/jobs?${qs.toString()}`)
+  if (!res.ok) throw new Error(`jobs fetch failed (${res.status})`)
+  return res.json()
+}
+
+export interface DirectJobApplyResult {
+  applicationId: string
+  jobId: string
+  employer: string
+  country: string
+  trade: string
+  applicantName: string
+  workerFeeBdt: number
+  escrowBonded: boolean
+  matchScore: number
+  qualifiedForFastTrack: boolean
+  messageBn: string
+  messageEn: string
+}
+
+export async function applyDirectHireJob(payload: {
+  jobId: string
+  applicantName: string
+  passportReady: boolean
+  skillScore: number
+}): Promise<DirectJobApplyResult> {
+  const user = auth.currentUser
+  if (!user) throw new Error('not-authenticated')
+  const token = await user.getIdToken()
+  const res = await fetch(`${API_URL}/api/jobs/apply`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  if (!res.ok) throw new Error(`job apply failed (${res.status})`)
+  return res.json()
+}
+
+export interface IvrSimResult {
+  actionCode: string
+  dtmfSelected: string
+  spokenPromptBn: string
+  spokenPromptEn: string
+  nextDtmfOptions: Array<{ digit: string; label: string }>
+}
+
+export async function simulateIvrHotline(payload: {
+  digit?: string
+  spokenBangla?: string
+  rlNumber?: string
+}): Promise<IvrSimResult> {
+  const res = await fetch(`${API_URL}/api/ivr/simulate`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  if (!res.ok) throw new Error(`ivr simulate failed (${res.status})`)
+  return res.json()
+}
+
+export interface VerifiableCredentialResult {
+  '@context': string[]
+  id: string
+  type: string[]
+  issuer: string
+  issuanceDate: string
+  expirationDate: string
+  credentialSubject: {
+    id: string
+    holderName: string
+    passportNoMasked: string
+    corridor: string
+    verificationStatus: string
+    summary: string
+  }
+  proof: {
+    type: string
+    created: string
+    verificationMethod: string
+    proofPurpose: string
+    jwsDigest: string
+  }
+}
+
+export async function issueWorkerVc(payload: {
+  holderName: string
+  passportNo: string
+  credentialType: 'VerifiedContractAudit' | 'BmetSmartcard' | 'WpsCleanPayroll' | 'ZeroFeeEscrow'
+  corridor: string
+  summaryText: string
+}): Promise<VerifiableCredentialResult> {
+  const user = auth.currentUser
+  if (!user) throw new Error('not-authenticated')
+  const token = await user.getIdToken()
+  const res = await fetch(`${API_URL}/api/wallet/issue-vc`, {
+    method: 'POST',
+    headers: { authorization: `Bearer ${token}`, 'content-type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  if (!res.ok) throw new Error(`vc issue failed (${res.status})`)
+  return res.json()
+}
+
+export interface AcademyAssessResult {
+  trade: string
+  country: string
+  readinessScore: number
+  certifiedTier: string
+  keyTermsAr: Array<{ ar: string; translitBn: string; meaningBn: string }>
+  feedbackBn: string
+  feedbackEn: string
+  engine: string
+}
+
+export async function assessTradeAcademy(payload: {
+  trade: string
+  country: string
+  answerText: string
+}): Promise<AcademyAssessResult> {
+  const res = await fetch(`${API_URL}/api/academy/assess`, {
+    method: 'POST',
+    headers: { 'content-type': 'application/json' },
+    body: JSON.stringify(payload),
+  })
+  if (!res.ok) throw new Error(`academy assess failed (${res.status})`)
   return res.json()
 }

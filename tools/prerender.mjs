@@ -357,6 +357,23 @@ ROUTES.push(
     },
   },
   {
+    routePath: '/jobs',
+    file: 'jobs.html',
+    title: 'জিরো-ফি সরাসরি বিদেশি চাকরি (Direct-Hire) - ProbashiShield AI',
+    description: 'দালাল ছাড়াই ILO C181 মানদণ্ডে নিয়োগকর্তা-খরচে (Worker Fee BDT 0) সরাসরি বৈধ বিদেশি চাকরিতে আবেদন করুন।',
+    canonical: `${SITE}/jobs`,
+    noindex: false,
+    shell: {
+      badge: 'ILO C181 ZERO-FEE DIRECT-HIRE MARKETPLACE',
+      h1: 'জিরো-ফি সরাসরি বিদেশি চাকরি (দালালমুক্ত পোর্টাল)',
+      lead: 'প্রতিটি নিয়োগকর্তা সরকারি ও ব্যাংক এসক্রো বন্ডেড। ভিসা, মেডিকেল ও বিমান ভাড়া ১০০% নিয়োগকর্তা বহন করবে।',
+      sections: [
+        { h2: 'দালালমুক্ত Employer-Pays মডেল', body: 'শ্রমিকের কাছ থেকে ১ টাকাও নেওয়া নিষিদ্ধ; verified CR/LEI কোম্পানি সরাসরি প্রার্থী নির্বাচন করে।' },
+        { h2: '১৪টি গ্লোবাল অভিবাসন করিডোর', body: 'সৌদি আরব, আমিরাত, কাতার, মালয়েশিয়া, জাপান ও দক্ষিণ কোরিয়ার বৈধ পদ।' },
+      ],
+    },
+  },
+  {
     routePath: '/business-model',
     file: 'business-model.html',
     title: 'বিজনেস মডেল, প্রাইসিং ও SaaS রোডম্যাপ - ProbashiShield AI',

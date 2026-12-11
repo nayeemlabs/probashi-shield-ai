@@ -4,7 +4,8 @@
 
 ## Public Pages
 - Home & Live Global Search: https://probashi-shield.pages.dev/
-- Labor Laws, ILO Indicators & Live FX Calculators: https://probashi-shield.pages.dev/laws
+- Zero-Fee Direct-Hire Marketplace (ILO C181): https://probashi-shield.pages.dev/jobs
+- Labor Laws, ILO Indicators, IVR Hotline & FX Hub: https://probashi-shield.pages.dev/laws
 - Global Agency, Employer & Domain OSINT Hub: https://probashi-shield.pages.dev/agency
 - Open-Source Hub (MIT) & Live API Sandbox: https://probashi-shield.pages.dev/opensource
 - Documentation & Feature Matrix: https://probashi-shield.pages.dev/docs
@@ -13,7 +14,10 @@
 
 ## Public Capabilities
 - Pre-departure employment contract & passport check tools (login required for personal uploads)
-- Gulf & Global labor law guidance (GCC, Malaysia, Singapore, UK, EU, Japan, South Korea, Canada/USA) and 8-language voice/dialect translator
+- Gulf & Global labor law guidance across 14 corridors (GCC, ASEAN, UK, EU, Japan, South Korea, Canada/USA, South Asia & Africa/MENA hubs) and 10-language voice/dialect support
+- Zero-Fee Direct-Hire Employer-Pays Marketplace, Smart Recruitment Fee Escrow, EU CSDDD Supply-Chain Certificates, and Collective Employer Default Radar
+- Zero-Interest Earned Wage Access (EWA) & Parametric Migrant Micro-Insurance triggers plus Offline W3C Verifiable Digital Worker Wallet
+- Feature-phone compatible Toll-Free IVR AI Phone Hotline routing and AI Trade Skill Certification Academy
 - Migration fee & wage deficit calculator, 2.5% legal remittance calculator, and BMET/Embassy helplines (16135)
 - AI Airport Immigration & Employer Mock Interview Coach (English, Arabic, Bangla + readiness scoring)
 - SSRF-safe Fake Visa Link & QR URL Inspector (official gov portal verification vs lookalike phishing detection)

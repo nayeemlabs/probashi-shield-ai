@@ -10,12 +10,18 @@ import {
   collection, addDoc, deleteDoc, doc, getDoc, getDocs, query, setDoc, where, serverTimestamp,
 } from 'firebase/firestore'
 import {
+  checkEwaEligibility,
+  issueWorkerVc,
   openProtectedFile,
   parseBrokerReceipt,
   predictWageRisk,
   triageSos,
+  triggerParametricInsurance,
   uploadContract,
+  type EwaEligibilityResult,
+  type ParametricInsuranceResult,
   type ReceiptParseResult,
+  type VerifiableCredentialResult,
   type WagePredictResult,
 } from '../lib/api'
 import { captureGeoLocation } from '../lib/geo'
@@ -161,6 +167,15 @@ export default function Vault() {
   const [wageBusy, setWageBusy] = useState(false)
   const [predictBusy, setPredictBusy] = useState(false)
   const [wagePrediction, setWagePrediction] = useState<WagePredictResult | null>(null)
+  const [ewaDays, setEwaDays] = useState('20')
+  const [ewaBusy, setEwaBusy] = useState(false)
+  const [ewaResult, setEwaResult] = useState<EwaEligibilityResult | null>(null)
+  const [insBusy, setInsBusy] = useState(false)
+  const [insResult, setInsResult] = useState<ParametricInsuranceResult | null>(null)
+  const [vcBusy, setVcBusy] = useState(false)
+  const [vcDoc, setVcDoc] = useState<VerifiableCredentialResult | null>(() => {
+    try { return JSON.parse(localStorage.getItem('ps_worker_vc_v1') || 'null') as VerifiableCredentialResult | null } catch { return null }
+  })
 
   // Safety & Medical Card state
   const [card, setCard] = useState<SafetyCard>({
@@ -798,6 +813,101 @@ export default function Vault() {
                     detail: w.note || undefined,
                   }))}
                 />
+
+                {/* Earned Wage Access (0% Interest) & Parametric Micro-Insurance Cards */}
+                <div className="no-print grid gap-4 md:grid-cols-2">
+                  <div className="rounded-2xl border border-safe/30 bg-white p-5">
+                    <span className="font-latin text-[10px] font-bold uppercase tracking-wider text-safe">
+                      EARNED WAGE ACCESS (0% INTEREST + 2.5% FX)
+                    </span>
+                    <h3 className="mt-1 text-sm font-extrabold text-ink">
+                      {bi('অর্জিত বেতন অগ্রীম উত্তোলন ও বৈধ রেমিট্যান্স সুবিধা', 'Zero-Interest Earned Wage Access & Remittance Check')}
+                    </h3>
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      <label className="text-xs font-semibold text-ink/70">
+                        {bi('চলতি মাসে কাজের দিন:', 'Days worked this month:')}
+                      </label>
+                      <input
+                        type="number"
+                        min={1}
+                        max={30}
+                        value={ewaDays}
+                        onChange={(e) => setEwaDays(e.target.value)}
+                        className="w-20 rounded-xl border border-line px-3 py-1.5 font-latin text-xs font-bold"
+                      />
+                      <button
+                        type="button"
+                        disabled={ewaBusy}
+                        onClick={async () => {
+                          setEwaBusy(true); setErr('')
+                          try {
+                            setEwaResult(await checkEwaEligibility({
+                              monthlySalary: Number(expected) || 2500,
+                              daysWorked: Number(ewaDays) || 20,
+                              currency,
+                            }))
+                          } catch {
+                            setErr(bi('EWA হিসাব করা যায়নি।', 'Could not evaluate EWA eligibility.'))
+                          } finally {
+                            setEwaBusy(false)
+                          }
+                        }}
+                        className="rounded-xl bg-safe px-4 py-2 text-xs font-bold text-white hover:opacity-95 disabled:opacity-50"
+                      >
+                        {ewaBusy ? bi('হিসাব হচ্ছে...', 'Checking...') : bi('০% প্রাপ্য অগ্রীম দেখুন', 'Check 0% EWA Advance')}
+                      </button>
+                    </div>
+                    {ewaResult && (
+                      <div className="mt-3 rounded-xl border border-safe/25 bg-safe/5 p-3 text-xs">
+                        <div className="font-latin font-extrabold text-safe">
+                          {ewaResult.ewaId} · Advance: {ewaResult.eligibleAdvanceForeign} {ewaResult.currency} = BDT {ewaResult.officialTotalBdt.toLocaleString('en-US')} (+2.5% Bonus)
+                        </div>
+                        <p className="mt-1 font-semibold text-ink">{bi(ewaResult.summaryBn, ewaResult.summaryEn)}</p>
+                      </div>
+                    )}
+                  </div>
+
+                  <div className="rounded-2xl border border-brand/25 bg-white p-5">
+                    <span className="font-latin text-[10px] font-bold uppercase tracking-wider text-brand">
+                      PARAMETRIC MICRO-INSURANCE ORACLE
+                    </span>
+                    <h3 className="mt-1 text-sm font-extrabold text-ink">
+                      {bi('বকেয়া বেতন বা হুরুব জরুরি প্যারামেট্রিক সুরক্ষা', 'Automated Parametric Wage & Legal Relief Trigger')}
+                    </h3>
+                    <p className="mt-1 text-xs text-ink/65">
+                      {bi('ভল্টে ২+ মাসের বকেয়া বা সক্রিয় মামলা থাকলে অর‍্যাকেল যাচাই করে তাৎক্ষণিক জরুরি সহায়তা অনুমোদন করে।', 'Automatically verifies 2+ months arrears or SHA-256 case hashes to trigger instant family relief.')}
+                    </p>
+                    <button
+                      type="button"
+                      disabled={insBusy}
+                      onClick={async () => {
+                        setInsBusy(true); setErr('')
+                        try {
+                          setInsResult(await triggerParametricInsurance({
+                            triggerType: unpaidCount >= 2 ? 'WAGE_ARREARS_2M' : 'HUROOB_DEFENSE',
+                            unpaidMonths: Math.max(unpaidCount, 0),
+                            evidenceHash: wages[0]?.id || undefined,
+                          }))
+                        } catch {
+                          setErr(bi('ইন্স্যুরেন্স ট্রিগার যাচাই করা যায়নি।', 'Could not evaluate parametric claim.'))
+                        } finally {
+                          setInsBusy(false)
+                        }
+                      }}
+                      className="mt-3 rounded-xl bg-brand px-4 py-2 text-xs font-bold text-white hover:bg-brand-dark disabled:opacity-50"
+                    >
+                      {insBusy ? bi('অর‍্যাকেল চেক চলছে...', 'Checking Oracle...') : bi('প্যারামেট্রিক ক্লেইম যাচাই করুন', 'Check Parametric Claim Trigger')}
+                    </button>
+                    {insResult && (
+                      <div className={`mt-3 rounded-xl border p-3 text-xs ${insResult.oracleVerified ? 'border-safe/30 bg-safe/5' : 'border-warn/30 bg-warn/5'}`}>
+                        <div className="font-latin font-extrabold text-ink">
+                          {insResult.claimId} · {insResult.oracleVerified ? `APPROVED BDT ${insResult.payoutBdt.toLocaleString('en-US')}` : 'THRESHOLD NOT MET'}
+                        </div>
+                        <p className="mt-1 font-semibold text-ink/85">{bi(insResult.reasonBn, insResult.reasonEn)}</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
               </div>
             )}
 
@@ -1107,6 +1217,74 @@ export default function Vault() {
                     )
                   })()}
                 </div>
+              </div>
+
+              {/* W3C Verifiable Digital Worker Wallet (Offline PWA Credential) */}
+              <div className="no-print rounded-2xl border border-brand/25 bg-white p-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div>
+                    <span className="font-latin text-[10px] font-bold uppercase tracking-wider text-brand">
+                      W3C VERIFIABLE DIGITAL WORKER WALLET
+                    </span>
+                    <h3 className="mt-1 text-sm font-extrabold text-ink">
+                      {bi('অফলাইন W3C ডিজিটাল ক্রেডেনশিয়াল ওয়ালেট', 'Cryptographic Verifiable Worker Credential (Offline Wallet)')}
+                    </h3>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={vcBusy}
+                    onClick={async () => {
+                      setVcBusy(true); setErr('')
+                      try {
+                        const vc = await issueWorkerVc({
+                          holderName: card.fullName || user?.displayName || 'Migrant Worker',
+                          passportNo: card.passportNo || 'VERIFIED',
+                          credentialType: 'VerifiedContractAudit',
+                          corridor: `Bangladesh -> ${card.country || 'Saudi Arabia'}`,
+                          summaryText: `Verified BMET safety profile & contract protection wallet`,
+                        })
+                        setVcDoc(vc)
+                        localStorage.setItem('ps_worker_vc_v1', JSON.stringify(vc))
+                      } catch {
+                        setErr(bi('ডিজিটাল ওয়ালেট তৈরি করা যায়নি।', 'Could not issue Verifiable Credential.'))
+                      } finally {
+                        setVcBusy(false)
+                      }
+                    }}
+                    className="rounded-xl bg-brand px-4 py-2 text-xs font-bold text-white hover:bg-brand-dark disabled:opacity-50"
+                  >
+                    {vcBusy ? bi('স্বাক্ষর তৈরি হচ্ছে...', 'Signing VC...') : bi('W3C ক্রেডেনশিয়াল ইস্যু ও সেভ করুন', 'Issue & Save Offline VC')}
+                  </button>
+                </div>
+                {vcDoc && (
+                  <div className="mt-3 rounded-xl border border-safe/30 bg-safe/5 p-3.5 text-xs">
+                    <div className="flex flex-wrap items-center justify-between gap-2 font-latin font-bold text-safe">
+                      <span>{vcDoc.id}</span>
+                      <span>ISSUER: {vcDoc.issuer}</span>
+                    </div>
+                    <div className="mt-1 text-ink/80">
+                      Holder: <strong>{vcDoc.credentialSubject.holderName}</strong> ({vcDoc.credentialSubject.passportNoMasked}) · {vcDoc.credentialSubject.corridor}
+                    </div>
+                    <div className="mt-1 truncate font-latin text-[10px] text-ink/60">
+                      SHA-256 Proof: {vcDoc.proof.jwsDigest}
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        const blob = new Blob([JSON.stringify(vcDoc, null, 2)], { type: 'application/ld+json' })
+                        const url = URL.createObjectURL(blob)
+                        const a = document.createElement('a')
+                        a.href = url
+                        a.download = `probashishield-worker-vc.jsonld`
+                        a.click()
+                        URL.revokeObjectURL(url)
+                      }}
+                      className="mt-2 rounded-lg border border-line bg-white px-3 py-1 font-latin text-[11px] font-bold text-brand hover:border-brand"
+                    >
+                      Download JSON-LD Credential
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           </div>

@@ -15,7 +15,9 @@
    - Live exchange-rate Wage Deficit & 2.5% Remittance Calculator, World Bank macro indicators, and official Embassy / BMET (`16135`) hotlines.
 3. **Global Agency, Employer & Domain Hub (`/agency`)**:
    - Real-time multi-source lookup across public corporate identifiers (GLEIF LEI), domain age & DNS email integrity checks, Wikidata/Wikipedia, OpenStreetMap places, plus pilot BMET records and moderated community alerts.
-4. **Open-Source Hub (`/opensource`)**:
+4. **Zero-Fee Direct-Hire Marketplace (`/jobs`)**:
+   - ILO C181 Employer-Pays job board with BDT 0 worker fee guarantee, escrow-bonded employers, and direct skill-matched applications.
+5. **Open-Source Hub (`/opensource`)**:
    - MIT open-source overview, downloadable JSON statute rulepacks, ILO Forced Labour indicators matrix, and public lookup sandbox.
 5. **Documentation (`/docs`) & Legal (`/privacy`, `/terms`)**:
    - Platform feature availability, data privacy protections, and fact-based audit disclaimer (informational guidance, not formal legal representation).

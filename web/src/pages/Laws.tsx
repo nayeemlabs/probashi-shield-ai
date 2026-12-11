@@ -44,34 +44,34 @@ function extractLegalBadges(text: string): string[] {
   return patterns.filter(([re]) => re.test(text)).map(([, label]) => label)
 }
 
-const TOPIC_LABEL: Record<string, string> = {
-  all: 'সব আইন',
-  profession: 'পেশা পরিবর্তন',
-  wage: 'বেতন ও WPS',
-  passport: 'পাসপোর্ট আটক',
-  leave: 'ছুটি ও টিকিট',
-  recruitment_fee: 'অতিরিক্ত ফি',
+const TOPIC_LABEL: Record<string, { bn: string; en: string }> = {
+  all: { bn: 'সব আইন', en: 'All Laws' },
+  profession: { bn: 'পেশা পরিবর্তন', en: 'Job Swap' },
+  wage: { bn: 'বেতন ও WPS', en: 'Wages & WPS' },
+  passport: { bn: 'পাসপোর্ট আটক', en: 'Passport Hold' },
+  leave: { bn: 'ছুটি ও টিকিট', en: 'Leave & Ticket' },
+  recruitment_fee: { bn: 'অতিরিক্ত ফি', en: 'Illegal Fees' },
 }
 
-const CURRENCY_RATE: Record<string, { label: string; bdt: number }> = {
-  SAR: { label: 'সৌদি রিয়াল (SAR)', bdt: 32.0 },
-  AED: { label: 'দিরহাম (AED)', bdt: 32.7 },
-  QAR: { label: 'কাতারি রিয়াল (QAR)', bdt: 33.0 },
-  OMR: { label: 'ওমানি রিয়াল (OMR)', bdt: 311.0 },
-  MYR: { label: 'মালয়েশিয়ান রিঙ্গিত (MYR)', bdt: 27.2 },
-  SGD: { label: 'সিঙ্গাপুর ডলার (SGD)', bdt: 90.0 },
-  EUR: { label: 'ইউরো (EUR)', bdt: 129.0 },
-  GBP: { label: 'পাউন্ড (GBP)', bdt: 152.0 },
-  USD: { label: 'মার্কিন ডলার (USD)', bdt: 120.0 },
+const CURRENCY_RATE: Record<string, { label: string; labelEn: string; bdt: number }> = {
+  SAR: { label: 'সৌদি রিয়াল (SAR)', labelEn: 'Saudi Riyal (SAR)', bdt: 32.0 },
+  AED: { label: 'দিরহাম (AED)', labelEn: 'UAE Dirham (AED)', bdt: 32.7 },
+  QAR: { label: 'কাতারি রিয়াল (QAR)', labelEn: 'Qatari Riyal (QAR)', bdt: 33.0 },
+  OMR: { label: 'ওমানি রিয়াল (OMR)', labelEn: 'Omani Rial (OMR)', bdt: 311.0 },
+  MYR: { label: 'মালয়েশিয়ান রিঙ্গিত (MYR)', labelEn: 'Malaysian Ringgit (MYR)', bdt: 27.2 },
+  SGD: { label: 'সিঙ্গাপুর ডলার (SGD)', labelEn: 'Singapore Dollar (SGD)', bdt: 90.0 },
+  EUR: { label: 'ইউরো (EUR)', labelEn: 'Euro (EUR)', bdt: 129.0 },
+  GBP: { label: 'পাউন্ড (GBP)', labelEn: 'British Pound (GBP)', bdt: 152.0 },
+  USD: { label: 'মার্কিন ডলার (USD)', labelEn: 'US Dollar (USD)', bdt: 120.0 },
 }
 
 const HOTLINES = [
-  { country: 'বাংলাদেশ (BMET ও প্রবাসী কল্যাণ)', number: '16135', note: '২৪/৭ সরকারি প্রবাসী হেল্পলাইন (ফ্রি)' },
-  { country: 'সৌদি আরব — বাংলাদেশ দূতাবাস (রিয়াদ)', number: '+966 11 419 5300', note: 'শ্রম উইং ও জরুরি পাসপোর্ট সহায়তা' },
-  { country: 'সৌদি আরব — কনস্যুলেট জেনারেল (জেদ্দা)', number: '+966 12 687 8465', note: 'পশ্চিম অঞ্চল শ্রম ও আটক সহায়তা' },
-  { country: 'সংযুক্ত আরব আমিরাত (আবুধাবি দূতাবাস)', number: '+971 2 446 5100', note: 'শ্রম ও কনস্যুলার ইমার্জেন্সি' },
-  { country: 'কাতার (দোহা দূতাবাস)', number: '+974 4467 1927', note: 'জরুরি শ্রম কল্যাণ ডেস্ক' },
-  { country: 'মালয়েশিয়া (কুয়ালালামপুর হাইকমিশন)', number: '+60 3 2604 0946', note: 'শ্রমিক সুরক্ষা ও বৈধতা সহায়তা' },
+  { country: 'বাংলাদেশ (BMET ও প্রবাসী কল্যাণ)', countryEn: 'Bangladesh (BMET & Probashi Welfare)', number: '16135', note: '২৪/৭ সরকারি প্রবাসী হেল্পলাইন (ফ্রি)', noteEn: '24/7 Official Migrant Helpline (Free)' },
+  { country: 'সৌদি আরব — বাংলাদেশ দূতাবাস (রিয়াদ)', countryEn: 'Saudi Arabia — Bangladesh Embassy (Riyadh)', number: '+966 11 419 5300', note: 'শ্রম উইং ও জরুরি পাসপোর্ট সহায়তা', noteEn: 'Labor Wing & Emergency Passport Support' },
+  { country: 'সৌদি আরব — কনস্যুলেট জেনারেল (জেদ্দা)', countryEn: 'Saudi Arabia — Consulate General (Jeddah)', number: '+966 12 687 8465', note: 'পশ্চিম অঞ্চল শ্রম ও আটক সহায়তা', noteEn: 'Western Region Labor & Detention Help' },
+  { country: 'সংযুক্ত আরব আমিরাত (আবুধাবি দূতাবাস)', countryEn: 'UAE — Bangladesh Embassy (Abu Dhabi)', number: '+971 2 446 5100', note: 'শ্রম ও কনস্যুলার ইমার্জেন্সি', noteEn: 'Labor & Consular Emergency Desk' },
+  { country: 'কাতার (দোহা দূতাবাস)', countryEn: 'Qatar — Bangladesh Embassy (Doha)', number: '+974 4467 1927', note: 'জরুরি শ্রম কল্যাণ ডেস্ক', noteEn: 'Emergency Labor Welfare Desk' },
+  { country: 'মালয়েশিয়া (কুয়ালালামপুর হাইকমিশন)', countryEn: 'Malaysia — High Commission (Kuala Lumpur)', number: '+60 3 2604 0946', note: 'শ্রমিক সুরক্ষা ও বৈধতা সহায়তা', noteEn: 'Worker Protection & Legalization Help' },
 ]
 
 interface PhraseCard {
@@ -481,20 +481,23 @@ export default function Laws() {
             {/* Quick question chips */}
             <div className="mt-4 flex flex-wrap gap-2">
               {[
-                'কফিল পাসপোর্ট আটকে রাখলে কী করব?',
-                '৩ মাস বেতন না দিলে অভিযোগ করব কীভাবে?',
-                'প্রবাসী কল্যাণ ব্যাংক থেকে ঋণ পাওয়ার উপায় কী?',
-                'দালাল ৩.৫ লাখ টাকা চাইলে বৈধ কিনা?',
-              ].map((sampleQ) => (
+                { bn: 'কফিল পাসপোর্ট আটকে রাখলে কী করব?', en: 'What if my sponsor holds my passport?' },
+                { bn: '৩ মাস বেতন না দিলে অভিযোগ করব কীভাবে?', en: 'How to complain for 3 months unpaid wages?' },
+                { bn: 'প্রবাসী কল্যাণ ব্যাংক থেকে ঋণ পাওয়ার উপায় কী?', en: 'How to apply for a 9% Probashi Kalyan Bank loan?' },
+                { bn: 'দালাল ৩.৫ লাখ টাকা চাইলে বৈধ কিনা?', en: 'Is a ৳350,000 broker fee legal under BMET?' },
+              ].map((item) => {
+                const sampleQ = bi(item.bn, item.en)
+                return (
                 <button
-                  key={sampleQ}
+                  key={item.en}
                   type="button"
                   onClick={() => sendChat(sampleQ)}
                   className="rounded-xl border border-line bg-[var(--color-surface-2)] px-3 py-1.5 text-xs font-semibold text-ink/80 transition hover:border-brand/40 hover:text-brand"
                 >
                   {sampleQ}
                 </button>
-              ))}
+                )
+              })}
             </div>
 
             {!user && (
@@ -831,7 +834,7 @@ export default function Laws() {
                           topic === k ? 'bg-brand text-white' : 'bg-[var(--color-surface-2)] text-ink hover:text-brand'
                         }`}
                       >
-                        {v}
+                        {bi(v.bn, v.en)}
                       </button>
                     ))}
                   </div>
@@ -873,8 +876,8 @@ export default function Laws() {
                           {art.violationSeverity}
                         </span>
                       </div>
-                      <p className="mt-3 text-base font-medium leading-relaxed text-ink">{art.legalTextBn}</p>
-                      <p className="mt-2 font-latin text-xs leading-relaxed text-ink/65">{art.legalTextEn}</p>
+                      <p className="mt-3 text-base font-medium leading-relaxed text-ink">{lang === 'en' ? art.legalTextEn : art.legalTextBn}</p>
+                      <p className="mt-2 font-latin text-xs leading-relaxed text-ink/65">{lang === 'en' ? art.legalTextBn : art.legalTextEn}</p>
                       {art.legalTextAr && (
                         <div className="mt-3 flex items-center justify-between gap-3 rounded-xl border border-line bg-[var(--color-surface-2)] p-3">
                           <p dir="rtl" className="text-sm text-ink/85">{art.legalTextAr}</p>
@@ -1315,8 +1318,8 @@ export default function Laws() {
                 {HOTLINES.map((h) => (
                   <div key={h.number} className="flex flex-col justify-between rounded-2xl border border-line bg-white p-5">
                     <div>
-                      <div className="text-sm font-bold text-ink">{h.country}</div>
-                      <div className="mt-1 text-xs text-ink/65">{h.note}</div>
+                      <div className="text-sm font-bold text-ink">{bi(h.country, h.countryEn)}</div>
+                      <div className="mt-1 text-xs text-ink/65">{bi(h.note, h.noteEn)}</div>
                     </div>
                     <div className="mt-4 flex items-center justify-between border-t border-line pt-3">
                       <span className="font-latin text-base font-extrabold text-brand">{h.number}</span>
@@ -1348,7 +1351,7 @@ export default function Laws() {
                     className="w-full rounded-lg border border-line px-3.5 py-2.5 text-sm outline-none focus:border-brand"
                   >
                     {Object.entries(CURRENCY_RATE).map(([k, v]) => (
-                      <option key={k} value={k}>{v.label}</option>
+                      <option key={k} value={k}>{bi(v.label, v.labelEn)}</option>
                     ))}
                   </select>
                 </div>

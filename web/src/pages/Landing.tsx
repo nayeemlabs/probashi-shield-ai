@@ -17,7 +17,8 @@ const pillars = [
     icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-6 w-6"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h4"/></svg>,
     titleKey: 'feat.1.title',
     descKey: 'feat.1.desc',
-    tag: 'চুক্তি ও বেতন যাচাই',
+    tagBn: 'চুক্তি ও বেতন যাচাই',
+    tagEn: 'Contract & Pay Check',
   },
   {
     to: '/agency',
@@ -25,7 +26,8 @@ const pillars = [
     icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-6 w-6"><path d="M9 12l2 2 4-4"/><circle cx="12" cy="12" r="9"/></svg>,
     titleKey: 'feat.2.title',
     descKey: 'feat.2.desc',
-    tag: 'এজেন্সি ও ভিসা লিংক',
+    tagBn: 'এজেন্সি ও ভিসা লিংক',
+    tagEn: 'Agency & Visa Links',
   },
   {
     to: '/vault',
@@ -33,7 +35,8 @@ const pillars = [
     icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-6 w-6"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>,
     titleKey: 'feat.3.title',
     descKey: 'feat.3.desc',
-    tag: 'পাসপোর্ট ও বেতন খাতা',
+    tagBn: 'পাসপোর্ট ও বেতন খাতা',
+    tagEn: 'Passport & Wage Log',
   },
   {
     to: '/eoc',
@@ -41,7 +44,8 @@ const pillars = [
     icon: <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" className="h-6 w-6"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>,
     titleKey: 'feat.4.title',
     descKey: 'feat.4.desc',
-    tag: 'জরুরি SOS ও দূতাবাস',
+    tagBn: 'জরুরি SOS ও দূতাবাস',
+    tagEn: 'Emergency SOS & Help',
   },
 ]
 
@@ -423,8 +427,8 @@ export default function Landing() {
                   <h3 className="text-lg font-bold text-ink group-hover:text-brand">{t(p.titleKey)}</h3>
                   <p className="mt-2 text-sm leading-relaxed text-ink/70">{t(p.descKey)}</p>
                 </div>
-                <div className="mt-5 flex items-center justify-between border-t border-line pt-3 font-latin text-xs font-semibold text-ink/55">
-                  <span>{p.tag}</span>
+                <div className="mt-5 flex items-center justify-between border-t border-line pt-3 text-xs font-semibold text-ink/60">
+                  <span>{bi(p.tagBn, p.tagEn)}</span>
                   <span className="text-brand transition-transform group-hover:translate-x-1">→</span>
                 </div>
               </Link>
@@ -447,26 +451,26 @@ export default function Landing() {
               {[
                 {
                   step: '01',
-                  title: bi('ELA ফরেনসিক ও OCR', 'ELA Forensics & OCR'),
+                  title: bi('চুক্তি বা ভিসার ছবি দিন', 'Upload Contract or Visa Photo'),
                   desc: bi(
-                    'আপলোডের সাথে সাথেই ব্রাউজারে হোয়াইটনার/এডিটিং হিটম্যাপ এবং আরবি+ইংরেজি OCR ও পাসপোর্ট MRZ তৈরি হয়।',
-                    'Detects altered digits via HTML5 Canvas ELA and extracts Arabic+English OCR & Passport MRZ locally.',
+                    'আপলোডের সাথে সাথেই আপনার ফোনে ভুয়া এডিটিং ও আরবি/ইংরেজি লেখা পড়া শুরু হয়।',
+                    'Instantly checks for edited digits and reads Arabic/English text & Passport MRZ right on your phone.',
                   ),
                 },
                 {
                   step: '02',
-                  title: bi('ডুয়াল-ডক ভিশন AI মেশ', 'Dual-Doc Vision AI Mesh'),
+                  title: bi('একাধিক AI দিয়ে যাচাই', 'Verified by Multi-Model AI'),
                   desc: bi(
-                    'Gemini Flash → Groq → Workers AI Llama 4 Scout স্বয়ংক্রিয়ভাবে কন্ট্রাক্ট ও পাসপোর্ট/ভিসা মিলিয়ে পড়ে।',
-                    'Automatic failover across Gemini Flash, Groq, and Cloudflare Llama 4 Scout reads and cross-checks documents.',
+                    'আমাদের AI সিস্টেম চুক্তির আসল বেতন, পদবি ও লুকানো শর্তগুলো মিলিয়ে দেখে।',
+                    'Multi-engine AI automatically cross-checks actual salary, job title, and hidden penalty clauses.',
                   ),
                 },
                 {
                   step: '03',
-                  title: bi('Triple-RAG ও বাংলা ভয়েস', 'Triple-RAG & Bangla Voice'),
+                  title: bi('সহজ বাংলা রিপোর্ট ও ভয়েস', 'Plain Verdict & Voice Guide'),
                   desc: bi(
-                    'KSA শ্রম আইন, BMET এজেন্সি গ্রাফ ও দালালের কথা মিলিয়ে বাংলা অডিও এবং WhatsApp/PDF ডসিয়ার দেয়।',
-                    'Cross-checks Gulf labor laws, BMET/Kafil graph, and broker claims into a spoken Bangla summary.',
+                    'শ্রম আইন ও এজেন্সির রেকর্ড মিলিয়ে সহজ বাংলা/ইংরেজি রিপোর্ট এবং জরুরি সহায়তা দেয়।',
+                    'Cross-checks labor laws and agency records into an easy-to-understand verdict and rescue plan.',
                   ),
                 },
               ].map((item) => (

@@ -46,11 +46,11 @@
   --font-arabic: 'Noto Naskh Arabic', 'Noto Sans Bengali', serif;
 }
 
-/* Dark theme token overrides — cohesive midnight slate elevation */
+/* Dark theme token overrides — WCAG 2.2 AA midnight slate elevation */
 .dark {
   color-scheme: dark;
   --color-brand: #6FA0FF;
-  --color-brand-dark: #3B82F6;
+  --color-brand-dark: #2563EB;
   --color-brand-light: #93C5FD;
   --color-safe: #34D399;
   --color-warn: #FBBF24;
@@ -58,17 +58,29 @@
   --color-gold: #FBBF24;
 
   --color-mist: #0B1120;
-  --color-surface: #131C31;
-  --color-surface-2: #1B2742;
-  --color-ink: #EAF0FF;
-  --color-line: #283859;
+  --color-surface: #111A2E;
+  --color-surface-2: #1A2642;
+  --color-ink: #EEF3FF;
+  --color-line: #273758;
+}
+
+/* High-contrast solid action buttons in Dark Mode so text-white always meets WCAG AA */
+.dark .bg-brand { background-color: #2563EB; }
+.dark .bg-brand:hover, .dark .hover\:bg-brand-dark:hover { background-color: #1D4ED8; }
+.dark .bg-safe { background-color: #059669; }
+.dark .bg-danger { background-color: #DC2626; }
+.dark .bg-warn { background-color: #D97706; }
+
+.dark select option {
+  background-color: #111A2E;
+  color: #EEF3FF;
 }
 
 .bg-white { background-color: var(--color-surface); }
 .bg-white\/90 { background-color: rgba(255, 255, 255, 0.92); }
 .bg-white\/95 { background-color: rgba(255, 255, 255, 0.96); }
-.dark .bg-white\/90 { background-color: rgba(15, 23, 42, 0.92); }
-.dark .bg-white\/95 { background-color: rgba(15, 23, 42, 0.96); }
+.dark .bg-white\/90 { background-color: rgba(17, 26, 46, 0.92); }
+.dark .bg-white\/95 { background-color: rgba(17, 26, 46, 0.96); }
 
 html {
   font-family: var(--font-bangla);

@@ -322,11 +322,13 @@ function levenshteinDist(a: string, b: string): number {
 }
 
 export function executeCapability200(toolId: string, rawInput: string): Capability200Result | null {
+  if (typeof toolId !== 'string') return null
   const started = Date.now()
   const def = CAPABILITIES_200.find((c) => c.id === toolId)
   if (!def) return null
 
-  const input = (rawInput || def.sampleInput).trim().slice(0, 600)
+  const safeRaw = typeof rawInput === 'string' && rawInput ? rawInput : def.sampleInput
+  const input = safeRaw.trim().slice(0, 600)
   const low = input.toLowerCase()
   const nums = extractNums(input)
 
@@ -559,7 +561,7 @@ export function executeCapability200(toolId: string, rawInput: string): Capabili
 }
 
 export function verifyPublicArtifact(codeRaw: string) {
-  const code = codeRaw.trim()
+  const code = (typeof codeRaw === 'string' ? codeRaw : '').trim().slice(0, 2400)
   const upper = code.toUpperCase()
   if (upper.includes('RL-1428')) {
     return {

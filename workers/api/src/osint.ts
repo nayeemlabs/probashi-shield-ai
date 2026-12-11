@@ -60,8 +60,42 @@ export interface OsintSearchResponse {
 const DOMAIN_RE = /^(?:[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.)+[a-z]{2,24}$/
 const IPV4_RE = /^\d{1,3}(\.\d{1,3}){3}$/
 
-export function extractSafeDomain(raw?: string): string | null {
-  if (!raw) return null
+const BLOCKED_DOMAIN_SUFFIXES = [
+  '.localhost',
+  '.local',
+  '.internal',
+  '.arpa',
+  '.corp',
+  '.lan',
+  '.intranet',
+  '.invalid',
+  '.onion',
+  '.test',
+  '.example',
+  '.nip.io',
+  '.sslip.io',
+  '.xip.io',
+  '.localtest.me',
+  '.lvh.me',
+  '.vcap.me',
+  '.traefik.me',
+]
+
+const BLOCKED_EXACT_DOMAINS = new Set([
+  'localhost',
+  'nip.io',
+  'sslip.io',
+  'xip.io',
+  'localtest.me',
+  'lvh.me',
+  'vcap.me',
+  'traefik.me',
+])
+
+const EMBEDDED_PRIVATE_IP_RE = /(^|\.)(127[.-]0[.-]0[.-]1|169[.-]254[.-]\d+[.-]\d+|10[.-]\d+[.-]\d+[.-]\d+|192[.-]168[.-]\d+[.-]\d+|0[.-]0[.-]0[.-]0)(\.|$)/
+
+export function extractSafeDomain(raw?: unknown): string | null {
+  if (typeof raw !== 'string' || !raw) return null
   const trimmed = raw.trim().toLowerCase()
   if (!trimmed || trimmed.length > 200) return null
 
@@ -83,7 +117,9 @@ export function extractSafeDomain(raw?: string): string | null {
   }
 
   if (!DOMAIN_RE.test(candidate) || IPV4_RE.test(candidate)) return null
-  if (candidate === 'localhost' || candidate.endsWith('.local') || candidate.endsWith('.internal')) return null
+  if (BLOCKED_EXACT_DOMAINS.has(candidate)) return null
+  if (BLOCKED_DOMAIN_SUFFIXES.some((sfx) => candidate.endsWith(sfx))) return null
+  if (EMBEDDED_PRIVATE_IP_RE.test(candidate)) return null
   return candidate
 }
 

@@ -307,8 +307,15 @@ function executeMcpTool(
     case 'create_welfare_checkin':
     case 'send_family_alert':
     case 'escalate_to_eoc':
-    case 'get_worker_status':
-      return { ok: true, tool: toolName, processedAt: new Date().toISOString(), args }
+    case 'get_worker_status': {
+      const cleanArgs: Record<string, string | number | boolean> = {}
+      for (const [k, v] of Object.entries(args).slice(0, 8)) {
+        if (typeof v === 'string') cleanArgs[k.slice(0, 32)] = v.slice(0, 240)
+        else if (typeof v === 'number' && Number.isFinite(v)) cleanArgs[k.slice(0, 32)] = v
+        else if (typeof v === 'boolean') cleanArgs[k.slice(0, 32)] = v
+      }
+      return { ok: true, tool: toolName, processedAt: new Date().toISOString(), args: cleanArgs }
+    }
     case 'update_docs_section':
     case 'publish_feature':
     case 'manage_team_profile':
@@ -350,18 +357,32 @@ export async function handleMcpRequest(
     }
   }
 
-  const rpc = (await req.json().catch(() => null)) as {
+  const lenHeader = Number(req.headers.get('content-length') ?? '0')
+  if (Number.isFinite(lenHeader) && lenHeader > 16_384) {
+    return { status: 413, body: { jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Payload too large' } } }
+  }
+  const rawText = await req.text().catch(() => '')
+  if (rawText.length > 16_384) {
+    return { status: 413, body: { jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Payload too large' } } }
+  }
+  let rpc: {
     jsonrpc?: string
     id?: string | number | null
     method?: string
     params?: Record<string, unknown>
-  } | null
+  } | null = null
+  try {
+    const parsed = JSON.parse(rawText, (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v))
+    if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) rpc = parsed
+  } catch {
+    rpc = null
+  }
 
   if (!rpc || typeof rpc.method !== 'string') {
     return { status: 400, body: { jsonrpc: '2.0', id: null, error: { code: -32600, message: 'Invalid JSON-RPC request' } } }
   }
 
-  const id = rpc.id ?? null
+  const id = typeof rpc.id === 'string' || typeof rpc.id === 'number' ? rpc.id : null
   switch (rpc.method) {
     case 'initialize':
       return {
@@ -408,10 +429,11 @@ export async function handleMcpRequest(
         },
       }
     case 'tools/call': {
-      const toolName = String(rpc.params?.name ?? '')
+      const paramsObj = rpc.params && typeof rpc.params === 'object' && !Array.isArray(rpc.params) ? rpc.params : {}
+      const toolName = typeof paramsObj.name === 'string' ? paramsObj.name.slice(0, 64) : ''
       const toolDef = spec.tools.find((t) => t.name === toolName)
       if (!toolDef) {
-        return { status: 200, body: { jsonrpc: '2.0', id, error: { code: -32601, message: `Unknown tool: ${toolName}` } } }
+        return { status: 200, body: { jsonrpc: '2.0', id, error: { code: -32601, message: 'Unknown tool' } } }
       }
       if (!hasRequiredAuth(toolDef.authRequired, user, isAdminFn)) {
         return {
@@ -419,7 +441,8 @@ export async function handleMcpRequest(
           body: { jsonrpc: '2.0', id, error: { code: -32001, message: `Forbidden: tool ${toolName} requires ${toolDef.authRequired} auth` } },
         }
       }
-      const args = (rpc.params?.arguments ?? {}) as Record<string, unknown>
+      const rawArgs = paramsObj.arguments
+      const args = (rawArgs && typeof rawArgs === 'object' && !Array.isArray(rawArgs) ? rawArgs : {}) as Record<string, unknown>
       const data = executeMcpTool(toolName, args, user, isAdminFn)
       return {
         status: 200,

@@ -7,21 +7,25 @@ service cloud.firestore {
     function isEmbassy() { return signedIn() && (request.auth.token.embassy == true || request.auth.token.role == 'embassy' || isAdmin()); }
     function isAdmin() { return signedIn() && (request.auth.token.admin == true || request.auth.token.role == 'admin'); }
 
-    // User profiles — owner only (never allow client-side privilege field writes)
+    // User profiles - owner only (never allow client-side privilege field writes or self-delete corruption)
     match /users/{uid} {
       allow read: if isSelf(uid) || isAdmin();
-      allow write: if isSelf(uid)
-        && !request.resource.data.keys().hasAny(['admin', 'embassy', 'role', 'claims']);
+      allow create: if isSelf(uid)
+        && !request.resource.data.keys().hasAny(['admin', 'isAdmin', 'embassy', 'isEmbassy', 'role', 'claims', 'orgId', 'orgRole', 'permissions']);
+      allow update: if isSelf(uid)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['admin', 'isAdmin', 'embassy', 'isEmbassy', 'role', 'claims', 'orgId', 'orgRole', 'permissions']);
+      allow delete: if isAdmin();
     }
 
-    // Contract audits — owner only (admin read for portal stats)
+    // Contract audits - owner only (admin read for portal stats; ownerId immutable)
     match /audits/{id} {
       allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
       allow read: if isAdmin() || (signedIn() && resource.data.ownerId == request.auth.uid);
-      allow update, delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+      allow update: if signedIn() && resource.data.ownerId == request.auth.uid && request.resource.data.ownerId == resource.data.ownerId;
+      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
     }
 
-    // Workers (migrants) — owner + linked family
+    // Workers (migrants) - owner + linked family (ownerId immutable)
     match /workers/{id} {
       allow read: if isAdmin() || isEmbassy() || (signedIn() && (
         resource.data.ownerId == request.auth.uid ||
@@ -31,18 +35,17 @@ service cloud.firestore {
         && request.resource.data.ownerId == request.auth.uid
         && (!('name' in request.resource.data) || (request.resource.data.name is string && request.resource.data.name.size() <= 120))
         && (!('familyIds' in request.resource.data) || (request.resource.data.familyIds is list && request.resource.data.familyIds.size() <= 10));
-      allow update: if isAdmin() || (signedIn() && (
+      allow update: if isAdmin() || (signedIn() && request.resource.data.ownerId == resource.data.ownerId && (
         resource.data.ownerId == request.auth.uid ||
         request.auth.uid in resource.data.familyIds ||
         (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['familyIds', 'updatedAt']) &&
-          request.resource.data.ownerId == resource.data.ownerId &&
           request.resource.data.familyIds.hasAll(resource.data.familyIds) &&
           request.auth.uid in request.resource.data.familyIds)
       ));
       allow delete: if isAdmin() || (signedIn() && resource.data.ownerId == request.auth.uid);
     }
 
-    // Worker 6-char Family Link Code directory — single doc get for linking, no collection scan
+    // Worker 6-char Family Link Code directory - single doc get for linking, no collection scan
     match /workerCodes/{code} {
       allow get: if signedIn();
       allow list: if false;
@@ -50,7 +53,7 @@ service cloud.firestore {
       allow delete: if isAdmin() || (signedIn() && resource.data.ownerId == request.auth.uid);
     }
 
-    // SOS incidents — owner + linked family + embassy/admin role
+    // SOS incidents - owner + linked family + embassy/admin role
     match /sosIncidents/{id} {
       allow create: if signedIn()
         && request.resource.data.ownerId == request.auth.uid
@@ -65,16 +68,17 @@ service cloud.firestore {
       allow delete: if isAdmin();
     }
 
-    // Agency partnership requests — owner-verified create, admin reads/updates/deletes
+    // Agency partnership requests - owner-verified create, admin reads/updates/deletes
     match /agencyRequests/{id} {
       allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
       allow read, update, delete: if isAdmin();
     }
 
-    // Community Scam Reports — public read, owner-verified create (pending moderation), embassy/admin moderate
+    // Community Scam Reports - public read, owner-verified create (pending moderation), embassy/admin moderate
     match /scamReports/{id} {
       allow read: if true;
       allow create: if signedIn()
+        && request.resource.data.keys().size() <= 15
         && request.resource.data.ownerId == request.auth.uid
         && request.resource.data.targetName is string
         && request.resource.data.targetName.size() >= 2
@@ -87,7 +91,7 @@ service cloud.firestore {
       allow delete: if isAdmin() || (signedIn() && resource.data.ownerId == request.auth.uid);
     }
 
-    // Verified BMET Agencies & Saudi Kafils Knowledge Graph — public read, embassy/admin write
+    // Verified BMET Agencies & Saudi Kafils Knowledge Graph - public read, embassy/admin write
     match /agencies/{id} {
       allow read: if true;
       allow write: if isEmbassy();
@@ -97,7 +101,7 @@ service cloud.firestore {
       allow write: if isEmbassy();
     }
 
-    // Agency Profile Ownership Claims — user creates pending claim, admin verifies
+    // Agency Profile Ownership Claims - user creates pending claim, admin verifies
     match /agencyClaims/{id} {
       allow create: if signedIn()
         && request.resource.data.ownerId == request.auth.uid
@@ -176,21 +180,23 @@ service cloud.firestore {
       }
     }
 
-    // Secure Document Vault — strict owner-only access (admin read for stats)
+    // Secure Document Vault - strict owner-only access (admin read for stats; ownerId immutable)
     match /vaultDocs/{id} {
       allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
       allow read: if isAdmin() || (signedIn() && resource.data.ownerId == request.auth.uid);
-      allow update, delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+      allow update: if signedIn() && resource.data.ownerId == request.auth.uid && request.resource.data.ownerId == resource.data.ownerId;
+      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
     }
 
-    // Monthly Wage & Overtime Ledger — owner CRUD, embassy/admin read for dispute evidence
+    // Monthly Wage & Overtime Ledger - owner CRUD, embassy/admin read for dispute evidence (ownerId immutable)
     match /wageLogs/{id} {
       allow create: if signedIn() && request.resource.data.ownerId == request.auth.uid;
       allow read: if isAdmin() || isEmbassy() || (signedIn() && resource.data.ownerId == request.auth.uid);
-      allow update, delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+      allow update: if signedIn() && resource.data.ownerId == request.auth.uid && request.resource.data.ownerId == resource.data.ownerId;
+      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
     }
 
-    // /docs system — public read, admin-only write
+    // /docs system - public read, admin-only write
     match /docsConfig/{id} {
       allow read: if true;
       allow write: if isAdmin();

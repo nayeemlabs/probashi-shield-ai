@@ -15,12 +15,13 @@ export function Footer() {
             </div>
           </div>
           <div className="flex flex-wrap gap-4 text-xs font-semibold">
-            <Link to="/audit" className="hover:text-brand">{t('nav.audit')}</Link>
-            <Link to="/vault" className="hover:text-brand">{lang === 'bn' ? 'ভল্ট ও বেতন' : 'Vault'}</Link>
-            <Link to="/agency" className="hover:text-brand">{lang === 'bn' ? 'এজেন্সি যাচাই' : 'Agencies'}</Link>
-            <Link to="/laws" className="hover:text-brand">{lang === 'bn' ? 'AI ও আইন' : 'AI & Laws'}</Link>
-            <Link to="/docs" className="hover:text-brand">{lang === 'bn' ? 'ডকস' : 'Docs'}</Link>
-            <Link to="/opensource" className="hover:text-brand">{bi('ওপেন-সোর্স API', 'Open Source')}</Link>
+            <Link to="/audit" className="hover:text-brand">{bi('চুক্তি চেক', 'Check Contract')}</Link>
+            <Link to="/agency" className="hover:text-brand">{bi('এজেন্সি চেক', 'Check Agency')}</Link>
+            <Link to="/laws" className="hover:text-brand">{bi('আইন ও হেল্পলাইন', 'Laws & Help')}</Link>
+            <Link to="/tools" className="hover:text-brand">{bi('সব সেবা', 'All Services')}</Link>
+            <Link to="/jobs" className="hover:text-brand">{bi('দালাল ছাড়া চাকরি', 'Direct Jobs')}</Link>
+            <Link to="/docs" className="hover:text-brand">{lang === 'bn' ? 'গাইড' : 'Guide'}</Link>
+            <Link to="/opensource" className="hover:text-brand">{bi('ডেভেলপার API', 'Developers')}</Link>
             <Link to="/privacy" className="hover:text-brand">{bi('গোপনীয়তা', 'Privacy')}</Link>
             <Link to="/terms" className="hover:text-brand">{bi('শর্তাবলি', 'Terms')}</Link>
           </div>

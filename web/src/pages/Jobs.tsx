@@ -65,64 +65,71 @@ export default function Jobs() {
       <Nav />
       <main className="mx-auto max-w-6xl px-4 py-10">
         <div className="rounded-3xl border border-line bg-white p-6 shadow-xs sm:p-8">
-          <span className="font-latin inline-flex rounded-full bg-safe/10 px-3 py-1 text-xs font-bold text-safe">
-            ILO C181 ZERO-FEE DIRECT-HIRE MARKETPLACE
+          <span className="inline-flex rounded-full bg-safe/10 px-3 py-1 text-xs font-bold text-safe">
+            {bi('ভিসা ও টিকিট খরচ কোম্পানি দেবে', 'Zero Worker Fee Jobs')}
           </span>
           <h1 className="mt-2.5 text-2xl font-extrabold text-ink sm:text-3xl">
-            {lang === 'bn' ? 'জিরো-ফি সরাসরি বিদেশি চাকরি (দালালমুক্ত পোর্টাল)' : 'Zero-Fee Employer-Pays Direct-Hire Marketplace'}
+            {lang === 'bn' ? 'দালাল ছাড়া সরাসরি বিদেশি চাকরি' : 'Zero-Fee Direct Foreign Jobs'}
           </h1>
           <p className="mt-1.5 max-w-3xl text-sm text-ink/70">
             {bi(
-              'আন্তর্জাতিক শ্রম আইন (ILO C181) অনুযায়ী প্রতিটি পদের সকল অভিবাসন খরচ ও বিমান ভাড়া নিয়োগকর্তা বহন করবে। কোনো দালাল বা মধ্যস্থতাকারীকে ৳১-ও দেবেন না।',
-              'Every employer listed here locks a recruitment escrow bond and pays 100% of visa, medical, and flight costs under ILO Convention No. 181.',
+              'এখানে থাকা প্রতিটি চাকরির ভিসা, মেডিকেল ও বিমান টিকিটের খরচ কোম্পানি নিজে দেয়। কাউকে কোনো টাকা দেবেন না।',
+              'Every company listed here pays 100% of visa, medical, and flight ticket costs. Never pay any broker.',
             )}
           </p>
 
-          <div className="mt-5 grid gap-3 sm:grid-cols-4">
+          <div className="mt-5 grid gap-3 sm:grid-cols-3">
             <select
               value={country}
               onChange={(e) => setCountry(e.target.value)}
-              className="min-h-[44px] rounded-xl border border-line px-3 text-xs font-bold"
+              className="min-h-[48px] rounded-xl border border-line px-3 text-xs font-bold"
             >
-              <option value="ALL">{bi(`সব দেশ (${totalOpenings} শূন্যপদ)`, `All Countries (${totalOpenings} openings)`)}</option>
-              <option value="Saudi Arabia">Saudi Arabia</option>
-              <option value="UAE">UAE</option>
-              <option value="Qatar">Qatar</option>
-              <option value="Malaysia">Malaysia</option>
-              <option value="Japan">Japan</option>
-              <option value="South Korea">South Korea</option>
+              <option value="ALL">{bi(`সব দেশ (${totalOpenings}টি খালি পদ)`, `All Countries (${totalOpenings} openings)`)}</option>
+              <option value="Saudi Arabia">{bi('সৌদি আরব', 'Saudi Arabia')}</option>
+              <option value="UAE">{bi('দুবাই / UAE', 'UAE')}</option>
+              <option value="Qatar">{bi('কাতার', 'Qatar')}</option>
+              <option value="Malaysia">{bi('মালয়েশিয়া', 'Malaysia')}</option>
+              <option value="Japan">{bi('জাপান', 'Japan')}</option>
+              <option value="South Korea">{bi('দক্ষিণ কোরিয়া', 'South Korea')}</option>
             </select>
             <input
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder={bi('পেশা বা শহর খুঁজুন (যেমন: Driver, AC)...', 'Search trade or city (e.g. Driver, AC)...')}
-              className="min-h-[44px] rounded-xl border border-line px-3.5 text-xs outline-none focus:border-brand sm:col-span-2"
+              placeholder={bi('কাজের নাম লিখুন (যেমন: Driver, AC, Cleaner)...', 'Search job (e.g. Driver, AC, Cleaner)...')}
+              className="min-h-[48px] rounded-xl border border-line px-4 text-sm outline-none focus:border-brand sm:col-span-2"
             />
-            <label className="flex items-center gap-2 rounded-xl border border-line bg-[var(--color-surface-2)]/60 px-3 text-xs font-semibold">
-              <input
-                type="checkbox"
-                checked={passportReady}
-                onChange={(e) => setPassportReady(e.target.checked)}
-                className="h-4 w-4 accent-[#0E8F5B]"
-              />
-              {bi('MRZ পাসপোর্ট প্রস্তুত', 'MRZ Passport Ready')}
-            </label>
           </div>
 
-          <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-ink/70">
-            <span>{bi('আপনার দক্ষতা / ইন্টারভিউ স্কোর (%):', 'Your Skill / Academy Score (%):')}</span>
-            <input
-              type="number"
-              min={40}
-              max={100}
-              value={skillScore}
-              onChange={(e) => setSkillScore(e.target.value)}
-              className="w-20 rounded-lg border border-line px-2.5 py-1 font-latin font-bold text-ink"
-            />
-            <Link to="/laws" className="font-bold text-brand hover:underline">
-              {bi('দক্ষতা যাচাই করুন (ইন্টারভিউ ও একাডেমি)', 'Verify Skill in Interview & Academy')}
-            </Link>
-          </div>
+          <details className="mt-3 rounded-xl border border-line bg-[var(--color-surface-2)]/50 px-3.5 py-2 text-xs text-ink/75">
+            <summary className="cursor-pointer font-bold text-ink/80">
+              {bi('পাসপোর্ট ও কাজের অভিজ্ঞতা যুক্ত করুন (ঐচ্ছিক)', 'Add Passport & Skill Readiness (Optional)')}
+            </summary>
+            <div className="mt-2.5 flex flex-wrap items-center gap-4">
+              <label className="flex items-center gap-2 font-semibold">
+                <input
+                  type="checkbox"
+                  checked={passportReady}
+                  onChange={(e) => setPassportReady(e.target.checked)}
+                  className="h-4 w-4 accent-[#0E8F5B]"
+                />
+                {bi('পাসপোর্ট তৈরি আছে', 'Passport Ready')}
+              </label>
+              <label className="flex items-center gap-2">
+                <span>{bi('দক্ষতা স্কোর (%):', 'Skill Score (%):')}</span>
+                <input
+                  type="number"
+                  min={40}
+                  max={100}
+                  value={skillScore}
+                  onChange={(e) => setSkillScore(e.target.value)}
+                  className="w-20 rounded-lg border border-line px-2.5 py-1 font-latin font-bold text-ink"
+                />
+              </label>
+              <Link to="/laws" className="font-bold text-brand hover:underline">
+                {bi('ইন্টারভিউ অনুশীলন করুন ->', 'Practice Interview ->')}
+              </Link>
+            </div>
+          </details>
         </div>
 
         {err && <div className="mt-4 rounded-xl bg-danger/10 p-3 text-xs font-bold text-danger">{err}</div>}
@@ -146,8 +153,8 @@ export default function Jobs() {
                   <div>
                     <div className="flex flex-wrap items-start justify-between gap-2">
                       <div>
-                        <span className="font-latin inline-block rounded-full bg-safe/15 px-2.5 py-0.5 text-[10px] font-extrabold text-safe">
-                          WORKER FEE: BDT 0 · ESCROW BONDED
+                        <span className="inline-block rounded-full bg-safe/15 px-2.5 py-0.5 text-[11px] font-bold text-safe">
+                          {bi('খরচ: ০ টাকা (কোম্পানি দেবে)', 'Worker Cost: BDT 0')}
                         </span>
                         <h2 className="mt-2 text-lg font-extrabold text-ink">{job.trade}</h2>
                         <div className="text-xs font-semibold text-ink/70">

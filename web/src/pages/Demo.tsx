@@ -43,25 +43,25 @@ export default function Demo() {
         <header className="hero-mesh rounded-3xl p-6 text-white sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-4">
             <div>
-              <span className="font-latin inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-[11px] font-bold">
+              <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-3 py-1 text-xs font-bold">
                 <span className="h-2 w-2 rounded-full bg-emerald-300" />
-                60-SECOND INTERACTIVE DEMO · ZERO LOGIN REQUIRED
+                {bi('লগইন ছাড়াই ১ মিনিটে উদাহরণ দেখুন', '1-Minute Example · No Login Required')}
               </span>
               <h1 className="font-display mt-3 text-2xl font-extrabold sm:text-4xl">
-                {bi('প্রবাসীশিল্ড লাইভ ফরেনসিক ডেমো (PS-2026-8841)', 'ProbashiShield Live Forensic Demo (PS-2026-8841)')}
+                {bi('দেখুন কীভাবে নকল ও আসল চুক্তি চেনা যায়', 'See How Fake vs Genuine Contracts Are Detected')}
               </h1>
               <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-blue-100/90 sm:text-sm">
                 {bi(
-                  'কোনো অ্যাকাউন্ট না খুলেই দেখুন কীভাবে আমাদের ডিটারমিনিস্টিক Triple-RAG ইঞ্জিন আসল ও ভুয়া বিদেশি চাকরির চুক্তি আলাদা করে ("Zero LLM Flag Guessing")।',
-                  'Experience deterministic Triple-RAG contract auditing, statutory matching, and wage-theft telemetry instantly without signing in.',
+                  'দালাল মুখে ড্রাইভার ও ২৫০০ রিয়াল বলে কীভাবে কাগজে ক্লিনার ও ৮০০ রিয়াল লিখে প্রতারণা করে, নিচের উদাহরণে সহজে দেখুন।',
+                  'See a real example of how a broker promises a 2,500 SAR Driver job while hiding an 800 SAR Cleaner contract.',
                 )}
               </p>
             </div>
             <div className="rounded-2xl border border-white/20 bg-white/10 p-4 text-xs">
-              <div className="font-latin text-[10px] font-bold uppercase text-emerald-200">SYNTHETIC WORKER PROFILE</div>
-              <div className="mt-1 text-base font-extrabold">Shafiqul Islam</div>
-              <div className="font-latin text-blue-100">ID: PS-2026-8841 · Riyadh Driver Corridor</div>
-              <div className="mt-1 font-latin text-[11px] text-amber-200">Promised: 2,500 SAR · Fee: ৳3,50,000</div>
+              <div className="text-[11px] font-bold text-emerald-200">{bi('নমুনা কর্মীর তথ্য', 'Example Worker')}</div>
+              <div className="mt-1 text-base font-extrabold">{bi('শফিকুল ইসলাম', 'Shafiqul Islam')}</div>
+              <div className="text-blue-100">{bi('সৌদি ড্রাইভার ভিসা (PS-2026-8841)', 'Riyadh Driver Visa (PS-2026-8841)')}</div>
+              <div className="mt-1 text-[11px] text-amber-200">{bi('বলেছে: ২,৫০০ রিয়াল · দাবি: ৳৩,৫০,০০০', 'Promised: 2,500 SAR · Fee: BDT 350,000')}</div>
             </div>
           </div>
         </header>
@@ -69,9 +69,9 @@ export default function Demo() {
         {/* 3 Mode Switcher Tabs */}
         <div className="grid grid-cols-1 gap-2 rounded-2xl border border-line bg-white p-1.5 sm:inline-grid sm:grid-cols-3">
           {[
-            { id: 'fraud', label: bi('ভুয়া চুক্তি শনাক্ত (Fraud Trap)', 'Fraudulent Contract Trap') },
-            { id: 'clean', label: bi('বৈধ চুক্তি যাচাই (Clean Control)', 'Clean Verified Contract') },
-            { id: 'trends', label: bi('বেতন ও সুরক্ষা গ্রাফ (Analytics)', 'Wage & Protection Charts') },
+            { id: 'fraud', label: bi('১. নকল চুক্তির উদাহরণ', '1. Fake Contract Example') },
+            { id: 'clean', label: bi('২. আসল চুক্তির উদাহরণ', '2. Genuine Contract Example') },
+            { id: 'trends', label: bi('৩. বেতনের তুলনা গ্রাফ', '3. Salary Comparison Chart') },
           ].map((t) => (
             <button
               key={t.id}
@@ -110,13 +110,20 @@ export default function Demo() {
               </button>
             </div>
 
-            <BackendTraceHud
-              activeEngine="Triple-RAG v3"
-              ocrChars={DEMO_FRAUD_TEXT.length}
-              maskedPiiCount={2}
-              citedLaws={fraudReport.findings.length}
-              running={!ranFraud}
-            />
+            <details className="rounded-2xl border border-line bg-[var(--color-surface)] p-4 text-xs">
+              <summary className="cursor-pointer font-bold text-ink/75">
+                {bi('ব্যাকএন্ড যাচাইয়ের টেকনিক্যাল তথ্য দেখুন', 'View Backend Verification Telemetry')}
+              </summary>
+              <div className="mt-3">
+                <BackendTraceHud
+                  activeEngine="Triple-RAG v3"
+                  ocrChars={DEMO_FRAUD_TEXT.length}
+                  maskedPiiCount={2}
+                  citedLaws={fraudReport.findings.length}
+                  running={!ranFraud}
+                />
+              </div>
+            </details>
 
             <div className="grid gap-4 md:grid-cols-2">
               <div className="rounded-2xl border border-line bg-white p-5">

@@ -420,26 +420,26 @@ export default function Laws() {
       <Nav />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:py-10">
         <div>
-          <span className="font-latin inline-block rounded-full border border-brand/20 bg-brand/8 px-3 py-1 text-[11px] font-bold tracking-wider text-brand">
-            PROBASHISHIELD LEGAL & SAFETY HUB
+          <span className="inline-block rounded-full border border-brand/20 bg-brand/8 px-3 py-1 text-xs font-bold text-brand">
+            {bi('প্রবাসী আইন ও জরুরি সহায়তা', 'Migrant Laws & Help')}
           </span>
           <h1 className="font-display mt-2.5 text-3xl font-bold text-ink sm:text-4xl">
-            {lang === 'bn' ? 'প্রবাসী আইন, আরবি কার্ড ও রেমিট্যান্স টুলকিট' : 'Labor Laws, Arabic Cards & Remittance Hub'}
+            {lang === 'bn' ? 'বিদেশের আইন, আরবি কথা ও বেতন হিসাব' : 'Foreign Laws, Arabic Phrases & Pay Calculator'}
           </h1>
           <p className="mt-1.5 max-w-2xl text-sm text-ink/70">
             {lang === 'bn'
-              ? 'বিদেশে যাওয়ার আগে এবং প্রবাসে থাকাকালীন আইনি অধিকার, আরবি জরুরি ভয়েস ও বৈধ ২.৫% রেমিট্যান্স হিসাব।'
-              : 'Statutory Gulf labor rights, Arabic emergency voice cards, and legal 2.5% remittance incentive calculator.'}
+              ? 'যেকোনো প্রশ্ন বাংলায় জিজ্ঞেস করুন, জরুরি আরবি কথা শুনুন এবং আপনার বেতন ও রেমিট্যান্সের সঠিক হিসাব দেখুন।'
+              : 'Ask any question in plain language, play spoken Arabic cards, and calculate your rightful pay and remittance.'}
           </p>
         </div>
 
         {/* Consolidated 5 Primary Tabs */}
         <div className="mt-6 grid grid-cols-2 gap-2 rounded-2xl border border-line bg-white p-1.5 sm:inline-grid sm:grid-cols-5">
           {[
-            { id: 'ai', label: bi('AI অভিভাবক', 'AI Guardian') },
-            { id: 'interview', label: bi('ইন্টারভিউ কোচ', 'Interview Coach') },
-            { id: 'guide', label: bi('দেশ ও শ্রম আইন', 'Laws & Guides') },
-            { id: 'phrases', label: bi('আরবি ও হটলাইন', 'Arabic & Help') },
+            { id: 'ai', label: bi('প্রশ্ন করুন', 'Ask Question') },
+            { id: 'interview', label: bi('ইন্টারভিউ অনুশীলন', 'Interview Practice') },
+            { id: 'guide', label: bi('দেশের আইন', 'Country Laws') },
+            { id: 'phrases', label: bi('আরবি কথা ও নম্বর', 'Arabic & Helplines') },
             { id: 'calc', label: bi('বেতন ও রেমিট্যান্স', 'Pay & Remit') },
           ].map((item) => (
             <button

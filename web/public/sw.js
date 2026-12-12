@@ -1,4 +1,4 @@
-const CACHE = 'probashi-shield-v6'
+const CACHE = 'probashi-shield-v7'
 const OFFLINE_ASSETS = [
   '/',
   '/tools',

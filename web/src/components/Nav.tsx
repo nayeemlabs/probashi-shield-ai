@@ -82,37 +82,37 @@ export function Nav() {
   }, [sosState, sosCountdown, sendSos])
 
   const primaryLinks = [
-    { to: '/audit', label: bi('চুক্তি যাচাই', 'Check Contract') },
-    { to: '/agency', label: bi('এজেন্সি যাচাই', 'Check Agency') },
-    { to: '/laws', label: bi('আইন ও সহায়তা', 'Laws & Help') },
-    { to: '/tools', label: bi('সব ফিচার (২০০+)', 'All Tools (200+)') },
-    { to: '/demo', label: bi('লাইভ ডেমো', 'Live Demo') },
+    { to: '/audit', label: bi('চুক্তি চেক', 'Check Contract') },
+    { to: '/agency', label: bi('এজেন্সি চেক', 'Check Agency') },
+    { to: '/laws', label: bi('আইন ও হেল্প', 'Laws & Help') },
+    { to: '/tools', label: bi('সব সেবা', 'All Services') },
   ]
 
   const moreGroups = [
     {
-      heading: bi('কর্মী ও পরিবার', 'Workers & Family'),
+      heading: bi('প্রবাসী ও পরিবার', 'Workers & Family'),
       items: [
-        { to: '/verify', label: bi('QR ও সার্টিফিকেট যাচাই', 'QR & Badge Verifier'), sub: bi('১ সেকেন্ডে এসক্রো, CSDDD ও RL চেক', '1-sec Escrow, CSDDD & RL check') },
-        { to: '/vault', label: bi('নিরাপদ ভল্ট', 'Safe Vault'), sub: bi('পাসপোর্ট, কন্ট্রাক্ট ও বেতন খাতা', 'Encrypted docs & wage log') },
-        { to: '/family', label: bi('পরিবার ট্র্যাকিং', 'Family Tracking'), sub: bi('নিরাপদ অবস্থান ও ফ্লাইট আপডেট', 'Safe landing & family alerts') },
-        { to: '/cases', label: bi('মামলা ও অভিযোগ', 'Legal Cases'), sub: bi('প্রমাণ ভল্ট ও আইনি নোটিশ', 'Evidence & legal notices') },
+        { to: '/verify', label: bi('সার্টিফিকেট ও লাইসেন্স চেক', 'Certificate & License Check'), sub: bi('১ সেকেন্ডে আসল বা নকল দেখুন', 'Instant authenticity check') },
+        { to: '/vault', label: bi('কাগজপত্রের নিরাপদ ভল্ট', 'Safe Document Vault'), sub: bi('পাসপোর্ট, চুক্তি ও বেতন হিসাব', 'Keep passport & pay records') },
+        { to: '/family', label: bi('পরিবার ট্র্যাকিং', 'Family Tracking'), sub: bi('ফ্লাইট ও নিরাপদ অবস্থান আপডেট', 'Safe arrival & location') },
+        { to: '/cases', label: bi('অভিযোগ ও আইনি সাহায্য', 'Complaints & Legal Help'), sub: bi('প্রমাণ রাখা ও আবেদন তৈরি', 'Save proof & legal letters') },
       ],
     },
     {
-      heading: bi('চাকরি, এজেন্সি ও দূতাবাস', 'Jobs, Agency & Embassy'),
+      heading: bi('চাকরি ও দূতাবাস', 'Jobs & Embassy'),
       items: [
-        { to: '/jobs', label: bi('জিরো-ফি সরাসরি চাকরি', 'Direct-Hire Jobs'), sub: bi('দালালমুক্ত Employer-Pays পোর্টাল', 'BDT 0 worker fee jobs') },
-        { to: '/eoc', label: bi('দূতাবাস জরুরি (EOC)', 'Embassy EOC'), sub: bi('তাৎক্ষণিক রেসকিউ ডসিয়ার', 'Crisis rescue desk') },
-        { to: '/app', label: bi('এজেন্সি ওয়ার্কস্পেস', 'Agency Portal'), sub: bi('বাল্ক অডিট ও কমপ্লায়েন্স', 'B2B bulk compliance') },
+        { to: '/jobs', label: bi('দালাল ছাড়া সরাসরি চাকরি', 'Zero-Fee Direct Jobs'), sub: bi('০ টাকা খরচে বিদেশি চাকরি', 'Employer pays all costs') },
+        { to: '/eoc', label: bi('দূতাবাস জরুরি সাহায্য', 'Embassy Emergency Help'), sub: bi('বিপদে দ্রুত উদ্ধার সহায়তা', '24/7 crisis rescue desk') },
+        { to: '/app', label: bi('এজেন্সি অফিস প্যানেল', 'Agency Office Portal'), sub: bi('এজেন্সির একসাথে কাগজ যাচাই', 'Agency bulk check portal') },
       ],
     },
     {
-      heading: bi('প্ল্যাটফর্ম ও ওপেন-সোর্স', 'Platform & Open-Source'),
+      heading: bi('উদাহরণ ও অন্যান্য', 'Demo & Info'),
       items: [
-        { to: '/business-model', label: bi('প্রাইসিং ও মডেল', 'Pricing & Model'), sub: bi('শ্রমিক ফ্রি · B2B SaaS', 'BDT 0 workers · B2B') },
-        { to: '/docs', label: bi('গাইড ও ডকস', 'Guides & Docs'), sub: bi('বিস্তারিত ডকুমেন্টেশন ও পিচ', 'Documentation & pitch') },
-        { to: '/opensource', label: bi('ওপেন-সোর্স (MIT) ও API', 'Open-Source & API'), sub: bi('AI মডেল, MCP ও ফায়ারওয়াল', 'AI mesh, MCP & security') },
+        { to: '/demo', label: bi('১ মিনিটে উদাহরণ দেখুন', '1-Minute Example Demo'), sub: bi('লগইন ছাড়াই কীভাবে কাজ করে দেখুন', 'See how fake contracts are caught') },
+        { to: '/docs', label: bi('ব্যবহার গাইড ও তথ্য', 'User Guide & Info'), sub: bi('সহজ নিয়মাবলি ও পরিচিতি', 'Platform overview & guide') },
+        { to: '/business-model', label: bi('প্রাইসিং ও পরিকল্পনা', 'Pricing & Plans'), sub: bi('শ্রমিক ফ্রি · অফিস প্ল্যান', 'Free for workers') },
+        { to: '/opensource', label: bi('ডেভেলপার ও API', 'Developers & Open-Source'), sub: bi('ওপেন-সোর্স কোড ও টেকনিক্যাল টুল', 'Technical API playground') },
       ],
     },
   ]
@@ -389,9 +389,9 @@ export function Nav() {
       >
         {[
           { to: '/', label: bi('হোম', 'Home'), icon: 'M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 0 0 1 1h3m10-11l2 2m-2-2v10a1 1 0 0 1-1 1h-3m-6 0a1 1 0 0 0 1-1v-4a1 1 0 0 1 1-1h2a1 1 0 0 1 1 1v4a1 1 0 0 0 1 1h3' },
-          { to: '/audit', label: bi('যাচাই', 'Audit'), icon: 'M9 12h6M9 16h4M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z' },
-          { to: '/vault', label: bi('ভল্ট', 'Vault'), icon: 'M12 15v2m-6 4h12a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2zm10-10V7a4 4 0 0 0-8 0v4h8z' },
-          { to: '/laws', label: bi('আইন', 'Laws'), icon: 'M12 6v6l4 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z' },
+          { to: '/audit', label: bi('চুক্তি চেক', 'Contract'), icon: 'M9 12h6M9 16h4M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z' },
+          { to: '/agency', label: bi('এজেন্সি', 'Agency'), icon: 'M9 12l2 2 4-4m6 2a9 9 0 1 1-18 0 9 9 0 0 1 18 0z' },
+          { to: '/tools', label: bi('সব সেবা', 'Services'), icon: 'M4 6h16M4 12h16M4 18h10' },
         ].map((item) => {
           const active = pathname === item.to
           return (

@@ -342,12 +342,12 @@ export default function Agency() {
     <div className="min-h-screen flex flex-col">
       <Nav />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:py-10">
-        <span className="font-latin inline-block rounded-full border border-safe/20 bg-safe/10 px-3 py-1 text-[11px] font-bold tracking-wider text-safe">
-          LIVE GLOBAL OSINT + BMET REGISTRY
+        <span className="inline-block rounded-full border border-safe/20 bg-safe/10 px-3 py-1 text-xs font-bold text-safe">
+          {bi('এজেন্সি ও কোম্পানি যাচাই', 'Agency & Company Check')}
         </span>
-        <h1 className="font-display mt-2.5 text-3xl font-bold text-ink sm:text-4xl">{bi('গ্লোবাল এজেন্সি, নিয়োগকর্তা ও ডোমেইন যাচাই কেন্দ্র', 'Global Agency, Employer & Domain Intelligence Hub')}</h1>
+        <h1 className="font-display mt-2.5 text-3xl font-bold text-ink sm:text-4xl">{bi('এজেন্সি, বিদেশি কোম্পানি বা ওয়েবসাইট যাচাই করুন', 'Verify Any Recruiting Agency, Employer, or Website')}</h1>
         <p className="mt-1 text-sm text-ink/70">
-          {bi('যেকোনো আন্তর্জাতিক কোম্পানি, ওয়েবসাইট ডোমেইন, BMET RL নম্বর বা কফিলের নাম লিখে ৬টি লাইভ পাবলিক রেজিস্ট্রি ও কমিউনিটি রেকর্ড একসাথে যাচাই করুন।', 'Search any global company, offer domain, BMET RL number, or Kafil across 6 live open-source public registries and local safety records.')}
+          {bi('লাইসেন্স নম্বর (যেমন RL-1428), কোম্পানির নাম অথবা ওয়েবসাইটের ঠিকানা লিখে আসল কি না এবং আগে কোনো অভিযোগ আছে কি না দেখুন।', 'Type an RL license number, foreign company name, or website address to check authenticity and past complaints.')}
         </p>
 
         {/* Live Graph + Open-Source OSINT Search */}
@@ -389,7 +389,7 @@ export default function Agency() {
                 disabled={osintBusy || (!queryText.trim() && !domainInput.trim())}
                 className="min-h-[48px] flex-1 rounded-xl bg-brand px-5 py-3 text-xs font-bold text-white transition hover:bg-brand-dark disabled:opacity-50 sm:flex-none"
               >
-                {osintBusy ? bi('খোঁজা হচ্ছে…', 'Searching…') : bi('লাইভ OSINT সার্চ', 'Live OSINT Search')}
+                {osintBusy ? bi('খোঁজা হচ্ছে...', 'Checking...') : bi('যাচাই করুন', 'Check Now')}
               </button>
               {(queryText || domainInput || osintResult) && (
                 <button

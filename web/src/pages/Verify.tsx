@@ -60,16 +60,16 @@ export default function Verify() {
       <Nav />
       <main className="mx-auto max-w-4xl px-4 py-10">
         <div className="rounded-3xl border border-line bg-white p-6 shadow-xs sm:p-8">
-          <span className="font-latin inline-flex rounded-full bg-brand/10 px-3 py-1 text-xs font-bold text-brand">
-            1-SECOND PUBLIC TRUST &amp; CREDENTIAL VERIFIER
+          <span className="inline-flex rounded-full bg-brand/10 px-3 py-1 text-xs font-bold text-brand">
+            {bi('১ সেকেন্ডে আসল-নকল যাচাই', 'Instant Authenticity Check')}
           </span>
           <h1 className="mt-2.5 text-2xl font-extrabold text-ink sm:text-3xl">
-            {bi('সার্টিফিকেট, এসক্রো বন্ড ও এজেন্সি ব্যাজ যাচাই করুন', 'Verify Agency Badges, Escrow Bonds, EU CSDDD & W3C Wallet')}
+            {bi('লাইসেন্স বা সার্টিফিকেট আসল কি না দেখুন', 'Check License or Certificate Authenticity')}
           </h1>
           <p className="mt-1.5 text-sm text-ink/70">
             {bi(
-              'যেকোনো বিদেশি বায়ার, দূতাবাস কর্মকর্তা বা পরিবার RL নম্বর, ESC-2026 এসক্রো আইডি, CSDDD সার্টিফিকেট বা W3C ক্রেডেনশিয়াল কোড দিয়ে আসল-নকল পরীক্ষা করতে পারেন।',
-              'Enter any BMET RL license, Smart Fee Escrow ID, EU CSDDD export certificate, or W3C Worker Credential JSON-LD snippet.',
+              'এজেন্সির লাইসেন্স নম্বর (যেমন RL-1428) অথবা সার্টিফিকেট কোড লিখে যাচাই বাটনে চাপ দিন।',
+              'Enter an agency RL license number or certificate ID below and click check.',
             )}
           </p>
 
@@ -111,15 +111,15 @@ export default function Verify() {
             <div className={`mt-6 rounded-2xl border-2 p-6 ${result.valid ? 'border-safe/40 bg-safe/5' : 'border-danger/40 bg-danger/5'}`}>
               <div className="flex flex-wrap items-center justify-between gap-3">
                 <div>
-                  <span className={`font-latin inline-block rounded-full px-3 py-1 text-xs font-extrabold ${result.valid ? 'bg-safe text-white' : 'bg-danger text-white'}`}>
-                    {result.status} · {result.artifactType}
+                  <span className={`inline-block rounded-full px-3 py-1 text-xs font-extrabold ${result.valid ? 'bg-safe text-white' : 'bg-danger text-white'}`}>
+                    {result.valid ? bi('সঠিক ও যাচাইকৃত', 'Verified Genuine') : bi('তথ্য মেলেনি / সাবধান', 'Not Verified')}
                   </span>
                   <h2 className="mt-2 text-xl font-extrabold text-ink">{result.entity}</h2>
-                  <p className="font-latin text-xs text-ink/60">Issuer: {result.issuer}</p>
+                  <p className="text-xs text-ink/60">{result.issuer}</p>
                 </div>
                 <div className="text-right">
                   <div className="font-latin text-3xl font-extrabold text-brand">{result.trustScore}/100</div>
-                  <div className="font-latin text-[10px] font-bold uppercase text-ink/55">TRUST SCORE</div>
+                  <div className="text-[11px] font-bold text-ink/55">{bi('বিশ্বাসযোগ্যতা স্কোর', 'Trust Score')}</div>
                 </div>
               </div>
               <p className="mt-3 text-sm font-semibold text-ink">{bi(result.detailsBn, result.detailsEn)}</p>
@@ -131,10 +131,10 @@ export default function Verify() {
               )}
               <div className="mt-4 flex flex-wrap gap-3 border-t border-line pt-3 text-xs font-bold">
                 <Link to="/agency" className="text-brand hover:underline">
-                  {bi('এজেন্সি ও OSINT হাবে যান →', 'Open Agency & OSINT Hub →')}
+                  {bi('এজেন্সি চেক পেজে যান ->', 'Go to Agency Check ->')}
                 </Link>
                 <Link to="/tools" className="text-safe hover:underline">
-                  {bi('২০০+ সুরক্ষা টুলস দেখুন →', 'Open 200-Feature Explorer →')}
+                  {bi('সব ফ্রি সেবা দেখুন ->', 'View All Services ->')}
                 </Link>
               </div>
             </div>

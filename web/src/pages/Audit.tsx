@@ -543,9 +543,9 @@ export default function Audit() {
           <Stepper
             activeStep={currentStep}
             steps={[
-              { n: 1, title: bi('১. ছবি আপলোড', '1. Upload Photo') },
-              { n: 2, title: bi('২. ELA ও OCR স্ক্যান', '2. ELA & OCR Scan') },
-              { n: 3, title: bi('৩. AI + আইনি রায়', '3. AI + Legal Verdict') },
+              { n: 1, title: bi('১. ছবি দিন', '1. Add Photo') },
+              { n: 2, title: bi('২. লেখা যাচাই', '2. Read Paper') },
+              { n: 3, title: bi('৩. সহজ বাংলা রিপোর্ট', '3. Simple Report') },
             ]}
           />
         </div>
@@ -711,7 +711,7 @@ export default function Audit() {
                           whisperBusy ? 'bg-danger text-white animate-pulse' : 'bg-safe/10 text-safe hover:bg-safe/20'
                         }`}
                       >
-                        {whisperBusy ? 'Whisper 6s…' : 'Whisper AI'}
+                        {whisperBusy ? bi('শুনছি (৬ সেকেন্ড)...', 'Listening 6s...') : bi('ভয়েস রেকর্ড', 'Record Voice')}
                       </button>
                     )}
                   </div>
@@ -728,44 +728,48 @@ export default function Audit() {
                 </p>
               </div>
 
-              {/* Optional Domain / Website Anti-Spoof Input */}
-              <div className="rounded-2xl border border-line bg-white p-4">
-                <label className="mb-1.5 block text-xs font-bold text-ink">
-                  {bi('নিয়োগকর্তা / এজেন্সির ওয়েবসাইট বা ইমেইল ডোমেইন (ঐচ্ছিক)', 'Employer / Agency Website or Email Domain (Optional)')}
-                </label>
-                <input
-                  value={senderDomain}
-                  onChange={(e) => setSenderDomain(e.target.value)}
-                  placeholder="e.g. aramco.com or hr@visa-agency.xyz"
-                  className="w-full rounded-xl border border-line bg-[var(--color-surface-2)]/50 px-3.5 py-2 font-latin text-xs outline-none transition focus:border-brand focus:bg-white"
-                />
-                <p className="mt-1 text-[11px] text-ink/55">
-                  {bi('RDAP ও DNS দিয়ে ডোমেইনের বয়স ও স্পুফিং ঝুঁকি লাইভ যাচাই হবে।', 'Runs live RDAP domain-age + DNS MX/SPF/DMARC anti-spoof verification.')}
-                </p>
-                <label className="mt-3 flex items-center gap-2 rounded-xl border border-safe/25 bg-safe/5 px-3 py-2 text-xs font-semibold text-ink">
-                  <input
-                    type="checkbox"
-                    checked={maskPii}
-                    onChange={(e) => setMaskPii(e.target.checked)}
-                    className="h-4 w-4 accent-[#0E8F5B]"
-                  />
-                  <span>
-                    {bi('ক্লাউড AI-এ পাঠানোর আগে পাসপোর্ট/ফোন নম্বর গোপন রাখুন (PII Redaction)', 'Mask Passport & Phone numbers before cloud inference (Privacy Guard)')}
-                  </span>
-                </label>
-                {piiMaskedCount > 0 && (
-                  <div className="mt-1.5 font-latin text-[10px] font-bold text-safe">
-                    Privacy Guard Active: {piiMaskedCount} sensitive field(s) masked locally before AI call
+              {/* Collapsible Optional Domain & Privacy Settings */}
+              <details className="rounded-2xl border border-line bg-white p-4">
+                <summary className="cursor-pointer text-xs font-bold text-ink/80">
+                  {bi('অতিরিক্ত অপশন ও গোপনীয়তা (ঐচ্ছিক)', 'Extra Options & Privacy (Optional)')}
+                </summary>
+                <div className="mt-3 space-y-3 border-t border-line pt-3">
+                  <div>
+                    <label className="mb-1.5 block text-xs font-bold text-ink">
+                      {bi('কোম্পানি বা এজেন্সির ওয়েবসাইট / ইমেইল (যদি থাকে)', 'Company Website or Email (If Any)')}
+                    </label>
+                    <input
+                      value={senderDomain}
+                      onChange={(e) => setSenderDomain(e.target.value)}
+                      placeholder="e.g. aramco.com or hr@visa-agency.xyz"
+                      className="w-full rounded-xl border border-line bg-[var(--color-surface-2)]/50 px-3.5 py-2 font-latin text-xs outline-none transition focus:border-brand focus:bg-white"
+                    />
                   </div>
-                )}
-              </div>
+                  <label className="flex items-center gap-2 rounded-xl border border-safe/25 bg-safe/5 px-3 py-2 text-xs font-semibold text-ink">
+                    <input
+                      type="checkbox"
+                      checked={maskPii}
+                      onChange={(e) => setMaskPii(e.target.checked)}
+                      className="h-4 w-4 accent-[#0E8F5B]"
+                    />
+                    <span>
+                      {bi('যাচাইয়ের সময় পাসপোর্ট ও ফোন নম্বর গোপন রাখুন', 'Hide passport & phone numbers automatically')}
+                    </span>
+                  </label>
+                  {piiMaskedCount > 0 && (
+                    <div className="text-[11px] font-bold text-safe">
+                      {bi(`${piiMaskedCount}টি ব্যক্তিগত নম্বর গোপন রাখা হয়েছে`, `${piiMaskedCount} personal number(s) hidden safely`)}
+                    </div>
+                  )}
+                </div>
+              </details>
 
               <button
                 onClick={submit}
                 disabled={!file || state === 'uploading'}
                 className="w-full rounded-xl bg-brand py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-brand-dark disabled:opacity-50"
               >
-                {state === 'uploading' ? bi('AI ও Triple-RAG বিশ্লেষণ চলছে…', 'Running AI & Triple-RAG Analysis…') : bi('ফ্রি অডিট চালান →', 'Run Free Audit →')}
+                {state === 'uploading' ? bi('কাগজটি যাচাই করা হচ্ছে...', 'Checking your document...') : bi('ফ্রি যাচাই করুন ->', 'Check Document Free ->')}
               </button>
 
               {msg && (
@@ -779,9 +783,9 @@ export default function Audit() {
             <div className="space-y-5 lg:col-span-7">
               {!hasOutput && (
                 <div className="rounded-2xl border border-line bg-white p-6 sm:p-8">
-                  <span className="font-latin text-[11px] font-bold tracking-wider text-brand">TRIPLE-LAYER VERIFICATION</span>
+                  <span className="text-xs font-bold text-brand">{bi('সহজ রিপোর্ট প্যানেল', 'Simple Report Panel')}</span>
                   <h2 className="mt-1 text-lg font-bold text-ink">
-                    {bi('এখানে আপনার পূর্ণাঙ্গ ফরেনসিক ও আইনি রায় দেখা যাবে', 'Your full forensic & legal audit verdict appears here')}
+                    {bi('ছবি দিলে এখানে সহজ বাংলায় রিপোর্ট দেখাবে', 'Upload a photo to see your report in plain language')}
                   </h2>
                   <p className="mt-1.5 text-xs leading-relaxed text-ink/65">
                     {bi(

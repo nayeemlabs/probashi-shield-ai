@@ -110,21 +110,18 @@
   }
 
   .btn--compact {
-    min-height: 40px;
+    height: 38px;
+    min-height: 38px;
     padding: 0 var(--space-md);
-    font-size: var(--text-sm);
-  }
-  @media (max-width: 1023px) {
-    .btn--compact {
-      min-height: 44px;
-    }
+    font-size: var(--text-xs);
   }
 
   /* Interactive Segmented Switch (Language: বাংলা | EN) */
   .seg-switch {
     display: inline-flex;
     align-items: stretch;
-    min-height: 40px;
+    height: 38px;
+    min-height: 38px;
     border: 1px solid var(--color-rule-2);
     background: var(--color-paper);
     transition: border-color var(--dur-micro) var(--ease-out);
@@ -136,7 +133,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    min-height: 38px;
+    height: 100%;
     padding: 0 var(--space-sm);
     border: 0;
     background: transparent;
@@ -161,22 +158,14 @@
     background: var(--color-ink);
     color: var(--color-paper);
   }
-  @media (max-width: 1023px) {
-    .seg-switch {
-      min-height: 44px;
-    }
-    .seg-switch__opt {
-      min-height: 42px;
-      min-width: 44px;
-    }
-  }
 
   /* Interactive Day/Night Mode Switch */
   .mode-switch {
     display: inline-flex;
     align-items: center;
     gap: var(--space-xs);
-    min-height: 40px;
+    height: 38px;
+    min-height: 38px;
     padding: var(--space-2xs) var(--space-sm) var(--space-2xs) var(--space-2xs);
     border: 1px solid var(--color-rule-2);
     background: var(--color-paper);
@@ -205,8 +194,8 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 28px;
-    height: 28px;
+    width: 26px;
+    height: 26px;
     color: var(--color-muted);
     transition: background-color var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out), transform var(--dur-short) var(--ease-out);
   }
@@ -219,12 +208,6 @@
   }
   .mode-switch__cell svg {
     transition: transform var(--dur-short) var(--ease-out);
-  }
-  @media (max-width: 1023px) {
-    .mode-switch {
-      min-height: 44px;
-      min-width: 44px;
-    }
   }
 
   .field {
@@ -345,23 +328,31 @@
       font-size: var(--text-sm);
     }
     .btn--compact {
-      min-height: 40px;
-      padding: 0 var(--space-xs);
-    }
-    .seg-switch__opt {
+      height: 36px;
       min-height: 36px;
       padding: 0 var(--space-xs);
       font-size: 0.75rem;
     }
+    .seg-switch {
+      height: 36px;
+      min-height: 36px;
+    }
+    .seg-switch__opt {
+      height: 100%;
+      min-width: 0;
+      padding: 0 var(--space-xs);
+      font-size: 0.75rem;
+    }
     .mode-switch {
-      min-height: 38px;
-      min-width: 38px;
-      padding: var(--space-3xs);
+      height: 36px;
+      min-height: 36px;
+      min-width: 0;
+      padding: var(--space-2xs);
       gap: 0;
     }
     .mode-switch__cell {
-      width: 22px;
-      height: 26px;
+      width: 24px;
+      height: 24px;
     }
   }
   @media (min-width: 1601px) {

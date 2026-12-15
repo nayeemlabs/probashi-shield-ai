@@ -134,6 +134,56 @@
   --display-optical: 96;
 }
 
+@media (max-width: 767px) {
+  :root {
+    --container: 100%;
+    --gutter: 16px;
+    --gap-columns: 16px;
+    --section-gap-s: 36px;
+    --section-gap: 48px;
+    --section-gap-l: 64px;
+  }
+}
+
+@media (min-width: 768px) and (max-width: 1023px) {
+  :root {
+    --container: 100%;
+    --gutter: 24px;
+    --gap-columns: 24px;
+    --section-gap-s: 56px;
+    --section-gap: 72px;
+    --section-gap-l: 88px;
+  }
+}
+
+@media (min-width: 1024px) and (max-width: 1600px) {
+  :root {
+    --container: 1320px;
+    --gutter: 40px;
+    --gap-columns: 28px;
+    --section-gap-s: 72px;
+    --section-gap: 96px;
+    --section-gap-l: 120px;
+  }
+}
+
+@media (min-width: 1280px) and (max-width: 1600px) {
+  :root {
+    --gutter: 52px;
+  }
+}
+
+@media (min-width: 1601px) {
+  :root {
+    --container: 1520px;
+    --gutter: 72px;
+    --gap-columns: 40px;
+    --section-gap-s: 88px;
+    --section-gap: 120px;
+    --section-gap-l: 144px;
+  }
+}
+
 /* ProbashiShield Dark Mode: deep shield-emerald charcoal (parity, never inversion) */
 .dark,
 [data-mode="dark"] {

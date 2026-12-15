@@ -160,10 +160,27 @@ export default function Landing() {
                 </dl>
               </div>
 
-              {/* Right 6 columns: Specimen Counter (Live Agency/Company Search + 4 Ruled Destinations) */}
+              {/* Right 6 columns: Editorial Migrant Portrait Plate + Live Verification Counter */}
               <div className="lg:col-span-6">
                 <div className="border border-ink bg-paper-2">
-                  <div className="border-b border-rule p-5 sm:p-7">
+                  <figure className="m-0 border-b border-rule bg-paper">
+                    <img
+                      src="/brand/migrant-passport-hero.jpg"
+                      alt={bi('হাসিমুখে বাংলাদেশি পাসপোর্ট ও চাকরির চুক্তিপত্র হাতে একজন প্রবাসী কর্মী', 'Smiling Bangladeshi migrant worker holding a green Bangladesh passport and job contract paper')}
+                      width={1280}
+                      height={720}
+                      fetchPriority="high"
+                      className="aspect-[16/9] w-full object-cover object-top"
+                    />
+                    <figcaption className="border-t border-rule bg-paper px-5 py-2.5 text-xs text-muted">
+                      {bi(
+                        'বিদেশে যাত্রার আগেই পাসপোর্ট, ভিসা ও চাকরির কাগজ নিরাপদে যাচাই করুন।',
+                        'Verify your passport, visa, and job contract safely before departure.',
+                      )}
+                    </figcaption>
+                  </figure>
+
+                  <div className="border-b border-rule p-5 sm:p-6">
                     <form
                       onSubmit={(e) => {
                         e.preventDefault()

@@ -112,8 +112,16 @@ export default function Login() {
       <main className="flex flex-1 items-center justify-center px-4 py-12">
         <div className="w-full max-w-md rounded-2xl border border-line bg-white p-8 shadow-sm">
           <div className="mb-6 text-center">
-            <div className="mx-auto mb-3 flex h-16 w-16 items-center justify-center rounded-2xl bg-[var(--color-surface-2)] p-2 ring-1 ring-line">
-              <img src="/brand/logo-1024.png" alt="ProbashiShield AI" className="h-12 w-12 object-contain" />
+            <div className="mx-auto mb-3 flex flex-col items-center justify-center gap-2">
+              <img src="/brand/logo-v10.svg" alt="ProbashiShield AI" width={56} height={70} className="h-16 w-14 object-contain" />
+              <div className="flex items-center gap-1.5">
+                <span className="font-display text-xl leading-none font-semibold tracking-[-0.02em] text-ink">
+                  {bi('প্রবাসীশিল্ড', 'ProbashiShield')}
+                </span>
+                <span className="font-mono-fig border border-accent/50 bg-paper-2 px-1.5 py-0.5 text-[10px] leading-none font-semibold tracking-[0.08em] text-accent">
+                  AI
+                </span>
+              </div>
             </div>
             <h1 className="font-display text-2xl font-bold text-brand">
               {mode === 'login' ? bi('লগইন করুন', 'Sign In') : mode === 'signup' ? bi('অ্যাকাউন্ট তৈরি করুন', 'Create Account') : bi('পাসওয়ার্ড রিসেট করুন', 'Reset Password')}

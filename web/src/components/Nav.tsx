@@ -142,26 +142,29 @@ export function Nav() {
         <div className="container flex h-[60px] items-center justify-between gap-2 sm:h-[68px] lg:gap-4">
           <Link
             to="/"
-            aria-label={bi('প্রবাসীশিল্ড হোমপেজ', 'ProbashiShield AI Home')}
-            className="flex min-w-0 shrink-0 items-center gap-2 whitespace-nowrap no-underline sm:gap-3"
+            aria-label={bi('প্রবাসীশিল্ড এআই হোমপেজ', 'ProbashiShield AI Home')}
+            className="group flex min-w-0 shrink-0 items-center gap-2.5 whitespace-nowrap no-underline sm:gap-3"
             onClick={() => { setMenuOpen(false); setMoreOpen(false) }}
           >
-            <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-rule bg-paper-2 p-1 sm:h-10 sm:w-10 sm:p-1.5">
-              <img
-                src="/brand/logo-1024.png"
-                alt=""
-                width={28}
-                height={28}
-                fetchPriority="high"
-                className="h-6 w-6 object-contain sm:h-7 sm:w-7"
-              />
-            </span>
-            <span className="flex flex-col leading-tight">
-              <span className="font-display text-base text-ink sm:text-lg">
-                {bi('প্রবাসীশিল্ড', 'ProbashiShield')}
+            <img
+              src="/brand/logo-v10.svg"
+              alt=""
+              width={40}
+              height={50}
+              fetchPriority="high"
+              className="h-10 w-8 shrink-0 object-contain transition-transform duration-200 group-hover:scale-[1.04] sm:h-12 sm:w-10"
+            />
+            <span className="flex flex-col justify-center">
+              <span className="flex items-center gap-1.5">
+                <span className="font-display text-[1.15rem] leading-none font-semibold tracking-[-0.02em] text-ink sm:text-[1.4rem]">
+                  {bi('প্রবাসীশিল্ড', 'ProbashiShield')}
+                </span>
+                <span className="font-mono-fig hidden border border-accent/50 bg-paper-2 px-1.5 py-0.5 text-[10px] leading-none font-semibold tracking-[0.08em] text-accent sm:inline-flex">
+                  AI
+                </span>
               </span>
-              <span className="hidden text-xs text-muted sm:block lg:hidden xl:block">
-                {bi('প্রবাসী চুক্তি ও নিরাপত্তা', 'Migrant contract ledger')}
+              <span className="mt-1 hidden text-[11px] leading-none font-medium tracking-[0.02em] text-muted sm:block lg:hidden xl:block">
+                {bi('প্রবাসী চুক্তি ও নিরাপত্তা', 'Migrant Protection Ledger')}
               </span>
             </span>
           </Link>

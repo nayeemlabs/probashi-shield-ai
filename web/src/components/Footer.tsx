@@ -23,18 +23,26 @@ export function Footer() {
         <div className="grid gap-8 md:grid-cols-12 md:items-start desktop:gap-12">
           <div className="md:col-span-5">
             <div className="flex items-center gap-3">
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-rule bg-paper p-1">
-                <img
-                  src="/brand/logo-1024.png"
-                  alt=""
-                  width={26}
-                  height={26}
-                  className="h-6 w-6 object-contain"
-                />
-              </span>
-              <span className="font-display text-xl text-ink">
-                {bi('প্রবাসীশিল্ড এআই', 'ProbashiShield AI')}
-              </span>
+              <img
+                src="/brand/logo-v10.svg"
+                alt=""
+                width={42}
+                height={52}
+                className="h-12 w-10 shrink-0 object-contain"
+              />
+              <div className="flex flex-col justify-center">
+                <div className="flex items-center gap-1.5">
+                  <span className="font-display text-xl leading-none font-semibold tracking-[-0.02em] text-ink sm:text-2xl">
+                    {bi('প্রবাসীশিল্ড', 'ProbashiShield')}
+                  </span>
+                  <span className="font-mono-fig border border-accent/50 bg-paper px-1.5 py-0.5 text-[10px] leading-none font-semibold tracking-[0.08em] text-accent">
+                    AI
+                  </span>
+                </div>
+                <span className="mt-1 text-xs leading-none text-muted">
+                  {bi('প্রবাসী চুক্তি ও নিরাপত্তা', 'Migrant Protection Ledger')}
+                </span>
+              </div>
             </div>
             <p className="mt-4 max-w-[46ch] text-sm leading-relaxed text-ink-2">
               {t('footer.line1')} {t('footer.line2')}

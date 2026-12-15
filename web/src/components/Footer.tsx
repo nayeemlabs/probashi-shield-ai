@@ -26,16 +26,16 @@ export function Footer() {
               <img
                 src="/brand/logo-v10.svg"
                 alt=""
-                width={42}
-                height={52}
-                className="h-12 w-10 shrink-0 object-contain"
+                width={44}
+                height={56}
+                className="h-13 w-11 shrink-0 object-contain"
               />
               <div className="flex flex-col justify-center">
-                <div className="flex items-center gap-1.5">
-                  <span className="font-display text-xl leading-none font-semibold text-ink sm:text-2xl">
+                <div className="flex items-baseline gap-1.5">
+                  <span className="font-display text-xl leading-none font-bold text-ink sm:text-2xl">
                     {bi('প্রবাসীশিল্ড', 'ProbashiShield')}
                   </span>
-                  <span className="font-mono-fig border border-accent/50 bg-paper px-1.5 py-0.5 text-[11px] leading-none font-medium text-accent">
+                  <span className="font-mono-fig border border-accent bg-accent px-1.5 py-[2px] text-[10px] leading-none font-semibold text-accent-ink">
                     AI
                   </span>
                 </div>

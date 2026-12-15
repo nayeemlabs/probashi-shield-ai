@@ -149,17 +149,17 @@ export function Nav() {
             <img
               src="/brand/logo-v10.svg"
               alt=""
-              width={40}
-              height={50}
+              width={44}
+              height={54}
               fetchPriority="high"
-              className="h-10 w-8 shrink-0 object-contain sm:h-12 sm:w-10"
+              className="h-11 w-9 shrink-0 object-contain sm:h-[52px] sm:w-[42px]"
             />
             <span className="flex flex-col justify-center">
-              <span className="flex items-center gap-1.5">
-                <span className="font-display text-[1.15rem] leading-none font-semibold text-ink sm:text-[1.4rem]">
+              <span className="flex items-baseline gap-1.5">
+                <span className="font-display text-[1.22rem] leading-none font-bold text-ink sm:text-[1.48rem]">
                   {bi('প্রবাসীশিল্ড', 'ProbashiShield')}
                 </span>
-                <span className="font-mono-fig hidden border border-accent/50 bg-paper-2 px-1.5 py-0.5 text-[11px] leading-none font-medium text-accent sm:inline-flex">
+                <span className="font-mono-fig hidden border border-accent bg-accent px-1.5 py-[2px] text-[10px] leading-none font-semibold text-accent-ink sm:inline-flex">
                   AI
                 </span>
               </span>

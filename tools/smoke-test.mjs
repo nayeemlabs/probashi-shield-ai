@@ -15,7 +15,7 @@ function ok(name, cond, detail = '') {
   }
 }
 
-const publicRoutes = ['/', '/demo', '/agency', '/laws', '/tools', '/jobs', '/verify', '/opensource', '/business-model', '/docs', '/privacy', '/terms', '/login'];
+const publicRoutes = ['/', '/demo', '/pitch', '/pitch-deck', '/agency', '/laws', '/tools', '/jobs', '/verify', '/opensource', '/business-model', '/docs', '/privacy', '/terms', '/login'];
 for (const r of publicRoutes) {
   const res = await fetch(`${SITE}${r}`);
   ok(`GET ${r} -> 200`, res.status === 200, `HTTP ${res.status}`);

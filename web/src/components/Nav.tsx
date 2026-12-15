@@ -180,8 +180,8 @@ export function Nav() {
                   onClick={() => setMoreOpen(false)}
                   aria-current={active ? 'page' : undefined}
                   className={`whitespace-nowrap py-1 text-sm font-medium transition-colors ${active
-                      ? 'text-accent underline decoration-accent underline-offset-[6px]'
-                      : 'text-ink-2 no-underline hover:text-ink hover:underline'
+                    ? 'text-accent underline decoration-accent underline-offset-[6px]'
+                    : 'text-ink-2 no-underline hover:text-ink hover:underline'
                     }`}
                 >
                   {l.label}
@@ -195,8 +195,8 @@ export function Nav() {
                 onClick={() => setMoreOpen((v) => !v)}
                 aria-expanded={moreOpen}
                 className={`inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap py-1 text-sm font-medium transition-colors ${isMoreActive || moreOpen
-                    ? 'text-accent underline decoration-accent underline-offset-[6px]'
-                    : 'text-ink-2 hover:text-ink'
+                  ? 'text-accent underline decoration-accent underline-offset-[6px]'
+                  : 'text-ink-2 hover:text-ink'
                   }`}
               >
                 <span>{bi('আরও', 'More')}</span>
@@ -232,8 +232,8 @@ export function Nav() {
                                   to={item.to}
                                   onClick={() => setMoreOpen(false)}
                                   className={`block border px-3 py-2 no-underline transition-colors ${active
-                                      ? 'border-accent bg-paper-2 text-accent'
-                                      : 'border-transparent hover:border-rule hover:bg-paper-2'
+                                    ? 'border-accent bg-paper-2 text-accent'
+                                    : 'border-transparent hover:border-rule hover:bg-paper-2'
                                     }`}
                                 >
                                   <div className="text-sm font-medium text-ink">{item.label}</div>
@@ -422,8 +422,8 @@ export function Nav() {
                       to={l.to}
                       onClick={() => setMenuOpen(false)}
                       className={`flex min-h-[48px] items-center border px-3.5 py-2.5 text-sm font-medium no-underline ${active
-                          ? 'border-ink bg-paper-2 text-accent'
-                          : 'border-rule bg-paper text-ink'
+                        ? 'border-ink bg-paper-2 text-accent'
+                        : 'border-rule bg-paper text-ink'
                         }`}
                     >
                       {l.label}
@@ -442,8 +442,8 @@ export function Nav() {
                     to={l.to}
                     onClick={() => setMenuOpen(false)}
                     className={`flex min-h-[44px] items-center border px-3 py-2 text-xs font-medium no-underline ${pathname === l.to
-                        ? 'border-ink bg-paper-2 text-accent'
-                        : 'border-rule bg-paper text-ink-2'
+                      ? 'border-ink bg-paper-2 text-accent'
+                      : 'border-rule bg-paper text-ink-2'
                       }`}
                   >
                     {l.label}

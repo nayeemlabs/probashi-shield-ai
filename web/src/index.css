@@ -381,6 +381,37 @@
     font-weight: var(--display-weight, 400);
     font-variation-settings: "opsz" var(--display-optical, 96);
   }
+
+  /* Lightweight GPU-only interactive micro-animations (0 JS, respects prefers-reduced-motion) */
+  .ps-row-interactive {
+    transition: background-color var(--dur-short) var(--ease-out), box-shadow var(--dur-short) var(--ease-out);
+  }
+  .ps-row-interactive:hover {
+    box-shadow: inset 3px 0 0 var(--color-accent);
+  }
+  .ps-row-interactive .ps-row-title {
+    transition: transform var(--dur-short) var(--ease-out), color var(--dur-short) var(--ease-out);
+  }
+  .ps-row-interactive:hover .ps-row-title {
+    transform: translateX(2px);
+  }
+
+  .ps-live-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--color-accent);
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes ps-breathe {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .ps-live-dot {
+      animation: ps-breathe 2.6s ease-in-out infinite;
+    }
+  }
 }
 
 /* Form controls across secondary routes inherit Specimen paper & ink */

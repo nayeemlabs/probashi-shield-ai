@@ -186,10 +186,12 @@ Hand-built in React 19 + TypeScript + Vite 8 + Tailwind CSS v4 using the locked 
 =================================================================
 
 **GitHub repo:** https://github.com/nayeemlabs/probashi-shield-ai
-**Live demo link:** https://probashi-shield.pages.dev
-**60-second zero-login demo:** https://probashi-shield.pages.dev/demo
-**200 tools & 195-country hub:** https://probashi-shield.pages.dev/tools
-**Documentation & pitch deck:** https://probashi-shield.pages.dev/docs
-**Privacy & PDPA 2026 policy:** https://probashi-shield.pages.dev/privacy
+**Live custom domain:** https://probashi-shield.equisaas-bd.com
+**Cloudflare Pages mirror:** https://probashi-shield.pages.dev
+**Figma UI/UX Design (23 Screens):** https://www.figma.com/design/orynuKiu2kb6yBMXXZ1T31
+**60-second zero-login demo:** https://probashi-shield.equisaas-bd.com/demo
+**200 tools & 195-country hub:** https://probashi-shield.equisaas-bd.com/tools
+**Documentation & pitch deck:** https://probashi-shield.equisaas-bd.com/docs
+**Privacy & PDPA 2026 policy:** https://probashi-shield.equisaas-bd.com/privacy
 **API endpoint:** https://probashi-api.probashishield.workers.dev
-**OpenAPI 3.1 spec:** https://probashi-shield.pages.dev/openapi.yaml
+**OpenAPI 3.1 spec (v2.0.0):** https://probashi-shield.equisaas-bd.com/openapi.yaml

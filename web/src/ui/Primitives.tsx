@@ -529,6 +529,7 @@ export function HelpFab() {
         aria-label={bi(`প্রবাসী AI সহায়ক ও ${digits('16135')} সাহায্য`, 'Probashi AI Assistant and 16135 Help')}
         className="btn btn--secondary btn--compact bg-paper sm:min-h-[46px] sm:px-4"
       >
+        <span aria-hidden="true" className="ps-live-dot" />
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="h-4 w-4 shrink-0">
           <path strokeLinecap="round" strokeLinejoin="round" d="M21 15a2 2 0 0 1-2 2H7l4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
         </svg>

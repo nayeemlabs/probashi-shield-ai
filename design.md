@@ -6,16 +6,16 @@ The locked system. Every Hallmark run reads this first and pages share it. Chang
 - Genre: editorial
 - Shape of the first page: Map / Diagram
 - Theme: Specimen (deal 3/3, seed migrant-worker-job-contract-de58·fcf5b76b·2026-12-15·r0)
-- Axes: paper-oat / didone-editorial / ink-blue · posture: restrained · modes: light+dark
+- Axes: paper-oat / didone-editorial / passport-emerald · posture: restrained · modes: light+dark
 
 ## Tokens
 `web/src/tokens.css` is the source of truth. The roles:
 ```css
 :root {
-  --color-paper: oklch(96.5% 0.016 82);  --color-paper-2: oklch(93.5% 0.02 80);  --color-paper-3: oklch(89% 0.024 78);
-  --color-ink: oklch(17% 0.012 60);  --color-ink-2: oklch(28% 0.014 60);  --color-muted: oklch(49% 0.014 65);
-  --color-rule: oklch(80% 0.018 75);  --color-rule-2: oklch(66% 0.02 72);
-  --color-accent: oklch(45% 0.18 262);  --color-accent-ink: oklch(97% 0.012 82);  --color-focus: oklch(50% 0.18 262);
+  --color-paper: oklch(96.8% 0.013 92);  --color-paper-2: oklch(93.8% 0.017 95);  --color-paper-3: oklch(89.5% 0.022 102);
+  --color-ink: oklch(18% 0.02 162);  --color-ink-2: oklch(29% 0.022 160);  --color-muted: oklch(46% 0.02 158);
+  --color-rule: oklch(81% 0.02 145);  --color-rule-2: oklch(64% 0.032 152);
+  --color-accent: oklch(41% 0.135 156);  --color-accent-ink: oklch(97.5% 0.01 92);  --color-focus: oklch(47% 0.145 156);
   --font-display: "Bodoni Moda", "Noto Sans Bengali", ui-serif, Georgia, serif;
   --font-body: "Geist", "Noto Sans Bengali", ui-sans-serif, system-ui, sans-serif;
   --font-outlier: "Geist Mono", ui-monospace, monospace;

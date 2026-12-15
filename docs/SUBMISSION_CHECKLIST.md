@@ -11,7 +11,7 @@
 
 | Deliverable | Requirement | Status | Live Link / Evidence |
 |---|---|---|---|
-| **Production Web Application** | Functional live MVP across 26 prerendered routes and 4 responsive tiers | **COMPLETE** | [probashi-shield.pages.dev](https://probashi-shield.pages.dev) |
+| **Production Web Application** | Functional live MVP across 26 prerendered routes and 4 responsive tiers | **COMPLETE** | [probashi-shield.equisaas-bd.com](https://probashi-shield.equisaas-bd.com) |
 | **200 Tools & 195-Country Hub** | 200 live capabilities (`/tools`) + 195-country mission DB (`/eoc`, `/tools`) | **COMPLETE** | [`workers/api/src/capabilities_200.ts`](file:///c:/Users/AI/Documents/CLYBo/workers/api/src/capabilities_200.ts) |
 | **Serverless Backend API** | Cloudflare Worker (`probashi-api`) with R2, OSINT & 3-tier AI mesh | **COMPLETE** | [probashi-api.probashishield.workers.dev](https://probashi-api.probashishield.workers.dev) |
 | **OpenAPI 3.1 Spec** | Complete API documentation served at `/openapi.yaml` | **COMPLETE** | [`api/openapi.yaml`](file:///c:/Users/AI/Documents/CLYBo/api/openapi.yaml) |

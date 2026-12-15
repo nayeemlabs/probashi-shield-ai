@@ -258,14 +258,14 @@ export default function Landing() {
                   <Link
                     key={item.to}
                     to={item.to}
-                    className={`group flex flex-col justify-between p-4 no-underline transition-colors hover:bg-paper-2 sm:p-5 ${
+                    className={`ps-row-interactive group flex flex-col justify-between p-4 no-underline hover:bg-paper-2 sm:p-5 ${
                       index >= 2 ? 'sm:border-t sm:border-rule' : ''
                     } ${index % 2 === 1 ? 'sm:border-l sm:border-rule' : ''}`}
                   >
                     <div className="flex items-start gap-3">
                       <span className="mt-0.5">{item.icon}</span>
                       <div className="min-w-0">
-                        <div className="text-base font-medium text-ink group-hover:text-accent">
+                        <div className="ps-row-title text-base font-medium text-ink group-hover:text-accent">
                           {bi(item.titleBn, item.titleEn)}
                         </div>
                         <p className="mt-1 text-xs leading-relaxed text-ink-2">
@@ -433,13 +433,13 @@ export default function Landing() {
                 >
                   <Link
                     to={`/tools?pillar=${cat.id}`}
-                    className="group flex items-baseline gap-3 px-2 py-4 no-underline transition-colors hover:bg-paper-2 sm:gap-4 sm:px-5 sm:py-5"
+                    className="ps-row-interactive group flex items-baseline gap-3 px-2 py-4 no-underline hover:bg-paper-2 sm:gap-4 sm:px-5 sm:py-5"
                   >
                     <span className="font-mono-fig w-7 shrink-0 text-sm text-muted">
                       {digits(String(idx + 1).padStart(2, '0'))}
                     </span>
                     <span className="min-w-0 flex-1">
-                      <span className="block text-lg font-medium text-ink group-hover:text-accent">
+                      <span className="ps-row-title block text-lg font-medium text-ink group-hover:text-accent">
                         {bi(cat.bn, cat.en)}
                       </span>
                       <span className="mt-1 block text-sm text-ink-2">

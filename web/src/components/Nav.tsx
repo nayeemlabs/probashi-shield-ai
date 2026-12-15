@@ -12,7 +12,7 @@ import { HelpFab } from '../ui/Primitives'
 
 export function Nav() {
   const { user, isAdmin, signOut, loading } = useAuth()
-  const { t, lang, bi, toggleLang, theme, toggleTheme } = usePrefs()
+  const { t, lang, bi, setLang, theme, toggleTheme } = usePrefs()
   const { pathname } = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
@@ -162,7 +162,7 @@ export function Nav() {
             </span>
           </Link>
 
-          <nav aria-label={bi('প্রধান মেনু', 'Main navigation')} className="hidden items-center gap-6 md:flex">
+          <nav aria-label={bi('প্রধান মেনু', 'Main navigation')} className="hidden items-center gap-6 lg:flex">
             {primaryLinks.map((l) => {
               const active = pathname === l.to
               return (
@@ -268,26 +268,61 @@ export function Nav() {
                 SOS
               </button>
             )}
-            <button
-              type="button"
-              onClick={toggleLang}
-              className="btn btn--quiet btn--compact"
-              aria-label={bi('ভাষা বদলান', 'Toggle language')}
+
+            <div
+              role="group"
+              aria-label={bi('ভাষা নির্বাচন', 'Language switcher')}
+              className="seg-switch"
             >
-              {lang === 'bn' ? 'EN' : 'বাংলা'}
-            </button>
+              <button
+                type="button"
+                onClick={() => setLang('bn')}
+                aria-pressed={lang === 'bn'}
+                className="seg-switch__opt"
+              >
+                বাংলা
+              </button>
+              <button
+                type="button"
+                onClick={() => setLang('en')}
+                aria-pressed={lang === 'en'}
+                className="seg-switch__opt"
+              >
+                EN
+              </button>
+            </div>
+
             <button
               type="button"
+              role="switch"
+              aria-checked={theme === 'dark'}
               onClick={toggleTheme}
-              className="btn btn--quiet btn--compact"
-              aria-label={bi('থিম বদলান', 'Toggle color mode')}
+              className="mode-switch"
+              aria-label={theme === 'dark' ? bi('লাইট মোডে যান', 'Switch to light mode') : bi('ডার্ক মোডে যান', 'Switch to dark mode')}
+              title={theme === 'dark' ? bi('দিন / লাইট মোড চালু করুন', 'Switch to light mode') : bi('রাত / ডার্ক মোড চালু করুন', 'Switch to dark mode')}
             >
-              {theme === 'dark' ? bi('লাইট', 'Light') : bi('ডার্ক', 'Dark')}
+              <span className="mode-switch__track" aria-hidden="true">
+                <span className={`mode-switch__cell ${theme === 'light' ? 'mode-switch__cell--on' : ''}`}>
+                  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <circle cx="12" cy="12" r="4" />
+                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41" />
+                  </svg>
+                </span>
+                <span className={`mode-switch__cell ${theme === 'dark' ? 'mode-switch__cell--on' : ''}`}>
+                  <svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                    <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
+                  </svg>
+                </span>
+              </span>
+              <span className="hidden sm:inline">
+                {theme === 'dark' ? bi('রাত', 'Dark') : bi('দিন', 'Light')}
+              </span>
             </button>
+
             {user && (
               <Link
                 to="/settings"
-                className="hidden shrink-0 border border-rule sm:block"
+                className="hidden shrink-0 border border-rule transition-colors hover:border-ink sm:block"
                 aria-label={bi('প্রোফাইল সেটিংস', 'Profile settings')}
               >
                 <img
@@ -315,9 +350,10 @@ export function Nav() {
             <button
               type="button"
               onClick={() => setMenuOpen((o) => !o)}
-              className="btn btn--quiet btn--compact px-2.5 md:hidden"
-              aria-label={bi('মেনু খুলুন', 'Toggle menu')}
+              className="btn btn--quiet btn--compact px-2.5 lg:hidden"
+              aria-label={menuOpen ? bi('মেনু বন্ধ করুন', 'Close menu') : bi('মেনু খুলুন', 'Open menu')}
               aria-expanded={menuOpen}
+              aria-controls="mobile-nav-drawer"
             >
               <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75">
                 {menuOpen ? <path d="M18 6L6 18M6 6l12 12" /> : <path d="M3 6h18M3 12h18M3 18h18" />}
@@ -327,7 +363,16 @@ export function Nav() {
         </div>
 
         {menuOpen && (
-          <div className="max-h-[80vh] overflow-y-auto border-t border-rule bg-paper px-4 py-6 md:hidden">
+          <>
+            <div
+              className="fixed inset-0 top-[68px] z-[var(--z-dropdown)] bg-[var(--color-scrim)] lg:hidden"
+              onClick={() => setMenuOpen(false)}
+              aria-hidden="true"
+            />
+            <div
+              id="mobile-nav-drawer"
+              className="relative z-[var(--z-sticky)] max-h-[calc(100dvh-68px)] overflow-y-auto border-t border-rule bg-paper px-4 py-6 lg:hidden"
+            >
             <div className="mb-2.5 text-xs font-medium text-muted">
               {bi('প্রধান সেবা', 'Primary services')}
             </div>
@@ -413,7 +458,8 @@ export function Nav() {
                 {t('nav.logout')}
               </button>
             )}
-          </div>
+            </div>
+          </>
         )}
       </header>
 

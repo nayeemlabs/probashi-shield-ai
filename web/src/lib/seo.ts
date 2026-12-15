@@ -16,7 +16,7 @@ function setMeta(selector: string, attr: 'name' | 'property', key: string, value
 export function usePageSeo(title: string, description: string, path = '/', options?: { noindex?: boolean }) {
   const noindex = options?.noindex === true
   useEffect(() => {
-    const fullTitle = `${title} | প্রবাসীশিল্ড এআই · ProbashiShield AI`
+    const fullTitle = `${title} | প্রবাসীশিল্ড এআই (ProbashiShield AI)`
     const canonicalUrl = `${SITE_ORIGIN}${path}`
 
     document.title = fullTitle

@@ -55,7 +55,7 @@ const dict: Record<string, { bn: string; en: string }> = {
   'feat.2.title': { bn: 'এজেন্সি যাচাই', en: 'Agency Verification' },
   'feat.2.desc': { bn: 'RL নম্বর BMET ডাটাবেজে যাচাই, কফিলের অতীত অভিযোগের ইতিহাস, লাইভ রেফারেন্সসহ।', en: 'RL number checked against BMET database, kafil complaint history with live references.' },
   'feat.3.title': { bn: 'WhatsApp লাইফলাইন', en: 'WhatsApp Lifeline' },
-  'feat.3.desc': { bn: 'কোনো অ্যাপ লাগে না। প্রতি মাসে বাংলাে খোঁজ নেবে, বেতন-পাওয়া গেছে কিনা জানবে।', en: 'No app needed. Monthly check-ins in Bangla asking if wages arrived.' },
+  'feat.3.desc': { bn: 'কোনো অ্যাপ লাগে না। প্রতি মাসে বাংলায় খোঁজ নেবে, বেতন পাওয়া গেছে কিনা জানবে।', en: 'No app needed. Monthly check-ins in Bangla asking if wages arrived.' },
   'feat.4.title': { bn: 'SOS ও রেসকিউ', en: 'SOS & Rescue' },
   'feat.4.desc': { bn: 'ভয়েস নোটে SOS, GPS লোকেশনসহ দূতাবাসে এক ক্লিকে রেসকিউ ডসিয়ার।', en: 'Voice-note SOS sends GPS-tagged rescue dossiers to the embassy in one tap.' },
   'stats.migrants': { bn: 'প্রবাসী শ্রমিক', en: 'Migrant workers' },

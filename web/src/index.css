@@ -4,8 +4,18 @@
 
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *, [data-mode="dark"], [data-mode="dark"] *));
+@custom-variant laptop (@media (min-width: 1024px) and (max-width: 1600px));
+@custom-variant desktop (@media (min-width: 1601px));
 @import "./tokens.css";
 @import "./base.css" layer(base);
+
+@utility container {
+  width: 100%;
+  max-width: var(--container);
+  margin-inline: auto;
+  padding-inline: var(--gutter);
+  box-sizing: border-box;
+}
 
 /* Specimen surface & control grammar placed in @layer components so Tailwind responsive utilities (hidden, md:hidden, lg:hidden, sm:inline-flex) always win */
 @layer components {
@@ -104,6 +114,11 @@
     padding: 0 var(--space-md);
     font-size: var(--text-sm);
   }
+  @media (max-width: 1023px) {
+    .btn--compact {
+      min-height: 44px;
+    }
+  }
 
   /* Interactive Segmented Switch (Language: বাংলা | EN) */
   .seg-switch {
@@ -145,6 +160,15 @@
   .seg-switch__opt[aria-pressed="true"] {
     background: var(--color-ink);
     color: var(--color-paper);
+  }
+  @media (max-width: 1023px) {
+    .seg-switch {
+      min-height: 44px;
+    }
+    .seg-switch__opt {
+      min-height: 42px;
+      min-width: 44px;
+    }
   }
 
   /* Interactive Day/Night Mode Switch */
@@ -195,6 +219,12 @@
   }
   .mode-switch__cell svg {
     transition: transform var(--dur-short) var(--ease-out);
+  }
+  @media (max-width: 1023px) {
+    .mode-switch {
+      min-height: 44px;
+      min-width: 44px;
+    }
   }
 
   .field {
@@ -258,7 +288,14 @@
     position: relative;
     overflow: hidden;
     background: var(--color-paper);
+    color: var(--color-ink);
     border-bottom: 1px solid var(--color-rule);
+  }
+  .hero-poster__inner {
+    display: flex;
+    align-items: center;
+    min-height: clamp(460px, 64svh, 580px);
+    padding-block: 48px;
   }
   .hero-poster__bg {
     position: absolute;
@@ -280,7 +317,11 @@
     );
     pointer-events: none;
   }
-  @media (max-width: 64rem) {
+  @media (max-width: 1023px) {
+    .hero-poster__inner {
+      min-height: clamp(460px, 60svh, 560px);
+      padding-block: 56px;
+    }
     .hero-poster__bg {
       object-position: 54% 16%;
     }
@@ -291,6 +332,18 @@
         color-mix(in oklab, var(--color-paper) 84%, transparent) 55%,
         color-mix(in oklab, var(--color-paper) 95%, transparent) 100%
       );
+    }
+  }
+  @media (max-width: 767px) {
+    .hero-poster__inner {
+      min-height: clamp(420px, 60svh, 520px);
+      padding-block: var(--space-xl);
+    }
+  }
+  @media (min-width: 1601px) {
+    .hero-poster__inner {
+      min-height: clamp(560px, 66svh, 680px);
+      padding-block: 72px;
     }
   }
 

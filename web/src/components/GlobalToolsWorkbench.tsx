@@ -26,7 +26,7 @@ const SIMPLE_CATEGORIES: Array<{ id: string; bn: string; en: string }> = [
 ]
 
 export function GlobalToolsWorkbench({ embedded = false }: { embedded?: boolean }) {
-  const { bi, lang, digits } = usePrefs()
+  const { bi, lang, digits, fmtNum } = usePrefs()
   const [params] = useSearchParams()
   const initialTab = params.get('tab') === 'countries' ? 'countries' : 'features'
   const initialPillar = params.get('pillar') || 'p1_global'
@@ -114,9 +114,12 @@ export function GlobalToolsWorkbench({ embedded = false }: { embedded?: boolean 
   return (
     <div id="global-workbench" className="space-y-8">
       <div className="flex flex-wrap items-end justify-between gap-6 border-b border-rule pb-8">
-        <div className="max-w-2xl">
+        <div className="min-w-0 max-w-2xl">
           <h1 className="font-display text-ink">
-            {bi('সব ফ্রি সেবা ও ১৯৫ দেশের দূতাবাস নম্বর', 'All free services and 195 country embassies')}
+            {bi(
+              `সব ফ্রি সেবা ও ${digits(195)} দেশের দূতাবাস নম্বর`,
+              'All free services and 195 country embassies',
+            )}
           </h1>
           <p className="lead mt-3 text-ink-2">
             {bi(
@@ -132,7 +135,7 @@ export function GlobalToolsWorkbench({ embedded = false }: { embedded?: boolean 
             role="tab"
             aria-selected={viewMode === 'features'}
             onClick={() => setViewMode('features')}
-            className={`min-h-[44px] px-5 text-sm font-medium transition-colors ${
+            className={`min-h-[44px] cursor-pointer px-5 text-sm font-medium transition-colors ${
               viewMode === 'features' ? 'bg-ink text-paper' : 'text-ink-2 hover:bg-paper-2'
             }`}
           >
@@ -143,24 +146,24 @@ export function GlobalToolsWorkbench({ embedded = false }: { embedded?: boolean 
             role="tab"
             aria-selected={viewMode === 'countries'}
             onClick={() => setViewMode('countries')}
-            className={`min-h-[44px] border-l border-ink px-5 text-sm font-medium transition-colors ${
+            className={`min-h-[44px] cursor-pointer border-l border-ink px-5 text-sm font-medium transition-colors ${
               viewMode === 'countries' ? 'bg-ink text-paper' : 'text-ink-2 hover:bg-paper-2'
             }`}
           >
-            {bi('১৯৫ দেশের দূতাবাস', '195 embassies')}
+            {bi(`${digits(195)} দেশের দূতাবাস`, '195 embassies')}
           </button>
         </div>
       </div>
 
       {viewMode === 'features' ? (
-        <div className="grid gap-8 lg:grid-cols-12">
-          <div className="lg:col-span-5">
+        <div className="grid grid-cols-1 gap-8 lg:grid-cols-12 desktop:gap-12">
+          <div className="lg:col-span-5 desktop:col-span-5">
             <div className="border border-ink bg-paper-2 p-6 lg:sticky lg:top-[84px]">
               <div className="flex items-baseline justify-between gap-3 border-b border-rule pb-4">
                 <div className="min-w-0">
                   <div className="text-xs text-muted">{bi('নির্বাচিত সেবা', 'Selected tool')}</div>
                   <h2 className="mt-1 text-2xl text-ink">
-                    {selected ? bi(selected.nameBn, selected.nameEn) : bi('ডানদিক থেকে যেকোনো সেবা বেছে নিন', 'Choose a tool from the list')}
+                    {selected ? bi(selected.nameBn, selected.nameEn) : bi('তালিকা থেকে যেকোনো সেবা বেছে নিন', 'Choose a tool from the list')}
                   </h2>
                 </div>
                 <Link to="/verify" className="link-signal shrink-0 text-xs font-medium">
@@ -239,8 +242,11 @@ export function GlobalToolsWorkbench({ embedded = false }: { embedded?: boolean 
                       {bi('আইনি সূত্র ও টেকনিক্যাল তথ্য', 'Legal citation and engine telemetry')}
                     </summary>
                     <div className="font-mono-fig mt-2 space-y-1 text-xs">
-                      <div>Reference: {runOut.citation}</div>
-                      <div>Engine: {runOut.telemetry.engine}, {runOut.telemetry.durationMs} ms, {runOut.telemetry.privacyMode}</div>
+                      <div>{bi('সূত্র:', 'Reference:')} {runOut.citation}</div>
+                      <div>
+                        {bi('ইঞ্জিন:', 'Engine:')} {runOut.telemetry.engine}, {fmtNum(runOut.telemetry.durationMs)}{' '}
+                        {bi('মি.সে.', 'ms')}, {runOut.telemetry.privacyMode}
+                      </div>
                     </div>
                   </details>
                 </div>
@@ -248,7 +254,7 @@ export function GlobalToolsWorkbench({ embedded = false }: { embedded?: boolean 
             </div>
           </div>
 
-          <div className="space-y-5 lg:col-span-7">
+          <div className="space-y-5 lg:col-span-7 desktop:col-span-7">
             <div className="border border-rule bg-paper-2 p-5">
               <label htmlFor="tools-search-input" className="visually-hidden">
                 {bi('সেবা খুঁজুন', 'Search tools')}
@@ -261,7 +267,7 @@ export function GlobalToolsWorkbench({ embedded = false }: { embedded?: boolean 
                 placeholder={bi('কী খুঁজছেন লিখুন (পাসপোর্ট, বেতন, সৌদি, মালয়েশিয়া, ভিসা)…', 'Search tools (passport, salary, Saudi, Malaysia, visa)…')}
                 className="field"
               />
-              <div className="mt-4 flex flex-wrap gap-1.5">
+              <div className="mt-4 flex flex-wrap gap-2">
                 {SIMPLE_CATEGORIES.map((pl) => (
                   <button
                     key={pl.id}
@@ -270,7 +276,7 @@ export function GlobalToolsWorkbench({ embedded = false }: { embedded?: boolean 
                       setQ('')
                       setPillar(pl.id)
                     }}
-                    className={`min-h-[36px] border px-3 py-1 text-xs font-medium transition-colors ${
+                    className={`min-h-[44px] cursor-pointer border px-3 py-1.5 text-xs font-medium transition-colors lg:min-h-[36px] ${
                       !q && pillar === pl.id
                         ? 'border-ink bg-ink text-paper'
                         : 'border-rule bg-paper text-ink-2 hover:border-ink hover:text-ink'
@@ -294,7 +300,7 @@ export function GlobalToolsWorkbench({ embedded = false }: { embedded?: boolean 
                       setToolInput(c.sampleInput)
                       void runDirect(c, c.sampleInput)
                     }}
-                    className={`flex w-full items-start justify-between gap-4 px-5 py-4 text-left transition-colors ${
+                    className={`flex min-h-[56px] w-full cursor-pointer items-start justify-between gap-4 px-5 py-4 text-left transition-colors ${
                       isSel ? 'bg-paper-2' : 'bg-paper hover:bg-paper-2'
                     }`}
                   >
@@ -318,28 +324,28 @@ export function GlobalToolsWorkbench({ embedded = false }: { embedded?: boolean 
       ) : (
         <div className="border border-rule bg-paper p-6">
           <div className="flex flex-wrap items-end justify-between gap-4 border-b border-rule pb-5">
-            <div>
+            <div className="min-w-0">
               <h2 className="text-2xl text-ink">
-                {bi('১৯৫ দেশের বাংলাদেশ দূতাবাস ও জরুরি নম্বর', '195 countries: Bangladesh embassies and emergency numbers')}
+                {bi(`${digits(195)} দেশের বাংলাদেশ দূতাবাস ও জরুরি নম্বর`, '195 countries: Bangladesh embassies and emergency numbers')}
               </h2>
               <p className="mt-1 text-sm text-ink-2">
                 {bi('দেশের নাম লিখে বা অঞ্চল বেছে জরুরি পুলিশ নম্বর ও সরকারি ভিসা ফি সীমা দেখুন।', 'Filter by country name or region to inspect embassy missions and official fee limits.')}
               </p>
             </div>
-            <div className="flex flex-wrap gap-2">
+            <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
               <input
                 type="search"
                 aria-label={bi('দেশের নাম লিখুন', 'Search country')}
                 value={countryQ}
                 onChange={(e) => setCountryQ(e.target.value)}
                 placeholder={bi('দেশের নাম লিখুন (Saudi, Malaysia, Italy)…', 'Type country name…')}
-                className="field min-h-[44px] w-56 text-sm"
+                className="field min-h-[44px] w-full text-sm sm:w-56"
               />
               <select
                 aria-label={bi('অঞ্চল বেছে নিন', 'Filter by region')}
                 value={countryRegion}
                 onChange={(e) => setCountryRegion(e.target.value)}
-                className="field min-h-[44px] w-auto text-sm"
+                className="field min-h-[44px] w-full text-sm sm:w-auto"
               >
                 <option value="ALL">{bi(`সব অঞ্চল (${digits(countries.length || 195)} দেশ)`, `All regions (${countries.length || 195})`)}</option>
                 <option value="Middle East & GCC">{bi('মধ্যপ্রাচ্য (সৌদি, দুবাই, কাতার)', 'Middle East and GCC')}</option>
@@ -353,7 +359,7 @@ export function GlobalToolsWorkbench({ embedded = false }: { embedded?: boolean 
             </div>
           </div>
 
-          <div className="mt-6 grid max-h-[600px] gap-4 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-6 grid max-h-[600px] grid-cols-1 gap-4 overflow-y-auto pr-1 md:grid-cols-2 lg:grid-cols-3 desktop:grid-cols-4">
             {visibleCountries.map((cn) => (
               <article key={cn.iso2} className="border border-rule bg-paper-2 p-4 text-xs">
                 <div className="flex items-baseline justify-between gap-2 border-b border-rule pb-2">

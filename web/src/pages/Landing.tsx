@@ -128,7 +128,7 @@ export default function Landing() {
           />
           <div aria-hidden="true" className="hero-poster__scrim" />
 
-          <div className="container relative z-[var(--z-raised)] flex min-h-[520px] items-center py-14 sm:min-h-[580px] sm:py-20 lg:min-h-[640px] lg:py-24">
+          <div className="container relative z-[var(--z-raised)] flex min-h-[480px] items-center py-12 md:min-h-[520px] md:py-16 lg:min-h-[560px] lg:py-20 desktop:min-h-[680px] desktop:py-24">
             <div className="max-w-xl">
               <h1 className="font-display text-ink">
                 {bi('বিদেশে যাওয়ার আগে প্রতারণা থেকে বাঁচুন', 'Verify every foreign contract before paying')}
@@ -425,11 +425,11 @@ export default function Landing() {
               </div>
             </div>
 
-            <ol className="mt-12 grid border-t-2 border-ink md:grid-cols-2">
+            <ol className="mt-12 grid border-t-2 border-ink md:grid-cols-2 desktop:grid-cols-5">
               {SERVICE_CATEGORIES.map((cat, idx) => (
                 <li
                   key={cat.id}
-                  className={`border-b border-rule ${idx % 2 === 1 ? 'md:border-l md:border-rule' : ''}`}
+                  className={`border-b border-rule ${idx % 2 === 1 ? 'md:border-l md:border-rule' : ''} ${idx % 5 !== 0 ? 'desktop:border-l desktop:border-rule' : 'desktop:border-l-0'}`}
                 >
                   <Link
                     to={`/tools?pillar=${cat.id}`}

@@ -1,26 +1,35 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../lib/auth'
 import { usePrefs } from '../lib/prefs'
 import { askGuardianStream } from '../lib/api'
 import { evaluateAuditWithRAG, GRAPH_AGENCIES, GRAPH_KAFILS, GULF_LABOR_LAW_CORPUS } from '../lib/rag'
+import { useFocusTrap } from '../ui/Primitives'
 
 interface Props {
   open: boolean
   onClose: () => void
 }
 
-const QUICK_PROMPTS = [
+const QUICK_PROMPTS_BN = [
   'কফিল পাসপোর্ট আটকে রাখলে কোন আইনে নিষিদ্ধ?',
   'ড্রাইভার বলে ক্লিনার ভিসা দিলে কী করব?',
   '৩ মাস বেতন না দিলে সৌদি শ্রম আদালতে অভিযোগের নিয়ম',
   'প্রবাসী কল্যাণ ব্যাংক থেকে কম সুদে ঋণের নিয়ম',
 ]
 
+const QUICK_PROMPTS_EN = [
+  'Which law bans a Kafil from holding my passport?',
+  'What if I was promised driver work but given cleaner visa?',
+  'How to file a Saudi labor court claim for 3 months unpaid wages',
+  'Low-interest migration loan rules at Probashi Kallyan Bank',
+]
+
 export function CommandAi({ open, onClose }: Props) {
   const { user } = useAuth()
-  const { bi } = usePrefs()
+  const { lang, bi, digits } = usePrefs()
   const nav = useNavigate()
+  const dialogRef = useRef<HTMLDivElement | null>(null)
   const inputRef = useRef<HTMLInputElement | null>(null)
   const [query, setQuery] = useState('')
   const [aiAnswer, setAiAnswer] = useState('')
@@ -29,14 +38,11 @@ export function CommandAi({ open, onClose }: Props) {
   const [aiErr, setAiErr] = useState('')
   const [localFallback, setLocalFallback] = useState<string | null>(null)
 
-  useEffect(() => {
-    if (!open) return
-    const t = setTimeout(() => inputRef.current?.focus(), 40)
-    return () => clearTimeout(t)
-  }, [open])
+  useFocusTrap(open, dialogRef, onClose, inputRef)
 
   const trimmed = query.trim()
   const qLower = trimmed.toLowerCase()
+  const quickPrompts = lang === 'en' ? QUICK_PROMPTS_EN : QUICK_PROMPTS_BN
 
   const matchingAgencies = useMemo(() => {
     const list = Object.values(GRAPH_AGENCIES)
@@ -74,13 +80,13 @@ export function CommandAi({ open, onClose }: Props) {
 
   const routes = useMemo(() => {
     const items = [
-      { to: '/audit', label: bi('চুক্তি ও ভিসা ফরেনসিক অডিট', 'Contract & Visa Forensic Audit'), tag: 'ELA + OCR' },
-      { to: '/app', label: bi('এজেন্সি ও এনজিও SaaS ওয়ার্কস্পেস', 'Agency & NGO SaaS Workspace'), tag: 'Bulk + RBAC' },
-      { to: '/cases', label: bi('মামলা ব্যবস্থাপনা ও SHA-256 প্রমাণ ভল্ট', 'Case Lifecycle & SHA-256 Locker'), tag: 'Dossier' },
-      { to: '/agency', label: bi('BMET এজেন্সি ও কফিল যাচাই', 'BMET Agency & Kafil Lookup'), tag: 'Graph RAG' },
-      { to: '/vault', label: bi('ডকুমেন্ট ভল্ট ও বেতন খাতা', 'Document Vault & Wage Ledger'), tag: 'R2 + QR' },
-      { to: '/laws', label: bi('গালফ শ্রম আইন, আরবি কার্ড ও ২.৫% রেমিট্যান্স', 'Gulf Laws, Arabic Voice & 2.5% Remit'), tag: 'AI + Calc' },
-      { to: '/family', label: bi('পরিবার সেফটি টেলিমেট্রি', 'Family Safety Telemetry'), tag: 'Live' },
+      { to: '/audit', label: bi('চুক্তি ও ভিসা ফরেনসিক অডিট', 'Contract and visa forensic audit'), tag: 'ELA + OCR' },
+      { to: '/app', label: bi('এজেন্সি ও এনজিও অফিস প্যানেল', 'Agency and NGO office workspace'), tag: 'Bulk + RBAC' },
+      { to: '/cases', label: bi('মামলা ব্যবস্থাপনা ও প্রমাণ ভল্ট', 'Case lifecycle and SHA-256 vault'), tag: 'Dossier' },
+      { to: '/agency', label: bi('BMET এজেন্সি ও কফিল যাচাই', 'BMET agency and Kafil lookup'), tag: 'Graph RAG' },
+      { to: '/vault', label: bi('ডকুমেন্ট ভল্ট ও বেতন খাতা', 'Document vault and wage ledger'), tag: 'R2 + QR' },
+      { to: '/laws', label: bi('গালফ শ্রম আইন, আরবি কার্ড ও রেমিট্যান্স', 'Gulf laws, Arabic voice and 2.5% remit'), tag: 'AI + Calc' },
+      { to: '/family', label: bi('পরিবার নিরাপত্তা ট্র্যাকিং', 'Family safety telemetry'), tag: 'Live' },
     ]
     if (!qLower) return items.slice(0, 6)
     return items.filter((r) => r.label.toLowerCase().includes(qLower) || r.to.includes(qLower) || r.tag.toLowerCase().includes(qLower))
@@ -103,9 +109,14 @@ export function CommandAi({ open, onClose }: Props) {
       const matched = hits.length > 0 ? hits.slice(0, 2) : GULF_LABOR_LAW_CORPUS.slice(0, 2)
       setLocalFallback(
         [
-          `Triple-RAG তাৎক্ষণিক আইনি বিশ্লেষণ (Risk Score: ${rag.riskScore}/100):`,
-          ...matched.map((m) => `• ${m.lawName} (${m.article}): ${m.legalTextBn}`),
-          rag.findings.length > 0 ? `সতর্কতা: ${rag.findings[0].titleBn} (${rag.findings[0].citation})` : '',
+          bi(
+            `Triple-RAG তাৎক্ষণিক আইনি বিশ্লেষণ (ঝুঁকি স্কোর: ${digits(rag.riskScore)}/${digits(100)}):`,
+            `Triple-RAG instant legal check (Risk Score: ${rag.riskScore}/100):`,
+          ),
+          ...matched.map((m, idx) => `${digits(idx + 1)}. ${m.lawName} (${m.article}): ${bi(m.legalTextBn, m.legalTextEn)}`),
+          rag.findings.length > 0
+            ? `${bi('সতর্কতা', 'Warning')}: ${bi(rag.findings[0].titleBn, rag.findings[0].titleEn)} (${rag.findings[0].citation})`
+            : '',
         ].filter(Boolean).join('\n'),
       )
       return
@@ -120,7 +131,7 @@ export function CommandAi({ open, onClose }: Props) {
       setAiAnswer(res.answer)
       setAiEngine(res.engine)
     } catch {
-      setAiErr(bi('লাইভ AI উত্তর আনা যায়নি - অনুগ্রহ করে পুনরায় চেষ্টা করুন।', 'Could not reach AI engine - please retry.'))
+      setAiErr(bi('লাইভ AI উত্তর আনা যায়নি। অনুগ্রহ করে পুনরায় চেষ্টা করুন।', 'Could not reach AI engine. Please retry.'))
     } finally {
       setAiBusy(false)
     }
@@ -135,16 +146,20 @@ export function CommandAi({ open, onClose }: Props) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-start justify-center bg-black/60 px-4 pt-14 pb-8 backdrop-blur-xs sm:pt-20"
+      className="no-print fixed inset-0 z-[var(--z-modal)] flex items-start justify-center bg-[var(--color-scrim)] px-4 pt-12 pb-8 sm:pt-20"
       onClick={onClose}
     >
       <div
-        className="w-full max-w-2xl overflow-hidden rounded-2xl border border-line bg-white shadow-2xl"
+        ref={dialogRef}
+        role="dialog"
+        aria-modal="true"
+        aria-label={bi('দ্রুত AI ও তথ্য অনুসন্ধান', 'Quick AI and registry search')}
+        tabIndex={-1}
+        className="w-full max-w-2xl overflow-hidden border border-ink bg-paper"
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Top Command Input */}
-        <div className="flex items-center gap-2.5 border-b border-line bg-[var(--color-surface)] px-4 py-3">
-          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-brand/10 font-latin text-xs font-extrabold text-brand">
+        <div className="flex items-center gap-2 border-b border-rule bg-paper-2 px-4 py-3">
+          <span className="flex h-8 w-8 shrink-0 items-center justify-center border border-ink bg-ink font-mono-fig text-xs font-medium text-paper">
             AI
           </span>
           <input
@@ -155,44 +170,42 @@ export function CommandAi({ open, onClose }: Props) {
               if (e.key === 'Enter') {
                 e.preventDefault()
                 void askLiveAi()
-              } else if (e.key === 'Escape') {
-                onClose()
               }
             }}
+            aria-label={bi('এজেন্সি, কফিল বা শ্রম আইন খুঁজুন', 'Search agencies, Kafils, laws, or ask AI')}
             placeholder={bi(
               'এজেন্সি RL, কফিল, শ্রম আইন খুঁজুন বা সরাসরি AI-কে প্রশ্ন করুন…',
               'Search RL agencies, Kafils, laws, or press Enter to ask AI…',
             )}
-            className="min-w-0 flex-1 border-0 bg-transparent text-sm text-ink outline-none"
+            className="min-h-[44px] min-w-0 flex-1 border-0 bg-transparent text-sm text-ink outline-none"
           />
           <button
             type="button"
             disabled={!trimmed || aiBusy}
             onClick={() => void askLiveAi()}
-            className="shrink-0 rounded-lg bg-brand px-3 py-1.5 text-xs font-bold text-white transition hover:bg-brand-dark disabled:opacity-40"
+            className="btn btn--compact shrink-0"
           >
             {aiBusy ? bi('চিন্তা করছে…', 'Thinking…') : bi('AI-কে বলুন', 'Ask AI')}
           </button>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg border border-line px-2 py-1 font-latin text-[11px] font-bold text-ink/60 hover:text-ink"
+            aria-label={bi('বন্ধ করুন', 'Close')}
+            className="btn btn--quiet btn--compact shrink-0 font-mono-fig text-xs"
           >
-            ESC
+            {bi('বন্ধ', 'ESC')}
           </button>
         </div>
 
-        {/* Body */}
-        <div className="max-h-[70vh] space-y-4 overflow-y-auto p-4">
-          {/* Quick AI Prompts */}
+        <div className="max-h-[70vh] space-y-5 overflow-y-auto p-4 sm:p-5">
           {!aiAnswer && !localFallback && (
-            <div className="flex flex-wrap gap-1.5">
-              {QUICK_PROMPTS.map((p) => (
+            <div className="flex flex-wrap gap-2">
+              {quickPrompts.map((p) => (
                 <button
                   key={p}
                   type="button"
                   onClick={() => void askLiveAi(p)}
-                  className="rounded-full border border-line bg-[var(--color-surface-2)] px-3 py-1 text-[11px] font-semibold text-ink/80 transition hover:border-brand/40 hover:text-brand"
+                  className="min-h-[44px] cursor-pointer border border-rule bg-paper-2 px-3 py-1.5 text-left text-xs font-medium text-ink-2 transition-colors hover:border-ink hover:text-ink lg:min-h-[36px]"
                 >
                   {p}
                 </button>
@@ -200,35 +213,34 @@ export function CommandAi({ open, onClose }: Props) {
             </div>
           )}
 
-          {/* Streaming AI Answer */}
           {(aiAnswer || aiBusy || aiErr) && (
-            <div className="rounded-xl border border-brand/25 bg-brand/5 p-4">
-              <div className="mb-2 flex items-center justify-between gap-2">
-                <span className="font-latin text-[11px] font-bold uppercase tracking-wider text-brand">
-                  LIVE AI GUARDIAN RESPONSE
+            <div role="status" className="border border-ink bg-paper-2 p-4">
+              <div className="mb-2 flex items-center justify-between gap-2 border-b border-rule pb-2">
+                <span className="text-xs font-medium text-accent">
+                  {bi('সরাসরি AI অভিভাবক উত্তর', 'Live AI guardian response')}
                 </span>
                 {aiEngine && (
-                  <span className="rounded-full bg-white px-2.5 py-0.5 font-latin text-[10px] font-bold text-brand">
+                  <span className="border border-rule bg-paper px-2 py-0.5 font-mono-fig text-xs text-ink">
                     {aiEngine}
                   </span>
                 )}
               </div>
               {aiErr ? (
-                <p className="text-xs font-bold text-danger">{aiErr}</p>
+                <p role="alert" className="text-xs font-medium text-danger">{aiErr}</p>
               ) : (
                 <div className="whitespace-pre-wrap text-xs leading-relaxed text-ink">
                   {aiAnswer || bi('AI স্ট্রিমিং শুরু হচ্ছে…', 'Streaming AI response…')}
-                  {aiBusy && <span className="ml-1 inline-block h-3.5 w-1.5 animate-pulse bg-brand align-middle" />}
+                  {aiBusy && <span aria-hidden="true" className="ml-1 inline-block h-3.5 w-1.5 animate-pulse bg-accent align-middle" />}
                 </div>
               )}
               {!aiBusy && aiAnswer && (
-                <div className="mt-3 flex flex-wrap gap-2 border-t border-brand/15 pt-2.5">
+                <div className="mt-3 flex flex-wrap gap-2 border-t border-rule pt-3">
                   <button
                     type="button"
-                    onClick={() => jump(`/laws?ask=${encodeURIComponent(trimmed || QUICK_PROMPTS[0])}`)}
-                    className="rounded-lg bg-brand px-3 py-1 text-[11px] font-bold text-white"
+                    onClick={() => jump(`/laws?ask=${encodeURIComponent(trimmed || quickPrompts[0])}`)}
+                    className="btn btn--compact"
                   >
-                    {bi('পূর্ণাঙ্গ আইনি হাবে খুলুন →', 'Open in Legal Hub →')}
+                    {bi('আইনি হাবে খুলুন', 'Open in legal hub')}
                   </button>
                   <button
                     type="button"
@@ -236,7 +248,7 @@ export function CommandAi({ open, onClose }: Props) {
                       setAiAnswer('')
                       setAiErr('')
                     }}
-                    className="rounded-lg border border-line bg-white px-3 py-1 text-[11px] font-semibold text-ink/75"
+                    className="btn btn--quiet btn--compact"
                   >
                     {bi('নতুন অনুসন্ধান', 'Clear')}
                   </button>
@@ -245,45 +257,53 @@ export function CommandAi({ open, onClose }: Props) {
             </div>
           )}
 
-          {/* Public Instant Triple-RAG Preview + Login Prompt */}
           {localFallback && (
-            <div className="rounded-xl border border-safe/30 bg-safe/5 p-4">
+            <div role="status" className="border border-safe bg-paper-2 p-4">
               <div className="whitespace-pre-wrap text-xs leading-relaxed text-ink">{localFallback}</div>
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-safe/20 pt-2.5">
-                <span className="text-[11px] text-ink/65">
-                  {bi('Gemini / Llama-4 পূর্ণাঙ্গ কনভারসেশনাল AI-এর জন্য ফ্রি লগইন করুন।', 'Sign in free for full conversational Gemini / Llama-4 AI responses.')}
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-rule pt-3">
+                <span className="text-xs text-muted">
+                  {bi('Gemini / Llama-4 পূর্ণাঙ্গ AI উত্তরের জন্য ফ্রি লগইন করুন।', 'Sign in free for full conversational Gemini / Llama-4 AI responses.')}
                 </span>
                 <Link
                   to={`/login?next=${encodeURIComponent('/laws')}&ask=${encodeURIComponent(trimmed)}`}
                   onClick={onClose}
-                  className="rounded-lg bg-brand px-3 py-1.5 text-xs font-bold text-white hover:bg-brand-dark"
+                  className="btn btn--compact"
                 >
-                  {bi('১-ক্লিক লগইন →', 'Sign In Free →')}
+                  {bi('ফ্রি লগইন করুন', 'Sign in free')}
                 </Link>
               </div>
             </div>
           )}
 
-          {/* Instant Knowledge Graph Matches */}
           {(matchingAgencies.length > 0 || matchingKafils.length > 0) && (
             <div>
-              <div className="mb-1.5 font-latin text-[10px] font-bold uppercase tracking-wider text-ink/50">
-                KNOWLEDGE GRAPH (Agencies & Sponsors)
+              <div className="mb-2 text-xs font-medium text-muted">
+                {bi('নলেজ গ্রাফ (এজেন্সি ও কফিল)', 'Knowledge graph (Agencies and sponsors)')}
               </div>
-              <div className="grid gap-2 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {matchingAgencies.map((a) => (
                   <button
                     key={a.id}
                     type="button"
                     onClick={() => jump(`/agency?q=${encodeURIComponent(a.rlNumber || a.name)}`)}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-line bg-[var(--color-surface-2)] px-3 py-2 text-left transition hover:border-brand/40"
+                    className="flex min-h-[48px] cursor-pointer items-center justify-between gap-2 border border-rule bg-paper-2 px-3 py-2 text-left transition-colors hover:border-ink"
                   >
                     <div className="min-w-0">
-                      <div className="truncate text-xs font-bold text-ink">{a.name}</div>
-                      <div className="font-latin text-[10px] text-ink/55">{a.rlNumber || 'Unregistered'} · {a.proprietor}</div>
+                      <div className="truncate text-xs font-medium text-ink">{a.name}</div>
+                      <div className="font-mono-fig truncate text-xs text-muted">
+                        {a.rlNumber || bi('অনিবন্ধিত', 'Unregistered')}, {a.proprietor}
+                      </div>
                     </div>
-                    <span className={`shrink-0 rounded-full px-2 py-0.5 font-latin text-[11px] font-bold ${a.trustScore >= 80 ? 'bg-safe/15 text-safe' : a.trustScore >= 50 ? 'bg-warn/15 text-warn' : 'bg-danger/15 text-danger'}`}>
-                      {a.trustScore}/100
+                    <span
+                      className={`shrink-0 border px-2 py-0.5 font-mono-fig text-xs font-medium ${
+                        a.trustScore >= 80
+                          ? 'border-safe text-safe'
+                          : a.trustScore >= 50
+                            ? 'border-warn text-warn'
+                            : 'border-danger text-danger'
+                      }`}
+                    >
+                      {digits(a.trustScore)}/{digits(100)}
                     </span>
                   </button>
                 ))}
@@ -292,14 +312,20 @@ export function CommandAi({ open, onClose }: Props) {
                     key={k.id}
                     type="button"
                     onClick={() => jump(`/agency?q=${encodeURIComponent(k.crNumber)}`)}
-                    className="flex items-center justify-between gap-2 rounded-xl border border-line bg-[var(--color-surface-2)] px-3 py-2 text-left transition hover:border-brand/40"
+                    className="flex min-h-[48px] cursor-pointer items-center justify-between gap-2 border border-rule bg-paper-2 px-3 py-2 text-left transition-colors hover:border-ink"
                   >
                     <div className="min-w-0">
-                      <div className="truncate text-xs font-bold text-ink">{k.nameEn}</div>
-                      <div className="font-latin text-[10px] text-ink/55">CR {k.crNumber} · {k.city}</div>
+                      <div className="truncate text-xs font-medium text-ink">{k.nameEn}</div>
+                      <div className="font-mono-fig truncate text-xs text-muted">
+                        CR {digits(k.crNumber)}, {k.city}
+                      </div>
                     </div>
-                    <span className={`shrink-0 rounded-full px-2 py-0.5 font-latin text-[11px] font-bold ${k.trustScore >= 70 ? 'bg-safe/15 text-safe' : 'bg-danger/15 text-danger'}`}>
-                      {k.trustScore}/100
+                    <span
+                      className={`shrink-0 border px-2 py-0.5 font-mono-fig text-xs font-medium ${
+                        k.trustScore >= 70 ? 'border-safe text-safe' : 'border-danger text-danger'
+                      }`}
+                    >
+                      {digits(k.trustScore)}/{digits(100)}
                     </span>
                   </button>
                 ))}
@@ -307,49 +333,51 @@ export function CommandAi({ open, onClose }: Props) {
             </div>
           )}
 
-          {/* Gulf Labor Law Matches */}
           {matchingLaws.length > 0 && (
             <div>
-              <div className="mb-1.5 font-latin text-[10px] font-bold uppercase tracking-wider text-ink/50">
-                STATUTORY LEGAL CORPUS
+              <div className="mb-2 text-xs font-medium text-muted">
+                {bi('বিদেশি শ্রম আইন', 'Statutory legal corpus')}
               </div>
-              <div className="space-y-1.5">
+              <div className="space-y-2">
                 {matchingLaws.map((law) => (
                   <button
                     key={law.id}
                     type="button"
                     onClick={() => jump('/laws')}
-                    className="block w-full rounded-xl border border-line bg-white px-3 py-2 text-left transition hover:border-brand/40"
+                    className="block min-h-[48px] w-full cursor-pointer border border-rule bg-paper px-3 py-2.5 text-left transition-colors hover:border-ink hover:bg-paper-2"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-latin text-xs font-bold text-brand">{law.lawName} - {law.article}</span>
-                      <span className={`font-latin text-[10px] font-bold ${law.violationSeverity === 'CRITICAL' ? 'text-danger' : 'text-warn'}`}>
-                        {law.violationSeverity}
+                      <span className="font-mono-fig text-xs font-medium text-accent">
+                        {law.lawName}, {law.article}
+                      </span>
+                      <span className={`text-xs font-medium ${law.violationSeverity === 'CRITICAL' ? 'text-danger' : 'text-warn'}`}>
+                        {law.violationSeverity === 'CRITICAL' ? bi('অত্যন্ত জরুরি', 'Critical') : bi('সতর্কতা', 'Warning')}
                       </span>
                     </div>
-                    <p className="mt-0.5 line-clamp-1 text-[11px] text-ink/70">{law.legalTextBn}</p>
+                    <p className="mt-1 line-clamp-1 text-xs text-ink-2">
+                      {bi(law.legalTextBn, law.legalTextEn)}
+                    </p>
                   </button>
                 ))}
               </div>
             </div>
           )}
 
-          {/* Quick Navigation Routes */}
           {routes.length > 0 && (
             <div>
-              <div className="mb-1.5 font-latin text-[10px] font-bold uppercase tracking-wider text-ink/50">
-                QUICK WORKSPACES
+              <div className="mb-2 text-xs font-medium text-muted">
+                {bi('দ্রুত কাজের পাতা', 'Quick workspaces')}
               </div>
-              <div className="grid gap-1.5 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                 {routes.map((r) => (
                   <button
                     key={r.to}
                     type="button"
                     onClick={() => jump(r.to)}
-                    className="flex items-center justify-between rounded-xl border border-line bg-[var(--color-surface-2)] px-3 py-2 text-left text-xs font-semibold text-ink transition hover:border-brand/40 hover:text-brand"
+                    className="flex min-h-[44px] cursor-pointer items-center justify-between border border-rule bg-paper-2 px-3 py-2 text-left text-xs font-medium text-ink transition-colors hover:border-ink hover:text-accent"
                   >
                     <span className="truncate">{r.label}</span>
-                    <span className="font-latin ml-2 shrink-0 text-[10px] text-ink/50">{r.tag}</span>
+                    <span className="ml-2 shrink-0 font-mono-fig text-xs text-muted">{r.tag}</span>
                   </button>
                 ))}
               </div>

@@ -400,10 +400,10 @@ export default function OpenSourceHub() {
             </div>
             <div className="flex flex-wrap gap-2">
               <Link to="/tools" className="rounded-xl border border-line bg-[var(--color-surface-2)] px-3.5 py-2 text-xs font-bold text-ink hover:border-brand/40">
-                {bi('২০০+ ফিচার ও ১৯৫ দেশ ->', 'Open 200 Tools & 195 DB ->')}
+                {bi('২০০+ ফিচার ও ১৯৫ দেশ', 'Open 200 tools and 195 DB')}
               </Link>
               <Link to="/verify" className="rounded-xl border border-line bg-[var(--color-surface-2)] px-3.5 py-2 text-xs font-bold text-ink hover:border-brand/40">
-                {bi('পাবলিক ভেরিফায়ার ->', 'Public /verify ->')}
+                {bi('পাবলিক ভেরিফায়ার', 'Public verifier')}
               </Link>
               <button
                 type="button"

@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom'
 import { usePrefs } from '../lib/prefs'
 
 export function Footer() {
-  const { t, lang, bi } = usePrefs()
+  const { t, lang, bi, digits } = usePrefs()
 
   const links = [
     { to: '/audit', label: bi('চুক্তি চেক', 'Check Contract') },
@@ -20,7 +20,7 @@ export function Footer() {
   return (
     <footer className="no-print border-t border-rule bg-paper-2 pt-12 pb-28 text-sm text-ink-2 md:pb-12">
       <div className="container">
-        <div className="grid gap-8 md:grid-cols-12 md:items-start">
+        <div className="grid gap-8 md:grid-cols-12 md:items-start desktop:gap-12">
           <div className="md:col-span-5">
             <div className="flex items-center gap-3">
               <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-rule bg-paper p-1">
@@ -43,13 +43,13 @@ export function Footer() {
 
           <nav
             aria-label={bi('ফুটার লিংক', 'Footer links')}
-            className="flex flex-wrap gap-x-6 gap-y-3 md:col-span-7 md:justify-end"
+            className="grid grid-cols-2 gap-2 md:col-span-7 md:flex md:flex-wrap md:justify-end md:gap-x-6 md:gap-y-3"
           >
             {links.map((item) => (
               <Link
                 key={item.to}
                 to={item.to}
-                className="whitespace-nowrap text-sm text-ink-2 no-underline transition-colors hover:text-accent hover:underline"
+                className="inline-flex min-h-[44px] items-center whitespace-nowrap text-sm text-ink-2 no-underline transition-colors hover:text-accent hover:underline md:min-h-[36px] lg:min-h-0"
               >
                 {item.label}
               </Link>
@@ -58,7 +58,12 @@ export function Footer() {
         </div>
 
         <div className="mt-10 flex flex-col justify-between gap-2 border-t border-rule pt-5 text-xs text-muted sm:flex-row">
-          <p>{bi('জরুরি সরকারি প্রবাসী হেল্পলাইন ১৬১৩৫ (বাংলাদেশ, ২৪ ঘণ্টা খোলা)।', 'Bangladesh official migrant helpline 16135 (24/7).')}</p>
+          <p>
+            {bi(
+              `জরুরি সরকারি প্রবাসী হেল্পলাইন ${digits('16135')} (বাংলাদেশ, ${digits('24')} ঘণ্টা খোলা)।`,
+              'Bangladesh official migrant helpline 16135 (24/7).',
+            )}
+          </p>
           <p>{bi('টিম ক্লাইবো, ক্লাউডক্যাম্প বাংলাদেশ, প্রাইভেসি-ফার্স্ট ওপেন সোর্স প্রজেক্ট।', 'Team CLYBo, CloudCamp BD, privacy-first open-source public utility.')}</p>
         </div>
       </div>

@@ -10,12 +10,15 @@ export function LiveOsintPanel({
   loading?: boolean
   compact?: boolean
 }) {
-  const { bi, digits, fmtNum } = usePrefs()
+  const { lang, bi, digits, fmtNum } = usePrefs()
 
   if (loading) {
     return (
       <div role="status" className="mt-5 border border-rule bg-paper-2 p-4 text-sm text-ink-2">
-        {bi('পাবলিক রেজিস্ট্রি ও ডোমেইন তথ্য যাচাই চলছে (GLEIF, RDAP, DNS, Wikidata, OSM)…', 'Checking public registries and domain records (GLEIF, RDAP, DNS, Wikidata, OSM)…')}
+        {bi(
+          'পাবলিক রেজিস্ট্রি ও ডোমেইন তথ্য যাচাই চলছে (GLEIF, RDAP, DNS, Wikidata, OSM)…',
+          'Checking public registries and domain records (GLEIF, RDAP, DNS, Wikidata, OSM)…',
+        )}
       </div>
     )
   }
@@ -29,13 +32,13 @@ export function LiveOsintPanel({
   return (
     <section className="mt-6 border border-ink bg-paper p-5">
       <div className="flex flex-wrap items-baseline justify-between gap-3 border-b border-rule pb-3">
-        <div>
+        <div className="min-w-0">
           <h3 className="text-xl text-ink">
             {bi(`“${result.query}” যাচাই ফলাফল`, `Registry results for “${result.query}”`)}
           </h3>
         </div>
         <div className="flex flex-wrap items-center gap-3 font-mono-fig text-xs text-muted">
-          <span>{digits(result.elapsedMs)} {bi('মিলি-সেকেন্ড', 'ms')}</span>
+          <span>{fmtNum(result.elapsedMs)} {bi('মিলি-সেকেন্ড', 'ms')}</span>
           <span>{result.cached ? bi('KV ক্যাশ', 'KV cache') : bi('লাইভ যাচাই', 'Live fetch')}</span>
           <span>{digits(result.sourcesQueried.length)} {bi('উৎস', 'sources')}</span>
         </div>
@@ -53,7 +56,7 @@ export function LiveOsintPanel({
       {result.domainReport && (
         <div className="mt-5 border border-rule bg-paper-2 p-4">
           <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-rule pb-3">
-            <div>
+            <div className="min-w-0">
               <div className="text-xs text-muted">
                 {bi('ডোমেইন ও ইমেইল নিরাপত্তা যাচাই', 'RDAP WHOIS and DNS verification')}
               </div>
@@ -70,12 +73,17 @@ export function LiveOsintPanel({
                     : 'border-safe text-safe'
               }`}
             >
-              {bi('ঝুঁকি:', 'Risk:')} {result.domainReport.riskLevel}
+              {bi('ঝুঁকি:', 'Risk:')}{' '}
+              {result.domainReport.riskLevel === 'HIGH'
+                ? bi('উচ্চ', 'HIGH')
+                : result.domainReport.riskLevel === 'WARN'
+                  ? bi('সতর্কতা', 'WARN')
+                  : bi('স্বাভাবিক', 'LOW')}
             </span>
           </div>
 
-          <dl className="mt-4 grid gap-4 text-sm sm:grid-cols-4">
-            <div className="border-t border-rule pt-2 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4 first:border-0 first:pl-0">
+          <dl className="mt-4 grid grid-cols-1 gap-4 text-sm md:grid-cols-2 lg:grid-cols-4">
+            <div className="border-t border-rule pt-2 md:border-t-0 md:border-l md:pt-0 md:pl-4 first:border-0 first:pl-0">
               <dt className="text-xs text-muted">{bi('ডোমেইনের বয়স', 'Domain age')}</dt>
               <dd className="font-mono-fig mt-1 text-sm font-medium text-ink">
                 {result.domainReport.domainAgeDays !== null
@@ -83,13 +91,13 @@ export function LiveOsintPanel({
                   : bi('অজানা', 'Unknown')}
               </dd>
             </div>
-            <div className="border-t border-rule pt-2 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
+            <div className="border-t border-rule pt-2 md:border-t-0 md:border-l md:pt-0 md:pl-4">
               <dt className="text-xs text-muted">{bi('রেজিস্ট্রার', 'Registrar')}</dt>
               <dd className="mt-1 truncate text-sm font-medium text-ink">
-                {result.domainReport.registrar || 'Protected / N/A'}
+                {result.domainReport.registrar || bi('সুরক্ষিত / প্রযোজ্য নয়', 'Protected / N/A')}
               </dd>
             </div>
-            <div className="border-t border-rule pt-2 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
+            <div className="border-t border-rule pt-2 md:border-t-0 md:border-l md:pt-0 md:pl-4">
               <dt className="text-xs text-muted">{bi('মেইল সার্ভার (MX)', 'Mail servers (MX)')}</dt>
               <dd className={`mt-1 text-sm font-medium ${result.domainReport.hasMx ? 'text-safe' : 'text-danger'}`}>
                 {result.domainReport.hasMx
@@ -97,17 +105,18 @@ export function LiveOsintPanel({
                   : bi('অনুপস্থিত', 'Missing')}
               </dd>
             </div>
-            <div className="border-t border-rule pt-2 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
+            <div className="border-t border-rule pt-2 md:border-t-0 md:border-l md:pt-0 md:pl-4">
               <dt className="text-xs text-muted">{bi('ইমেইল সুরক্ষা', 'SPF / DMARC')}</dt>
               <dd className="mt-1 text-sm font-medium text-ink">
-                SPF {result.domainReport.hasSpf ? 'Pass' : 'Missing'}, DMARC {result.domainReport.hasDmarc ? 'Pass' : 'Missing'}
+                SPF {result.domainReport.hasSpf ? bi('সক্রিয়', 'Pass') : bi('নেই', 'Missing')}, DMARC{' '}
+                {result.domainReport.hasDmarc ? bi('সক্রিয়', 'Pass') : bi('নেই', 'Missing')}
               </dd>
             </div>
           </dl>
 
           {result.domainReport.flagsBn.length > 0 && (
             <ul className="mt-4 space-y-1 border-t border-rule pt-3 text-xs text-danger">
-              {(bi('bn', 'en') === 'bn' ? result.domainReport.flagsBn : result.domainReport.flagsEn).map((f) => (
+              {(lang === 'bn' ? result.domainReport.flagsBn : result.domainReport.flagsEn).map((f) => (
                 <li key={f}>{f}</li>
               ))}
             </ul>
@@ -118,16 +127,19 @@ export function LiveOsintPanel({
       {result.gleif.length > 0 && (
         <div className="mt-5">
           <div className="mb-2 text-xs font-medium text-muted">
-            {bi(`গ্লোবাল কোম্পানি রেজিস্ট্রি (GLEIF, ${result.gleif.length})`, `Global Legal Entity Identifier (${result.gleif.length})`)}
+            {bi(
+              `গ্লোবাল কোম্পানি রেজিস্ট্রি (GLEIF, ${digits(result.gleif.length)})`,
+              `Global Legal Entity Identifier (${result.gleif.length})`,
+            )}
           </div>
-          <div className={`grid gap-3 ${compact ? 'sm:grid-cols-2' : 'md:grid-cols-2'}`}>
-            {result.gleif.slice(0, compact ? 2 : 5).map((g) => (
+          <div className={`grid grid-cols-1 gap-3 md:grid-cols-2 ${compact ? '' : 'desktop:grid-cols-3'}`}>
+            {result.gleif.slice(0, compact ? 2 : 6).map((g) => (
               <a
                 key={g.lei}
                 href={g.verifyUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="flex items-start justify-between gap-3 border border-rule bg-paper-2 p-3.5 no-underline transition-colors hover:border-ink"
+                className="flex min-h-[48px] items-start justify-between gap-3 border border-rule bg-paper-2 p-3.5 no-underline transition-colors hover:border-ink"
               >
                 <div className="min-w-0">
                   <div className="truncate text-sm font-medium text-ink">{g.legalName}</div>
@@ -143,7 +155,7 @@ export function LiveOsintPanel({
                     g.status === 'ACTIVE' ? 'border-safe text-safe' : 'border-warn text-warn'
                   }`}
                 >
-                  {g.status}
+                  {g.status === 'ACTIVE' ? bi('সক্রিয়', 'ACTIVE') : g.status}
                 </span>
               </a>
             ))}
@@ -152,7 +164,7 @@ export function LiveOsintPanel({
       )}
 
       {!compact && (result.knowledge.length > 0 || result.places.length > 0) && (
-        <div className="mt-5 grid gap-5 md:grid-cols-2">
+        <div className="mt-5 grid grid-cols-1 gap-5 md:grid-cols-2">
           {result.knowledge.length > 0 && (
             <div>
               <div className="mb-2 text-xs font-medium text-muted">
@@ -165,7 +177,7 @@ export function LiveOsintPanel({
                     href={k.url}
                     target="_blank"
                     rel="noreferrer"
-                    className="block p-3.5 no-underline transition-colors hover:bg-paper-2"
+                    className="block min-h-[48px] p-3.5 no-underline transition-colors hover:bg-paper-2"
                   >
                     <div className="flex items-baseline justify-between gap-2">
                       <span className="text-sm font-medium text-ink">{k.title}</span>
@@ -190,7 +202,7 @@ export function LiveOsintPanel({
                     href={p.mapUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="block p-3.5 no-underline transition-colors hover:bg-paper-2"
+                    className="block min-h-[48px] p-3.5 no-underline transition-colors hover:bg-paper-2"
                   >
                     <div className="flex items-baseline justify-between gap-2">
                       <span className="line-clamp-2 text-sm font-medium text-ink">{p.displayName}</span>
@@ -199,7 +211,7 @@ export function LiveOsintPanel({
                       </span>
                     </div>
                     <div className="font-mono-fig mt-1 text-xs text-muted">
-                      {p.category}, {Number(p.lat).toFixed(4)}, {Number(p.lon).toFixed(4)}
+                      {p.category}, {digits(Number(p.lat).toFixed(4))}, {digits(Number(p.lon).toFixed(4))}
                     </div>
                   </a>
                 ))}

@@ -769,7 +769,7 @@ export default function Audit() {
                 disabled={!file || state === 'uploading'}
                 className="w-full rounded-xl bg-brand py-3.5 text-sm font-bold text-white shadow-sm transition hover:bg-brand-dark disabled:opacity-50"
               >
-                {state === 'uploading' ? bi('কাগজটি যাচাই করা হচ্ছে...', 'Checking your document...') : bi('ফ্রি যাচাই করুন ->', 'Check Document Free ->')}
+                {state === 'uploading' ? bi('কাগজটি যাচাই করা হচ্ছে...', 'Checking your document...') : bi('ফ্রি যাচাই করুন', 'Check document free')}
               </button>
 
               {msg && (

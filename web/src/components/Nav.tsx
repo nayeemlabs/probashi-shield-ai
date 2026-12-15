@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { CommandAi } from './CommandAi'
 import { useAuth } from '../lib/auth'
@@ -8,7 +8,7 @@ import { collection, addDoc, query, where, getDocs, serverTimestamp } from 'fire
 import { triageSos } from '../lib/api'
 import { captureGeoLocation } from '../lib/geo'
 import { startBanglaVoiceInput, supportsVoiceInput } from '../lib/voice'
-import { HelpFab } from '../ui/Primitives'
+import { HelpFab, useFocusTrap } from '../ui/Primitives'
 
 export function Nav() {
   const { user, isAdmin, signOut, loading } = useAuth()
@@ -17,12 +17,13 @@ export function Nav() {
   const [menuOpen, setMenuOpen] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
   const [cmdOpen, setCmdOpen] = useState(false)
+  const drawerRef = useRef<HTMLDivElement | null>(null)
+  const sosDialogRef = useRef<HTMLDivElement | null>(null)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') {
         setMoreOpen(false)
-        setMenuOpen(false)
       }
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
         e.preventDefault()
@@ -39,6 +40,9 @@ export function Nav() {
   const [sosState, setSosState] = useState<'idle' | 'counting' | 'sending' | 'sent' | 'error'>('idle')
   const [sosCountdown, setSosCountdown] = useState(3)
   const [sosResult, setSosResult] = useState<{ plan?: string; hasGps?: boolean } | null>(null)
+
+  useFocusTrap(menuOpen, drawerRef, () => setMenuOpen(false))
+  useFocusTrap(sosOpen, sosDialogRef, () => setSosOpen(false))
 
   const sendSos = useCallback(async () => {
     if (!user || sosState === 'sending') return
@@ -135,11 +139,11 @@ export function Nav() {
       </a>
 
       <header className="no-print sticky top-0 z-[var(--z-sticky-nav)] border-b border-rule bg-paper">
-        <div className="container flex h-[68px] items-center justify-between gap-4">
+        <div className="container flex h-[68px] items-center justify-between gap-2 lg:gap-4">
           <Link
             to="/"
             aria-label={bi('প্রবাসীশিল্ড হোমপেজ', 'ProbashiShield AI Home')}
-            className="flex shrink-0 items-center gap-3 whitespace-nowrap no-underline"
+            className="flex shrink-0 items-center gap-2.5 whitespace-nowrap no-underline sm:gap-3"
             onClick={() => { setMenuOpen(false); setMoreOpen(false) }}
           >
             <span className="flex h-10 w-10 items-center justify-center border border-rule bg-paper-2 p-1.5">
@@ -156,13 +160,13 @@ export function Nav() {
               <span className="font-display text-lg text-ink">
                 {bi('প্রবাসীশিল্ড', 'ProbashiShield')}
               </span>
-              <span className="text-xs text-muted">
+              <span className="hidden text-xs text-muted sm:block lg:hidden xl:block">
                 {bi('প্রবাসী চুক্তি ও নিরাপত্তা', 'Migrant contract ledger')}
               </span>
             </span>
           </Link>
 
-          <nav aria-label={bi('প্রধান মেনু', 'Main navigation')} className="hidden items-center gap-6 lg:flex">
+          <nav aria-label={bi('প্রধান মেনু', 'Main navigation')} className="hidden items-center lg:flex lg:gap-3 xl:gap-5 desktop:gap-6">
             {primaryLinks.map((l) => {
               const active = pathname === l.to
               return (
@@ -187,7 +191,7 @@ export function Nav() {
                 type="button"
                 onClick={() => setMoreOpen((v) => !v)}
                 aria-expanded={moreOpen}
-                className={`inline-flex items-center gap-1.5 whitespace-nowrap py-1 text-sm font-medium transition-colors ${
+                className={`inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap py-1 text-sm font-medium transition-colors ${
                   isMoreActive || moreOpen
                     ? 'text-accent underline decoration-accent underline-offset-[6px]'
                     : 'text-ink-2 hover:text-ink'
@@ -322,7 +326,7 @@ export function Nav() {
             {user && (
               <Link
                 to="/settings"
-                className="hidden shrink-0 border border-rule transition-colors hover:border-ink sm:block"
+                className="hidden shrink-0 border border-rule transition-colors hover:border-ink sm:flex sm:h-11 sm:w-11 sm:items-center sm:justify-center lg:h-[38px] lg:w-[38px]"
                 aria-label={bi('প্রোফাইল সেটিংস', 'Profile settings')}
               >
                 <img
@@ -330,7 +334,7 @@ export function Nav() {
                   alt=""
                   width={38}
                   height={38}
-                  className="h-[38px] w-[38px] object-cover"
+                  className="h-full w-full object-cover"
                 />
               </Link>
             )}
@@ -343,14 +347,14 @@ export function Nav() {
                 {t('nav.logout')}
               </button>
             ) : (
-              <Link to="/login" className="btn btn--secondary btn--compact">
+              <Link to="/login" className="btn btn--secondary btn--compact hidden sm:inline-flex">
                 {t('nav.login')}
               </Link>
             )}
             <button
               type="button"
               onClick={() => setMenuOpen((o) => !o)}
-              className="btn btn--quiet btn--compact px-2.5 lg:hidden"
+              className="btn btn--quiet btn--compact min-w-[44px] px-2.5 lg:hidden"
               aria-label={menuOpen ? bi('মেনু বন্ধ করুন', 'Close menu') : bi('মেনু খুলুন', 'Open menu')}
               aria-expanded={menuOpen}
               aria-controls="mobile-nav-drawer"
@@ -370,94 +374,124 @@ export function Nav() {
               aria-hidden="true"
             />
             <div
+              ref={drawerRef}
               id="mobile-nav-drawer"
-              className="relative z-[var(--z-sticky)] max-h-[calc(100dvh-68px)] overflow-y-auto border-t border-rule bg-paper px-4 py-6 lg:hidden"
+              role="dialog"
+              aria-modal="true"
+              aria-label={bi('ন্যাভিগেশন মেনু', 'Navigation drawer')}
+              tabIndex={-1}
+              className="relative z-[var(--z-sticky-nav)] max-h-[calc(100dvh-68px)] overflow-y-auto border-t border-rule bg-paper px-4 py-6 lg:hidden"
             >
-            <div className="mb-2.5 text-xs font-medium text-muted">
-              {bi('প্রধান সেবা', 'Primary services')}
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              {primaryLinks.map((l) => {
-                const active = pathname === l.to
-                return (
+              <div className="mb-4 flex items-center justify-between gap-2 border-b border-rule pb-3">
+                <span className="text-sm font-medium text-ink">
+                  {bi('সব সেবা ও পাতা', 'All services and pages')}
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setMenuOpen(false)}
+                  className="btn btn--quiet btn--compact"
+                >
+                  {bi('বন্ধ করুন', 'Close')}
+                </button>
+              </div>
+
+              <div className="mb-2.5 text-xs font-medium text-muted">
+                {bi('প্রধান সেবা', 'Primary services')}
+              </div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {primaryLinks.map((l) => {
+                  const active = pathname === l.to
+                  return (
+                    <Link
+                      key={l.to}
+                      to={l.to}
+                      onClick={() => setMenuOpen(false)}
+                      className={`flex min-h-[48px] items-center border px-3.5 py-2.5 text-sm font-medium no-underline ${
+                        active
+                          ? 'border-ink bg-paper-2 text-accent'
+                          : 'border-rule bg-paper text-ink'
+                      }`}
+                    >
+                      {l.label}
+                    </Link>
+                  )
+                })}
+              </div>
+
+              <div className="mb-2.5 mt-6 text-xs font-medium text-muted">
+                {bi('পরিবার, এজেন্সি ও অন্যান্য', 'Family, agencies and reference')}
+              </div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                {moreLinks.map((l) => (
                   <Link
                     key={l.to}
                     to={l.to}
                     onClick={() => setMenuOpen(false)}
-                    className={`flex min-h-[48px] items-center border px-3.5 py-2.5 text-sm font-medium no-underline ${
-                      active
+                    className={`flex min-h-[44px] items-center border px-3 py-2 text-xs font-medium no-underline ${
+                      pathname === l.to
                         ? 'border-ink bg-paper-2 text-accent'
-                        : 'border-rule bg-paper text-ink'
+                        : 'border-rule bg-paper text-ink-2'
                     }`}
                   >
                     {l.label}
                   </Link>
-                )
-              })}
-            </div>
+                ))}
+                {user && (
+                  <Link
+                    to="/settings"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex min-h-[44px] items-center border border-rule bg-paper px-3 py-2 text-xs font-medium text-ink-2 no-underline"
+                  >
+                    {bi('প্রোফাইল সেটিংস', 'Settings')}
+                  </Link>
+                )}
+                {isAdmin && (
+                  <Link
+                    to="/admin"
+                    onClick={() => setMenuOpen(false)}
+                    className="flex min-h-[44px] items-center border border-ink bg-paper-2 px-3 py-2 text-xs font-medium text-ink no-underline"
+                  >
+                    {bi('অ্যাডমিন পোর্টাল', 'Admin portal')}
+                  </Link>
+                )}
+              </div>
 
-            <div className="mb-2.5 mt-6 text-xs font-medium text-muted">
-              {bi('পরিবার, এজেন্সি ও অন্যান্য', 'Family, agencies and reference')}
-            </div>
-            <div className="grid grid-cols-2 gap-2">
-              {moreLinks.map((l) => (
-                <Link
-                  key={l.to}
-                  to={l.to}
-                  onClick={() => setMenuOpen(false)}
-                  className={`flex min-h-[44px] items-center border px-3 py-2 text-xs font-medium no-underline ${
-                    pathname === l.to
-                      ? 'border-ink bg-paper-2 text-accent'
-                      : 'border-rule bg-paper text-ink-2'
-                  }`}
+              <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setMenuOpen(false)
+                    setCmdOpen(true)
+                  }}
+                  className="btn btn--secondary w-full justify-between"
                 >
-                  {l.label}
-                </Link>
-              ))}
-              {user && (
-                <Link
-                  to="/settings"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex min-h-[44px] items-center border border-rule bg-paper px-3 py-2 text-xs font-medium text-ink-2 no-underline"
-                >
-                  {bi('প্রোফাইল সেটিংস', 'Settings')}
-                </Link>
-              )}
-              {isAdmin && (
-                <Link
-                  to="/admin"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex min-h-[44px] items-center border border-ink bg-paper-2 px-3 py-2 text-xs font-medium text-ink no-underline"
-                >
-                  {bi('অ্যাডমিন পোর্টাল', 'Admin portal')}
-                </Link>
-              )}
-            </div>
+                  <span>{bi('দ্রুত অনুসন্ধান', 'Quick search')}</span>
+                  <span className="font-mono-fig text-xs">Ctrl+K</span>
+                </button>
 
-            <button
-              type="button"
-              onClick={() => {
-                setMenuOpen(false)
-                setCmdOpen(true)
-              }}
-              className="btn btn--secondary mt-4 w-full justify-between"
-            >
-              <span>{bi('দ্রুত অনুসন্ধান', 'Quick search')}</span>
-              <span className="font-mono-fig text-xs">Ctrl+K</span>
-            </button>
+                {!loading && !user && (
+                  <Link
+                    to="/login"
+                    onClick={() => setMenuOpen(false)}
+                    className="btn w-full sm:hidden"
+                  >
+                    {t('nav.login')}
+                  </Link>
+                )}
 
-            {user && (
-              <button
-                type="button"
-                onClick={() => {
-                  setMenuOpen(false)
-                  signOut()
-                }}
-                className="btn btn--danger mt-3 w-full sm:hidden"
-              >
-                {t('nav.logout')}
-              </button>
-            )}
+                {user && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setMenuOpen(false)
+                      signOut()
+                    }}
+                    className="btn btn--danger w-full sm:hidden"
+                  >
+                    {t('nav.logout')}
+                  </button>
+                )}
+              </div>
             </div>
           </>
         )}
@@ -496,7 +530,7 @@ export function Nav() {
           type="button"
           onClick={() => setMenuOpen((o) => !o)}
           aria-expanded={menuOpen}
-          className={`relative flex min-h-[54px] min-w-[48px] flex-col items-center justify-center gap-1 py-1.5 text-xs font-medium transition-colors ${
+          className={`relative flex min-h-[54px] min-w-[48px] cursor-pointer flex-col items-center justify-center gap-1 py-1.5 text-xs font-medium transition-colors ${
             menuOpen ? 'text-accent' : 'text-muted hover:text-ink'
           }`}
         >
@@ -511,14 +545,20 @@ export function Nav() {
       <HelpFab />
 
       {sosOpen && (
-        <div className="no-print fixed inset-0 z-[var(--z-modal)] flex items-center justify-center bg-[var(--color-scrim)] p-4">
+        <div
+          className="no-print fixed inset-0 z-[var(--z-modal)] flex items-center justify-center bg-[var(--color-scrim)] p-4"
+          onClick={() => setSosOpen(false)}
+        >
           <div
+            ref={sosDialogRef}
             role="dialog"
             aria-modal="true"
             aria-labelledby="sos-dialog-title"
+            tabIndex={-1}
+            onClick={(e) => e.stopPropagation()}
             className="max-h-[90vh] w-full max-w-md overflow-y-auto border border-ink bg-paper p-6"
           >
-            <div className="flex items-center justify-between border-b border-rule pb-3">
+            <div className="flex items-center justify-between gap-2 border-b border-rule pb-3">
               <h2 id="sos-dialog-title" className="text-xl text-danger">
                 {bi('জরুরি SOS অ্যালার্ট', 'Emergency SOS alert')}
               </h2>

@@ -1,4 +1,4 @@
-name: CI — ProbashiShield AI
+name: CI - ProbashiShield AI
 
 on:
   push:
@@ -17,14 +17,14 @@ jobs:
       - name: Install web dependencies
         working-directory: web
         run: npm ci
-      - name: TypeScript & oxlint & Vite production build
+      - name: TypeScript, lint & Vite production build (26 prerendered routes)
         working-directory: web
         run: |
           npx tsc --noEmit
           npm run lint
           npm run build
       - name: Verify Triple-RAG 50/50 Accuracy Suite
-        run: node --experimental-strip-types tools/test-rag-audit.mjs
+        run: node tools/test-rag-audit.mjs
       - name: Verify Worker bundle
         working-directory: workers/api
         run: npx wrangler deploy --dry-run

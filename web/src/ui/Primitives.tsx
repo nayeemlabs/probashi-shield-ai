@@ -1,9 +1,89 @@
-import { useState, type FormEvent } from 'react'
+import { useEffect, useRef, useState, type FormEvent, type RefObject } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import { usePrefs } from '../lib/prefs'
 import { askPublicChatbot, type PublicChatbotResult } from '../lib/api'
 import { speakText } from '../lib/tts'
 import { startBanglaVoiceInput, supportsVoiceInput } from '../lib/voice'
+
+const FOCUSABLE_SELECTOR = [
+  'a[href]',
+  'button:not(:disabled)',
+  'input:not(:disabled)',
+  'select:not(:disabled)',
+  'textarea:not(:disabled)',
+  '[tabindex]:not([tabindex="-1"])',
+].join(', ')
+
+export function useFocusTrap(
+  active: boolean,
+  containerRef: RefObject<HTMLElement | null>,
+  onClose: () => void,
+  initialFocusRef?: RefObject<HTMLElement | null>,
+) {
+  const onCloseRef = useRef(onClose)
+  onCloseRef.current = onClose
+
+  useEffect(() => {
+    if (!active) return
+    const previousFocus = document.activeElement instanceof HTMLElement ? document.activeElement : null
+
+    const focusTimer = window.setTimeout(() => {
+      if (initialFocusRef?.current) {
+        initialFocusRef.current.focus()
+        return
+      }
+      const root = containerRef.current
+      if (!root) return
+      const focusables = Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+        (el) => el.offsetParent !== null || el.getClientRects().length > 0,
+      )
+      if (focusables.length > 0) {
+        focusables[0].focus()
+      } else {
+        root.focus()
+      }
+    }, 10)
+
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        onCloseRef.current()
+        return
+      }
+      if (e.key !== 'Tab') return
+      const root = containerRef.current
+      if (!root) return
+      const focusables = Array.from(root.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR)).filter(
+        (el) => el.offsetParent !== null || el.getClientRects().length > 0,
+      )
+      if (focusables.length === 0) {
+        e.preventDefault()
+        return
+      }
+      const first = focusables[0]
+      const last = focusables[focusables.length - 1]
+      const current = document.activeElement
+      if (e.shiftKey) {
+        if (current === first || !root.contains(current)) {
+          e.preventDefault()
+          last.focus()
+        }
+      } else if (current === last || !root.contains(current)) {
+        e.preventDefault()
+        first.focus()
+      }
+    }
+
+    document.addEventListener('keydown', handleKeyDown)
+    return () => {
+      window.clearTimeout(focusTimer)
+      document.removeEventListener('keydown', handleKeyDown)
+      if (previousFocus && previousFocus.isConnected) {
+        previousFocus.focus()
+      }
+    }
+  }, [active, containerRef, initialFocusRef])
+}
 
 export function RiskMeter({
   score,
@@ -36,7 +116,7 @@ export function RiskMeter({
         viewBox="0 0 132 78"
         className={size === 'sm' ? 'h-20 w-32' : 'h-24 w-40'}
         role="img"
-        aria-label={`Risk score ${clamped} out of 100`}
+        aria-label={bi(`ঝুঁকি স্কোর ১০০-এর মধ্যে ${digits(clamped)}`, `Risk score ${clamped} out of 100`)}
       >
         <path
           d="M 14 66 A 52 52 0 0 1 118 66"
@@ -94,7 +174,7 @@ export function VerdictBanner({
   headline: string
   reason: string
 }) {
-  const { bi } = usePrefs()
+  const { bi, digits } = usePrefs()
   const isHigh = score >= 65
   const isWarn = score >= 30 && score < 65
 
@@ -111,7 +191,7 @@ export function VerdictBanner({
       }`}
     >
       <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex-1 text-left">
+        <div className="min-w-0 flex-1 text-left">
           <h2
             className={`text-2xl sm:text-3xl ${
               isHigh ? 'text-danger' : isWarn ? 'text-warn' : 'text-safe'
@@ -121,7 +201,10 @@ export function VerdictBanner({
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-ink">{reason}</p>
           <p className="mt-3 text-xs text-muted">
-            {bi('এটি তথ্যমূলক সহায়তা, আইনজীবীর বিকল্প নয়। জরুরি হলে ১৬১৩৫ নম্বরে কল করুন।', 'Informational audit report, not legal counsel. For urgent help call 16135.')}
+            {bi(
+              `এটি তথ্যমূলক সহায়তা, আইনজীবীর বিকল্প নয়। জরুরি হলে ${digits('16135')} নম্বরে কল করুন।`,
+              'Informational audit report, not legal counsel. For urgent help call 16135.',
+            )}
           </p>
         </div>
         <div className="shrink-0">
@@ -141,19 +224,21 @@ export function Stepper({
   activeStep: number
   onStepClick?: (stepNum: number) => void
 }) {
+  const { bi, digits } = usePrefs()
   return (
-    <ol className="grid grid-cols-3 border border-rule bg-paper" aria-label="Progress steps">
+    <ol className="grid grid-cols-1 border border-rule bg-paper md:grid-cols-3" aria-label={bi('অগ্রগতির ধাপ', 'Progress steps')}>
       {steps.map((s) => {
         const done = activeStep > s.n
         const active = activeStep === s.n
         const clickable = Boolean(onStepClick)
         return (
-          <li key={s.n} className="border-r border-rule last:border-r-0">
+          <li key={s.n} className="border-b border-rule last:border-b-0 md:border-r md:border-b-0 md:last:border-r-0">
             <button
               type="button"
               disabled={!clickable}
               onClick={() => onStepClick?.(s.n)}
-              className={`flex min-h-[48px] w-full items-center gap-2.5 px-3 py-2.5 text-left transition-colors ${
+              aria-current={active ? 'step' : undefined}
+              className={`flex min-h-[48px] w-full cursor-pointer items-center gap-2.5 px-3 py-2.5 text-left transition-colors ${
                 active
                   ? 'bg-paper-2 text-ink'
                   : done
@@ -162,7 +247,7 @@ export function Stepper({
               }`}
             >
               <span
-                className={`flex h-6 w-6 shrink-0 items-center justify-center border font-mono-fig text-xs ${
+                className={`flex h-7 w-7 shrink-0 items-center justify-center border font-mono-fig text-xs ${
                   active
                     ? 'border-ink bg-ink text-paper'
                     : done
@@ -170,7 +255,7 @@ export function Stepper({
                       : 'border-rule text-muted'
                 }`}
               >
-                {done ? 'OK' : s.n}
+                {done ? bi('সম্পন্ন', 'OK') : digits(s.n)}
               </span>
               <span className="line-clamp-2 text-xs font-medium leading-snug sm:text-sm">
                 {s.title}
@@ -198,6 +283,7 @@ export function HelpFab() {
   const [input, setInput] = useState('')
   const [busy, setBusy] = useState(false)
   const [listening, setListening] = useState(false)
+  const dialogRef = useRef<HTMLDivElement | null>(null)
   const [messages, setMessages] = useState<ChatBubble[]>([
     {
       role: 'assistant',
@@ -210,6 +296,8 @@ export function HelpFab() {
       ],
     },
   ])
+
+  useFocusTrap(open, dialogRef, () => setOpen(false))
 
   async function sendChat(questionText: string) {
     const clean = questionText.trim()
@@ -232,7 +320,7 @@ export function HelpFab() {
         {
           role: 'assistant',
           text: bi(
-            'এই মুহূর্তে সংযোগে সমস্যা হচ্ছে। জরুরি আইনি সহায়তার জন্য ১৬১৩৫ নম্বরে কল করুন বা আইন হাব দেখুন।',
+            `এই মুহূর্তে সংযোগে সমস্যা হচ্ছে। জরুরি আইনি সহায়তার জন্য ${digits('16135')} নম্বরে কল করুন বা আইন হাব দেখুন।`,
             'Connection unavailable right now. Call BMET 16135 for urgent guidance or open the Laws Hub.',
           ),
           links: [{ to: '/laws', labelBn: 'আইন ও হটলাইন', labelEn: 'Laws and help' }],
@@ -249,15 +337,18 @@ export function HelpFab() {
   }
 
   return (
-    <div className="no-print fixed right-4 bottom-20 z-[var(--z-sticky)] md:right-6 md:bottom-6">
+    <div className={`no-print fixed right-4 bottom-20 md:right-6 md:bottom-6 ${open ? 'z-[var(--z-modal)]' : 'z-[var(--z-sticky)]'}`}>
       {open && (
         <div
+          ref={dialogRef}
+          tabIndex={-1}
           role="dialog"
-          aria-label={bi('ProbashiShield AI সহায়ক ও হেল্পলাইন', 'ProbashiShield AI Assistant and Hotlines')}
+          aria-modal="true"
+          aria-label={bi('প্রবাসীশিল্ড AI সহায়ক ও হেল্পলাইন', 'ProbashiShield AI Assistant and Hotlines')}
           className="mb-3 flex max-h-[75vh] w-[min(23rem,calc(100vw-2rem))] flex-col border border-ink bg-paper"
         >
-          <div className="flex items-center justify-between border-b border-rule px-4 py-3">
-            <div>
+          <div className="flex items-center justify-between gap-2 border-b border-rule px-4 py-3">
+            <div className="min-w-0">
               <div className="text-sm font-medium text-ink">
                 {bi('প্রবাসী AI সহায়ক', 'Probashi AI Assistant')}
               </div>
@@ -279,7 +370,7 @@ export function HelpFab() {
             <button
               type="button"
               onClick={() => setDrawerTab('chat')}
-              className={`min-h-[40px] border-r border-rule px-3 transition-colors ${
+              className={`min-h-[44px] cursor-pointer border-r border-rule px-3 transition-colors ${
                 drawerTab === 'chat' ? 'bg-ink text-paper' : 'text-ink-2 hover:bg-paper-3'
               }`}
             >
@@ -288,11 +379,11 @@ export function HelpFab() {
             <button
               type="button"
               onClick={() => setDrawerTab('hotlines')}
-              className={`min-h-[40px] px-3 transition-colors ${
+              className={`min-h-[44px] cursor-pointer px-3 transition-colors ${
                 drawerTab === 'hotlines' ? 'bg-ink text-paper' : 'text-ink-2 hover:bg-paper-3'
               }`}
             >
-              {bi('হটলাইন ১৬১৩৫', 'Hotlines 16135')}
+              {bi(`হটলাইন ${digits('16135')}`, 'Hotlines 16135')}
             </button>
           </div>
 
@@ -316,7 +407,7 @@ export function HelpFab() {
                             key={lk.to}
                             to={lk.to}
                             onClick={() => setOpen(false)}
-                            className="link-signal text-xs font-medium"
+                            className="link-signal inline-flex min-h-[36px] items-center text-xs font-medium"
                           >
                             {bi(lk.labelBn, lk.labelEn)}
                           </Link>
@@ -324,7 +415,7 @@ export function HelpFab() {
                         <button
                           type="button"
                           onClick={() => speakText(m.text, { lang: lang === 'en' ? 'en-US' : 'bn-BD' })}
-                          className="ml-auto border border-rule bg-paper px-2 py-0.5 text-xs font-medium text-ink hover:bg-paper-3"
+                          className="ml-auto min-h-[36px] cursor-pointer border border-rule bg-paper px-2.5 py-1 text-xs font-medium text-ink hover:bg-paper-3"
                         >
                           {bi('শুনুন', 'Listen')}
                         </button>
@@ -333,13 +424,13 @@ export function HelpFab() {
                   </div>
                 ))}
                 {busy && (
-                  <div className="mr-8 border border-rule bg-paper-2 px-3 py-2 text-xs text-muted">
+                  <div role="status" className="mr-8 border border-rule bg-paper-2 px-3 py-2 text-xs text-muted">
                     {bi('উত্তর তৈরি হচ্ছে…', 'Preparing answer…')}
                   </div>
                 )}
               </div>
 
-              <div className="mt-2.5 flex flex-wrap gap-1.5">
+              <div className="mt-2.5 flex flex-wrap gap-2">
                 {[
                   { q: bi('পাসপোর্ট আটকে রাখলে কি করব?', 'What if employer holds my passport?'), label: bi('পাসপোর্ট আটক', 'Passport hold') },
                   { q: bi('দালাল ৩.৫ লাখ টাকা চাচ্ছে', 'Broker demands BDT 350,000'), label: bi('সরকারি ফি সীমা', 'Fee ceiling') },
@@ -350,20 +441,20 @@ export function HelpFab() {
                     type="button"
                     disabled={busy}
                     onClick={() => void sendChat(chip.q)}
-                    className="border border-rule bg-paper-2 px-2.5 py-1 text-xs text-ink-2 hover:border-ink hover:text-ink"
+                    className="min-h-[44px] cursor-pointer border border-rule bg-paper-2 px-3 py-1.5 text-xs text-ink-2 hover:border-ink hover:text-ink lg:min-h-[36px]"
                   >
                     {chip.label}
                   </button>
                 ))}
               </div>
 
-              <form onSubmit={handleChatSubmit} className="mt-2.5 flex items-center gap-1.5">
+              <form onSubmit={handleChatSubmit} className="mt-2.5 flex items-center gap-2">
                 <input
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   aria-label={bi('আপনার প্রশ্ন লিখুন', 'Write your question')}
                   placeholder={bi('প্রশ্ন লিখুন…', 'Ask a question…')}
-                  className="field min-h-[40px] flex-1 px-3 text-xs"
+                  className="field min-h-[44px] flex-1 px-3 text-xs"
                 />
                 {supportsVoiceInput() && (
                   <button
@@ -435,13 +526,13 @@ export function HelpFab() {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        aria-label={bi('Probashi AI সহায়ক ও ১৬১৩৫ সাহায্য', 'Probashi AI Assistant and 16135 Help')}
+        aria-label={bi(`প্রবাসী AI সহায়ক ও ${digits('16135')} সাহায্য`, 'Probashi AI Assistant and 16135 Help')}
         className="btn btn--secondary bg-paper"
       >
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="h-4 w-4 shrink-0">
           <path strokeLinecap="round" strokeLinejoin="round" d="M21 15a2 2 0 0 1-2 2H7l4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
         </svg>
-        <span>{bi('সহায়তা ও ১৬১৩৫', 'Help & 16135')}</span>
+        <span>{bi(`সহায়তা ও ${digits('16135')}`, 'Help & 16135')}</span>
       </button>
     </div>
   )

@@ -1,10 +1,10 @@
-# ProbashiShield AI — Product Requirements Document (PRD)
+# ProbashiShield AI - Product Requirements Document (PRD)
 
 **Competition:** International AI Builders Congress 2026, CloudCamp BD  
 **Track:** Idea to Unicorn (I2U)  
 **Domain:** CivicSphere & FinSphere AI  
-**Version:** 2.0 — Production MVP & Benchmark Complete  
-**Status:** **Live in Production & 100% Tested**  
+**Version:** 2.0 - Production MVP & Four-Device Overhaul Complete  
+**Status:** **Live in Production & Verified**  
 **Live Application:** [probashi-shield.pages.dev](https://probashi-shield.pages.dev)  
 **API Endpoint:** [probashi-api.probashishield.workers.dev](https://probashi-api.probashishield.workers.dev)  
 **GitHub Repository:** [github.com/nayeemlabs/probashi-shield-ai](https://github.com/nayeemlabs/probashi-shield-ai)  
@@ -13,13 +13,13 @@
 
 ## 1. Executive Summary & One-Liner
 
-**ProbashiShield AI** is an autonomous AI legal guardian and crisis-response network for ~1.2 crore (12M+) Bangladeshi migrant workers. It detects contract fraud and wage suppression before departure via a browser-native Triple-RAG audit engine, and stands by as a 24/7 digital guardian post-arrival.
+**ProbashiShield AI** is an autonomous AI legal guardian, diplomatic directory, and crisis-response platform for ~1.2 crore (12M+) Bangladeshi migrant workers. Across 26 routes, 200 live AI/fintech tools, and a 195-country diplomatic database, it detects contract fraud and wage suppression before departure via a browser-native Triple-RAG audit engine and serves as a 24/7 digital guardian post-arrival.
 
-### 1.1 The Problem (The Vibe)
-- **Scale:** 11–12 lakh Bangladeshis migrate annually (primarily to Saudi Arabia, UAE, Qatar, Oman, and Malaysia), spending over ৳50,000 crore ($4.5B+) per year on migration expenses.
-- **Deception & Fraud:** Over 60% of migrant workers report being cheated by middlemen (dalals). A worker verbally promised a "Private Driver" role at 2,500 SAR/month frequently lands in the Gulf to find their official Arabic contract specifies "Cleaner" at 800 SAR/month.
-- **Information Asymmetry:** Most migrant workers are semi-literate in legal Arabic and English. No accessible, automated tool existed to audit contracts before signing.
-- **Post-Departure Blindness:** Once workers clear airport immigration, families and embassies have zero real-time telemetry on their safety, living conditions, or wage payments until a crisis erupts weeks or months later.
+### 1.1 The Problem
+- **Scale:** 11-12 lakh Bangladeshis migrate annually (primarily to Saudi Arabia, UAE, Qatar, Oman, Malaysia, and emerging corridors), spending over Tk 50,000 crore ($4.5B+) per year on migration expenses.
+- **Deception & Fraud:** Over 60% of migrant workers report being cheated by middlemen (dalals). A worker verbally promised a "Private Driver" role at 2,500 SAR/month frequently lands abroad to find their official Arabic contract specifies "Cleaner" at 800 SAR/month.
+- **Information Asymmetry:** Most migrant workers cannot read dense legal Arabic or English contracts before signing.
+- **Post-Departure Blindness:** Once workers clear airport immigration, families and embassies lack structured telemetry on safety, wages, or diplomatic contacts until a crisis erupts.
 
 ### 1.2 Product Boundary (What We Are vs. What We Are Not)
 
@@ -27,117 +27,92 @@
 |---|---|
 | An autonomous verification, welfare-telemetry, and crisis-response software platform | A recruitment or travel agency |
 | A diagnostic/audit tool producing fact-based reports with legal citations | A visa processor, passport issuer, or law firm |
-| A voice-first, Bangla-first platform running on any smartphone | A heavy native app requiring large downloads |
+| A voice-first, Bangla-default, four-device responsive web platform | A heavy native app requiring large downloads |
 
-> **Legal Positioning:** ProbashiShield operates analogously to a medical diagnostic laboratory: it issues a **Fact-Based Audit Report** with statutory legal citations (KSA Labor Law, Bangladesh Emigration Act 2013) and database reference checks. The migrant uses this verified evidence to confront fraudulent brokers before departure.
+> **Legal Positioning:** ProbashiShield operates analogously to a medical diagnostic laboratory: it issues a fact-based audit report with statutory legal citations (KSA Labor Law, UAE/Qatar labor statutes, Bangladesh Emigration Act 2013) and database reference checks so workers can confront fraudulent brokers before departure.
 
 ---
 
 ## 2. Team Structure & Pre-Judgment Eligibility (+7 Points)
 
-The ProbashiShield team represents a cross-functional mix of physical and virtual collaborators spanning engineering, design, growth, video, and on-ground domain expertise:
+The ProbashiShield team spans engineering, product design, growth, media production, and Gulf domain expertise:
 
 | Member | Role | Mode | Diversity / Bonus |
 |---|---|---|---|
-| **Jannatul Nayeem** | Team Lead | Physical (In-person) 🇧🇩 | Core Leadership |
-| **Sanzida Rahman** | Product / UX Designer | Virtual (Online) 🇧🇩 | **Female Member (+1)** |
-| **Abdul Awal Ibn Rafi** | Full-Stack Developer | Physical (In-person) 🇧🇩 | Engineering Lead |
-| **Omar Faruk Sajid** | SEO & Growth Strategist | Virtual (Online) 🇧🇩 | Distribution & Search |
-| **Abu Bakr Siddiq** | Jr. Video Editor & Designer | Physical (In-person) 🇧🇩 | Visuals & Media Production |
-| **Rakibul Islam** | Domain Expert (Saudi Arabia) | Virtual (Online) 🇸🇦 | **NRB Member (+1)** |
+| **Jannatul Nayeem** | Team Lead | Physical (In-person, BD) | Core Leadership |
+| **Sanzida Rahman** | Product / UX Designer | Virtual (Online, BD) | **Female Member (+1)** |
+| **Abdul Awal Ibn Rafi** | Full-Stack Developer | Physical (In-person, BD) | Engineering Lead |
+| **Omar Faruk Sajid** | SEO & Growth Strategist | Virtual (Online, BD) | Distribution & Search |
+| **Abu Bakr Siddiq** | Jr. Video Editor & Designer | Physical (In-person, BD) | Visuals & Media Production |
+| **Rakibul Islam** | Domain Expert (Saudi Arabia) | Virtual (Online, KSA) | **NRB Member (+1)** |
 
 **Pre-Judgment Scoring Bonus:**
-- Team Size: 6 members (Cap 5 pts) → **+5 pts**
-- NRB Member Bonus: Rakibul Islam (KSA) → **+1 pt**
-- Female Member Bonus: Sanzida Rahman → **+1 pt**
+- Team Size: 6 members (Cap 5 pts) -> **+5 pts**
+- NRB Member Bonus: Rakibul Islam (KSA) -> **+1 pt**
+- Female Member Bonus: Sanzida Rahman -> **+1 pt**
 - **Total Eligibility Bonus:** **+7 pts**
 
 ---
 
-## 3. Core Implemented Features (Production Reality)
+## 3. Core Implemented Features (Production Reality v2.0)
 
-### Feature 1: Pre-Departure Contract & Visa Audit (Live at `/audit`)
-- **Multimodal Ingest:** Worker uploads photo or PDF of Gulf contract / visa.
-- **Browser-Native ELA Forensics (Error Level Analysis):** Re-compresses JPEG via HTML5 Canvas at q0.9, computes per-pixel differential matrix, and renders an amplified heatmap highlighting whiteouts, altered numbers, and spliced stamps with an ELA tampering score.
-- **Client-Side OCR (Tesseract.js):** Arabic (`ara`) and English (`eng`) text extracted locally in the browser with dedicated vendor chunk isolation.
-- **Broker Promise Comparator:** Worker declares broker's verbal promise (e.g. "Driver, 2,500 SAR"); system computes exact wage deficit percentage and flags profession bait-and-switch.
+### 3.1 26 Routes Across Four Responsive Device Tiers
+Every route implements the locked **Hallmark Specimen** design system layered with **UI/UX Pro Max** rules (`Mobile < 768px`, `Tablet 768px-1023px`, `Laptop 1024px-1600px`, `Desktop > 1600px`), defaulting to **Bangla (`ps_lang_v2 = 'bn'`)** with Bangla numerals (`০-৯`) and **Light mode (`ps_theme_v2 = 'light'`)** with instant `বাংলা | EN` and `দিন | রাত` toggles:
+- **Public Discovery & Verification:** `/`, `/demo` (60-second zero-login demo), `/jobs` (ILO C181 direct-hire portal), `/tools` (200 live capabilities + 195-country hub), `/verify` (zero-login QR, Escrow `ESC-*`, CSDDD, and RL verifier), `/agency` (6-source OSINT + BMET 3-tier registry), `/laws` (Gulf labor law corpus, Arabic voice cards, 2.5% remittance calculator), `/business-model`, `/docs`, `/opensource`, `/privacy` (PDPA 2026), `/terms`, `/login`, `/register`, `/auth` (redirect to `/login`), and `404.html`.
+- **Auth-Protected Workspaces:** `/audit`, `/family`, `/eoc`, `/vault`, `/app`, `/onboarding`, `/cases`, `/console`, `/admin`, `/admin/docs`, `/settings`.
+
+### 3.2 Pre-Departure Contract & Visa Audit (`/audit` & `/demo`)
+- **Browser-Native ELA Forensics:** Re-compresses uploaded JPEG images via HTML5 Canvas (`q=0.90`), computes per-pixel differences, and renders an amplified heatmap exposing whiteouts, altered salary digits, and spliced stamps.
+- **Client-Side OCR (Tesseract.js):** Extracts Arabic (`ara`) and English (`eng`) text locally in-browser inside an isolated `vendor-ocr` chunk.
 - **Triple-RAG Engine (`web/src/lib/rag.ts`):**
-  1. *Contextual RAG:* Searches statutory corpus of Gulf labor laws (KSA Labor Law Articles 38, 58, 90 WPS, 109, Decision 166, BD Emigration Act 2013).
-  2. *Graph RAG:* Resolves sponsor / kafil and recruiting agency against in-memory knowledge graphs with trust scores (0–100) and historical wage-default complaints.
-  3. *Discrepancy Engine:* Generates structured findings, overall risk score (0–100), and categorical risk rating (`LOW`, `MEDIUM`, `HIGH`, `CRITICAL`).
-- **Bangla Voice Summary:** Web Speech API synthesizes an actionable, dialect-aware spoken summary for low-literacy workers.
+  1. *Contextual RAG:* Searches Gulf and Bangladeshi statutory labor law (KSA Labor Law Articles 38, 58, 90 WPS, 109, Decision 166, BD Emigration Act 2013).
+  2. *Graph RAG:* Resolves sponsor / kafil and recruiting agency against trust scores (`0-100`) and complaint histories.
+  3. *Discrepancy Engine:* Compares broker verbal promises against contract text, computing wage deficit percentages, overall risk score (`0-100`), and severity (`LOW`, `MEDIUM`, `HIGH`, `CRITICAL`).
+- **Bangla Voice Summary:** Web Speech API (`bn-BD`) speaks an actionable summary for low-literacy workers.
 
-### Feature 2: 3-Tier Agency & Sponsor Verification (Live at `/agency`)
-- Verification registry classifying agencies into 3 distinct tiers:
-  - **Green Tier (RL-1428):** Valid BMET license, compliant contracts, 96/100 trust score.
-  - **Red Tier (Unregistered):** Illicit middlemen, no recruiting license, severe extortion history.
-  - **Amber Tier (RL-0892):** Under BMET regulatory surveillance, high dispute ratio.
+### 3.3 200 Live Tools & 195-Country Diplomatic Directory (`/tools` & `/eoc`)
+- **200 Live Capabilities (`workers/api/src/capabilities_200.ts`):** 10 operational pillars x 20 live tools covering contract forensics, escrow calculations, pocket visa checks, passport MRZ validation, migration debt planners, and embassy dossiers.
+- **195-Country Diplomatic DB (`workers/api/src/global_db.ts`):** Complete coverage of 195 sovereign countries (61 resident Bangladesh missions + 134 concurrent missions) with emergency dial numbers, currency floors, BMET fee ceilings, and statute references.
 
-### Feature 3: Family Telemetry & Status Tracker (Live at `/family`)
-- Family-facing dashboard connected to Firebase Firestore tracking loved ones abroad, showing last monthly check-in dates, wage receipts, and status indicators (`সব ঠিক আছে`, `খোঁজ দরকার`, `জরুরি`).
-
-### Feature 4: Emergency Operations Center / SOS Dashboard (Live at `/eoc`)
-- Crisis-response interface for embassies and welfare cells:
-  - Incident severity rating (0–100).
-  - One-click rescue dossier generation with worker passport, sponsor CR, GPS location, and Arabic contract evidence.
-
-### Feature 5: Super Admin & Storage Analytics (Live at `/admin`)
-- Real-time Cloudflare R2 bucket telemetry (`probashi-contracts`), tracking total stored objects, gigabytes consumed, and remaining free-tier capacity.
+### 3.4 Agency, Family, Embassy EOC & Admin Portals (`/agency`, `/verify`, `/family`, `/eoc`, `/admin`)
+- **3-Tier BMET & 6-Source OSINT (`/agency`, `/verify`):** Combines BMET pilot profiles (Green `RL-1428` 96/100, Amber `RL-0892`, Red unregistered) with live GLEIF, RDAP, DNS, Wikidata, Wikipedia, and OpenStreetMap checks, plus instant zero-login verification at `/verify`.
+- **Family Telemetry (`/family`) & Embassy EOC (`/eoc`):** Real-time Firestore check-in indicators (`সব ঠিক আছে`, `খোঁজ দরকার`, `জরুরি`) and GPS-tagged SOS incident dossiers with severity scoring (`0-100`).
+- **Super Admin (`/admin`):** Live Cloudflare R2 storage telemetry (`probashi-contracts`) and platform analytics.
 
 ---
 
-## 4. AI & Engineering Stack
+## 4. AI, Cloud & Compliance Stack
 
 | Layer | Implemented Technology | Production Function |
 |---|---|---|
-| **Frontend** | React 19 + TypeScript + Vite + Tailwind CSS v4 | Deployed to Cloudflare Pages (Global CDN) |
-| **Serverless API** | Cloudflare Workers (`probashi-api`) | TypeScript handler, sub-millisecond cold start |
-| **Object Storage** | Cloudflare R2 (`probashi-contracts`) | S3-compatible private document storage with 0 egress fees |
-| **Database & Auth** | Firebase Authentication + Cloud Firestore | RS256 token verification, real-time sync |
-| **Primary Vision AI** | Google Gemini 2.5 Flash | Multimodal Arabic/English document parsing & structured extraction |
-| **Secondary Vision AI**| Groq Llama-4 Scout 17B | Ultra-fast secondary fallback via OpenAI-compatible endpoint |
-| **Edge AI Fallback** | Cloudflare Workers AI (`@cf/llava-hf/llava-1.5-7b-hf`) | Free zero-cost vision AI fallback |
-| **Client Forensics** | HTML5 Canvas Error Level Analysis (ELA) | Whiteout & digital photo forgery detection |
-| **Client OCR** | Tesseract.js (`ara` + `eng`) | In-browser text extraction feeding AI prompts |
-| **RAG Knowledge Base**| TypeScript Triple-RAG (`web/src/lib/rag.ts`) | Contextual RAG + Graph RAG + Discrepancy Engine |
-| **Voice Output** | Web Speech API (`SpeechSynthesis`) | Dialect-aware Bangla audio playback |
+| **Frontend** | React 19 + TypeScript + Vite 8 + Tailwind CSS v4 | Cloudflare Pages (`probashi-shield`), 26 prerendered static HTML routes |
+| **Serverless API** | Cloudflare Workers (`probashi-api`) | RS256 JWT verification, 200 tools, 195-country DB, 6-source OSINT, AI routing |
+| **Object Storage** | Cloudflare R2 (`probashi-contracts`) | Private owner-scoped storage (`contracts/{uid}/...`) with zero egress fees |
+| **Database & Auth** | Firebase Authentication + Cloud Firestore | RS256 token auth and RBAC security rules (`firestore.rules`) |
+| **Primary Vision AI** | Google Gemini 2.5 Flash | Multimodal Arabic/English contract parsing and structured extraction |
+| **Secondary Vision AI** | Groq Llama-4 Scout 17B | High-speed secondary fallback via OpenAI-compatible endpoint |
+| **Edge AI Fallback** | Cloudflare Workers AI (`@cf/llava-hf/llava-1.5-7b-hf`) | Zero-egress on-network fallback |
+| **Privacy & Legal** | Bangladesh PDPA 2026 (`Act No. 63 of 2026`) | 8 full disclosures on `/privacy`, PII minimization, self-service erasure |
 
 ---
 
-## 5. Verification & Benchmark Results (100% Accuracy)
+## 5. Verification & Benchmark Results
 
-A comprehensive ground-truth test suite (`tools/test-rag-audit.mjs`) validates the entire RAG pipeline across 6 realistic demo documents:
-
-```
-======================================================
- FINAL RESULTS: 50 PASSED, 0 FAILED
- ACCURACY RATE: 100.0%
-======================================================
-```
-
-- **Doc 1 (`contract-fraudulent.html`):** Correctly flags all 7 planted frauds (Driver→Cleaner, 2500→800 SAR, whiteout, 5 illegal clauses). Risk score: **98/100 (HIGH RISK)**.
-- **Doc 2 (`contract-clean.html`):** Correctly assesses compliant control contract. Zero false positives. Risk score: **4/100 (LOW RISK)**.
-- **Doc 3 (`visa-mismatch.png`):** Detects Enjaz profession mismatch vs. broker claim.
-- **Doc 4 (`broker-chat.html`):** Flags illegal broker fee (৳৩.৫ লাখ) exceeding government ceiling.
-- **Doc 5 (`ecr-passport.html`):** Verifies ICAO 9303 MRZ, holder name, and ECR stamp mandate.
-- **Doc 6 (`agency-badges.html`):** Successfully validates BMET 3-tier profiles.
+- **Triple-RAG Audit Suite (`tools/test-rag-audit.mjs`):** **50 PASSED, 0 FAILED (100.0% Pass Rate)** across 8 test suites covering `contract-fraudulent.html` (98/100 HIGH RISK, 7 planted frauds), `contract-clean.html` (4/100 LOW RISK, 0 false positives), `visa-mismatch.png`, `broker-chat.html`, `ecr-passport.html`, and `agency-badges.html`.
+- **Design & Copy Integrity:** Hallmark `sloplint.mjs --genre editorial` passes with `0 FAIL` and `0 REFLEX`; zero em-dashes and zero emojis across source and docs.
+- **Four-Device Responsive Verification:** Verified across `375x812` (Mobile), `834x1194` (Tablet), `1366x768` and `1600x900` (Laptop), and `1920x1080` (Desktop) with zero horizontal overflow.
 
 ---
 
-## 6. Business Model & Unicorn Economics
+## 6. Business Model & Roadmap
 
-| Stream | Model | Projected Year-1 Economics |
-|---|---|---|
-| **B2B2C Bank Bounty** | ৳300–500 per verified bank / MFS remittance account opened (BRAC Bank, Islami Bank, bKash) | 200,000 accounts → **৳6–10 Crore** |
-| **B2C Micro-Payment** | Free quick scan; ৳299 for full bilingual audit report + downloadable audio advisory via bKash/Nagad | 100,000 audits → **৳3–4 Crore** |
-| **B2B Agency SaaS** | Monthly subscription (৳15,000–40,000/mo) for bulk contract verification and BMET Trust Badges | 200 agencies → **৳3.6–9.6 Crore** |
-| **Unit Economics** | AI API cost: ~৳0.04/audit (Gemini 2.5 Flash token rates) + free Cloudflare/Firebase tiers | **>99% Gross Margin** · Day-1 Cash Flow Positive |
-
----
-
-## 7. Roadmap & Next Steps
-
-- **Current (Phase 0 — Complete):** Live web platform, Cloudflare Worker API, Triple-RAG engine, 100% test benchmark (50/50), 180s pitch assets.
-- **Phase 1 (Q1 2027):** WhatsApp Business Cloud API integration for direct zero-install chat interactions and voice notes.
-- **Phase 2 (Q2 2027):** Expansion to additional labor-sending corridors: Nepal (Nepali), India (Hindi/Tamil), and Philippines (Tagalog), plus offline embassy edge inference.
-- **Phase 3 (Q3 2027):** Institutional API licensing for BMET, Ministry of Foreign Affairs (MoFA), and commercial remittance banks.
+- **Worker Forever-Free Pledge:** Core safety audits, 200 tools, and 195-country directory access remain **BDT 0** for migrant workers.
+- **Monetization Architecture (Pilot Stage Disclosure: Realized Revenue BDT 0):**
+  - **B2B2C Bank Bounty:** BDT 300-500 per verified remittance bank/MFS account opened.
+  - **B2C Micro-Payment:** BDT 299 for verified bilingual QR dossiers and downloadable advisory packs.
+  - **B2B Agency SaaS:** 90-day pilot BDT 0, followed by BDT 15,000-40,000/month for bulk compliance audits and trust badges (>98-99% gross margin).
+- **Roadmap:**
+  - **Phase 0 (Complete):** Live 26-route platform, 200 tools, 195-country DB, Hallmark Specimen four-device UI, PDPA 2026 disclosures, `deploy.sh` + `deploy.ps1`, 50/50 RAG benchmark.
+  - **Phase 1 (Q1 2027):** WhatsApp Business Cloud API integration for zero-install voice/photo check-ins.
+  - **Phase 2 (Q2 2027):** Corridor expansion to Nepal, India, and the Philippines plus offline embassy edge inference.
+  - **Phase 3 (Q3 2027):** Institutional API licensing for BMET, MoFA, and commercial remittance banks.

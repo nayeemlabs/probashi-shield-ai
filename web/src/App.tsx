@@ -28,14 +28,14 @@ const NotFound = lazy(() => import('./pages/NotFound'))
 
 function RouteSkeleton() {
   return (
-    <div className="min-h-screen bg-[var(--color-mist)]">
-      <div className="h-16 border-b border-[var(--color-line)] bg-[var(--color-surface)]" />
-      <div className="mx-auto max-w-6xl space-y-5 px-4 py-10">
-        <div className="h-8 w-64 animate-pulse rounded-xl bg-[var(--color-surface-2)]" />
-        <div className="h-4 w-96 max-w-full animate-pulse rounded-lg bg-[var(--color-surface-2)]" />
-        <div className="grid gap-4 pt-2 sm:grid-cols-3">
+    <div className="min-h-screen bg-paper text-ink" aria-busy="true">
+      <div className="h-[68px] border-b border-rule bg-paper" />
+      <div className="container space-y-5 py-10">
+        <div className="h-8 w-64 animate-pulse border border-rule bg-paper-2" />
+        <div className="h-4 w-96 max-w-full animate-pulse bg-paper-2" />
+        <div className="grid gap-4 pt-2 md:grid-cols-2 lg:grid-cols-3">
           {[1, 2, 3].map((k) => (
-            <div key={k} className="h-32 animate-pulse rounded-2xl border border-[var(--color-line)] bg-[var(--color-surface)]" />
+            <div key={k} className="h-32 animate-pulse border border-rule bg-paper-2" />
           ))}
         </div>
       </div>

@@ -49,17 +49,26 @@ const dict: Record<string, { bn: string; en: string }> = {
 
 const Ctx = createContext<Prefs | null>(null)
 
+const LANG_STORAGE_KEY = 'ps_lang_v2'
+const THEME_STORAGE_KEY = 'ps_theme_v2'
+
 export function PrefsProvider({ children }: { children: ReactNode }) {
-  const [lang, setLang] = useState<Lang>(() => (localStorage.getItem('ps_lang') as Lang) || 'bn')
-  const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem('ps_theme') as Theme) || 'light')
+  const [lang, setLang] = useState<Lang>(() => {
+    const saved = localStorage.getItem(LANG_STORAGE_KEY)
+    return saved === 'en' ? 'en' : 'bn'
+  })
+  const [theme, setTheme] = useState<Theme>(() => {
+    const saved = localStorage.getItem(THEME_STORAGE_KEY)
+    return saved === 'dark' ? 'dark' : 'light'
+  })
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark')
     document.documentElement.dataset.mode = theme
     document.documentElement.style.colorScheme = theme
     document.documentElement.lang = lang
-    localStorage.setItem('ps_theme', theme)
-    localStorage.setItem('ps_lang', lang)
+    localStorage.setItem(THEME_STORAGE_KEY, theme)
+    localStorage.setItem(LANG_STORAGE_KEY, lang)
   }, [lang, theme])
 
   const value: Prefs = {

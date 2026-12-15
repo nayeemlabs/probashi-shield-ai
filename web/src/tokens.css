@@ -42,7 +42,7 @@
 }
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
   --space-3xs: 2px;
   --space-2xs: 4px;
   --space-xs: 8px;

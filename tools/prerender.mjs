@@ -36,28 +36,27 @@ function renderShell({ h1, badge, lead, sections, links }) {
     { href: '/docs', label: 'ডকুমেন্টেশন (Docs)' },
   ]
   const extraLinks = links?.length ? links : navLinks
-  return `<div style="min-height:100vh;background:#f8fafc;color:#0f172a;font-family:'Noto Sans Bengali','Inter',system-ui,sans-serif">
-  <header style="border-bottom:1px solid #e2e8f0;background:#ffffff;padding:14px 16px">
+  return `<div style="min-height:100vh;background:#f5f0e6;color:#24201c;font-family:'Geist','Noto Sans Bengali',system-ui,sans-serif">
+  <header style="border-bottom:1px solid #d2cac0;background:#f5f0e6;padding:14px 16px">
     <div style="max-width:1120px;margin:0 auto;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px">
-      <a href="/" style="font-weight:800;font-size:18px;color:#0B3D91;text-decoration:none">ProbashiShield AI | প্রবাসীশিল্ড</a>
-      <nav aria-label="Primary navigation" style="display:flex;flex-wrap:wrap;gap:14px;font-size:13px;font-weight:600">
-        ${navLinks.map((l) => `<a href="${l.href}" style="color:#334155;text-decoration:none">${escHtml(l.label)}</a>`).join('')}
+      <a href="/" style="font-weight:600;font-size:18px;color:#24201c;text-decoration:none">প্রবাসীশিল্ড এআই | ProbashiShield AI</a>
+      <nav aria-label="Primary navigation" style="display:flex;flex-wrap:wrap;gap:14px;font-size:13px;font-weight:500">
+        ${navLinks.map((l) => `<a href="${l.href}" style="color:#443e38;text-decoration:none">${escHtml(l.label)}</a>`).join('')}
       </nav>
     </div>
   </header>
   <main style="max-width:960px;margin:0 auto;padding:36px 16px 48px">
-    ${badge ? `<p style="display:inline-block;margin:0 0 10px;padding:4px 10px;border-radius:999px;background:#e0e7ff;color:#0B3D91;font-size:11px;font-weight:700;letter-spacing:.04em">${escHtml(badge)}</p>` : ''}
-    <h1 style="margin:0 0 12px;font-size:32px;line-height:1.25;font-weight:800;color:#0f172a">${escHtml(h1)}</h1>
-    <p style="margin:0 0 28px;font-size:16px;line-height:1.65;color:#334155">${escHtml(lead)}</p>
+    <h1 style="margin:0 0 12px;font-size:32px;line-height:1.2;font-weight:400;color:#24201c">${escHtml(h1)}</h1>
+    <p style="margin:0 0 28px;font-size:16px;line-height:1.65;color:#443e38">${escHtml(lead)}</p>
     <div style="display:grid;gap:16px">
       ${sections
         .map(
-          (sec) => `<section style="background:#ffffff;border:1px solid #e2e8f0;border-radius:16px;padding:20px">
-        <h2 style="margin:0 0 8px;font-size:19px;font-weight:700;color:#0f172a">${escHtml(sec.h2)}</h2>
-        <p style="margin:0;font-size:14px;line-height:1.65;color:#475569">${escHtml(sec.body)}</p>
+          (sec) => `<section style="background:#efe8db;border:1px solid #d2cac0;padding:20px">
+        <h2 style="margin:0 0 8px;font-size:19px;font-weight:500;color:#24201c">${escHtml(sec.h2)}</h2>
+        <p style="margin:0;font-size:14px;line-height:1.65;color:#443e38">${escHtml(sec.body)}</p>
         ${
           sec.items?.length
-            ? `<ul style="margin:10px 0 0;padding-left:18px;color:#334155;font-size:14px;line-height:1.6">${sec.items
+            ? `<ul style="margin:10px 0 0;padding-left:18px;color:#443e38;font-size:14px;line-height:1.6">${sec.items
                 .map((it) => `<li>${escHtml(it)}</li>`)
                 .join('')}</ul>`
             : ''
@@ -66,20 +65,20 @@ function renderShell({ h1, badge, lead, sections, links }) {
         )
         .join('')}
     </div>
-    <section style="margin-top:24px;padding-top:20px;border-top:1px solid #e2e8f0">
-      <h2 style="margin:0 0 10px;font-size:16px;font-weight:700;color:#0f172a">গুরুত্বপূর্ণ পেজ (Quick Navigation)</h2>
+    <section style="margin-top:24px;padding-top:20px;border-top:1px solid #d2cac0">
+      <h2 style="margin:0 0 10px;font-size:16px;font-weight:500;color:#24201c">গুরুত্বপূর্ণ পেজ</h2>
       <div style="display:flex;flex-wrap:wrap;gap:10px">
         ${extraLinks
           .map(
             (l) =>
-              `<a href="${l.href}" style="display:inline-block;padding:8px 14px;border-radius:10px;border:1px solid #cbd5e1;background:#ffffff;color:#0B3D91;font-size:13px;font-weight:700;text-decoration:none">${escHtml(l.label)}</a>`,
+              `<a href="${l.href}" style="display:inline-block;padding:8px 14px;border:1px solid #24201c;background:#f5f0e6;color:#24201c;font-size:13px;font-weight:500;text-decoration:none">${escHtml(l.label)}</a>`,
           )
           .join('')}
       </div>
     </section>
   </main>
-  <footer style="border-top:1px solid #e2e8f0;background:#ffffff;padding:20px 16px;text-align:center;font-size:12px;color:#64748b">
-    &copy; 2026 ProbashiShield AI - ২৪/৭ প্রবাসী নিরাপত্তা ও আইনি সহায়তা | <a href="/privacy" style="color:#0B3D91">Privacy Policy</a> · <a href="/terms" style="color:#0B3D91">Terms of Service</a>
+  <footer style="border-top:1px solid #d2cac0;background:#efe8db;padding:20px 16px;text-align:center;font-size:12px;color:#625c55">
+    প্রবাসীশিল্ড এআই, ২৪/৭ প্রবাসী নিরাপত্তা ও আইনি সহায়তা | <a href="/privacy" style="color:#2b4bb8">গোপনীয়তা</a> | <a href="/terms" style="color:#2b4bb8">শর্তাবলি</a>
   </footer>
 </div>`
 }

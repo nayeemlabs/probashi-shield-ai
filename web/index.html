@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="bn">
+<html lang="bn" data-mode="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
@@ -25,13 +25,15 @@
     <meta name="theme-color" content="#F5F0E6" />
     <script>
       try {
-        if (localStorage.getItem('ps_theme') === 'dark') {
-          document.documentElement.classList.add('dark');
-          document.documentElement.dataset.mode = 'dark';
-          document.documentElement.style.colorScheme = 'dark';
-        } else {
-          document.documentElement.dataset.mode = 'light';
-        }
+        localStorage.removeItem('ps_theme');
+        localStorage.removeItem('ps_lang');
+        var savedTheme = localStorage.getItem('ps_theme_v2');
+        var savedLang = localStorage.getItem('ps_lang_v2');
+        var isDark = savedTheme === 'dark';
+        document.documentElement.classList.toggle('dark', isDark);
+        document.documentElement.dataset.mode = isDark ? 'dark' : 'light';
+        document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
+        document.documentElement.lang = savedLang === 'en' ? 'en' : 'bn';
       } catch (e) {}
     </script>
 

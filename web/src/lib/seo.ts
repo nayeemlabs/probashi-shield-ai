@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 
-const SITE_ORIGIN = 'https://probashi-shield.pages.dev'
+const SITE_ORIGIN = 'https://probashi-shield.equisaas-bd.com'
 
 function setMeta(selector: string, attr: 'name' | 'property', key: string, value: string) {
   let el = document.querySelector<HTMLMetaElement>(selector)

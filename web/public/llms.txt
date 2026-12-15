@@ -2,19 +2,20 @@
 
 > MIT-licensed open-source global workforce protection, live 6-source public OSINT verification, and contract risk auditing platform.
 
-## Public Pages
-- Home & Live Global Search: https://probashi-shield.pages.dev/
-- Zero-Fee Direct-Hire Marketplace (ILO C181): https://probashi-shield.pages.dev/jobs
-- Labor Laws, ILO Indicators, IVR Hotline & FX Hub: https://probashi-shield.pages.dev/laws
-- Global Agency, Employer & Domain OSINT Hub: https://probashi-shield.pages.dev/agency
-- Open-Source Hub (MIT) & Live API Sandbox: https://probashi-shield.pages.dev/opensource
-- Documentation & Feature Matrix (CloudCamp BD CivicSphere AI): https://probashi-shield.pages.dev/docs
-- Interactive Zero-Login Demo: https://probashi-shield.pages.dev/demo
-- 200 Tools & 195-Country BD Embassy Registry: https://probashi-shield.pages.dev/tools
-- 1-Second Public Artifact Verifier (QR/RL/Escrow/CSDDD): https://probashi-shield.pages.dev/verify
-- Privacy Policy (Bangladesh PDPA 2026 aligned): https://probashi-shield.pages.dev/privacy
-- Terms of Service: https://probashi-shield.pages.dev/terms
-- OpenAPI 3.1 Specification: https://probashi-shield.pages.dev/openapi.yaml
+## Public Pages (Primary Production Domain)
+- Home & Live Global Search: https://probashi-shield.equisaas-bd.com/
+- Zero-Fee Direct-Hire Marketplace (ILO C181): https://probashi-shield.equisaas-bd.com/jobs
+- Labor Laws, ILO Indicators, IVR Hotline & FX Hub: https://probashi-shield.equisaas-bd.com/laws
+- Global Agency, Employer & Domain OSINT Hub: https://probashi-shield.equisaas-bd.com/agency
+- Open-Source Hub (MIT) & Live API Sandbox: https://probashi-shield.equisaas-bd.com/opensource
+- Documentation & Feature Matrix (CloudCamp BD CivicSphere AI): https://probashi-shield.equisaas-bd.com/docs
+- Interactive Zero-Login Demo: https://probashi-shield.equisaas-bd.com/demo
+- 200 Tools & 195-Country BD Embassy Registry: https://probashi-shield.equisaas-bd.com/tools
+- 1-Second Public Artifact Verifier (QR/RL/Escrow/CSDDD): https://probashi-shield.equisaas-bd.com/verify
+- Privacy Policy (Bangladesh PDPA 2026 aligned): https://probashi-shield.equisaas-bd.com/privacy
+- Terms of Service: https://probashi-shield.equisaas-bd.com/terms
+- OpenAPI 3.1 Specification: https://probashi-shield.equisaas-bd.com/openapi.yaml
+- Cloudflare Pages Mirror: https://probashi-shield.pages.dev/
 
 ## Public Capabilities
 - Pre-departure employment contract & passport check tools (login required for personal uploads)

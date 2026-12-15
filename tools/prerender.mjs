@@ -15,7 +15,7 @@ if (!fs.existsSync(indexPath)) {
 }
 
 const template = fs.readFileSync(indexPath, 'utf8')
-const SITE = 'https://probashi-shield.pages.dev'
+const SITE = 'https://probashi-shield.equisaas-bd.com'
 
 function escHtml(str) {
   return String(str)

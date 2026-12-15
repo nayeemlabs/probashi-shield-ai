@@ -38,4 +38,4 @@ Allow: /
 User-agent: Applebot-Extended
 Allow: /
 
-Sitemap: https://probashi-shield.pages.dev/sitemap.xml
+Sitemap: https://probashi-shield.equisaas-bd.com/sitemap.xml

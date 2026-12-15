@@ -5,7 +5,7 @@
 - **License Model:** MIT Open-Source Core + B2B Supply-Chain & Agency Compliance Workspace
 - **Purpose:** Helps migrant workers, global remote employees, families, ethical recruiting agencies, and supply-chain auditors verify employment rights, check counterparty entities and domains in real time, and organize evidence.
 - **Languages:** Bengali (`bn`) and English (`en`), with Arabic (`ar`) emergency flashcards.
-- **Public Access URL:** https://probashi-shield.pages.dev (mirror: https://probashi-shield.equisaas-bd.com)
+- **Public Access URL:** https://probashi-shield.equisaas-bd.com (mirror: https://probashi-shield.pages.dev)
 
 ## Public Resources & Tools
 1. **Home (`/`)**: Interactive risk simulator, real-time global company/domain search bar, and bilingual platform guide.

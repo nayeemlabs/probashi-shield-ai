@@ -145,7 +145,7 @@ export default function Landing() {
                 <Link to="/audit" className="btn w-full sm:w-auto">
                   {bi('চুক্তি বা ভিসা চেক করুন', 'Check contract or visa')}
                 </Link>
-                <Link to="/demo" className="btn btn--secondary w-full bg-paper/90 sm:w-auto">
+                <Link to="/demo" className="btn btn--secondary w-full bg-paper/90 hover:bg-ink hover:text-paper sm:w-auto">
                   {bi('১ মিনিটে উদাহরণ দেখুন', 'See 1-minute example')}
                 </Link>
               </div>

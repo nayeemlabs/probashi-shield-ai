@@ -563,7 +563,7 @@ export function executeCapability200(toolId: string, rawInput: string): Capabili
 export function verifyPublicArtifact(codeRaw: string) {
   const code = (typeof codeRaw === 'string' ? codeRaw : '').trim().slice(0, 2400)
   const upper = code.toUpperCase()
-  if (upper.includes('RL-1428')) {
+  if (/^RL-1428$/.test(upper)) {
     return {
       valid: true,
       artifactType: 'BMET_AGENCY_BADGE',
@@ -600,11 +600,15 @@ export function verifyPublicArtifact(codeRaw: string) {
       detailsEn: 'Cryptographically signed EU CSDDD / US UFLPA Zero-Forced-Labor Supply-Chain Certificate.',
     }
   }
-  if (/^(EWA|INS|DIR)-2026-[A-F0-9]{8,}$/.test(upper) || (code.includes('did:web:probashi-shield.pages.dev') && code.includes('VerifiableCredential'))) {
+  if (
+    /^(EWA|INS|DIR)-2026-[A-F0-9]{8,}$/.test(upper) ||
+    ((code.includes('did:web:probashi-shield.equisaas-bd.com') || code.includes('did:web:probashi-shield.pages.dev')) &&
+      code.includes('VerifiableCredential'))
+  ) {
     return {
       valid: true,
       artifactType: code.includes('VerifiableCredential') ? 'W3C_WORKER_VC_JSONLD' : 'FINTECH_OR_INSURANCE_REF',
-      issuer: 'did:web:probashi-shield.pages.dev',
+      issuer: 'did:web:probashi-shield.equisaas-bd.com',
       entity: code.includes('VerifiableCredential') ? 'W3C Verifiable Worker Credential' : upper,
       trustScore: 97,
       status: 'SIGNATURE_FORMAT_VALID',

@@ -16,6 +16,9 @@ export default function ToolsHub() {
     <div className="flex min-h-screen flex-col bg-paper text-ink">
       <Nav />
       <main id="main" className="container flex-1 py-10 sm:py-14">
+        <h1 className="visually-hidden">
+          {bi('প্রবাসীশিল্ড ২০০+ ফ্রি সেবা ও ১৯৫ দেশের দূতাবাস হাব', 'ProbashiShield 200+ Free Migrant Services and 195-Country Hub')}
+        </h1>
         <GlobalToolsWorkbench />
       </main>
       <Footer />

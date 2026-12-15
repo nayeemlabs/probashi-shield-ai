@@ -410,7 +410,22 @@ a:active {
   transform: translateY(1px);
 }
 
-/* Specimen crisp hairline scrollbar */
+  @media (max-width: 767px) {
+    .btn {
+      padding: 0 var(--space-md);
+      font-size: var(--text-sm);
+    }
+    .mode-switch {
+      padding: var(--space-2xs);
+      gap: 0;
+    }
+    .mode-switch__cell {
+      width: 24px;
+      height: 28px;
+    }
+  }
+
+  /* Specimen crisp hairline scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;

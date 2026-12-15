@@ -138,13 +138,25 @@ const REMITTANCE_BARS = [
 
 export default function PitchDeck() {
   const { lang, setLang, theme, toggleTheme, bi, digits } = usePrefs()
-  const [idx, setIdx] = useState(0)
+  const [idx, setIdx] = useState(() => {
+    if (typeof window === 'undefined') return 0
+    const parsed = parseInt((window.location.hash || '').replace('#', ''), 10)
+    return !Number.isNaN(parsed) && parsed >= 1 && parsed <= SLIDES.length ? parsed - 1 : 0
+  })
   const [showNotes, setShowNotes] = useState(true)
   const [showGrid, setShowGrid] = useState(false)
   const [secondsLeft, setSecondsLeft] = useState(180)
   const [timerRunning, setTimerRunning] = useState(false)
   const [isFullscreen, setIsFullscreen] = useState(false)
   const stageWrapRef = useRef<HTMLDivElement | null>(null)
+  const touchStartX = useRef<number | null>(null)
+
+  useEffect(() => {
+    const nextHash = `#${idx + 1}`
+    if (window.location.hash !== nextHash) {
+      window.history.replaceState(null, '', nextHash)
+    }
+  }, [idx])
 
   usePageSeo(
     bi('৩-মিনিটের অফিসিয়াল পিচ ডেক (ProbashiShield AI)', '3-Minute Official Pitch Deck (ProbashiShield AI)'),
@@ -371,6 +383,17 @@ export default function PitchDeck() {
         ) : (
           <article
             aria-label={bi(`স্লাইড ${digits(current.id)}: ${current.titleBn}`, `Slide ${current.id}: ${current.titleEn}`)}
+            onTouchStart={(e) => {
+              touchStartX.current = e.changedTouches[0]?.clientX ?? null
+            }}
+            onTouchEnd={(e) => {
+              if (touchStartX.current === null) return
+              const endX = e.changedTouches[0]?.clientX ?? touchStartX.current
+              const delta = endX - touchStartX.current
+              touchStartX.current = null
+              if (delta < -50) setIdx((i) => Math.min(SLIDES.length - 1, i + 1))
+              else if (delta > 50) setIdx((i) => Math.max(0, i - 1))
+            }}
             className="flex min-h-[520px] flex-col justify-between border border-ink bg-paper p-5 sm:p-10 lg:min-h-[590px]"
           >
             <div className="flex flex-wrap items-center justify-between gap-2 border-b border-rule pb-3">
@@ -604,10 +627,10 @@ export default function PitchDeck() {
                         <span className="font-mono-fig border border-danger bg-paper px-2.5 py-0.5 text-sm font-bold text-danger">{bi('ঝুঁকি ৯৮/১০০', 'RISK 98/100')}</span>
                       </div>
                       <h3 className="mt-2 text-lg font-semibold text-ink">{bi('ভুয়া চুক্তি শনাক্ত (ELA ফরেনসিক ৮৬/১০০)', 'Forged Offer Caught (ELA Tampering 86/100)')}</h3>
-                      <ul className="mt-3 space-y-1.5 text-xs text-ink-2">
-                        <li>• {bi('পেশা পরিবর্তন: AC Technician -> Cleaner (KSA Art. 38)', 'Profession swap: AC Technician -> Cleaner (KSA Art. 38)')}</li>
-                        <li>• {bi('বেতন কম: ২,৫০০ -> ৮০০ SAR (২ বছরে ৳১৫.৩৯ লাখ ক্ষতি)', 'Wage cut: SAR 2,500 -> SAR 800 (BDT 15.39L 2-year loss)')}</li>
-                        <li>• {bi('পাসপোর্ট আটক শর্ত (Decision 166) + ৳১,৮৫,০০০ অতিরিক্ত ফি', 'Passport retention clause (Decision 166) + BDT 1,85,000 overcharge')}</li>
+                      <ul className="mt-3 divide-y divide-rule text-xs text-ink-2">
+                        <li className="py-1.5 first:pt-0 last:pb-0">{bi('পেশা পরিবর্তন: AC Technician -> Cleaner (KSA Art. 38)', 'Profession swap: AC Technician -> Cleaner (KSA Art. 38)')}</li>
+                        <li className="py-1.5 first:pt-0 last:pb-0">{bi('বেতন কম: ২,৫০০ -> ৮০০ SAR (২ বছরে ৳১৫.৩৯ লাখ ক্ষতি)', 'Wage cut: SAR 2,500 -> SAR 800 (BDT 15.39L 2-year loss)')}</li>
+                        <li className="py-1.5 first:pt-0 last:pb-0">{bi('পাসপোর্ট আটক শর্ত (Decision 166) + ৳১,৮৫,০০০ অতিরিক্ত ফি', 'Passport retention clause (Decision 166) + BDT 1,85,000 overcharge')}</li>
                       </ul>
                     </div>
                     <div className="border-y border-r border-l-4 border-rule border-l-safe bg-paper-2 p-5">
@@ -616,10 +639,10 @@ export default function PitchDeck() {
                         <span className="font-mono-fig border border-safe bg-paper px-2.5 py-0.5 text-sm font-bold text-safe">{bi('ঝুঁকি ০৪/১০০', 'RISK 04/100')}</span>
                       </div>
                       <h3 className="mt-2 text-lg font-semibold text-ink">{bi('বৈধ চুক্তি পাস (০ ফলস পজিটিভ)', 'Verified Clean Contract (0 False Positives)')}</h3>
-                      <ul className="mt-3 space-y-1.5 text-xs text-ink-2">
-                        <li>• {bi('Al-Madinah Logistics (CR 1010349821) + এজেন্সি RL-1428 (৯৬/১০০)', 'Al-Madinah Logistics (CR 1010349821) + Agency RL-1428 (96/100)')}</li>
-                        <li>• {bi('২,৫০০ SAR বেতন, ২১ দিন সবেতন ছুটি, WPS ও GOSI যাচাইকৃত', 'SAR 2,500 salary, 21 days paid leave, WPS & GOSI verified')}</li>
-                        <li>• {bi('নোট: /demo সিন্থেটিক রুল-বেজড বেঞ্চমার্কে ৫০/৫০ (১০০%) পাস করে।', 'Note: /demo runs synthetic rule-based scoring passing 50/50 assertions (100%).')}</li>
+                      <ul className="mt-3 divide-y divide-rule text-xs text-ink-2">
+                        <li className="py-1.5 first:pt-0 last:pb-0">{bi('Al-Madinah Logistics (CR 1010349821) + এজেন্সি RL-1428 (৯৬/১০০)', 'Al-Madinah Logistics (CR 1010349821) + Agency RL-1428 (96/100)')}</li>
+                        <li className="py-1.5 first:pt-0 last:pb-0">{bi('২,৫০০ SAR বেতন, ২১ দিন সবেতন ছুটি, WPS ও GOSI যাচাইকৃত', 'SAR 2,500 salary, 21 days paid leave, WPS & GOSI verified')}</li>
+                        <li className="py-1.5 first:pt-0 last:pb-0">{bi('নোট: /demo সিন্থেটিক রুল-বেজড বেঞ্চমার্কে ৫০/৫০ (১০০%) পাস করে।', 'Note: /demo runs synthetic rule-based scoring passing 50/50 assertions (100%).')}</li>
                       </ul>
                     </div>
                   </div>
@@ -705,26 +728,26 @@ export default function PitchDeck() {
                   <div className="mt-6 grid gap-4 md:grid-cols-3">
                     <div className="border-y border-r border-l-4 border-rule border-l-safe bg-paper-2 p-5">
                       <h3 className="text-base font-semibold text-safe">{bi('দায়িত্বশীল এআই সেফগার্ড', 'Responsible AI Guardrails')}</h3>
-                      <ul className="mt-2.5 space-y-1.5 text-xs text-ink-2">
-                        <li>• {bi('Retrieval-grounded: প্রতিটি ওয়ার্নিংয়ে নির্দিষ্ট আইনের ধারা (KSA Art. 38/90/109, Decision 166) উল্লেখ থাকে।', 'Retrieval-grounded: every flag cites exact labor statutes (KSA Art. 38/90/109, Decision 166).')}</li>
-                        <li>• {bi('নন-কাউন্সেল ডিসক্লেইমার ও ১৬১৩৫ মানবিক এসকেলেশন প্রতিটি রিপোর্টে।', 'Clear informational disclaimer & direct human escalation to BMET 16135 on every report.')}</li>
-                        <li>• {bi('সৎ স্ট্যাটাস: Live বনাম Beta বনাম Planned আলাদা করে দেখানো আছে।', 'Honest labeling: Live vs Beta vs Planned features transparently distinguished.')}</li>
+                      <ul className="mt-2.5 divide-y divide-rule text-xs text-ink-2">
+                        <li className="py-1.5 first:pt-0 last:pb-0">{bi('Retrieval-grounded: প্রতিটি ওয়ার্নিংয়ে নির্দিষ্ট আইনের ধারা (KSA Art. 38/90/109, Decision 166) উল্লেখ থাকে।', 'Retrieval-grounded: every flag cites exact labor statutes (KSA Art. 38/90/109, Decision 166).')}</li>
+                        <li className="py-1.5 first:pt-0 last:pb-0">{bi('নন-কাউন্সেল ডিসক্লেইমার ও ১৬১৩৫ মানবিক এসকেলেশন প্রতিটি রিপোর্টে।', 'Clear informational disclaimer & direct human escalation to BMET 16135 on every report.')}</li>
+                        <li className="py-1.5 first:pt-0 last:pb-0">{bi('সৎ স্ট্যাটাস: Live বনাম Beta বনাম Planned আলাদা করে দেখানো আছে।', 'Honest labeling: Live vs Beta vs Planned features transparently distinguished.')}</li>
                       </ul>
                     </div>
                     <div className="border-y border-r border-l-4 border-rule border-l-ink bg-paper-2 p-5">
                       <h3 className="text-base font-semibold text-ink">{bi('বাংলাদেশ PDPA ২০২৬ (আইন নং ৬৩)', 'Bangladesh PDPA 2026 (Act No. 63)')}</h3>
-                      <ul className="mt-2.5 space-y-1.5 text-xs text-ink-2">
-                        <li>• {bi('ক্লায়েন্ট-সাইড OCR + ELA: সংবেদনশীল ডেটা প্রথমে ইউজারের ফোনেই প্রসেস হয়।', 'Client-side OCR + ELA minimize raw PII transfer.')}</li>
-                        <li>• {bi('/privacy পেজে Gemini, Groq, Cloudflare R2, Firebase প্রসেসর, ক্রস-বর্ডার ও ৭ কর্মদিবসে অ্যাকাউন্ট মুছে ফেলার অধিকার।', '/privacy explicitly discloses Gemini, Groq, Cloudflare R2, Firebase, cross-border transfers & 7-day erasure.')}</li>
-                        <li>• {bi('ওনার-স্কোপড R2 ভল্ট (contracts/{uid}/...)।', 'Owner-scoped private R2 vault (contracts/{uid}/...).')}</li>
+                      <ul className="mt-2.5 divide-y divide-rule text-xs text-ink-2">
+                        <li className="py-1.5 first:pt-0 last:pb-0">{bi('ক্লায়েন্ট-সাইড OCR + ELA: সংবেদনশীল ডেটা প্রথমে ইউজারের ফোনেই প্রসেস হয়।', 'Client-side OCR + ELA minimize raw PII transfer.')}</li>
+                        <li className="py-1.5 first:pt-0 last:pb-0">{bi('/privacy পেজে Gemini, Groq, Cloudflare R2, Firebase প্রসেসর, ক্রস-বর্ডার ও ৭ কর্মদিবসে অ্যাকাউন্ট মুছে ফেলার অধিকার।', '/privacy explicitly discloses Gemini, Groq, Cloudflare R2, Firebase, cross-border transfers & 7-day erasure.')}</li>
+                        <li className="py-1.5 first:pt-0 last:pb-0">{bi('ওনার-স্কোপড R2 ভল্ট (contracts/{uid}/...)।', 'Owner-scoped private R2 vault (contracts/{uid}/...).')}</li>
                       </ul>
                     </div>
                     <div className="border-y border-r border-l-4 border-rule border-l-accent bg-paper-2 p-5">
                       <h3 className="text-base font-semibold text-accent">{bi('সিকিউরিটি ভেরিফায়েড (৯/৯ OWASP)', 'Hardened Security (9/9 OWASP)')}</h3>
-                      <ul className="mt-2.5 space-y-1.5 text-xs text-ink-2">
-                        <li>• {bi('RS256 Firebase JWT (Google JWKS) ও Firestore ডিফল্ট-ডিনাই RBAC।', 'RS256 Firebase JWT (Google JWKS) + default-deny Firestore RBAC rules.')}</li>
-                        <li>• {bi('SSRF ব্লক (127.0.0.1 / metadata IP) + স্ট্রিক্ট রেজেক্স SQLi প্রোটেকশন।', 'SSRF blocking (127.0.0.1 / cloud metadata) + anchored regex SQLi defense.')}</li>
-                        <li>• {bi('HSTS Preload, CSP, X-Frame DENY, KV রেট-লিমিট ও /.well-known/security.txt।', 'HSTS Preload, strict CSP, X-Frame DENY, KV rate limiting & /.well-known/security.txt.')}</li>
+                      <ul className="mt-2.5 divide-y divide-rule text-xs text-ink-2">
+                        <li className="py-1.5 first:pt-0 last:pb-0">{bi('RS256 Firebase JWT (Google JWKS) ও Firestore ডিফল্ট-ডিনাই RBAC।', 'RS256 Firebase JWT (Google JWKS) + default-deny Firestore RBAC rules.')}</li>
+                        <li className="py-1.5 first:pt-0 last:pb-0">{bi('SSRF ব্লক (127.0.0.1 / metadata IP) + স্ট্রিক্ট রেজেক্স SQLi প্রোটেকশন।', 'SSRF blocking (127.0.0.1 / cloud metadata) + anchored regex SQLi defense.')}</li>
+                        <li className="py-1.5 first:pt-0 last:pb-0">{bi('HSTS Preload, CSP, X-Frame DENY, KV রেট-লিমিট ও /.well-known/security.txt।', 'HSTS Preload, strict CSP, X-Frame DENY, KV rate limiting & /.well-known/security.txt.')}</li>
                       </ul>
                     </div>
                   </div>
@@ -785,7 +808,7 @@ export default function PitchDeck() {
                   </p>
                   <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
                     <div className="border border-safe bg-paper-2 p-5">
-                      <div className="font-mono-fig text-3xl font-bold text-safe">{digits('28 / 28')}</div>
+                      <div className="font-mono-fig text-3xl font-bold text-safe">{digits('30 / 30')}</div>
                       <div className="mt-1 text-xs font-medium text-ink-2">{bi('অটোমেটেড লাইভ স্মোক টেস্ট পাস (tools/smoke-test.mjs)', 'Automated Live Smoke Tests Passing (tools/smoke-test.mjs)')}</div>
                     </div>
                     <div className="border border-safe bg-paper-2 p-5">
@@ -798,7 +821,7 @@ export default function PitchDeck() {
                     </div>
                     <div className="border border-ink bg-paper-2 p-5">
                       <div className="font-mono-fig text-3xl font-bold text-accent">{digits('23')}</div>
-                      <div className="mt-1 text-xs font-medium text-ink-2">{bi('এডিটেবল Figma স্ক্রিন ও ২৬+ SEO/GEO প্রিরেন্ডার্ড রুট', 'Editable Figma Screens & 26+ Prerendered SEO/GEO Routes')}</div>
+                      <div className="mt-1 text-xs font-medium text-ink-2">{bi('এডিটেবল Figma স্ক্রিন ও ২৮+ SEO/GEO প্রিরেন্ডার্ড রুট', 'Editable Figma Screens & 28+ Prerendered SEO/GEO Routes')}</div>
                     </div>
                   </div>
                   <div className="mt-5 border border-rule bg-paper-2 p-4 text-xs leading-relaxed text-ink-2">
@@ -807,6 +830,12 @@ export default function PitchDeck() {
                       'প্রাইমারি কাস্টম ডোমেইন probashi-shield.equisaas-bd.com, llms.txt + llms-full.txt, JSON-LD SearchAction + FAQPage + HowTo, সেন্টার-ফোকাসড 1200x630 ও 1080x1080 OG কার্ড এবং OpenAPI 3.1 (v2.0.0)।',
                       'Primary domain probashi-shield.equisaas-bd.com, llms.txt + llms-full.txt, JSON-LD SearchAction + FAQPage + HowTo, centered 1200x630 & 1080x1080 OG cards, and OpenAPI 3.1 (v2.0.0).',
                     )}
+                  </div>
+                  <div className="mt-4 flex flex-wrap gap-2">
+                    <a href="/openapi.yaml" target="_blank" rel="noopener noreferrer" className="btn btn--quiet btn--compact">OpenAPI v2.0.0</a>
+                    <a href="/.well-known/security.txt" target="_blank" rel="noopener noreferrer" className="btn btn--quiet btn--compact">security.txt</a>
+                    <a href="/llms.txt" target="_blank" rel="noopener noreferrer" className="btn btn--quiet btn--compact">llms.txt</a>
+                    <Link to="/privacy" className="btn btn--quiet btn--compact">{bi('PDPA ২০২৬ প্রাইভেসি', 'PDPA 2026 Privacy')}</Link>
                   </div>
                 </div>
               )}

@@ -3,7 +3,7 @@ info:
   title: ProbashiShield API
   version: 2.0.0
   description: |
-    Backend API for ProbashiShield AI (v2.0) — contract image upload, 3-tier AI analysis,
+    Backend API for ProbashiShield AI (v2.0): contract image upload, 3-tier AI analysis,
     live 6-source OSINT, 200 migrant protection capabilities, and admin stats.
     Fronted by Cloudflare Worker `probashi-api`, backed by R2 object storage.
     Auth = Firebase ID token (RS256, Google certs).

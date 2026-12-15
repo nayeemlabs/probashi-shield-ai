@@ -14,7 +14,7 @@ const SAMPLES = [
 ]
 
 export default function Verify() {
-  const { bi } = usePrefs()
+  const { bi, digits } = usePrefs()
   usePageSeo(
     bi('পাবলিক সার্টিফিকেট, এসক্রো ও ব্যাজ যাচাই (/verify)', 'Public Certificate, Escrow and Badge Verifier (/verify)'),
     bi('BMET এজেন্সি RL ব্যাজ, Smart Fee Escrow, EU CSDDD এবং W3C ডিজিটাল ক্রেডেনশিয়াল ১ সেকেন্ডে যাচাই করুন।', 'Verify BMET RL badges, Smart Fee Escrow receipts, EU CSDDD certificates and W3C Worker Credentials instantly.'),
@@ -121,7 +121,7 @@ export default function Verify() {
                     <p className="mt-1 text-xs text-muted">{result.issuer}</p>
                   </div>
                   <div className="text-right">
-                    <div className="font-mono-fig text-3xl text-ink">{result.trustScore}/100</div>
+                    <div className="font-mono-fig text-3xl text-ink">{digits(`${result.trustScore}/100`)}</div>
                     <div className="text-xs text-muted">{bi('বিশ্বাসযোগ্যতা স্কোর', 'Trust score')}</div>
                   </div>
                 </div>

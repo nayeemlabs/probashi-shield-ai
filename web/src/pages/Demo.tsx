@@ -15,7 +15,7 @@ const DEMO_CLEAN_TEXT =
   'Profession: Private Driver. Monthly Salary: 2500 SAR via WPS bank transfer. Employer: Al-Madinah Logistics (CR 1010349821). Agency: Green Bengal RL-1428. Annual leave: 21 days paid + airfare. Worker retains passport.'
 
 export default function Demo() {
-  const { bi } = usePrefs()
+  const { bi, digits } = usePrefs()
   usePageSeo(
     bi('১ মিনিটে নকল বনাম আসল চুক্তি উদাহরণ', '1-Minute Interactive Fake vs Genuine Contract Demo'),
     bi('কোনো লগইন ছাড়াই প্রবাসীশিল্ড AI-এর চুক্তি ফরেনসিক, বেতন চুরি বিশ্লেষণ ও সিনথেটিক প্রোফাইল পরীক্ষা করুন।', 'Zero-login interactive demo of Triple-RAG contract forensics, wage-theft analytics, and statutory checks.'),
@@ -87,7 +87,7 @@ export default function Demo() {
             <div className="rule-double flex flex-wrap items-center justify-between gap-4 border-b border-rule bg-paper-2 p-6">
               <div className="max-w-3xl">
                 <div className="font-mono-fig text-xs text-danger">
-                  {bi('রায়:', 'Verdict:')} {fraudReport.overallRisk}, {bi('ঝুঁকি স্কোর', 'Risk score')} {fraudReport.riskScore}/100, ELA 86/100
+                  {bi('রায়:', 'Verdict:')} {fraudReport.overallRisk}, {bi('ঝুঁকি স্কোর', 'Risk score')} {digits(`${fraudReport.riskScore}/100`)}, ELA {digits('86/100')}
                 </div>
                 <p className="mt-2 text-base font-medium text-ink">
                   {bi(
@@ -129,7 +129,7 @@ export default function Demo() {
               </div>
               <div className="border border-rule bg-paper p-6">
                 <h2 className="text-xl text-danger">
-                  {bi(`শনাক্ত হওয়া ${fraudReport.findings.length}টি আইনি লঙ্ঘন`, `${fraudReport.findings.length} statutory violations caught`)}
+                  {bi(`শনাক্ত হওয়া ${digits(fraudReport.findings.length)}টি আইনি লঙ্ঘন`, `${fraudReport.findings.length} statutory violations caught`)}
                 </h2>
                 <div className="mt-4 divide-y divide-rule border-t border-rule">
                   {fraudReport.findings.slice(0, 5).map((f, i) => (
@@ -149,7 +149,7 @@ export default function Demo() {
           <section className="space-y-6">
             <div className="rule-double border-b border-rule bg-paper-2 p-6">
               <div className="font-mono-fig text-xs text-safe">
-                {bi('রায়:', 'Verdict:')} {cleanReport.overallRisk}, {bi('ঝুঁকি স্কোর', 'Risk score')} {cleanReport.riskScore}/100, 0 false positives
+                {bi('রায়:', 'Verdict:')} {cleanReport.overallRisk}, {bi('ঝুঁকি স্কোর', 'Risk score')} {digits(`${cleanReport.riskScore}/100`)}, {bi('০টি ভুল সতর্কতা', '0 false positives')}
               </div>
               <p className="mt-2 text-base font-medium text-ink">
                 {bi(

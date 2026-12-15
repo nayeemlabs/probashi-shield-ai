@@ -26,7 +26,7 @@ const SIMPLE_CATEGORIES: Array<{ id: string; bn: string; en: string }> = [
 ]
 
 export function GlobalToolsWorkbench({ embedded = false }: { embedded?: boolean }) {
-  const { bi, lang } = usePrefs()
+  const { bi, lang, digits } = usePrefs()
   const [params] = useSearchParams()
   const initialTab = params.get('tab') === 'countries' ? 'countries' : 'features'
   const initialPillar = params.get('pillar') || 'p1_global'
@@ -341,7 +341,7 @@ export function GlobalToolsWorkbench({ embedded = false }: { embedded?: boolean 
                 onChange={(e) => setCountryRegion(e.target.value)}
                 className="field min-h-[44px] w-auto text-sm"
               >
-                <option value="ALL">{bi(`সব অঞ্চল (${countries.length || 195} দেশ)`, `All regions (${countries.length || 195})`)}</option>
+                <option value="ALL">{bi(`সব অঞ্চল (${digits(countries.length || 195)} দেশ)`, `All regions (${countries.length || 195})`)}</option>
                 <option value="Middle East & GCC">{bi('মধ্যপ্রাচ্য (সৌদি, দুবাই, কাতার)', 'Middle East and GCC')}</option>
                 <option value="South & Southeast Asia">{bi('মালয়েশিয়া, সিঙ্গাপুর ও দক্ষিণ এশিয়া', 'Malaysia and SE Asia')}</option>
                 <option value="Europe">{bi('ইউরোপ (ইতালি, রোমানিয়া, যুক্তরাজ্য)', 'Europe')}</option>
@@ -367,7 +367,7 @@ export function GlobalToolsWorkbench({ embedded = false }: { embedded?: boolean 
                 <dl className="mt-3 space-y-1.5 text-xs text-ink-2">
                   <div>
                     <dt className="inline font-medium text-ink">{bi('জরুরি নম্বর: ', 'Emergency dial: ')}</dt>
-                    <dd className="font-mono-fig inline text-danger">{cn.localEmergencyDial}</dd>
+                    <dd className="font-mono-fig inline text-danger">{digits(cn.localEmergencyDial)}</dd>
                     <span className="ml-2 text-muted">({cn.currency})</span>
                   </div>
                   <div>

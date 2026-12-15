@@ -12,7 +12,7 @@ export function RiskMeter({
   score: number
   size?: 'sm' | 'md'
 }) {
-  const { bi } = usePrefs()
+  const { bi, digits } = usePrefs()
   const clamped = Math.max(0, Math.min(100, Math.round(score)))
   const isHigh = clamped >= 65
   const isWarn = clamped >= 30 && clamped < 65
@@ -59,7 +59,7 @@ export function RiskMeter({
           textAnchor="middle"
           className="fill-current font-mono-fig text-[22px] text-ink"
         >
-          {clamped}
+          {digits(clamped)}
         </text>
         <text
           x="66"
@@ -67,7 +67,7 @@ export function RiskMeter({
           textAnchor="middle"
           className="fill-current font-mono-fig text-[10px] text-muted"
         >
-          / 100
+          / {digits(100)}
         </text>
       </svg>
       <span
@@ -191,7 +191,7 @@ interface ChatBubble {
 }
 
 export function HelpFab() {
-  const { bi, lang } = usePrefs()
+  const { bi, lang, digits } = usePrefs()
   const { pathname } = useLocation()
   const [open, setOpen] = useState(false)
   const [drawerTab, setDrawerTab] = useState<'chat' | 'hotlines'>('chat')
@@ -394,14 +394,14 @@ export function HelpFab() {
                 className="flex min-h-[48px] items-center justify-between border border-ink bg-ink px-4 py-2 text-sm font-medium text-paper no-underline hover:bg-ink-2"
               >
                 <span>{bi('BMET প্রবাসী হেল্পলাইন', 'BMET migrant helpline')}</span>
-                <span className="font-mono-fig">16135</span>
+                <span className="font-mono-fig">{digits('16135')}</span>
               </a>
               <a
                 href="tel:19911"
                 className="flex min-h-[48px] items-center justify-between border border-ink bg-paper px-4 py-2 text-sm font-medium text-ink no-underline hover:bg-paper-2"
               >
                 <span>{bi('সৌদি শ্রম আদালত (MHRSD)', 'Saudi labor court')}</span>
-                <span className="font-mono-fig">19911</span>
+                <span className="font-mono-fig">{digits('19911')}</span>
               </a>
               <div className="grid grid-cols-2 gap-2 pt-1 text-xs font-medium">
                 <Link

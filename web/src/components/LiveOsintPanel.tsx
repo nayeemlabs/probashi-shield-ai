@@ -10,7 +10,7 @@ export function LiveOsintPanel({
   loading?: boolean
   compact?: boolean
 }) {
-  const { bi } = usePrefs()
+  const { bi, digits, fmtNum } = usePrefs()
 
   if (loading) {
     return (
@@ -35,9 +35,9 @@ export function LiveOsintPanel({
           </h3>
         </div>
         <div className="flex flex-wrap items-center gap-3 font-mono-fig text-xs text-muted">
-          <span>{result.elapsedMs} ms</span>
-          <span>{result.cached ? 'KV cache' : 'Live fetch'}</span>
-          <span>{result.sourcesQueried.length} {bi('উৎস', 'sources')}</span>
+          <span>{digits(result.elapsedMs)} {bi('মিলি-সেকেন্ড', 'ms')}</span>
+          <span>{result.cached ? bi('KV ক্যাশ', 'KV cache') : bi('লাইভ যাচাই', 'Live fetch')}</span>
+          <span>{digits(result.sourcesQueried.length)} {bi('উৎস', 'sources')}</span>
         </div>
       </div>
 
@@ -79,8 +79,8 @@ export function LiveOsintPanel({
               <dt className="text-xs text-muted">{bi('ডোমেইনের বয়স', 'Domain age')}</dt>
               <dd className="font-mono-fig mt-1 text-sm font-medium text-ink">
                 {result.domainReport.domainAgeDays !== null
-                  ? `${result.domainReport.domainAgeDays.toLocaleString('en-US')} days`
-                  : 'Unknown'}
+                  ? `${fmtNum(result.domainReport.domainAgeDays)} ${bi('দিন', 'days')}`
+                  : bi('অজানা', 'Unknown')}
               </dd>
             </div>
             <div className="border-t border-rule pt-2 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
@@ -92,7 +92,9 @@ export function LiveOsintPanel({
             <div className="border-t border-rule pt-2 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">
               <dt className="text-xs text-muted">{bi('মেইল সার্ভার (MX)', 'Mail servers (MX)')}</dt>
               <dd className={`mt-1 text-sm font-medium ${result.domainReport.hasMx ? 'text-safe' : 'text-danger'}`}>
-                {result.domainReport.hasMx ? `Active (${result.domainReport.mxHosts.length})` : 'Missing'}
+                {result.domainReport.hasMx
+                  ? bi(`সক্রিয় (${digits(result.domainReport.mxHosts.length)})`, `Active (${result.domainReport.mxHosts.length})`)
+                  : bi('অনুপস্থিত', 'Missing')}
               </dd>
             </div>
             <div className="border-t border-rule pt-2 sm:border-t-0 sm:border-l sm:pt-0 sm:pl-4">

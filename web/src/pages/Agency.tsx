@@ -5,7 +5,7 @@ import { Nav } from '../components/Nav'
 import { Footer } from '../components/Footer'
 import { InteractiveBarChart, InteractiveDonutChart, InteractiveDualAreaChart } from '../components/InteractiveCharts'
 import { useAuth } from '../lib/auth'
-import { usePrefs } from '../lib/prefs'
+import { parseLocaleNumber, toEnDigits, usePrefs } from '../lib/prefs'
 import { db } from '../lib/firebase'
 import { collection, addDoc, getDocs, limit, orderBy, query, serverTimestamp } from 'firebase/firestore'
 import { GRAPH_AGENCIES, GRAPH_KAFILS, type AgencyNode, type KafilNode } from '../lib/rag'
@@ -90,7 +90,7 @@ interface ScamReport {
 }
 
 export default function Agency() {
-  const { bi } = usePrefs()
+  const { bi, digits, fmtNum } = usePrefs()
   usePageSeo(
     bi('BMET এজেন্সি, কফিল যাচাই ও প্রতারণা রিপোর্ট', 'BMET Agency, Kafil Lookup and Scam Reports'),
     bi('RL নম্বর ও কফিল CR নম্বর দিয়ে ৩-স্তরের এজেন্সি ট্রাস্ট স্কোর এবং কমিউনিটি প্রতারণা রিপোর্ট যাচাই করুন।', 'Verify 3-tier BMET agency trust scores, Kafil CR histories, QR Trust Certificates, and community scam reports.'),
@@ -494,7 +494,7 @@ export default function Agency() {
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-rule pt-3 text-xs text-muted">
             <span>
               {bi(
-                `পাইলট রেজিস্ট্রি নমুনা: এজেন্সি ${agencies.length}, কফিল ${kafils.length} (BMET MoU-এর আগে কিউরেটেড পাইলট ডেটাসেট)`,
+                `পাইলট রেজিস্ট্রি নমুনা: এজেন্সি ${digits(agencies.length)}, কফিল ${digits(kafils.length)} (BMET MoU-এর আগে কিউরেটেড পাইলট ডেটাসেট)`,
                 `Pilot registry sample: ${agencies.length} agencies, ${kafils.length} sponsors (curated pilot dataset pending official BMET MoU sync)`,
               )}
             </span>
@@ -719,9 +719,9 @@ export default function Agency() {
                     </div>
                     <div className="mt-5 space-y-3 border-t border-rule pt-4">
                       {[
-                        { label: 'Trust score', val: a.trustScore, text: `${a.trustScore}/100`, bar: a.trustScore >= 80 ? 'bg-safe' : a.trustScore >= 50 ? 'bg-warn' : 'bg-danger' },
-                        { label: 'WPS compliance', val: a.wpsComplianceRate, text: `${a.wpsComplianceRate}%`, bar: a.wpsComplianceRate >= 80 ? 'bg-safe' : a.wpsComplianceRate >= 50 ? 'bg-warn' : 'bg-danger' },
-                        { label: 'Complaint safety', val: cleanSafety, text: `${a.complaintCount} complaints`, bar: cleanSafety >= 80 ? 'bg-safe' : cleanSafety >= 50 ? 'bg-warn' : 'bg-danger' },
+                        { label: bi('ট্রাস্ট স্কোর', 'Trust score'), val: a.trustScore, text: digits(`${a.trustScore}/100`), bar: a.trustScore >= 80 ? 'bg-safe' : a.trustScore >= 50 ? 'bg-warn' : 'bg-danger' },
+                        { label: bi('WPS বেতন নিয়মানুবর্তিতা', 'WPS compliance'), val: a.wpsComplianceRate, text: digits(`${a.wpsComplianceRate}%`), bar: a.wpsComplianceRate >= 80 ? 'bg-safe' : a.wpsComplianceRate >= 50 ? 'bg-warn' : 'bg-danger' },
+                        { label: bi('অভিযোগ সুরক্ষা', 'Complaint safety'), val: cleanSafety, text: bi(`${digits(a.complaintCount)}টি অভিযোগ`, `${a.complaintCount} complaints`), bar: cleanSafety >= 80 ? 'bg-safe' : cleanSafety >= 50 ? 'bg-warn' : 'bg-danger' },
                       ].map((m) => (
                         <div key={m.label}>
                           <div className="flex items-center justify-between text-xs">
@@ -794,7 +794,7 @@ export default function Agency() {
                       <div className="font-mono-fig mt-1 text-xs text-muted">CR {k.crNumber}, {k.city}</div>
                     </div>
                     <span className={`font-mono-fig shrink-0 border px-2.5 py-1 text-xs ${k.trustScore < 50 ? 'border-danger text-danger' : 'border-safe text-safe'}`}>
-                      {k.trustScore}/100
+                      {digits(`${k.trustScore}/100`)}
                     </span>
                   </div>
                   {k.complaintHistory.length > 0 ? (
@@ -970,7 +970,7 @@ export default function Agency() {
                 <option value="Qatar">Qatar</option>
                 <option value="Malaysia">Malaysia</option>
               </select>
-              <input aria-label={bi('ফি (টাকা)', 'Fee BDT')} type="number" value={ddFee} onChange={(e) => setDdFee(e.target.value)} placeholder="350000" className="field font-mono-fig text-xs" />
+              <input aria-label={bi('ফি (টাকা)', 'Fee BDT')} type="text" inputMode="numeric" value={digits(ddFee)} onChange={(e) => setDdFee(toEnDigits(e.target.value).replace(/[^\d]/g, ''))} placeholder={digits('350000')} className="field font-mono-fig text-xs" />
               <input aria-label={bi('বেতন', 'Salary')} value={ddSalary} onChange={(e) => setDdSalary(e.target.value)} placeholder="1800 SAR" className="field font-mono-fig text-xs" />
             </div>
             <button
@@ -982,7 +982,7 @@ export default function Agency() {
                   setDdResult(await analyzeAgencyBrief({
                     agencyName: ddAgency.trim(),
                     country: ddCountry,
-                    feeBdt: Number(ddFee) || 0,
+                    feeBdt: parseLocaleNumber(ddFee),
                     salaryText: ddSalary.trim(),
                   }))
                 } finally {
@@ -996,7 +996,10 @@ export default function Agency() {
             {ddResult && (
               <div role="status" className="rule-double mt-5 border-b border-rule bg-paper-2 p-5 text-xs">
                 <div className={`font-mono-fig font-medium ${ddResult.decision === 'GO' ? 'text-safe' : ddResult.decision === 'WALK_AWAY' ? 'text-danger' : 'text-warn'}`}>
-                  Verdict: {ddResult.decision}, Cap BDT {ddResult.govtCapBdt.toLocaleString('en-US')}, Overcharge BDT {ddResult.overchargeBdt.toLocaleString('en-US')} ({ddResult.engine})
+                  {bi(
+                    `রায়: ${ddResult.decision}, সরকারি সীমা ৳${fmtNum(ddResult.govtCapBdt)}, অতিরিক্ত ৳${fmtNum(ddResult.overchargeBdt)} (${ddResult.engine})`,
+                    `Verdict: ${ddResult.decision}, Cap BDT ${fmtNum(ddResult.govtCapBdt)}, Overcharge BDT ${fmtNum(ddResult.overchargeBdt)} (${ddResult.engine})`,
+                  )}
                 </div>
                 <p className="mt-2 text-sm text-ink">{ddResult.summaryBn}</p>
                 {ddResult.leveragePointsBn.length > 0 && (

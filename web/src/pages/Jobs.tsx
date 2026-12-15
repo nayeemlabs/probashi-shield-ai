@@ -3,12 +3,12 @@ import { Link } from 'react-router-dom'
 import { Nav } from '../components/Nav'
 import { Footer } from '../components/Footer'
 import { useAuth } from '../lib/auth'
-import { usePrefs } from '../lib/prefs'
+import { parseLocaleNumber, toEnDigits, usePrefs } from '../lib/prefs'
 import { applyDirectHireJob, fetchDirectHireJobs, type DirectHireJobRow, type DirectJobApplyResult } from '../lib/api'
 
 export default function Jobs() {
   const { user } = useAuth()
-  const { bi, lang } = usePrefs()
+  const { bi, lang, digits, fmtNum } = usePrefs()
 
   const [country, setCountry] = useState('ALL')
   const [search, setSearch] = useState('')
@@ -50,7 +50,7 @@ export default function Jobs() {
         jobId,
         applicantName: user.displayName || user.email || 'Worker',
         passportReady,
-        skillScore: Number(skillScore) || 75,
+        skillScore: parseLocaleNumber(skillScore) || 75,
       })
       setAppliedMap((prev) => ({ ...prev, [jobId]: res }))
     } catch {
@@ -82,7 +82,7 @@ export default function Jobs() {
               onChange={(e) => setCountry(e.target.value)}
               className="field text-sm"
             >
-              <option value="ALL">{bi(`সব দেশ (${totalOpenings}টি খালি পদ)`, `All countries (${totalOpenings} openings)`)}</option>
+              <option value="ALL">{bi(`সব দেশ (${digits(totalOpenings)}টি খালি পদ)`, `All countries (${totalOpenings} openings)`)}</option>
               <option value="Saudi Arabia">{bi('সৌদি আরব', 'Saudi Arabia')}</option>
               <option value="UAE">{bi('দুবাই / UAE', 'UAE')}</option>
               <option value="Qatar">{bi('কাতার', 'Qatar')}</option>
@@ -117,11 +117,10 @@ export default function Jobs() {
               <label className="flex items-center gap-2">
                 <span>{bi('দক্ষতা স্কোর (%)', 'Skill score (%)')}</span>
                 <input
-                  type="number"
-                  min={40}
-                  max={100}
-                  value={skillScore}
-                  onChange={(e) => setSkillScore(e.target.value)}
+                  type="text"
+                  inputMode="numeric"
+                  value={digits(skillScore)}
+                  onChange={(e) => setSkillScore(toEnDigits(e.target.value).replace(/[^\d]/g, '').slice(0, 3))}
                   className="field font-mono-fig min-h-[38px] w-24 px-2.5 text-xs"
                 />
               </label>
@@ -166,7 +165,7 @@ export default function Jobs() {
                         </div>
                       </div>
                       <span className="font-mono-fig border border-rule bg-paper-2 px-2.5 py-1 text-xs text-ink">
-                        {job.openSlots} {bi('পদ', 'slots')}
+                        {digits(job.openSlots)} {bi('পদ', 'slots')}
                       </span>
                     </div>
 
@@ -174,10 +173,10 @@ export default function Jobs() {
                       <div>
                         <dt className="text-muted">{bi('মাসিক বেতন', 'Monthly salary')}</dt>
                         <dd className="font-mono-fig mt-1 text-base font-medium text-ink">
-                          {job.salaryAmount.toLocaleString('en-US')} {job.currency}
+                          {fmtNum(job.salaryAmount)} {job.currency}
                         </dd>
                         <dd className="font-mono-fig mt-0.5 text-muted">
-                          ~BDT {job.estimatedBdtMonthly.toLocaleString('en-US')}/mo
+                          {bi(`প্রায় ৳${fmtNum(job.estimatedBdtMonthly)}/মাস`, `~BDT ${fmtNum(job.estimatedBdtMonthly)}/mo`)}
                         </dd>
                       </div>
                       <div className="border-l border-rule pl-4">

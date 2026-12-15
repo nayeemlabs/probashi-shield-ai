@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Nav } from '../components/Nav'
 import { Footer } from '../components/Footer'
-import { usePrefs } from '../lib/prefs'
+import { parseLocaleNumber, toEnDigits, usePrefs } from '../lib/prefs'
 import { usePageSeo } from '../lib/seo'
 import { searchGlobalOsint, simulateSmartEscrow, type EscrowSimResult, type OsintSearchResponse } from '../lib/api'
 import { LiveOsintPanel } from '../components/LiveOsintPanel'
@@ -77,7 +77,7 @@ const SERVICE_CATEGORIES = [
 ]
 
 export default function Landing() {
-  const { t, lang, bi } = usePrefs()
+  const { t, lang, bi, digits, fmtNum } = usePrefs()
   const [liveQuery, setLiveQuery] = useState('')
   const [liveBusy, setLiveBusy] = useState(false)
   const [liveOsint, setLiveOsint] = useState<OsintSearchResponse | null>(null)
@@ -143,7 +143,7 @@ export default function Landing() {
                 <dl className="mt-10 grid grid-cols-3 border-t border-rule pt-5 text-sm">
                   <div className="pr-3">
                     <dt className="text-xs text-muted">{bi('সরকারি হেল্পলাইন', 'Official helpline')}</dt>
-                    <dd className="font-mono-fig mt-1 text-base font-medium text-ink">16135</dd>
+                    <dd className="font-mono-fig mt-1 text-base font-medium text-ink">{digits('16135')}</dd>
                   </div>
                   <div className="border-l border-rule px-3">
                     <dt className="text-xs text-muted">{bi('দূতাবাস ও হটলাইন', 'Countries covered')}</dt>
@@ -329,10 +329,10 @@ export default function Landing() {
                     <input
                       id="escrow-amount"
                       name="amount"
-                      type="number"
+                      type="text"
                       inputMode="numeric"
-                      value={escAmount}
-                      onChange={(e) => setEscAmount(e.target.value)}
+                      value={digits(escAmount)}
+                      onChange={(e) => setEscAmount(toEnDigits(e.target.value).replace(/[^\d]/g, ''))}
                       className="field font-mono-fig mt-2"
                     />
                   </div>
@@ -350,7 +350,7 @@ export default function Landing() {
                             workerName: 'Migrant Worker',
                             agencyRl: 'RL-1428',
                             country: escCountry,
-                            amountBdt: Number(escAmount) || 0,
+                            amountBdt: parseLocaleNumber(escAmount),
                             hasValidVisa: true,
                             hasBmetClearance: true,
                             hasBoardingPass: false,
@@ -371,8 +371,8 @@ export default function Landing() {
                     {escOut.autoRefundExcessBdt > 0 ? (
                       <div className="font-mono-fig text-lg font-medium text-danger">
                         {bi(
-                          `সতর্কতা: সরকারি সীমার চেয়ে ৳${escOut.autoRefundExcessBdt.toLocaleString('en-US')} বেশি চাওয়া হচ্ছে।`,
-                          `Overcharge alert: BDT ${escOut.autoRefundExcessBdt.toLocaleString('en-US')} above the legal ceiling.`,
+                          `সতর্কতা: সরকারি সীমার চেয়ে ৳${fmtNum(escOut.autoRefundExcessBdt)} বেশি চাওয়া হচ্ছে।`,
+                          `Overcharge alert: BDT ${fmtNum(escOut.autoRefundExcessBdt)} above the legal ceiling.`,
                         )}
                       </div>
                     ) : (
@@ -426,7 +426,7 @@ export default function Landing() {
                     className="group flex items-baseline gap-4 px-2 py-5 no-underline transition-colors hover:bg-paper-2 sm:px-5"
                   >
                     <span className="font-mono-fig w-7 shrink-0 text-sm text-muted">
-                      {String(idx + 1).padStart(2, '0')}
+                      {digits(String(idx + 1).padStart(2, '0'))}
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-lg font-medium text-ink group-hover:text-accent">

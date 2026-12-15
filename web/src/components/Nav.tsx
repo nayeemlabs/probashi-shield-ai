@@ -12,7 +12,7 @@ import { HelpFab } from '../ui/Primitives'
 
 export function Nav() {
   const { user, isAdmin, signOut, loading } = useAuth()
-  const { t, lang, bi, setLang, theme, toggleTheme } = usePrefs()
+  const { t, lang, bi, setLang, theme, toggleTheme, digits } = usePrefs()
   const { pathname } = useLocation()
   const [menuOpen, setMenuOpen] = useState(false)
   const [moreOpen, setMoreOpen] = useState(false)
@@ -591,7 +591,7 @@ export function Nav() {
                 )}
                 {sosState === 'counting' ? (
                   <div className="border border-danger bg-paper-2 p-4 text-center">
-                    <div className="font-mono-fig text-3xl text-danger">{sosCountdown}</div>
+                    <div className="font-mono-fig text-3xl text-danger">{digits(sosCountdown)}</div>
                     <p className="mt-1 text-sm text-ink">
                       {bi('সেকেন্ড পরে GPS SOS পাঠানো হবে…', 'seconds before GPS SOS dispatch…')}
                     </p>

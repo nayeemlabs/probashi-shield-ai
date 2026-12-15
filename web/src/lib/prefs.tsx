@@ -3,6 +3,25 @@ import { createContext, useContext, useEffect, useState, type ReactNode } from '
 type Lang = 'bn' | 'en'
 type Theme = 'dark' | 'light'
 
+const BN_DIGITS = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'] as const
+
+export function toBnDigits(input: string | number): string {
+  return String(input).replace(/[0-9]/g, (d) => BN_DIGITS[Number(d)] ?? d)
+}
+
+export function toEnDigits(input: string | number): string {
+  return String(input).replace(/[০-৯]/g, (ch) => {
+    const idx = BN_DIGITS.indexOf(ch as (typeof BN_DIGITS)[number])
+    return idx >= 0 ? String(idx) : ch
+  })
+}
+
+export function parseLocaleNumber(input: string): number {
+  const ascii = toEnDigits(input).replace(/[^\d.-]/g, '')
+  const parsed = Number(ascii)
+  return Number.isFinite(parsed) ? parsed : 0
+}
+
 interface Prefs {
   lang: Lang
   theme: Theme
@@ -12,6 +31,8 @@ interface Prefs {
   toggleTheme: () => void
   t: (key: string) => string
   bi: (bn: string, en: string) => string
+  digits: (val: string | number) => string
+  fmtNum: (n: number) => string
 }
 
 const dict: Record<string, { bn: string; en: string }> = {
@@ -78,6 +99,8 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
     toggleTheme: () => setTheme((t) => (t === 'dark' ? 'light' : 'dark')),
     t: (key) => dict[key]?.[lang] ?? key,
     bi: (bn, en) => (lang === 'bn' ? bn : en),
+    digits: (val) => (lang === 'bn' ? toBnDigits(val) : toEnDigits(val)),
+    fmtNum: (n) => (lang === 'bn' ? toBnDigits(n.toLocaleString('en-IN')) : n.toLocaleString('en-US')),
   }
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>
 }

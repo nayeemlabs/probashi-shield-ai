@@ -12,8 +12,9 @@
 - Interactive Zero-Login Demo: https://probashi-shield.pages.dev/demo
 - 200 Tools & 195-Country BD Embassy Registry: https://probashi-shield.pages.dev/tools
 - 1-Second Public Artifact Verifier (QR/RL/Escrow/CSDDD): https://probashi-shield.pages.dev/verify
-- Privacy Policy: https://probashi-shield.pages.dev/privacy
+- Privacy Policy (Bangladesh PDPA 2026 aligned): https://probashi-shield.pages.dev/privacy
 - Terms of Service: https://probashi-shield.pages.dev/terms
+- OpenAPI 3.1 Specification: https://probashi-shield.pages.dev/openapi.yaml
 
 ## Public Capabilities
 - Pre-departure employment contract & passport check tools (login required for personal uploads)

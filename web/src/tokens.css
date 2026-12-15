@@ -1,24 +1,24 @@
 @theme static {
-  /* Specimen Editorial Palette (OKLCH, Warm Oat Paper + Ink Blue Signal) */
-  --color-paper: oklch(96.5% 0.016 82);
-  --color-paper-2: oklch(93.5% 0.02 80);
-  --color-paper-3: oklch(89% 0.024 78);
-  --color-ink: oklch(17% 0.012 60);
-  --color-ink-2: oklch(28% 0.014 60);
-  --color-muted: oklch(46% 0.014 65);
-  --color-rule: oklch(80% 0.018 75);
-  --color-rule-2: oklch(66% 0.02 72);
-  --color-accent: oklch(45% 0.18 262);
-  --color-accent-ink: oklch(97% 0.012 82);
-  --color-focus: oklch(50% 0.18 262);
-  --color-guide: oklch(55% 0.16 262 / 0.45);
+  /* ProbashiShield Signature Palette (OKLCH: Bangladesh Passport Emerald + Warm Oat Paper + Shield Charcoal) */
+  --color-paper: oklch(96.8% 0.013 92);
+  --color-paper-2: oklch(93.8% 0.017 95);
+  --color-paper-3: oklch(89.5% 0.022 102);
+  --color-ink: oklch(18% 0.02 162);
+  --color-ink-2: oklch(29% 0.022 160);
+  --color-muted: oklch(46% 0.02 158);
+  --color-rule: oklch(81% 0.02 145);
+  --color-rule-2: oklch(64% 0.032 152);
+  --color-accent: oklch(41% 0.135 156);
+  --color-accent-ink: oklch(97.5% 0.01 92);
+  --color-focus: oklch(47% 0.145 156);
+  --color-guide: oklch(46% 0.12 156 / 0.42);
   --color-error: oklch(48% 0.19 27);
-  --color-success: oklch(44% 0.12 152);
+  --color-success: oklch(41% 0.135 156);
   --color-warn: oklch(52% 0.14 68);
 
-  /* Backward-compatible semantic aliases so every route inherits Specimen seamlessly */
+  /* Backward-compatible semantic aliases so every page inherits ProbashiShield Shield-Emerald seamlessly */
   --color-brand: var(--color-accent);
-  --color-brand-dark: oklch(37% 0.17 262);
+  --color-brand-dark: oklch(33% 0.125 156);
   --color-brand-light: var(--color-focus);
   --color-safe: var(--color-success);
   --color-danger: var(--color-error);
@@ -90,25 +90,25 @@
   --z-toast: 500;
   --z-tooltip: 600;
 
-  --color-paper: oklch(96.5% 0.016 82);
-  --color-paper-2: oklch(93.5% 0.02 80);
-  --color-paper-3: oklch(89% 0.024 78);
-  --color-ink: oklch(17% 0.012 60);
-  --color-ink-2: oklch(28% 0.014 60);
-  --color-muted: oklch(46% 0.014 65);
-  --color-rule: oklch(80% 0.018 75);
-  --color-rule-2: oklch(66% 0.02 72);
-  --color-accent: oklch(45% 0.18 262);
-  --color-accent-ink: oklch(97% 0.012 82);
-  --color-focus: oklch(50% 0.18 262);
-  --color-guide: oklch(55% 0.16 262 / 0.45);
+  --color-paper: oklch(96.8% 0.013 92);
+  --color-paper-2: oklch(93.8% 0.017 95);
+  --color-paper-3: oklch(89.5% 0.022 102);
+  --color-ink: oklch(18% 0.02 162);
+  --color-ink-2: oklch(29% 0.022 160);
+  --color-muted: oklch(46% 0.02 158);
+  --color-rule: oklch(81% 0.02 145);
+  --color-rule-2: oklch(64% 0.032 152);
+  --color-accent: oklch(41% 0.135 156);
+  --color-accent-ink: oklch(97.5% 0.01 92);
+  --color-focus: oklch(47% 0.145 156);
+  --color-guide: oklch(46% 0.12 156 / 0.42);
   --color-error: oklch(48% 0.19 27);
-  --color-success: oklch(44% 0.12 152);
+  --color-success: oklch(41% 0.135 156);
   --color-warn: oklch(52% 0.14 68);
-  --color-scrim: oklch(15% 0.012 60 / 0.68);
+  --color-scrim: oklch(15% 0.02 160 / 0.68);
 
   --color-brand: var(--color-accent);
-  --color-brand-dark: oklch(37% 0.17 262);
+  --color-brand-dark: oklch(33% 0.125 156);
   --color-brand-light: var(--color-focus);
   --color-safe: var(--color-success);
   --color-danger: var(--color-error);
@@ -134,29 +134,29 @@
   --display-optical: 96;
 }
 
-/* Specimen Dark Mode: re-derived along anchor hue 82/60/75 and signal hue 262 (parity, never inversion) */
+/* ProbashiShield Dark Mode: deep shield-emerald charcoal (parity, never inversion) */
 .dark,
 [data-mode="dark"] {
   color-scheme: dark;
-  --color-paper: oklch(15% 0.012 82);
-  --color-paper-2: oklch(18.5% 0.014 80);
-  --color-paper-3: oklch(22.5% 0.016 78);
-  --color-ink: oklch(94% 0.012 82);
-  --color-ink-2: oklch(81% 0.014 78);
-  --color-muted: oklch(68% 0.014 72);
-  --color-rule: oklch(31% 0.016 75);
-  --color-rule-2: oklch(43% 0.018 72);
-  --color-accent: oklch(69% 0.14 262);
-  --color-accent-ink: oklch(15% 0.012 82);
-  --color-focus: oklch(74% 0.15 262);
-  --color-guide: oklch(69% 0.14 262 / 0.42);
+  --color-paper: oklch(15.5% 0.016 160);
+  --color-paper-2: oklch(19% 0.018 158);
+  --color-paper-3: oklch(23% 0.02 156);
+  --color-ink: oklch(94.5% 0.012 95);
+  --color-ink-2: oklch(82% 0.014 110);
+  --color-muted: oklch(69% 0.016 135);
+  --color-rule: oklch(31% 0.02 156);
+  --color-rule-2: oklch(44% 0.026 156);
+  --color-accent: oklch(68% 0.13 156);
+  --color-accent-ink: oklch(15% 0.016 160);
+  --color-focus: oklch(73% 0.14 156);
+  --color-guide: oklch(68% 0.13 156 / 0.42);
   --color-error: oklch(68% 0.16 27);
-  --color-success: oklch(70% 0.12 152);
+  --color-success: oklch(68% 0.13 156);
   --color-warn: oklch(76% 0.13 72);
-  --color-scrim: oklch(10% 0.01 80 / 0.78);
+  --color-scrim: oklch(10% 0.015 160 / 0.8);
 
   --color-brand: var(--color-accent);
-  --color-brand-dark: oklch(60% 0.15 262);
+  --color-brand-dark: oklch(58% 0.13 156);
   --color-brand-light: var(--color-focus);
   --color-safe: var(--color-success);
   --color-danger: var(--color-error);

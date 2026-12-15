@@ -115,173 +115,166 @@ export default function Landing() {
       <Nav />
 
       <main id="main" className="flex-1">
-        {/* 1. Hero (Counter posture on warm oat paper, live verification counter beside editorial headline) */}
-        <section className="border-b border-rule bg-paper py-12 sm:py-16 lg:flex lg:min-h-[calc(100dvh-68px)] lg:items-center lg:py-20">
-          <div className="container">
-            <div className="grid items-center gap-10 lg:grid-cols-12 lg:gap-14">
-              <div className="lg:col-span-6">
-                <h1 className="font-display text-ink">
-                  {bi('বিদেশে যাওয়ার আগে প্রতারণা থেকে বাঁচুন', 'Verify every foreign contract before paying')}
-                </h1>
+        {/* 1. Full-Bleed ProbashiShield Hero with Background Migrant Passport Portrait */}
+        <section className="hero-poster">
+          <img
+            src="/brand/migrant-passport-hero.jpg"
+            alt=""
+            aria-hidden="true"
+            width={1280}
+            height={720}
+            fetchPriority="high"
+            className="hero-poster__bg"
+          />
+          <div aria-hidden="true" className="hero-poster__scrim" />
 
-                <p className="lead mt-6 text-ink-2">
-                  {bi(
-                    'দালালকে টাকা দেওয়ার আগে আপনার চাকরির কাগজ, ভিসা ও এজেন্সি বাংলায় যাচাই করুন। পড়তে সমস্যা হলে ভয়েস শুনে বুঝে নিন।',
-                    'Check your job contract, visa paper, and recruiting agency in plain language before handing over your savings.',
-                  )}
-                </p>
+          <div className="container relative z-[var(--z-raised)] flex min-h-[520px] items-center py-14 sm:min-h-[580px] sm:py-20 lg:min-h-[640px] lg:py-24">
+            <div className="max-w-xl">
+              <h1 className="font-display text-ink">
+                {bi('বিদেশে যাওয়ার আগে প্রতারণা থেকে বাঁচুন', 'Verify every foreign contract before paying')}
+              </h1>
 
-                <div className="mt-8 flex flex-wrap items-center gap-3">
-                  <Link to="/audit" className="btn">
-                    {bi('চুক্তি বা ভিসা চেক করুন', 'Check contract or visa')}
-                  </Link>
-                  <Link to="/demo" className="btn btn--secondary">
-                    {bi('১ মিনিটে উদাহরণ দেখুন', 'See 1-minute example')}
-                  </Link>
-                </div>
+              <p className="lead mt-5 text-ink">
+                {bi(
+                  'দালালকে টাকা দেওয়ার আগে আপনার চাকরির কাগজ, ভিসা ও এজেন্সি বাংলায় যাচাই করুন। পড়তে সমস্যা হলে ভয়েস শুনে বুঝে নিন।',
+                  'Check your job contract, visa paper, and recruiting agency in plain language before handing over your savings.',
+                )}
+              </p>
 
-                <dl className="mt-10 grid grid-cols-3 border-t border-rule pt-5 text-sm">
-                  <div className="pr-3">
-                    <dt className="text-xs text-muted">{bi('সরকারি হেল্পলাইন', 'Official helpline')}</dt>
-                    <dd className="font-mono-fig mt-1 text-base font-medium text-ink">{digits('16135')}</dd>
-                  </div>
-                  <div className="border-l border-rule px-3">
-                    <dt className="text-xs text-muted">{bi('দূতাবাস ও হটলাইন', 'Countries covered')}</dt>
-                    <dd className="font-mono-fig mt-1 text-base font-medium text-ink">{bi('১৯৫ দেশ', '195 nations')}</dd>
-                  </div>
-                  <div className="border-l border-rule pl-3">
-                    <dt className="text-xs text-muted">{bi('তাৎক্ষণিক যাচাই', 'Instant lookup')}</dt>
-                    <dd className="mt-1">
-                      <Link to="/verify" className="link-signal text-sm font-medium">
-                        {bi('সার্টিফিকেট চেক', 'Verify license')}
-                      </Link>
-                    </dd>
-                  </div>
-                </dl>
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <Link to="/audit" className="btn">
+                  {bi('চুক্তি বা ভিসা চেক করুন', 'Check contract or visa')}
+                </Link>
+                <Link to="/demo" className="btn btn--secondary bg-paper/90">
+                  {bi('১ মিনিটে উদাহরণ দেখুন', 'See 1-minute example')}
+                </Link>
               </div>
 
-              {/* Right 6 columns: Editorial Migrant Portrait Plate + Live Verification Counter */}
-              <div className="lg:col-span-6">
-                <div className="border border-ink bg-paper-2">
-                  <figure className="m-0 border-b border-rule bg-paper">
-                    <img
-                      src="/brand/migrant-passport-hero.jpg"
-                      alt={bi('হাসিমুখে বাংলাদেশি পাসপোর্ট ও চাকরির চুক্তিপত্র হাতে একজন প্রবাসী কর্মী', 'Smiling Bangladeshi migrant worker holding a green Bangladesh passport and job contract paper')}
-                      width={1280}
-                      height={720}
-                      fetchPriority="high"
-                      className="aspect-[16/9] w-full object-cover object-top"
+              <dl className="mt-10 grid grid-cols-3 border-t border-ink/30 bg-paper/85 p-4 text-sm">
+                <div className="pr-3">
+                  <dt className="text-xs text-muted">{bi('সরকারি হেল্পলাইন', 'Official helpline')}</dt>
+                  <dd className="font-mono-fig mt-1 text-base font-medium text-ink">{digits('16135')}</dd>
+                </div>
+                <div className="border-l border-rule px-3">
+                  <dt className="text-xs text-muted">{bi('দূতাবাস ও হটলাইন', 'Countries covered')}</dt>
+                  <dd className="font-mono-fig mt-1 text-base font-medium text-ink">{bi('১৯৫ দেশ', '195 nations')}</dd>
+                </div>
+                <div className="border-l border-rule pl-3">
+                  <dt className="text-xs text-muted">{bi('তাৎক্ষণিক যাচাই', 'Instant lookup')}</dt>
+                  <dd className="mt-1">
+                    <Link to="/verify" className="link-signal text-sm font-medium">
+                      {bi('সার্টিফিকেট চেক', 'Verify license')}
+                    </Link>
+                  </dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+        </section>
+
+        {/* 1B. Live Verification Counter + 4 Everyday Service Destinations */}
+        <section className="border-b border-rule bg-paper py-10 sm:py-12">
+          <div className="container">
+            <div className="grid gap-8 lg:grid-cols-12">
+              <div className="border border-ink bg-paper-2 p-5 sm:p-7 lg:col-span-6">
+                <form
+                  onSubmit={(e) => {
+                    e.preventDefault()
+                    void runLandingSearch(liveQuery)
+                  }}
+                >
+                  <label htmlFor="landing-osint-input" className="block text-base font-medium text-ink">
+                    {bi('এজেন্সি, বিদেশি কোম্পানি বা ওয়েবসাইট যাচাই করুন', 'Check an agency, foreign employer, or domain')}
+                  </label>
+                  <p className="mt-1 text-xs text-muted">
+                    {bi('লাইসেন্স নম্বর (যেমন RL-1428) বা কোম্পানির নাম লিখুন।', 'Enter a BMET RL number, company name, or website address.')}
+                  </p>
+
+                  <div className="mt-4 flex flex-col gap-2 sm:flex-row">
+                    <input
+                      id="landing-osint-input"
+                      name="query"
+                      type="search"
+                      value={liveQuery}
+                      onChange={(e) => setLiveQuery(e.target.value)}
+                      placeholder={bi('RL-1428, Qatar Airways বা aramco.com', 'RL-1428, Qatar Airways, or aramco.com')}
+                      className="field flex-1"
                     />
-                    <figcaption className="border-t border-rule bg-paper px-5 py-2.5 text-xs text-muted">
-                      {bi(
-                        'বিদেশে যাত্রার আগেই পাসপোর্ট, ভিসা ও চাকরির কাগজ নিরাপদে যাচাই করুন।',
-                        'Verify your passport, visa, and job contract safely before departure.',
-                      )}
-                    </figcaption>
-                  </figure>
-
-                  <div className="border-b border-rule p-5 sm:p-6">
-                    <form
-                      onSubmit={(e) => {
-                        e.preventDefault()
-                        void runLandingSearch(liveQuery)
-                      }}
-                    >
-                      <label htmlFor="landing-osint-input" className="block text-sm font-medium text-ink">
-                        {bi('এজেন্সি, বিদেশি কোম্পানি বা ওয়েবসাইট যাচাই করুন', 'Check an agency, foreign employer, or domain')}
-                      </label>
-                      <p className="mt-1 text-xs text-muted">
-                        {bi('লাইসেন্স নম্বর (যেমন RL-1428) বা কোম্পানির নাম লিখুন।', 'Enter a BMET RL number, company name, or website address.')}
-                      </p>
-
-                      <div className="mt-4 flex flex-col gap-2 sm:flex-row">
-                        <input
-                          id="landing-osint-input"
-                          name="query"
-                          type="search"
-                          value={liveQuery}
-                          onChange={(e) => setLiveQuery(e.target.value)}
-                          placeholder={bi('RL-1428, Qatar Airways বা aramco.com', 'RL-1428, Qatar Airways, or aramco.com')}
-                          className="field flex-1"
-                        />
-                        <div className="flex gap-2">
-                          {supportsVoiceInput() && (
-                            <button
-                              type="button"
-                              onClick={() => {
-                                if (liveListening) return
-                                setLiveListening(true)
-                                startBanglaVoiceInput(
-                                  (txt) => setLiveQuery(txt),
-                                  () => setLiveListening(false),
-                                )
-                              }}
-                              className="btn btn--quiet"
-                            >
-                              {liveListening ? bi('শুনছি…', 'Listening…') : bi('মুখে বলুন', 'Speak')}
-                            </button>
-                          )}
-                          <button
-                            type="submit"
-                            disabled={liveBusy || !liveQuery.trim()}
-                            className="btn btn--secondary flex-1 sm:flex-none"
-                          >
-                            {liveBusy ? bi('খোঁজা হচ্ছে…', 'Checking…') : bi('যাচাই করুন', 'Check')}
-                          </button>
-                        </div>
-                      </div>
-                    </form>
-
-                    <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
-                      <span className="text-muted">{bi('নমুনা:', 'Try:')}</span>
-                      {['Qatar Airways', 'aramco.com', 'Almarai', 'Bangladesh BMET'].map((sample) => (
+                    <div className="flex gap-2">
+                      {supportsVoiceInput() && (
                         <button
-                          key={sample}
                           type="button"
                           onClick={() => {
-                            setLiveQuery(sample)
-                            void runLandingSearch(sample)
+                            if (liveListening) return
+                            setLiveListening(true)
+                            startBanglaVoiceInput(
+                              (txt) => setLiveQuery(txt),
+                              () => setLiveListening(false),
+                            )
                           }}
-                          className="border border-rule bg-paper px-2.5 py-1 text-xs text-ink-2 transition-colors hover:border-ink hover:text-ink"
+                          className="btn btn--quiet"
                         >
-                          {sample}
+                          {liveListening ? bi('শুনছি…', 'Listening…') : bi('মুখে বলুন', 'Speak')}
                         </button>
-                      ))}
-                    </div>
-
-                    {liveErr && (
-                      <p role="alert" className="mt-3 text-xs text-danger">
-                        {liveErr}
-                      </p>
-                    )}
-                    <LiveOsintPanel result={liveOsint} loading={liveBusy} compact />
-                  </div>
-
-                  {/* 4 Everyday Service Destinations separated strictly by 1px hairlines (no nested cards) */}
-                  <div className="grid divide-y divide-rule bg-paper sm:grid-cols-2 sm:divide-y-0">
-                    {QUICK_ACTIONS.map((item, index) => (
-                      <Link
-                        key={item.to}
-                        to={item.to}
-                        className={`group flex flex-col justify-between p-5 no-underline transition-colors hover:bg-paper-2 ${
-                          index >= 2 ? 'sm:border-t sm:border-rule' : ''
-                        } ${index % 2 === 1 ? 'sm:border-l sm:border-rule' : ''}`}
+                      )}
+                      <button
+                        type="submit"
+                        disabled={liveBusy || !liveQuery.trim()}
+                        className="btn btn--secondary flex-1 sm:flex-none"
                       >
-                        <div className="flex items-start gap-3">
-                          <span className="mt-0.5">{item.icon}</span>
-                          <div className="min-w-0">
-                            <div className="text-base font-medium text-ink group-hover:text-accent">
-                              {bi(item.titleBn, item.titleEn)}
-                            </div>
-                            <p className="mt-1 text-xs leading-relaxed text-ink-2">
-                              {bi(item.descBn, item.descEn)}
-                            </p>
-                          </div>
-                        </div>
-                      </Link>
-                    ))}
+                        {liveBusy ? bi('খোঁজা হচ্ছে…', 'Checking…') : bi('যাচাই করুন', 'Check')}
+                      </button>
+                    </div>
                   </div>
+                </form>
+
+                <div className="mt-4 flex flex-wrap items-center gap-2 text-xs">
+                  <span className="text-muted">{bi('নমুনা:', 'Try:')}</span>
+                  {['Qatar Airways', 'aramco.com', 'Almarai', 'Bangladesh BMET'].map((sample) => (
+                    <button
+                      key={sample}
+                      type="button"
+                      onClick={() => {
+                        setLiveQuery(sample)
+                        void runLandingSearch(sample)
+                      }}
+                      className="border border-rule bg-paper px-2.5 py-1 text-xs text-ink-2 transition-colors hover:border-ink hover:text-ink"
+                    >
+                      {sample}
+                    </button>
+                  ))}
                 </div>
+
+                {liveErr && (
+                  <p role="alert" className="mt-3 text-xs text-danger">
+                    {liveErr}
+                  </p>
+                )}
+                <LiveOsintPanel result={liveOsint} loading={liveBusy} compact />
+              </div>
+
+              <div className="grid divide-y divide-rule border border-rule bg-paper sm:grid-cols-2 sm:divide-y-0 lg:col-span-6">
+                {QUICK_ACTIONS.map((item, index) => (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    className={`group flex flex-col justify-between p-5 no-underline transition-colors hover:bg-paper-2 ${
+                      index >= 2 ? 'sm:border-t sm:border-rule' : ''
+                    } ${index % 2 === 1 ? 'sm:border-l sm:border-rule' : ''}`}
+                  >
+                    <div className="flex items-start gap-3">
+                      <span className="mt-0.5">{item.icon}</span>
+                      <div className="min-w-0">
+                        <div className="text-base font-medium text-ink group-hover:text-accent">
+                          {bi(item.titleBn, item.titleEn)}
+                        </div>
+                        <p className="mt-1 text-xs leading-relaxed text-ink-2">
+                          {bi(item.descBn, item.descEn)}
+                        </p>
+                      </div>
+                    </div>
+                  </Link>
+                ))}
               </div>
             </div>
           </div>

@@ -337,7 +337,7 @@ export function HelpFab() {
   }
 
   return (
-    <div className={`no-print fixed right-4 bottom-20 md:right-6 md:bottom-6 ${open ? 'z-[var(--z-modal)]' : 'z-[var(--z-sticky)]'}`}>
+    <div className={`no-print fixed right-3 bottom-[68px] md:right-6 md:bottom-6 ${open ? 'z-[var(--z-modal)]' : 'z-[var(--z-sticky)]'}`}>
       {open && (
         <div
           ref={dialogRef}
@@ -345,7 +345,7 @@ export function HelpFab() {
           role="dialog"
           aria-modal="true"
           aria-label={bi('প্রবাসীশিল্ড AI সহায়ক ও হেল্পলাইন', 'ProbashiShield AI Assistant and Hotlines')}
-          className="mb-3 flex max-h-[75vh] w-[min(23rem,calc(100vw-2rem))] flex-col border border-ink bg-paper"
+          className="mb-3 flex max-h-[75vh] w-[min(23rem,calc(100vw-1.5rem))] flex-col border border-ink bg-paper"
         >
           <div className="flex items-center justify-between gap-2 border-b border-rule px-4 py-3">
             <div className="min-w-0">
@@ -527,12 +527,13 @@ export function HelpFab() {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-label={bi(`প্রবাসী AI সহায়ক ও ${digits('16135')} সাহায্য`, 'Probashi AI Assistant and 16135 Help')}
-        className="btn btn--secondary bg-paper"
+        className="btn btn--secondary btn--compact bg-paper sm:min-h-[46px] sm:px-4"
       >
         <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="h-4 w-4 shrink-0">
           <path strokeLinecap="round" strokeLinejoin="round" d="M21 15a2 2 0 0 1-2 2H7l4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
         </svg>
-        <span>{bi(`সহায়তা ও ${digits('16135')}`, 'Help & 16135')}</span>
+        <span className="hidden sm:inline">{bi('সহায়তা ও ', 'Help & ')}</span>
+        <span className="font-mono-fig">{digits('16135')}</span>
       </button>
     </div>
   )

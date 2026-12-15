@@ -1474,7 +1474,7 @@ export default function Audit() {
                 <h2 className="mt-1.5 text-base font-extrabold text-ink">
                   {bi('মৌখিক প্রতিশ্রুতি বনাম লিখিত চুক্তি তুলনা', 'Broker Promise vs Contract Reality Diff')}
                 </h2>
-                <div className="mt-3 grid grid-cols-3 gap-2">
+                <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
                   <label className="text-[11px] font-bold text-ink/70">
                     {bi('মুখের বেতন', 'Promised Pay')}
                     <input type="number" value={diffPromised} onChange={(e) => setDiffPromised(e.target.value)} className="mt-1 w-full rounded-xl border border-line px-2.5 py-2 font-latin text-xs" />

@@ -139,25 +139,25 @@ export function Nav() {
       </a>
 
       <header className="no-print sticky top-0 z-[var(--z-sticky-nav)] border-b border-rule bg-paper">
-        <div className="container flex h-[68px] items-center justify-between gap-2 lg:gap-4">
+        <div className="container flex h-[60px] items-center justify-between gap-2 sm:h-[68px] lg:gap-4">
           <Link
             to="/"
             aria-label={bi('প্রবাসীশিল্ড হোমপেজ', 'ProbashiShield AI Home')}
-            className="flex shrink-0 items-center gap-2.5 whitespace-nowrap no-underline sm:gap-3"
+            className="flex min-w-0 shrink-0 items-center gap-2 whitespace-nowrap no-underline sm:gap-3"
             onClick={() => { setMenuOpen(false); setMoreOpen(false) }}
           >
-            <span className="flex h-10 w-10 items-center justify-center border border-rule bg-paper-2 p-1.5">
+            <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-rule bg-paper-2 p-1 sm:h-10 sm:w-10 sm:p-1.5">
               <img
                 src="/brand/logo-1024.png"
                 alt=""
                 width={28}
                 height={28}
                 fetchPriority="high"
-                className="h-7 w-7 object-contain"
+                className="h-6 w-6 object-contain sm:h-7 sm:w-7"
               />
             </span>
             <span className="flex flex-col leading-tight">
-              <span className="font-display text-lg text-ink">
+              <span className="font-display text-base text-ink sm:text-lg">
                 {bi('প্রবাসীশিল্ড', 'ProbashiShield')}
               </span>
               <span className="hidden text-xs text-muted sm:block lg:hidden xl:block">
@@ -261,12 +261,12 @@ export function Nav() {
             </div>
           </nav>
 
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
             {user && (
               <button
                 type="button"
                 onClick={openSosModal}
-                className="btn btn--danger btn--compact"
+                className="btn btn--danger btn--compact hidden sm:inline-flex"
                 title={bi('জরুরি SOS সাহায্য', 'Emergency SOS')}
               >
                 SOS
@@ -354,7 +354,7 @@ export function Nav() {
             <button
               type="button"
               onClick={() => setMenuOpen((o) => !o)}
-              className="btn btn--quiet btn--compact min-w-[44px] px-2.5 lg:hidden"
+              className="btn btn--quiet btn--compact min-w-[40px] px-2 sm:min-w-[44px] sm:px-2.5 lg:hidden"
               aria-label={menuOpen ? bi('মেনু বন্ধ করুন', 'Close menu') : bi('মেনু খুলুন', 'Open menu')}
               aria-expanded={menuOpen}
               aria-controls="mobile-nav-drawer"
@@ -369,7 +369,7 @@ export function Nav() {
         {menuOpen && (
           <>
             <div
-              className="fixed inset-0 top-[68px] z-[var(--z-dropdown)] bg-[var(--color-scrim)] lg:hidden"
+              className="fixed inset-0 top-[60px] z-[var(--z-dropdown)] bg-[var(--color-scrim)] sm:top-[68px] lg:hidden"
               onClick={() => setMenuOpen(false)}
               aria-hidden="true"
             />
@@ -380,19 +380,33 @@ export function Nav() {
               aria-modal="true"
               aria-label={bi('ন্যাভিগেশন মেনু', 'Navigation drawer')}
               tabIndex={-1}
-              className="relative z-[var(--z-sticky-nav)] max-h-[calc(100dvh-68px)] overflow-y-auto border-t border-rule bg-paper px-4 py-6 lg:hidden"
+              className="relative z-[var(--z-sticky-nav)] max-h-[calc(100dvh-60px)] overflow-y-auto border-t border-rule bg-paper px-4 pt-5 pb-24 sm:max-h-[calc(100dvh-68px)] sm:py-6 lg:hidden"
             >
               <div className="mb-4 flex items-center justify-between gap-2 border-b border-rule pb-3">
                 <span className="text-sm font-medium text-ink">
                   {bi('সব সেবা ও পাতা', 'All services and pages')}
                 </span>
-                <button
-                  type="button"
-                  onClick={() => setMenuOpen(false)}
-                  className="btn btn--quiet btn--compact"
-                >
-                  {bi('বন্ধ করুন', 'Close')}
-                </button>
+                <div className="flex items-center gap-2">
+                  {user && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMenuOpen(false)
+                        openSosModal()
+                      }}
+                      className="btn btn--danger btn--compact sm:hidden"
+                    >
+                      SOS
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    onClick={() => setMenuOpen(false)}
+                    className="btn btn--quiet btn--compact"
+                  >
+                    {bi('বন্ধ করুন', 'Close')}
+                  </button>
+                </div>
               </div>
 
               <div className="mb-2.5 text-xs font-medium text-muted">
@@ -514,15 +528,15 @@ export function Nav() {
               to={item.to}
               onClick={() => setMenuOpen(false)}
               aria-current={active ? 'page' : undefined}
-              className={`relative flex min-h-[54px] min-w-[48px] flex-col items-center justify-center gap-1 py-1.5 text-xs font-medium no-underline transition-colors ${
+              className={`relative flex min-h-[54px] min-w-0 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] leading-none font-medium no-underline transition-colors ${
                 active ? 'text-accent' : 'text-muted hover:text-ink'
               }`}
             >
               {active && <span aria-hidden="true" className="absolute inset-x-3 top-0 h-[2px] bg-accent" />}
-              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="h-5 w-5">
+              <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="h-5 w-5 shrink-0">
                 <path d={item.icon} strokeLinecap="round" strokeLinejoin="round" />
               </svg>
-              <span className="truncate">{item.label}</span>
+              <span className="max-w-full truncate">{item.label}</span>
             </Link>
           )
         })}
@@ -530,15 +544,15 @@ export function Nav() {
           type="button"
           onClick={() => setMenuOpen((o) => !o)}
           aria-expanded={menuOpen}
-          className={`relative flex min-h-[54px] min-w-[48px] cursor-pointer flex-col items-center justify-center gap-1 py-1.5 text-xs font-medium transition-colors ${
+          className={`relative flex min-h-[54px] min-w-0 cursor-pointer flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] leading-none font-medium transition-colors ${
             menuOpen ? 'text-accent' : 'text-muted hover:text-ink'
           }`}
         >
           {menuOpen && <span aria-hidden="true" className="absolute inset-x-3 top-0 h-[2px] bg-accent" />}
-          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="h-5 w-5">
+          <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="h-5 w-5 shrink-0">
             <path d={menuOpen ? 'M18 6L6 18M6 6l12 12' : 'M4 6h16M4 12h16M4 18h16'} strokeLinecap="round" strokeLinejoin="round" />
           </svg>
-          <span className="truncate">{bi('আরও', 'More')}</span>
+          <span className="max-w-full truncate">{bi('আরও', 'More')}</span>
         </button>
       </nav>
 

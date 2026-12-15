@@ -1142,7 +1142,7 @@ export default function Laws() {
                 {/* AI Pre-Medical Advisor */}
                 <div className="mt-4 border-t border-line pt-3">
                   <div className="font-latin text-[10px] font-bold uppercase text-safe">AI PRE-MEDICAL CLEARANCE ADVISOR</div>
-                  <div className="mt-2 grid grid-cols-3 gap-2">
+                  <div className="mt-2 grid grid-cols-1 gap-2 sm:grid-cols-3">
                     <select value={medCountry} onChange={(e) => setMedCountry(e.target.value)} className="rounded-xl border border-line px-2 py-2 text-[11px] font-bold">
                       <option value="Saudi Arabia">Saudi Arabia</option>
                       <option value="UAE">UAE</option>
@@ -1672,7 +1672,7 @@ export default function Laws() {
                     <h3 className="mt-1 text-base font-extrabold text-ink">
                       {bi('চাকরি শেষে গ্র্যাচুইটি / খুরুজ পাওনা হিসাব (EOSB)', 'End-of-Service Benefit (EOSB) Gratuity Calculator')}
                     </h3>
-                    <div className="mt-3 grid grid-cols-3 gap-2">
+                    <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
                       <label className="block text-[11px] font-bold text-ink/70">
                         {bi('মোট বেতন', 'Total Salary')}
                         <input type="number" value={eosbSalary} onChange={(e) => setEosbSalary(e.target.value)} className="mt-1 w-full rounded-xl border border-line px-2.5 py-2 font-latin text-xs" />

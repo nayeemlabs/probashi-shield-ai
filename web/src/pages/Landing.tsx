@@ -128,40 +128,40 @@ export default function Landing() {
           />
           <div aria-hidden="true" className="hero-poster__scrim" />
 
-          <div className="container relative z-[var(--z-raised)] flex min-h-[480px] items-center py-12 md:min-h-[520px] md:py-16 lg:min-h-[560px] lg:py-20 desktop:min-h-[680px] desktop:py-24">
-            <div className="max-w-xl">
+          <div className="container relative z-[var(--z-raised)] flex items-center py-8 sm:py-12 md:min-h-[520px] md:py-16 lg:min-h-[560px] lg:py-20 desktop:min-h-[680px] desktop:py-24">
+            <div className="w-full max-w-xl">
               <h1 className="font-display text-ink">
                 {bi('বিদেশে যাওয়ার আগে প্রতারণা থেকে বাঁচুন', 'Verify every foreign contract before paying')}
               </h1>
 
-              <p className="lead mt-5 text-ink">
+              <p className="lead mt-4 text-ink sm:mt-5">
                 {bi(
                   'দালালকে টাকা দেওয়ার আগে আপনার চাকরির কাগজ, ভিসা ও এজেন্সি বাংলায় যাচাই করুন। পড়তে সমস্যা হলে ভয়েস শুনে বুঝে নিন।',
                   'Check your job contract, visa paper, and recruiting agency in plain language before handing over your savings.',
                 )}
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3">
-                <Link to="/audit" className="btn">
+              <div className="mt-6 flex flex-col items-stretch gap-2.5 sm:mt-8 sm:flex-row sm:flex-wrap sm:items-center sm:gap-3">
+                <Link to="/audit" className="btn w-full sm:w-auto">
                   {bi('চুক্তি বা ভিসা চেক করুন', 'Check contract or visa')}
                 </Link>
-                <Link to="/demo" className="btn btn--secondary bg-paper/90">
+                <Link to="/demo" className="btn btn--secondary w-full bg-paper/90 sm:w-auto">
                   {bi('১ মিনিটে উদাহরণ দেখুন', 'See 1-minute example')}
                 </Link>
               </div>
 
-              <dl className="mt-10 grid grid-cols-3 border-t border-ink/30 bg-paper/85 p-4 text-sm">
-                <div className="pr-3">
+              <dl className="mt-7 grid grid-cols-1 divide-y divide-rule border-t border-ink/30 bg-paper/90 px-4 py-1 text-sm sm:mt-10 sm:grid-cols-3 sm:divide-y-0 sm:p-4">
+                <div className="flex items-center justify-between gap-2 py-2.5 sm:block sm:py-0 sm:pr-3">
                   <dt className="text-xs text-muted">{bi('সরকারি হেল্পলাইন', 'Official helpline')}</dt>
-                  <dd className="font-mono-fig mt-1 text-base font-medium text-ink">{digits('16135')}</dd>
+                  <dd className="font-mono-fig text-base font-medium text-ink sm:mt-1">{digits('16135')}</dd>
                 </div>
-                <div className="border-l border-rule px-3">
+                <div className="flex items-center justify-between gap-2 py-2.5 sm:block sm:border-l sm:border-rule sm:px-3 sm:py-0">
                   <dt className="text-xs text-muted">{bi('দূতাবাস ও হটলাইন', 'Countries covered')}</dt>
-                  <dd className="font-mono-fig mt-1 text-base font-medium text-ink">{bi('১৯৫ দেশ', '195 nations')}</dd>
+                  <dd className="font-mono-fig text-base font-medium text-ink sm:mt-1">{bi('১৯৫ দেশ', '195 nations')}</dd>
                 </div>
-                <div className="border-l border-rule pl-3">
+                <div className="flex items-center justify-between gap-2 py-2.5 sm:block sm:border-l sm:border-rule sm:py-0 sm:pl-3">
                   <dt className="text-xs text-muted">{bi('তাৎক্ষণিক যাচাই', 'Instant lookup')}</dt>
-                  <dd className="mt-1">
+                  <dd className="sm:mt-1">
                     <Link to="/verify" className="link-signal text-sm font-medium">
                       {bi('সার্টিফিকেট চেক', 'Verify license')}
                     </Link>
@@ -173,10 +173,10 @@ export default function Landing() {
         </section>
 
         {/* 1B. Live Verification Counter + 4 Everyday Service Destinations */}
-        <section className="border-b border-rule bg-paper py-10 sm:py-12">
+        <section className="border-b border-rule bg-paper py-8 sm:py-12">
           <div className="container">
-            <div className="grid gap-8 lg:grid-cols-12">
-              <div className="border border-ink bg-paper-2 p-5 sm:p-7 lg:col-span-6">
+            <div className="grid gap-6 sm:gap-8 lg:grid-cols-12">
+              <div className="border border-ink bg-paper-2 p-4 sm:p-7 lg:col-span-6">
                 <form
                   onSubmit={(e) => {
                     e.preventDefault()
@@ -258,7 +258,7 @@ export default function Landing() {
                   <Link
                     key={item.to}
                     to={item.to}
-                    className={`group flex flex-col justify-between p-5 no-underline transition-colors hover:bg-paper-2 ${
+                    className={`group flex flex-col justify-between p-4 no-underline transition-colors hover:bg-paper-2 sm:p-5 ${
                       index >= 2 ? 'sm:border-t sm:border-rule' : ''
                     } ${index % 2 === 1 ? 'sm:border-l sm:border-rule' : ''}`}
                   >
@@ -370,7 +370,7 @@ export default function Landing() {
                         setEscBusy(false)
                       }
                     }}
-                    className="btn btn--secondary"
+                    className="btn btn--secondary w-full sm:w-auto"
                   >
                     {escBusy ? bi('হিসাব হচ্ছে…', 'Calculating…') : bi('সঠিক খরচ হিসাব করুন', 'Calculate official cost')}
                   </button>
@@ -415,17 +415,17 @@ export default function Landing() {
                   )}
                 </p>
               </div>
-              <div className="flex flex-wrap gap-3 lg:col-span-5 lg:justify-end">
-                <Link to="/tools?tab=countries" className="btn btn--quiet">
+              <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:gap-3 lg:col-span-5 lg:justify-end">
+                <Link to="/tools?tab=countries" className="btn btn--quiet w-full sm:w-auto">
                   {bi('১৯৫ দেশের দূতাবাস নম্বর', '195 embassy numbers')}
                 </Link>
-                <Link to="/tools" className="btn btn--secondary">
+                <Link to="/tools" className="btn btn--secondary w-full sm:w-auto">
                   {bi('সব সেবা খুলুন', 'Open all services')}
                 </Link>
               </div>
             </div>
 
-            <ol className="mt-12 grid border-t-2 border-ink md:grid-cols-2 desktop:grid-cols-5">
+            <ol className="mt-8 grid border-t-2 border-ink sm:mt-12 md:grid-cols-2 desktop:grid-cols-5">
               {SERVICE_CATEGORIES.map((cat, idx) => (
                 <li
                   key={cat.id}
@@ -433,7 +433,7 @@ export default function Landing() {
                 >
                   <Link
                     to={`/tools?pillar=${cat.id}`}
-                    className="group flex items-baseline gap-4 px-2 py-5 no-underline transition-colors hover:bg-paper-2 sm:px-5"
+                    className="group flex items-baseline gap-3 px-2 py-4 no-underline transition-colors hover:bg-paper-2 sm:gap-4 sm:px-5 sm:py-5"
                   >
                     <span className="font-mono-fig w-7 shrink-0 text-sm text-muted">
                       {digits(String(idx + 1).padStart(2, '0'))}
@@ -498,16 +498,16 @@ export default function Landing() {
               </div>
             </div>
 
-            <div className="rule-double mt-14 flex flex-col items-start justify-between gap-6 border-b border-rule bg-paper-2 p-6 sm:flex-row sm:items-center sm:p-10">
+            <div className="rule-double mt-10 flex flex-col items-stretch justify-between gap-5 border-b border-rule bg-paper-2 p-5 sm:mt-14 sm:flex-row sm:items-center sm:gap-6 sm:p-10">
               <div className="max-w-xl">
                 <h2 className="font-display text-2xl text-ink sm:text-3xl">{t('cta.title')}</h2>
                 <p className="mt-2 text-sm leading-relaxed text-ink-2">{t('cta.desc')}</p>
               </div>
-              <div className="flex flex-wrap gap-3">
-                <Link to="/audit" className="btn btn--secondary">
+              <div className="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:gap-3">
+                <Link to="/audit" className="btn btn--secondary w-full sm:w-auto">
                   {bi('ফ্রি চুক্তি চেক শুরু করুন', 'Start free contract check')}
                 </Link>
-                <Link to="/tools" className="btn btn--quiet">
+                <Link to="/tools" className="btn btn--quiet w-full sm:w-auto">
                   {bi('সব সেবা দেখুন', 'Browse all services')}
                 </Link>
               </div>

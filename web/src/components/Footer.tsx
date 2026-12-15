@@ -18,7 +18,7 @@ export function Footer() {
   ]
 
   return (
-    <footer className="no-print border-t border-rule bg-paper-2 pt-12 pb-28 text-sm text-ink-2 md:pb-12">
+    <footer className="no-print border-t border-rule bg-paper-2 pt-10 pb-[calc(6rem+env(safe-area-inset-bottom))] text-sm text-ink-2 sm:pt-12 md:pb-12">
       <div className="container">
         <div className="grid gap-8 md:grid-cols-12 md:items-start desktop:gap-12">
           <div className="md:col-span-5">

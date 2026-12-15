@@ -336,8 +336,32 @@
   }
   @media (max-width: 767px) {
     .hero-poster__inner {
-      min-height: clamp(420px, 60svh, 520px);
-      padding-block: var(--space-xl);
+      min-height: auto;
+      padding-block: var(--space-lg);
+    }
+    .btn {
+      min-height: 44px;
+      padding: 0 var(--space-sm);
+      font-size: var(--text-sm);
+    }
+    .btn--compact {
+      min-height: 40px;
+      padding: 0 var(--space-xs);
+    }
+    .seg-switch__opt {
+      min-height: 36px;
+      padding: 0 var(--space-xs);
+      font-size: 0.75rem;
+    }
+    .mode-switch {
+      min-height: 38px;
+      min-width: 38px;
+      padding: var(--space-3xs);
+      gap: 0;
+    }
+    .mode-switch__cell {
+      width: 22px;
+      height: 26px;
     }
   }
   @media (min-width: 1601px) {
@@ -410,22 +434,7 @@ a:active {
   transform: translateY(1px);
 }
 
-  @media (max-width: 767px) {
-    .btn {
-      padding: 0 var(--space-md);
-      font-size: var(--text-sm);
-    }
-    .mode-switch {
-      padding: var(--space-2xs);
-      gap: 0;
-    }
-    .mode-switch__cell {
-      width: 24px;
-      height: 28px;
-    }
-  }
-
-  /* Specimen crisp hairline scrollbar */
+/* Specimen crisp hairline scrollbar */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;

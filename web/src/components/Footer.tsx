@@ -32,10 +32,10 @@ export function Footer() {
               />
               <div className="flex flex-col justify-center">
                 <div className="flex items-center gap-1.5">
-                  <span className="font-display text-xl leading-none font-semibold tracking-[-0.02em] text-ink sm:text-2xl">
+                  <span className="font-display text-xl leading-none font-semibold text-ink sm:text-2xl">
                     {bi('প্রবাসীশিল্ড', 'ProbashiShield')}
                   </span>
-                  <span className="font-mono-fig border border-accent/50 bg-paper px-1.5 py-0.5 text-[10px] leading-none font-semibold tracking-[0.08em] text-accent">
+                  <span className="font-mono-fig border border-accent/50 bg-paper px-1.5 py-0.5 text-[11px] leading-none font-medium text-accent">
                     AI
                   </span>
                 </div>

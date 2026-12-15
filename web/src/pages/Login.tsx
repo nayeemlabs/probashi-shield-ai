@@ -115,10 +115,10 @@ export default function Login() {
             <div className="mx-auto mb-3 flex flex-col items-center justify-center gap-2">
               <img src="/brand/logo-v10.svg" alt="ProbashiShield AI" width={56} height={70} className="h-16 w-14 object-contain" />
               <div className="flex items-center gap-1.5">
-                <span className="font-display text-xl leading-none font-semibold tracking-[-0.02em] text-ink">
+                <span className="font-display text-xl leading-none font-semibold text-ink">
                   {bi('প্রবাসীশিল্ড', 'ProbashiShield')}
                 </span>
-                <span className="font-mono-fig border border-accent/50 bg-paper-2 px-1.5 py-0.5 text-[10px] leading-none font-semibold tracking-[0.08em] text-accent">
+                <span className="font-mono-fig border border-accent/50 bg-paper-2 px-1.5 py-0.5 text-[11px] leading-none font-medium text-accent">
                   AI
                 </span>
               </div>

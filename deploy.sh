@@ -8,7 +8,11 @@ export PROBASHI_DEPLOYING=1
 
 # Ensure Windows npm global bin is on PATH when running under Git Bash
 if [[ -n "${APPDATA:-}" ]]; then
-  export PATH="$PATH:$APPDATA/npm"
+  if command -v cygpath >/dev/null 2>&1; then
+    export PATH="$PATH:$(cygpath -u "$APPDATA")/npm"
+  else
+    export PATH="$PATH:$APPDATA/npm"
+  fi
 fi
 WRANGLER_BIN="$(command -v wrangler || command -v wrangler.cmd)"
 FIREBASE_BIN="$(command -v firebase || command -v firebase.cmd || true)"

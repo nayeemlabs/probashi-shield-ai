@@ -3,7 +3,7 @@
 **MIT-Licensed Open-Source Forensic Contract Verification, Live 6-Source OSINT Search & Cross-Border Worker Protection Platform.**
 Built on Cloudflare Edge + Firebase + Multi-Tier Multimodal AI, expanding from Bangladesh's migration & RMG corridors to **190+ origin/destination countries worldwide**. **Team CLYBo** — MIT Open-Source Core + B2B Supply-Chain Compliance SaaS.
 
-Live: https://probashi-shield.pages.dev · Open-Source Hub: https://probashi-shield.pages.dev/opensource · Docs: https://probashi-shield.pages.dev/docs · Repo: https://github.com/nayeemlabs/probashi-shield-ai
+Live: https://probashi-shield.pages.dev · Figma UI (23 Screens): https://www.figma.com/design/orynuKiu2kb6yBMXXZ1T31 · Open-Source Hub: https://probashi-shield.pages.dev/opensource · Docs: https://probashi-shield.pages.dev/docs · Repo: https://github.com/nayeemlabs/probashi-shield-ai
 
 ## Open-Source & Five-Pillar Capabilities
 

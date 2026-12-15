@@ -19,7 +19,7 @@ Live: https://probashi-shield.equisaas-bd.com · Mirror: https://probashi-shield
 ```mermaid
 flowchart TB
     subgraph Client["Client Tier (Cloudflare Pages)"]
-        WEB["React 19 Web App<br/>probashi-shield.pages.dev"]
+        WEB["React 19 Web App<br/>probashi-shield.equisaas-bd.com"]
         ELA["HTML5 Canvas ELA Forensics<br/>+ Tesseract.js (ara/eng OCR)"]
         RAG["Triple-RAG Engine<br/>Law Corpus · Agency Graph · Discrepancy"]
         TTS["Web Speech API<br/>Bangla Voice Summary (bn-BD)"]
@@ -49,7 +49,7 @@ flowchart TB
     ADM --> FS
 ```
 
-> **Planned Roadmap (Phase 2+):** WhatsApp Business Cloud API channel, Whisper + Edge TTS voice pipeline, and offline embassy edge inference (Ollama + Qwen2.5).
+> **Live & Roadmap:** 5 Streamable HTTP MCP servers (18 tools), Whisper Large v3 Turbo STT, BAAI BGE-M3 semantic law search, daily Cloudflare Cron (`0 6 * * *`), and WhatsApp/Telegram webhook beta are live. Planned Phase 2+: official BMET/MoFA API MoUs, commercial bank escrow, and offline embassy LAN nodes (Ollama + Qwen2.5-14B).
 
 ## Use Case Diagram
 
@@ -105,20 +105,23 @@ sequenceDiagram
 ## Repo Layout
 
 ```
-web/                 React 19 + TS + Vite + Tailwind v4 frontend
-workers/api/         Cloudflare Worker (upload, file serve, admin stats, AI mesh)
-api/openapi.yaml     OpenAPI 3.1 specification for probashi-api
+web/                 React 19 + TS + Vite 8 + Tailwind v4 frontend (28 prerendered routes)
+workers/api/         Cloudflare Worker (AI mesh, 5 MCP servers, 6-source OSINT, R2, Cron)
+functions/           Cloudflare Pages edge proxy routes (/api/* and /mcp/*)
+api/openapi.yaml     OpenAPI 3.1 v2.0.0 specification for probashi-api
+data/                195-country global diplomatic & corridor dataset
+demo-docs/           6 synthetic Gulf ground-truth benchmark documents + GROUND_TRUTH.md
+n8n/                 Phase-2 self-hosted escalation workflow blueprints
 firestore.rules      RBAC: owner / family / embassy / admin claims
 firebase.json        Firestore rules deploy config
-deploy.ps1           One-command GitHub sync + Cloudflare Pages/Worker + Firebase deploy
-tools/               Asset renderer, deck generator, admin-claim, docs seeder, RAG test suite
-assets/              Brand SVG/PNG, OG images, fonts (local only)
-docs/                PRD, architecture, business model, pitch deck, submission checklist
+deploy.sh / .ps1     One-command build, prerender, GitHub sync, Cloudflare & Firebase deploy
+tools/               Prerenderer, v2.0 PPTX deck generator, 50/50 RAG eval, 30/30 smoke tests
+docs/                PRD, architecture, UI/UX plan, business model, v2.0 PPTX pitch deck
 ```
 
 ## Key Routes
 
-`/` landing & instant global search · `/agency` live OSINT + BMET 3-tier verification · `/laws` ILO & global labor law + live FX calculator · `/opensource` MIT open-source API hub & JSON rulepacks · `/audit` forensic contract studio & domain check · `/vault` encrypted doc vault & wage ledger · `/cases` SHA-256 case locker · `/app` multi-tenant B2B compliance workspace · `/family` family check-ins · `/eoc` emergency EOC · `/privacy` privacy policy · `/terms` terms of service · `/docs` pitch deck & docs
+`/` landing & instant search · `/pitch` 3-minute bilingual competition pitch deck · `/demo` 60-second zero-login forensic audit demo · `/audit` forensic contract studio & domain check · `/agency` live 6-source OSINT + BMET 3-tier verification · `/laws` ILO & global labor law + live FX calculator · `/tools` 200 live protection tools & 195-country mission hub · `/verify` 1-second public QR/Escrow/RL verifier · `/jobs` zero-fee Employer-Pays direct jobs · `/opensource` MIT open-source API hub, 5 MCP servers & security self-test · `/vault` encrypted doc vault & wage ledger · `/cases` SHA-256 case locker · `/app` multi-tenant B2B compliance workspace · `/family` family check-ins · `/eoc` emergency EOC · `/privacy` Bangladesh PDPA 2026 policy · `/terms` terms of service · `/docs` live documentation & architecture
 
 ## Security Model
 

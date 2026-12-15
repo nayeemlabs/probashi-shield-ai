@@ -87,6 +87,8 @@ export function CommandAi({ open, onClose }: Props) {
       { to: '/vault', label: bi('ডকুমেন্ট ভল্ট ও বেতন খাতা', 'Document vault and wage ledger'), tag: 'R2 + QR' },
       { to: '/laws', label: bi('গালফ শ্রম আইন, আরবি কার্ড ও রেমিট্যান্স', 'Gulf laws, Arabic voice and 2.5% remit'), tag: 'AI + Calc' },
       { to: '/family', label: bi('পরিবার নিরাপত্তা ট্র্যাকিং', 'Family safety telemetry'), tag: 'Live' },
+      { to: '/pitch', label: bi('৩-মিনিট অফিশিয়াল পিচ ডেক', '3-minute official pitch deck'), tag: 'Slides' },
+      { to: '/demo', label: bi('৬০-সেকেন্ড ফরেনসিক ডেমো', '60-second forensic demo'), tag: 'Demo' },
     ]
     if (!qLower) return items.slice(0, 6)
     return items.filter((r) => r.label.toLowerCase().includes(qLower) || r.to.includes(qLower) || r.tag.toLowerCase().includes(qLower))

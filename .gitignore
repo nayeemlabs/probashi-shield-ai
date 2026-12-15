@@ -13,6 +13,9 @@ ui-debug.log
 # Version 1 full frozen codebase snapshot
 version-1/
 
+# Hallmark audit scratch files
+.hallmark/
+
 # Font license: Alinur Tatsama (Lipighor) files must not be redistributed
 *Alinur*
 AlinurTatsama.zip

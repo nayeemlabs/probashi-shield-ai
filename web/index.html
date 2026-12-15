@@ -15,19 +15,22 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Naskh+Arabic:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400..600;1,6..96,400&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
     <link rel="preload" as="image" href="/brand/logo-1024.png" fetchpriority="high" />
     <link rel="preload" as="image" href="/icons/favicon-32.png" />
     <link rel="icon" type="image/svg+xml" href="/icons/favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="/icons/favicon-32.png" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="manifest" href="/site.webmanifest" />
-    <meta name="theme-color" content="#0B3D91" />
+    <meta name="theme-color" content="#F5F0E6" />
     <script>
       try {
         if (localStorage.getItem('ps_theme') === 'dark') {
           document.documentElement.classList.add('dark');
+          document.documentElement.dataset.mode = 'dark';
           document.documentElement.style.colorScheme = 'dark';
+        } else {
+          document.documentElement.dataset.mode = 'light';
         }
       } catch (e) {}
     </script>

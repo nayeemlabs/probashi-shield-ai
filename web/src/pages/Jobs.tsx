@@ -61,30 +61,28 @@ export default function Jobs() {
   }
 
   return (
-    <div className="min-h-screen bg-mist">
+    <div className="flex min-h-screen flex-col bg-paper text-ink">
       <Nav />
-      <main className="mx-auto max-w-6xl px-4 py-10">
-        <div className="rounded-3xl border border-line bg-white p-6 shadow-xs sm:p-8">
-          <span className="inline-flex rounded-full bg-safe/10 px-3 py-1 text-xs font-bold text-safe">
-            {bi('ভিসা ও টিকিট খরচ কোম্পানি দেবে', 'Zero Worker Fee Jobs')}
-          </span>
-          <h1 className="mt-2.5 text-2xl font-extrabold text-ink sm:text-3xl">
-            {lang === 'bn' ? 'দালাল ছাড়া সরাসরি বিদেশি চাকরি' : 'Zero-Fee Direct Foreign Jobs'}
+      <main id="main" className="container flex-1 py-12 sm:py-16">
+        <div className="border-b border-rule pb-8">
+          <h1 className="font-display text-ink">
+            {lang === 'bn' ? 'দালাল ছাড়া সরাসরি বিদেশি চাকরি' : 'Zero-fee direct foreign jobs'}
           </h1>
-          <p className="mt-1.5 max-w-3xl text-sm text-ink/70">
+          <p className="lead mt-4 text-ink-2">
             {bi(
-              'এখানে থাকা প্রতিটি চাকরির ভিসা, মেডিকেল ও বিমান টিকিটের খরচ কোম্পানি নিজে দেয়। কাউকে কোনো টাকা দেবেন না।',
-              'Every company listed here pays 100% of visa, medical, and flight ticket costs. Never pay any broker.',
+              'এখানে থাকা প্রতিটি চাকরির ভিসা, মেডিকেল ও বিমান টিকিটের খরচ নিয়োগকারী কোম্পানি নিজে দেয়। কাউকে কোনো টাকা দেবেন না।',
+              'Every employer listed below covers visa, medical, and flight ticket expenses under the Employer Pays Principle.',
             )}
           </p>
 
-          <div className="mt-5 grid gap-3 sm:grid-cols-3">
+          <div className="mt-6 grid gap-3 sm:grid-cols-3">
             <select
+              aria-label={bi('দেশ বাছাই করুন', 'Filter jobs by country')}
               value={country}
               onChange={(e) => setCountry(e.target.value)}
-              className="min-h-[48px] rounded-xl border border-line px-3 text-xs font-bold"
+              className="field text-sm"
             >
-              <option value="ALL">{bi(`সব দেশ (${totalOpenings}টি খালি পদ)`, `All Countries (${totalOpenings} openings)`)}</option>
+              <option value="ALL">{bi(`সব দেশ (${totalOpenings}টি খালি পদ)`, `All countries (${totalOpenings} openings)`)}</option>
               <option value="Saudi Arabia">{bi('সৌদি আরব', 'Saudi Arabia')}</option>
               <option value="UAE">{bi('দুবাই / UAE', 'UAE')}</option>
               <option value="Qatar">{bi('কাতার', 'Qatar')}</option>
@@ -93,124 +91,128 @@ export default function Jobs() {
               <option value="South Korea">{bi('দক্ষিণ কোরিয়া', 'South Korea')}</option>
             </select>
             <input
+              type="search"
+              aria-label={bi('কাজের নাম খুঁজুন', 'Search job trade')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              placeholder={bi('কাজের নাম লিখুন (যেমন: Driver, AC, Cleaner)...', 'Search job (e.g. Driver, AC, Cleaner)...')}
-              className="min-h-[48px] rounded-xl border border-line px-4 text-sm outline-none focus:border-brand sm:col-span-2"
+              placeholder={bi('কাজের নাম লিখুন (Driver, AC, Cleaner)…', 'Search trade (Driver, AC, Cleaner)…')}
+              className="field text-sm sm:col-span-2"
             />
           </div>
 
-          <details className="mt-3 rounded-xl border border-line bg-[var(--color-surface-2)]/50 px-3.5 py-2 text-xs text-ink/75">
-            <summary className="cursor-pointer font-bold text-ink/80">
-              {bi('পাসপোর্ট ও কাজের অভিজ্ঞতা যুক্ত করুন (ঐচ্ছিক)', 'Add Passport & Skill Readiness (Optional)')}
+          <details className="mt-4 border border-rule bg-paper-2 px-4 py-3 text-xs text-ink-2">
+            <summary className="cursor-pointer font-medium text-ink">
+              {bi('পাসপোর্ট ও দক্ষতা তথ্য যুক্ত করুন (ঐচ্ছিক)', 'Add passport and skill readiness (optional)')}
             </summary>
-            <div className="mt-2.5 flex flex-wrap items-center gap-4">
-              <label className="flex items-center gap-2 font-semibold">
+            <div className="mt-3 flex flex-wrap items-center gap-5">
+              <label className="flex items-center gap-2 font-medium text-ink">
                 <input
                   type="checkbox"
                   checked={passportReady}
                   onChange={(e) => setPassportReady(e.target.checked)}
-                  className="h-4 w-4 accent-[#0E8F5B]"
+                  className="h-4 w-4 accent-[var(--color-accent)]"
                 />
-                {bi('পাসপোর্ট তৈরি আছে', 'Passport Ready')}
+                {bi('পাসপোর্ট তৈরি আছে', 'Passport ready')}
               </label>
               <label className="flex items-center gap-2">
-                <span>{bi('দক্ষতা স্কোর (%):', 'Skill Score (%):')}</span>
+                <span>{bi('দক্ষতা স্কোর (%)', 'Skill score (%)')}</span>
                 <input
                   type="number"
                   min={40}
                   max={100}
                   value={skillScore}
                   onChange={(e) => setSkillScore(e.target.value)}
-                  className="w-20 rounded-lg border border-line px-2.5 py-1 font-latin font-bold text-ink"
+                  className="field font-mono-fig min-h-[38px] w-24 px-2.5 text-xs"
                 />
               </label>
-              <Link to="/laws" className="font-bold text-brand hover:underline">
-                {bi('ইন্টারভিউ অনুশীলন করুন ->', 'Practice Interview ->')}
+              <Link to="/laws" className="link-signal font-medium">
+                {bi('ইন্টারভিউ অনুশীলন করুন', 'Practice interview')}
               </Link>
             </div>
           </details>
         </div>
 
-        {err && <div className="mt-4 rounded-xl bg-danger/10 p-3 text-xs font-bold text-danger">{err}</div>}
+        {err && (
+          <div role="alert" className="mt-6 border border-danger bg-paper-2 p-4 text-sm text-danger">
+            {err}
+          </div>
+        )}
 
         {loading ? (
-          <div className="mt-6 grid gap-4 md:grid-cols-2">
+          <div className="mt-8 grid gap-6 md:grid-cols-2">
             {[1, 2, 3, 4].map((n) => (
-              <div key={n} className="h-48 animate-pulse rounded-2xl border border-line bg-white" />
+              <div key={n} className="h-52 border border-rule bg-paper-2" />
             ))}
           </div>
         ) : jobs.length === 0 ? (
-          <div className="mt-6 rounded-2xl border border-line bg-white p-10 text-center text-sm text-ink/60">
+          <div className="mt-8 border border-rule bg-paper-2 p-10 text-center text-sm text-muted">
             {bi('এই ফিল্টারে কোনো পদ পাওয়া যায়নি।', 'No matching direct-hire roles found.')}
           </div>
         ) : (
-          <div className="mt-6 grid gap-5 md:grid-cols-2">
+          <div className="mt-8 grid gap-6 md:grid-cols-2">
             {jobs.map((job) => {
               const receipt = appliedMap[job.id]
               return (
-                <article key={job.id} className="flex flex-col justify-between rounded-2xl border border-line bg-white p-6 shadow-xs transition hover:border-brand/40">
+                <article key={job.id} className="flex flex-col justify-between border border-rule bg-paper p-6 transition-colors hover:border-ink">
                   <div>
-                    <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-rule pb-4">
                       <div>
-                        <span className="inline-block rounded-full bg-safe/15 px-2.5 py-0.5 text-[11px] font-bold text-safe">
-                          {bi('খরচ: ০ টাকা (কোম্পানি দেবে)', 'Worker Cost: BDT 0')}
-                        </span>
-                        <h2 className="mt-2 text-lg font-extrabold text-ink">{job.trade}</h2>
-                        <div className="text-xs font-semibold text-ink/70">
-                          {job.employer} · {job.city}, {job.country}
+                        <div className="text-xs font-medium text-safe">
+                          {bi('শ্রমিকের খরচ: ০ টাকা (কোম্পানি দেবে)', 'Worker cost: BDT 0 (employer pays)')}
+                        </div>
+                        <h2 className="mt-1 text-2xl text-ink">{job.trade}</h2>
+                        <div className="mt-1 text-sm text-ink-2">
+                          {job.employer}, {job.city}, {job.country}
                         </div>
                       </div>
-                      <span className="font-latin rounded-xl border border-brand/25 bg-brand/5 px-2.5 py-1 text-[11px] font-bold text-brand">
-                        {job.openSlots} Slots
+                      <span className="font-mono-fig border border-rule bg-paper-2 px-2.5 py-1 text-xs text-ink">
+                        {job.openSlots} {bi('পদ', 'slots')}
                       </span>
                     </div>
 
-                    <div className="mt-4 grid grid-cols-2 gap-2.5 rounded-xl bg-[var(--color-surface-2)]/70 p-3.5 text-xs">
+                    <dl className="mt-4 grid grid-cols-2 gap-4 bg-paper-2 p-4 text-xs">
                       <div>
-                        <div className="text-[10px] font-bold uppercase text-ink/55">{bi('মাসিক বেতন', 'Monthly Salary')}</div>
-                        <div className="font-latin text-base font-extrabold text-brand">
+                        <dt className="text-muted">{bi('মাসিক বেতন', 'Monthly salary')}</dt>
+                        <dd className="font-mono-fig mt-1 text-base font-medium text-ink">
                           {job.salaryAmount.toLocaleString('en-US')} {job.currency}
-                        </div>
-                        <div className="font-latin text-[10px] text-ink/65">
-                          ~৳{job.estimatedBdtMonthly.toLocaleString('en-US')}/mo
-                        </div>
+                        </dd>
+                        <dd className="font-mono-fig mt-0.5 text-muted">
+                          ~BDT {job.estimatedBdtMonthly.toLocaleString('en-US')}/mo
+                        </dd>
                       </div>
-                      <div>
-                        <div className="text-[10px] font-bold uppercase text-ink/55">{bi('নিবন্ধন ও ভেরিফিকেশন', 'Employer Registry')}</div>
-                        <div className="font-latin text-xs font-bold text-ink">{job.employerCrOrLei}</div>
-                        <div className="font-latin text-[10px] text-safe">Verified Partner: {job.verifiedBadgeId}</div>
+                      <div className="border-l border-rule pl-4">
+                        <dt className="text-muted">{bi('নিয়োগকারী রেজিস্ট্রি', 'Employer registry')}</dt>
+                        <dd className="font-mono-fig mt-1 text-xs font-medium text-ink">{job.employerCrOrLei}</dd>
+                        <dd className="mt-0.5 text-safe">Badge: {job.verifiedBadgeId}</dd>
                       </div>
-                    </div>
+                    </dl>
 
-                    <p className="mt-3 text-xs text-ink/75">
-                      <strong className="text-ink">{bi('সুবিধাদি:', 'Included Benefits:')}</strong> {job.housingAndFood}
+                    <p className="mt-4 text-sm text-ink-2">
+                      <span className="font-medium text-ink">{bi('সুবিধাদি: ', 'Benefits: ')}</span>
+                      {job.housingAndFood}
                     </p>
                   </div>
 
-                  <div className="mt-5 border-t border-line pt-4">
+                  <div className="mt-6 border-t border-rule pt-4">
                     {receipt ? (
-                      <div className="rounded-xl border border-safe/35 bg-safe/10 p-3 text-xs">
-                        <div className="font-latin font-extrabold text-safe">
-                          {receipt.applicationId} · Match: {receipt.matchScore}% · Fee: BDT {receipt.workerFeeBdt}
+                      <div role="status" className="border border-safe bg-paper-2 p-3.5 text-xs">
+                        <div className="font-mono-fig font-medium text-safe">
+                          {receipt.applicationId}, Match {receipt.matchScore}%, Fee BDT {receipt.workerFeeBdt}
                         </div>
-                        <p className="mt-1 font-semibold text-ink">{bi(receipt.messageBn, receipt.messageEn)}</p>
+                        <p className="mt-1 text-ink">{bi(receipt.messageBn, receipt.messageEn)}</p>
                       </div>
                     ) : user ? (
                       <button
                         type="button"
                         disabled={applyingId === job.id}
                         onClick={() => void applyNow(job.id)}
-                        className="min-h-[44px] w-full rounded-xl bg-brand px-4 py-2.5 text-xs font-bold text-white transition hover:bg-brand-dark disabled:opacity-50"
+                        className="btn btn--secondary w-full"
                       >
-                        {applyingId === job.id ? bi('আবেদন পাঠানো হচ্ছে...', 'Submitting Application...') : bi('১-ক্লিক জিরো-ফি সরাসরি আবেদন করুন', 'Apply Direct (Zero Broker Fee)')}
+                        {applyingId === job.id ? bi('আবেদন পাঠানো হচ্ছে…', 'Submitting…') : bi('জিরো-ফি সরাসরি আবেদন করুন', 'Apply directly (zero fee)')}
                       </button>
                     ) : (
-                      <Link
-                        to="/login?next=/jobs"
-                        className="flex min-h-[44px] w-full items-center justify-center rounded-xl border border-brand/35 bg-brand/5 px-4 py-2.5 text-xs font-bold text-brand hover:bg-brand/10"
-                      >
-                        {bi('সরাসরি আবেদন করতে লগইন করুন', 'Sign In to Apply Zero-Fee')}
+                      <Link to="/login?next=/jobs" className="btn btn--secondary w-full">
+                        {bi('আবেদন করতে লগইন করুন', 'Sign in to apply')}
                       </Link>
                     )}
                   </div>

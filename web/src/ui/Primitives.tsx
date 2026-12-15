@@ -16,12 +16,16 @@ export function RiskMeter({
   const clamped = Math.max(0, Math.min(100, Math.round(score)))
   const isHigh = clamped >= 65
   const isWarn = clamped >= 30 && clamped < 65
-  const strokeColor = isHigh ? '#C62828' : isWarn ? '#B45F06' : '#0E8F5B'
-  const statusLabel = isHigh
-    ? bi('বিপজ্জনক (HIGH RISK)', 'HIGH RISK')
+  const strokeColor = isHigh
+    ? 'var(--color-error)'
     : isWarn
-      ? bi('সাবধান (CAUTION)', 'CAUTION')
-      : bi('নিরাপদ (LOW RISK)', 'LOW RISK')
+      ? 'var(--color-warn)'
+      : 'var(--color-success)'
+  const statusLabel = isHigh
+    ? bi('উচ্চ ঝুঁকি', 'High risk')
+    : isWarn
+      ? bi('সতর্কতা প্রয়োজন', 'Caution advised')
+      : bi('নিরাপদ মাত্রা', 'Low risk')
   const radius = 52
   const arcLen = Math.PI * radius
   const dashOffset = arcLen - (clamped / 100) * arcLen
@@ -37,26 +41,23 @@ export function RiskMeter({
         <path
           d="M 14 66 A 52 52 0 0 1 118 66"
           fill="none"
-          stroke="currentColor"
-          strokeWidth="12"
-          strokeLinecap="round"
-          className="text-ink/10"
+          stroke="var(--color-rule)"
+          strokeWidth="10"
         />
         <path
           d="M 14 66 A 52 52 0 0 1 118 66"
           fill="none"
           stroke={strokeColor}
-          strokeWidth="12"
-          strokeLinecap="round"
+          strokeWidth="10"
           strokeDasharray={arcLen}
           strokeDashoffset={dashOffset}
-          style={{ transition: 'stroke-dashoffset 450ms ease' }}
+          style={{ transition: 'stroke-dashoffset var(--dur-long) var(--ease-out)' }}
         />
         <text
           x="66"
-          y="58"
+          y="56"
           textAnchor="middle"
-          className="fill-current font-latin text-[22px] font-extrabold text-ink"
+          className="fill-current font-mono-fig text-[22px] text-ink"
         >
           {clamped}
         </text>
@@ -64,21 +65,21 @@ export function RiskMeter({
           x="66"
           y="72"
           textAnchor="middle"
-          className="fill-current font-latin text-[9px] font-bold text-ink/55"
+          className="fill-current font-mono-fig text-[10px] text-muted"
         >
           / 100
         </text>
       </svg>
       <span
-        className={`mt-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-extrabold ${
+        className={`mt-2 inline-flex items-center border px-3 py-1 text-xs font-medium ${
           isHigh
-            ? 'bg-danger/15 text-danger'
+            ? 'border-danger text-danger'
             : isWarn
-              ? 'bg-warn/15 text-warn'
-              : 'bg-safe/15 text-safe'
+              ? 'border-warn text-warn'
+              : 'border-safe text-safe'
         }`}
       >
-        <span>{statusLabel}</span>
+        {statusLabel}
       </span>
     </div>
   )
@@ -101,29 +102,26 @@ export function VerdictBanner({
     <div
       role="status"
       aria-live="polite"
-      className={`rounded-2xl border-2 p-5 sm:p-6 ${
+      className={`border-y border-r border-l-4 bg-paper-2 p-5 sm:p-6 ${
         isHigh
-          ? 'border-danger/35 bg-danger/8'
+          ? 'border-rule border-l-danger'
           : isWarn
-            ? 'border-warn/35 bg-warn/8'
-            : 'border-safe/35 bg-safe/8'
+            ? 'border-rule border-l-warn'
+            : 'border-rule border-l-safe'
       }`}
     >
-      <div className="flex flex-col items-center gap-5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex-1 text-center sm:text-left">
-          <div className="font-latin text-xs font-extrabold uppercase tracking-wider text-ink/60">
-            {bi('AI + আইনি চূড়ান্ত রায়', 'AI & LEGAL VERDICT')}
-          </div>
+      <div className="flex flex-col items-center gap-6 sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex-1 text-left">
           <h2
-            className={`mt-1 text-xl font-extrabold sm:text-2xl ${
+            className={`text-2xl sm:text-3xl ${
               isHigh ? 'text-danger' : isWarn ? 'text-warn' : 'text-safe'
             }`}
           >
             {headline}
           </h2>
-          <p className="mt-1.5 text-sm leading-relaxed text-ink/85">{reason}</p>
-          <p className="mt-2 text-xs text-ink/60">
-            {bi('এটি তথ্যমূলক সহায়তা, আইনজীবীর বিকল্প নয়। জরুরি হলে ১৬১৩৫-এ কল করুন।', 'Informational audit support, not legal counsel. For emergencies call 16135.')}
+          <p className="mt-2 text-sm leading-relaxed text-ink">{reason}</p>
+          <p className="mt-3 text-xs text-muted">
+            {bi('এটি তথ্যমূলক সহায়তা, আইনজীবীর বিকল্প নয়। জরুরি হলে ১৬১৩৫ নম্বরে কল করুন।', 'Informational audit report, not legal counsel. For urgent help call 16135.')}
           </p>
         </div>
         <div className="shrink-0">
@@ -144,37 +142,37 @@ export function Stepper({
   onStepClick?: (stepNum: number) => void
 }) {
   return (
-    <ol className="grid grid-cols-3 gap-2" aria-label="Progress steps">
+    <ol className="grid grid-cols-3 border border-rule bg-paper" aria-label="Progress steps">
       {steps.map((s) => {
         const done = activeStep > s.n
         const active = activeStep === s.n
         const clickable = Boolean(onStepClick)
         return (
-          <li key={s.n}>
+          <li key={s.n} className="border-r border-rule last:border-r-0">
             <button
               type="button"
               disabled={!clickable}
               onClick={() => onStepClick?.(s.n)}
-              className={`flex min-h-[48px] w-full items-center gap-2.5 rounded-xl border px-3 py-2 text-left transition ${
+              className={`flex min-h-[48px] w-full items-center gap-2.5 px-3 py-2.5 text-left transition-colors ${
                 active
-                  ? 'border-brand bg-brand/10 text-brand shadow-xs'
+                  ? 'bg-paper-2 text-ink'
                   : done
-                    ? 'border-safe/35 bg-safe/10 text-safe'
-                    : 'border-line bg-white text-ink/65'
-              } ${clickable ? 'cursor-pointer hover:border-brand/50' : 'cursor-default'}`}
+                    ? 'bg-paper text-safe'
+                    : 'bg-paper text-muted'
+              }`}
             >
               <span
-                className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full font-latin text-xs font-extrabold ${
+                className={`flex h-6 w-6 shrink-0 items-center justify-center border font-mono-fig text-xs ${
                   active
-                    ? 'bg-brand text-white'
+                    ? 'border-ink bg-ink text-paper'
                     : done
-                      ? 'bg-safe text-white'
-                      : 'bg-[var(--color-surface-2)] text-ink/70'
+                      ? 'border-safe text-safe'
+                      : 'border-rule text-muted'
                 }`}
               >
                 {done ? 'OK' : s.n}
               </span>
-              <span className="line-clamp-2 text-xs font-bold leading-snug sm:text-sm">
+              <span className="line-clamp-2 text-xs font-medium leading-snug sm:text-sm">
                 {s.title}
               </span>
             </button>
@@ -204,11 +202,11 @@ export function HelpFab() {
     {
       role: 'assistant',
       text: lang === 'en'
-        ? 'Hello! Ask me about checking a foreign job contract, BMET agency fee limits, passport protection, or zero-fee direct jobs.'
-        : 'স্বাগতম! চাকরির চুক্তি যাচাই, দালাল বা এজেন্সির ফি সীমা, পাসপোর্ট সুরক্ষা বা জিরো-ফি সরাসরি চাকরি নিয়ে যেকোনো প্রশ্ন করুন।',
+        ? 'Ask about checking a foreign job contract, BMET fee ceilings, passport retention rights, or zero-fee direct jobs.'
+        : 'চাকরির চুক্তি যাচাই, সরকারি ফি সীমা, পাসপোর্ট সুরক্ষা বা দালাল ছাড়া সরাসরি চাকরি নিয়ে যেকোনো প্রশ্ন করুন।',
       links: [
-        { to: '/audit', labelBn: 'চুক্তি যাচাই', labelEn: 'Check Contract' },
-        { to: '/jobs', labelBn: 'জিরো-ফি চাকরি', labelEn: 'Direct Jobs' },
+        { to: '/audit', labelBn: 'চুক্তি যাচাই', labelEn: 'Check contract' },
+        { to: '/jobs', labelBn: 'সরাসরি চাকরি', labelEn: 'Direct jobs' },
       ],
     },
   ])
@@ -235,9 +233,9 @@ export function HelpFab() {
           role: 'assistant',
           text: bi(
             'এই মুহূর্তে সংযোগে সমস্যা হচ্ছে। জরুরি আইনি সহায়তার জন্য ১৬১৩৫ নম্বরে কল করুন বা আইন হাব দেখুন।',
-            'Connection issue right now. Call BMET 16135 for urgent guidance or open the Laws Hub.',
+            'Connection unavailable right now. Call BMET 16135 for urgent guidance or open the Laws Hub.',
           ),
-          links: [{ to: '/laws', labelBn: 'আইন ও হটলাইন', labelEn: 'Laws & Help' }],
+          links: [{ to: '/laws', labelBn: 'আইন ও হটলাইন', labelEn: 'Laws and help' }],
         },
       ])
     } finally {
@@ -251,70 +249,74 @@ export function HelpFab() {
   }
 
   return (
-    <div className="no-print fixed right-3 bottom-20 z-30 md:right-5 md:bottom-5">
+    <div className="no-print fixed right-4 bottom-20 z-[var(--z-sticky)] md:right-6 md:bottom-6">
       {open && (
         <div
           role="dialog"
-          aria-label={bi('ProbashiShield AI চ্যাটবট ও হেল্পলাইন', 'ProbashiShield AI Chatbot & Hotlines')}
-          className="mb-3 flex max-h-[75vh] w-[min(22rem,calc(100vw-1.5rem))] flex-col rounded-2xl border border-line bg-white shadow-2xl"
+          aria-label={bi('ProbashiShield AI সহায়ক ও হেল্পলাইন', 'ProbashiShield AI Assistant and Hotlines')}
+          className="mb-3 flex max-h-[75vh] w-[min(23rem,calc(100vw-2rem))] flex-col border border-ink bg-paper"
         >
-          <div className="flex items-center justify-between border-b border-line px-4 py-3">
+          <div className="flex items-center justify-between border-b border-rule px-4 py-3">
             <div>
-              <div className="text-sm font-extrabold text-brand">
-                {bi('Probashi AI সহায়ক', 'Probashi AI Chatbot')}
+              <div className="text-sm font-medium text-ink">
+                {bi('প্রবাসী AI সহায়ক', 'Probashi AI Assistant')}
               </div>
-              <div className="font-latin text-[10px] font-bold text-ink/55">
-                {bi('লগইন ছাড়াই তাৎক্ষণিক উত্তর · বাংলা / EN', 'Zero-login assistant · BN / EN')}
+              <div className="text-xs text-muted">
+                {bi('লগইন ছাড়াই তাৎক্ষণিক উত্তর', 'Instant answers without login')}
               </div>
             </div>
             <button
               type="button"
               onClick={() => setOpen(false)}
-              className="flex h-8 items-center justify-center rounded-lg border border-line px-2.5 text-xs font-bold text-ink/70 hover:bg-[var(--color-surface-2)]"
+              className="btn btn--quiet btn--compact"
               aria-label={bi('বন্ধ করুন', 'Close')}
             >
               {bi('বন্ধ', 'Close')}
             </button>
           </div>
 
-          <div className="grid grid-cols-2 gap-1.5 border-b border-line bg-[var(--color-surface-2)]/50 p-1.5 text-xs font-bold">
+          <div className="grid grid-cols-2 border-b border-rule bg-paper-2 text-xs font-medium">
             <button
               type="button"
               onClick={() => setDrawerTab('chat')}
-              className={`min-h-[36px] rounded-xl transition ${drawerTab === 'chat' ? 'bg-brand text-white' : 'text-ink/75 hover:bg-white'}`}
+              className={`min-h-[40px] border-r border-rule px-3 transition-colors ${
+                drawerTab === 'chat' ? 'bg-ink text-paper' : 'text-ink-2 hover:bg-paper-3'
+              }`}
             >
-              {bi('AI চ্যাটবট', 'AI Chatbot')}
+              {bi('AI প্রশ্নোত্তর', 'AI Assistant')}
             </button>
             <button
               type="button"
               onClick={() => setDrawerTab('hotlines')}
-              className={`min-h-[36px] rounded-xl transition ${drawerTab === 'hotlines' ? 'bg-safe text-white' : 'text-ink/75 hover:bg-white'}`}
+              className={`min-h-[40px] px-3 transition-colors ${
+                drawerTab === 'hotlines' ? 'bg-ink text-paper' : 'text-ink-2 hover:bg-paper-3'
+              }`}
             >
               {bi('হটলাইন ১৬১৩৫', 'Hotlines 16135')}
             </button>
           </div>
 
           {drawerTab === 'chat' ? (
-            <div className="flex min-h-0 flex-1 flex-col p-3">
-              <div className="flex-1 space-y-2.5 overflow-y-auto pr-1 text-xs" style={{ maxHeight: '260px' }}>
+            <div className="flex min-h-0 flex-1 flex-col p-3.5">
+              <div className="flex-1 space-y-2.5 overflow-y-auto pr-1 text-sm" style={{ maxHeight: '260px' }}>
                 {messages.map((m, idx) => (
                   <div
                     key={idx}
-                    className={`rounded-xl p-2.5 leading-relaxed ${
+                    className={`border p-3 leading-relaxed ${
                       m.role === 'user'
-                        ? 'ml-6 bg-brand text-white'
-                        : 'mr-3 border border-line bg-[var(--color-surface-2)]/70 text-ink'
+                        ? 'ml-6 border-ink bg-ink text-paper'
+                        : 'mr-3 border-rule bg-paper-2 text-ink'
                     }`}
                   >
-                    <p className="whitespace-pre-wrap">{m.text}</p>
+                    <p className="whitespace-pre-wrap text-xs">{m.text}</p>
                     {m.role === 'assistant' && (
-                      <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
                         {m.links?.map((lk) => (
                           <Link
                             key={lk.to}
                             to={lk.to}
                             onClick={() => setOpen(false)}
-                            className="rounded-lg border border-brand/30 bg-white px-2 py-0.5 text-[10px] font-bold text-brand hover:bg-brand/5"
+                            className="link-signal text-xs font-medium"
                           >
                             {bi(lk.labelBn, lk.labelEn)}
                           </Link>
@@ -322,7 +324,7 @@ export function HelpFab() {
                         <button
                           type="button"
                           onClick={() => speakText(m.text, { lang: lang === 'en' ? 'en-US' : 'bn-BD' })}
-                          className="ml-auto rounded-lg bg-brand/10 px-2 py-0.5 text-[10px] font-bold text-brand hover:bg-brand/20"
+                          className="ml-auto border border-rule bg-paper px-2 py-0.5 text-xs font-medium text-ink hover:bg-paper-3"
                         >
                           {bi('শুনুন', 'Listen')}
                         </button>
@@ -331,36 +333,37 @@ export function HelpFab() {
                   </div>
                 ))}
                 {busy && (
-                  <div className="mr-8 rounded-xl border border-line bg-[var(--color-surface-2)]/60 px-3 py-2 text-xs font-semibold text-brand">
-                    {bi('উত্তর তৈরি হচ্ছে...', 'Thinking...')}
+                  <div className="mr-8 border border-rule bg-paper-2 px-3 py-2 text-xs text-muted">
+                    {bi('উত্তর তৈরি হচ্ছে…', 'Preparing answer…')}
                   </div>
                 )}
               </div>
 
-              <div className="mt-2 flex flex-wrap gap-1">
+              <div className="mt-2.5 flex flex-wrap gap-1.5">
                 {[
-                  { q: bi('পাসপোর্ট আটকে রাখলে কি করব?', 'What if employer holds my passport?'), label: bi('পাসপোর্ট আটক', 'Passport Hold') },
-                  { q: bi('দালাল ৩.৫ লাখ টাকা চাচ্ছে', 'Broker demands BDT 350,000'), label: bi('সরকারি ফি সীমা', 'Fee Ceiling') },
-                  { q: bi('জিরো-ফি সরাসরি চাকরি কোথায়?', 'Where are zero-fee direct jobs?'), label: bi('জিরো-ফি চাকরি', 'Zero-Fee Jobs') },
+                  { q: bi('পাসপোর্ট আটকে রাখলে কি করব?', 'What if employer holds my passport?'), label: bi('পাসপোর্ট আটক', 'Passport hold') },
+                  { q: bi('দালাল ৩.৫ লাখ টাকা চাচ্ছে', 'Broker demands BDT 350,000'), label: bi('সরকারি ফি সীমা', 'Fee ceiling') },
+                  { q: bi('জিরো-ফি সরাসরি চাকরি কোথায়?', 'Where are zero-fee direct jobs?'), label: bi('সরাসরি চাকরি', 'Direct jobs') },
                 ].map((chip) => (
                   <button
                     key={chip.label}
                     type="button"
                     disabled={busy}
                     onClick={() => void sendChat(chip.q)}
-                    className="rounded-lg border border-line bg-[var(--color-surface-2)] px-2 py-1 text-[10px] font-bold text-ink/75 hover:border-brand/40 hover:text-brand"
+                    className="border border-rule bg-paper-2 px-2.5 py-1 text-xs text-ink-2 hover:border-ink hover:text-ink"
                   >
                     {chip.label}
                   </button>
                 ))}
               </div>
 
-              <form onSubmit={handleChatSubmit} className="mt-2 flex items-center gap-1.5">
+              <form onSubmit={handleChatSubmit} className="mt-2.5 flex items-center gap-1.5">
                 <input
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  placeholder={bi('প্রশ্ন লিখুন বা বলুন...', 'Ask or speak a question...')}
-                  className="min-h-[38px] min-w-0 flex-1 rounded-xl border border-line px-3 text-xs outline-none focus:border-brand"
+                  aria-label={bi('আপনার প্রশ্ন লিখুন', 'Write your question')}
+                  placeholder={bi('প্রশ্ন লিখুন…', 'Ask a question…')}
+                  className="field min-h-[40px] flex-1 px-3 text-xs"
                 />
                 {supportsVoiceInput() && (
                   <button
@@ -370,57 +373,57 @@ export function HelpFab() {
                       setListening(true)
                       startBanglaVoiceInput((txt) => setInput((p) => (p ? `${p} ${txt}` : txt)), () => setListening(false))
                     }}
-                    className={`min-h-[38px] rounded-xl px-2.5 text-[11px] font-bold ${listening ? 'bg-danger text-white animate-pulse' : 'border border-line bg-[var(--color-surface-2)] text-ink'}`}
+                    className="btn btn--quiet btn--compact px-2.5"
                   >
-                    {listening ? '...' : bi('ভয়েস', 'Mic')}
+                    {listening ? '…' : bi('ভয়েস', 'Mic')}
                   </button>
                 )}
                 <button
                   type="submit"
                   disabled={busy || !input.trim()}
-                  className="min-h-[38px] rounded-xl bg-brand px-3 text-xs font-bold text-white hover:bg-brand-dark disabled:opacity-50"
+                  className="btn btn--compact px-3"
                 >
                   {bi('পাঠান', 'Send')}
                 </button>
               </form>
             </div>
           ) : (
-            <div className="space-y-2 p-4">
+            <div className="space-y-2.5 p-4">
               <a
                 href="tel:16135"
-                className="flex min-h-[48px] items-center justify-between rounded-xl bg-safe px-3.5 py-2 text-xs font-bold text-white transition hover:opacity-95"
+                className="flex min-h-[48px] items-center justify-between border border-ink bg-ink px-4 py-2 text-sm font-medium text-paper no-underline hover:bg-ink-2"
               >
-                <span>{bi('BMET প্রবাসী হেল্পলাইন', 'BMET Expatriate Helpline')}</span>
-                <span className="font-latin text-sm font-extrabold">16135</span>
+                <span>{bi('BMET প্রবাসী হেল্পলাইন', 'BMET migrant helpline')}</span>
+                <span className="font-mono-fig">16135</span>
               </a>
               <a
                 href="tel:19911"
-                className="flex min-h-[48px] items-center justify-between rounded-xl border border-brand/30 bg-brand/8 px-3.5 py-2 text-xs font-bold text-brand transition hover:bg-brand/15"
+                className="flex min-h-[48px] items-center justify-between border border-ink bg-paper px-4 py-2 text-sm font-medium text-ink no-underline hover:bg-paper-2"
               >
-                <span>{bi('সৌদি শ্রম আদালত (MHRSD)', 'Saudi Labor Court')}</span>
-                <span className="font-latin text-sm font-extrabold">19911</span>
+                <span>{bi('সৌদি শ্রম আদালত (MHRSD)', 'Saudi labor court')}</span>
+                <span className="font-mono-fig">19911</span>
               </a>
-              <div className="grid grid-cols-2 gap-2 pt-1 text-xs font-bold">
+              <div className="grid grid-cols-2 gap-2 pt-1 text-xs font-medium">
                 <Link
                   to="/laws"
                   onClick={() => setOpen(false)}
-                  className="flex min-h-[44px] items-center justify-center rounded-xl border border-line bg-[var(--color-surface-2)] px-2 text-center text-ink/80 hover:border-brand/40"
+                  className="btn btn--quiet btn--compact w-full"
                 >
-                  {bi('আরবি কার্ড', 'Arabic Cards')}
+                  {bi('আরবি কার্ড', 'Arabic cards')}
                 </Link>
                 <Link
                   to="/audit"
                   onClick={() => setOpen(false)}
-                  className="flex min-h-[44px] items-center justify-center rounded-xl border border-line bg-[var(--color-surface-2)] px-2 text-center text-ink/80 hover:border-brand/40"
+                  className="btn btn--quiet btn--compact w-full"
                 >
-                  {bi('চুক্তি যাচাই', 'Audit Contract')}
+                  {bi('চুক্তি যাচাই', 'Audit contract')}
                 </Link>
                 <Link
                   to="/jobs"
                   onClick={() => setOpen(false)}
-                  className="col-span-2 flex min-h-[42px] items-center justify-center rounded-xl border border-safe/30 bg-safe/10 px-2 text-center text-safe hover:bg-safe/15"
+                  className="btn btn--secondary btn--compact col-span-2 w-full"
                 >
-                  {bi('জিরো-ফি সরাসরি চাকরি (/jobs)', 'Browse Zero-Fee Direct Jobs')}
+                  {bi('দালাল ছাড়া সরাসরি চাকরি', 'Browse zero-fee jobs')}
                 </Link>
               </div>
             </div>
@@ -432,13 +435,13 @@ export function HelpFab() {
         type="button"
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
-        aria-label={bi('Probashi AI চ্যাটবট ও ১৬১৩৫ সাহায্য', 'Probashi AI Chatbot & 16135 Help')}
-        className="flex min-h-[48px] items-center gap-2 rounded-full border border-brand/25 bg-white px-4 py-2.5 text-xs font-extrabold text-brand shadow-lg transition hover:border-brand hover:bg-brand hover:text-white"
+        aria-label={bi('Probashi AI সহায়ক ও ১৬১৩৫ সাহায্য', 'Probashi AI Assistant and 16135 Help')}
+        className="btn btn--secondary bg-paper"
       >
-        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" className="h-4 w-4 shrink-0">
-          <path strokeLinecap="round" strokeLinejoin="round" d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+        <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="h-4 w-4 shrink-0">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M21 15a2 2 0 0 1-2 2H7l4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
         </svg>
-        <span>{bi('AI চ্যাটবট · ১৬১৩৫', 'AI Chat · 16135')}</span>
+        <span>{bi('সহায়তা ও ১৬১৩৫', 'Help & 16135')}</span>
       </button>
     </div>
   )

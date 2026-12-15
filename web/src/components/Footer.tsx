@@ -3,32 +3,63 @@ import { usePrefs } from '../lib/prefs'
 
 export function Footer() {
   const { t, lang, bi } = usePrefs()
+
+  const links = [
+    { to: '/audit', label: bi('চুক্তি চেক', 'Check Contract') },
+    { to: '/agency', label: bi('এজেন্সি চেক', 'Check Agency') },
+    { to: '/laws', label: bi('আইন ও হেল্পলাইন', 'Laws and Help') },
+    { to: '/tools', label: bi('সব সেবা', 'All Services') },
+    { to: '/jobs', label: bi('সরাসরি চাকরি', 'Direct Jobs') },
+    { to: '/verify', label: bi('সার্টিফিকেট চেক', 'Verify License') },
+    { to: '/docs', label: lang === 'bn' ? 'ব্যবহার গাইড' : 'Guide' },
+    { to: '/opensource', label: bi('ডেভেলপার API', 'Developers') },
+    { to: '/privacy', label: bi('গোপনীয়তা', 'Privacy') },
+    { to: '/terms', label: bi('শর্তাবলি', 'Terms') },
+  ]
+
   return (
-    <footer className="no-print border-t border-line bg-white pt-10 pb-24 text-sm text-ink/70 md:pb-10">
-      <div className="mx-auto max-w-6xl px-4">
-        <div className="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
-          <div className="flex items-center gap-3">
-            <img src="/brand/logo-1024.png" alt="ProbashiShield AI" className="h-9 w-9 rounded-lg" />
-            <div>
-              <div className="font-bold text-brand">প্রবাসীশিল্ড এআই · ProbashiShield AI</div>
-              <div className="text-xs text-ink/60">{t('footer.line1')}</div>
+    <footer className="no-print border-t border-rule bg-paper-2 pt-12 pb-28 text-sm text-ink-2 md:pb-12">
+      <div className="container">
+        <div className="grid gap-8 md:grid-cols-12 md:items-start">
+          <div className="md:col-span-5">
+            <div className="flex items-center gap-3">
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center border border-rule bg-paper p-1">
+                <img
+                  src="/brand/logo-1024.png"
+                  alt=""
+                  width={26}
+                  height={26}
+                  className="h-6 w-6 object-contain"
+                />
+              </span>
+              <span className="font-display text-xl text-ink">
+                {bi('প্রবাসীশিল্ড এআই', 'ProbashiShield AI')}
+              </span>
             </div>
+            <p className="mt-4 max-w-[46ch] text-sm leading-relaxed text-ink-2">
+              {t('footer.line1')} {t('footer.line2')}
+            </p>
           </div>
-          <div className="flex flex-wrap gap-4 text-xs font-semibold">
-            <Link to="/audit" className="hover:text-brand">{bi('চুক্তি চেক', 'Check Contract')}</Link>
-            <Link to="/agency" className="hover:text-brand">{bi('এজেন্সি চেক', 'Check Agency')}</Link>
-            <Link to="/laws" className="hover:text-brand">{bi('আইন ও হেল্পলাইন', 'Laws & Help')}</Link>
-            <Link to="/tools" className="hover:text-brand">{bi('সব সেবা', 'All Services')}</Link>
-            <Link to="/jobs" className="hover:text-brand">{bi('দালাল ছাড়া চাকরি', 'Direct Jobs')}</Link>
-            <Link to="/docs" className="hover:text-brand">{lang === 'bn' ? 'গাইড' : 'Guide'}</Link>
-            <Link to="/opensource" className="hover:text-brand">{bi('ডেভেলপার API', 'Developers')}</Link>
-            <Link to="/privacy" className="hover:text-brand">{bi('গোপনীয়তা', 'Privacy')}</Link>
-            <Link to="/terms" className="hover:text-brand">{bi('শর্তাবলি', 'Terms')}</Link>
-          </div>
+
+          <nav
+            aria-label={bi('ফুটার লিংক', 'Footer links')}
+            className="flex flex-wrap gap-x-6 gap-y-3 md:col-span-7 md:justify-end"
+          >
+            {links.map((item) => (
+              <Link
+                key={item.to}
+                to={item.to}
+                className="whitespace-nowrap text-sm text-ink-2 no-underline transition-colors hover:text-accent hover:underline"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </nav>
         </div>
-        <div className="mt-6 flex flex-col justify-between gap-2 border-t border-line pt-5 text-xs text-ink/50 sm:flex-row">
-          <p>{t('footer.line2')}</p>
-          <p className="font-latin">Team CLYBo · CloudCamp BD · Privacy-First Migrant Protection</p>
+
+        <div className="mt-10 flex flex-col justify-between gap-2 border-t border-rule pt-5 text-xs text-muted sm:flex-row">
+          <p>{bi('জরুরি সরকারি প্রবাসী হেল্পলাইন ১৬১৩৫ (বাংলাদেশ, ২৪ ঘণ্টা খোলা)।', 'Bangladesh official migrant helpline 16135 (24/7).')}</p>
+          <p>{bi('টিম ক্লাইবো, ক্লাউডক্যাম্প বাংলাদেশ, প্রাইভেসি-ফার্স্ট ওপেন সোর্স প্রজেক্ট।', 'Team CLYBo, CloudCamp BD, privacy-first open-source public utility.')}</p>
         </div>
       </div>
     </footer>

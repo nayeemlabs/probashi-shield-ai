@@ -27,7 +27,7 @@ const dict: Record<string, { bn: string; en: string }> = {
   'hero.desc': { bn: '১.২ কোটি প্রবাসী শ্রমিকের জন্য, চুক্তি জালিয়াতি ধরা, ভিসা যাচাই, জরুরি সেবায় দূতাবাস সংযোগ।', en: 'For 1.2 crore migrant workers: contract fraud detection, visa verification, and embassy-linked crisis response.' },
   'hero.cta1': { bn: 'ফ্রি চুক্তি যাচাই', en: 'Free Contract Audit' },
   'hero.cta2': { bn: 'WhatsApp-এ শুরু করুন', en: 'Start on WhatsApp' },
-  'hero.note': { bn: 'কোনো অ্যাপ ইনস্টল লাগে না · বাংলা ভয়েস রিপোর্ট', en: 'No app install needed · Bangla voice reports' },
+  'hero.note': { bn: 'কোনো অ্যাপ ইনস্টল লাগে না, বাংলা ভয়েস রিপোর্ট', en: 'No app install needed, Bangla voice reports' },
   'feat.title': { bn: 'চারটি সুরক্ষা স্তর', en: 'Four layers of protection' },
   'feat.1.title': { bn: 'চুক্তি ও ভিসা অডিট', en: 'Contract & Visa Audit' },
   'feat.1.desc': { bn: 'আরবি/ইংরেজি কন্ট্রাক্টের ছবি তুলুন, AI ৩ সেকেন্ডে বাংলায় বলে দেবে আসল বেতন, পেশা আর লুকানো ফাঁদ।', en: 'Snap a photo of the Arabic/English contract. AI reads it in 3 seconds and tells you the real salary, job and hidden traps in Bangla.' },
@@ -43,7 +43,7 @@ const dict: Record<string, { bn: string; en: string }> = {
   'cta.title': { bn: 'বিমানে ওঠার আগে জানুন, ভুয়া চুক্তি নাকি আসল', en: 'Know before take-off: fake contract or real' },
   'cta.desc': { bn: 'দালালের কথা বিশ্বাস না করে, প্রমাণ দেখুন। আপনার চুক্তি, ভিসা আর কফিল, সবকিছু AI যাচাই করবে।', en: 'Do not trust the broker\'s word. See the proof. AI verifies your contract, visa and kafil.' },
   'cta.btn': { bn: 'শুরু করুন, ফ্রি', en: 'Get started, free' },
-  'footer.line1': { bn: 'প্রবাসীশিল্ড এআই · International AI Builders Congress 2026 · CloudCamp BD', en: 'ProbashiShield AI · International AI Builders Congress 2026 · CloudCamp BD' },
+  'footer.line1': { bn: 'প্রবাসীশিল্ড এআই, আন্তর্জাতিক প্রবাসী সুরক্ষা ও চুক্তি যাচাই প্ল্যাটফর্ম', en: 'ProbashiShield AI, Migrant Worker Contract Verification & Protection Platform' },
   'footer.line2': { bn: 'এই প্ল্যাটফর্ম কোনো আইনি পরামর্শ নয়, এটি ফ্যাক্ট-বেসড অডিট রিপোর্ট দেয়।', en: 'This platform is not legal advice; it provides fact-based audit reports.' },
 }
 
@@ -55,6 +55,7 @@ export function PrefsProvider({ children }: { children: ReactNode }) {
 
   useEffect(() => {
     document.documentElement.classList.toggle('dark', theme === 'dark')
+    document.documentElement.dataset.mode = theme
     document.documentElement.style.colorScheme = theme
     document.documentElement.lang = lang
     localStorage.setItem('ps_theme', theme)

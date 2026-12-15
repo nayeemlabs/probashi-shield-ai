@@ -114,6 +114,7 @@ export function Nav() {
     {
       heading: bi('উদাহরণ ও তথ্য', 'Demo and reference'),
       items: [
+        { to: '/pitch', label: bi('৩-মিনিট পিচ ডেক', '3-minute pitch deck'), sub: bi('জাজিং ক্রাইটেরিয়া ও লাইভ স্লাইড', 'Competition slides & live data') },
         { to: '/demo', label: bi('১ মিনিটে উদাহরণ দেখুন', '1-minute example demo'), sub: bi('লগইন ছাড়াই কীভাবে কাজ করে দেখুন', 'See how fake contracts are caught') },
         { to: '/docs', label: bi('ব্যবহার গাইড ও তথ্য', 'User guide and info'), sub: bi('সহজ নিয়মাবলি ও পরিচিতি', 'Platform overview and guide') },
         { to: '/business-model', label: bi('প্রাইসিং ও পরিকল্পনা', 'Pricing and plans'), sub: bi('শ্রমিকদের জন্য বিনামূল্যে, অফিস প্ল্যান', 'Free for workers, office plans') },
@@ -178,11 +179,10 @@ export function Nav() {
                   to={l.to}
                   onClick={() => setMoreOpen(false)}
                   aria-current={active ? 'page' : undefined}
-                  className={`whitespace-nowrap py-1 text-sm font-medium transition-colors ${
-                    active
+                  className={`whitespace-nowrap py-1 text-sm font-medium transition-colors ${active
                       ? 'text-accent underline decoration-accent underline-offset-[6px]'
                       : 'text-ink-2 no-underline hover:text-ink hover:underline'
-                  }`}
+                    }`}
                 >
                   {l.label}
                 </Link>
@@ -194,11 +194,10 @@ export function Nav() {
                 type="button"
                 onClick={() => setMoreOpen((v) => !v)}
                 aria-expanded={moreOpen}
-                className={`inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap py-1 text-sm font-medium transition-colors ${
-                  isMoreActive || moreOpen
+                className={`inline-flex cursor-pointer items-center gap-1.5 whitespace-nowrap py-1 text-sm font-medium transition-colors ${isMoreActive || moreOpen
                     ? 'text-accent underline decoration-accent underline-offset-[6px]'
                     : 'text-ink-2 hover:text-ink'
-                }`}
+                  }`}
               >
                 <span>{bi('আরও', 'More')}</span>
                 <svg
@@ -232,11 +231,10 @@ export function Nav() {
                                   key={item.to}
                                   to={item.to}
                                   onClick={() => setMoreOpen(false)}
-                                  className={`block border px-3 py-2 no-underline transition-colors ${
-                                    active
+                                  className={`block border px-3 py-2 no-underline transition-colors ${active
                                       ? 'border-accent bg-paper-2 text-accent'
                                       : 'border-transparent hover:border-rule hover:bg-paper-2'
-                                  }`}
+                                    }`}
                                 >
                                   <div className="text-sm font-medium text-ink">{item.label}</div>
                                   <div className="text-xs text-muted">{item.sub}</div>
@@ -423,11 +421,10 @@ export function Nav() {
                       key={l.to}
                       to={l.to}
                       onClick={() => setMenuOpen(false)}
-                      className={`flex min-h-[48px] items-center border px-3.5 py-2.5 text-sm font-medium no-underline ${
-                        active
+                      className={`flex min-h-[48px] items-center border px-3.5 py-2.5 text-sm font-medium no-underline ${active
                           ? 'border-ink bg-paper-2 text-accent'
                           : 'border-rule bg-paper text-ink'
-                      }`}
+                        }`}
                     >
                       {l.label}
                     </Link>
@@ -444,11 +441,10 @@ export function Nav() {
                     key={l.to}
                     to={l.to}
                     onClick={() => setMenuOpen(false)}
-                    className={`flex min-h-[44px] items-center border px-3 py-2 text-xs font-medium no-underline ${
-                      pathname === l.to
+                    className={`flex min-h-[44px] items-center border px-3 py-2 text-xs font-medium no-underline ${pathname === l.to
                         ? 'border-ink bg-paper-2 text-accent'
                         : 'border-rule bg-paper text-ink-2'
-                    }`}
+                      }`}
                   >
                     {l.label}
                   </Link>
@@ -531,9 +527,8 @@ export function Nav() {
               to={item.to}
               onClick={() => setMenuOpen(false)}
               aria-current={active ? 'page' : undefined}
-              className={`relative flex min-h-[54px] min-w-0 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] leading-none font-medium no-underline transition-colors ${
-                active ? 'text-accent' : 'text-muted hover:text-ink'
-              }`}
+              className={`relative flex min-h-[54px] min-w-0 flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] leading-none font-medium no-underline transition-colors ${active ? 'text-accent' : 'text-muted hover:text-ink'
+                }`}
             >
               {active && <span aria-hidden="true" className="absolute inset-x-3 top-0 h-[2px] bg-accent" />}
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="h-5 w-5 shrink-0">
@@ -547,9 +542,8 @@ export function Nav() {
           type="button"
           onClick={() => setMenuOpen((o) => !o)}
           aria-expanded={menuOpen}
-          className={`relative flex min-h-[54px] min-w-0 cursor-pointer flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] leading-none font-medium transition-colors ${
-            menuOpen ? 'text-accent' : 'text-muted hover:text-ink'
-          }`}
+          className={`relative flex min-h-[54px] min-w-0 cursor-pointer flex-col items-center justify-center gap-1 px-1 py-1.5 text-[11px] leading-none font-medium transition-colors ${menuOpen ? 'text-accent' : 'text-muted hover:text-ink'
+            }`}
         >
           {menuOpen && <span aria-hidden="true" className="absolute inset-x-3 top-0 h-[2px] bg-accent" />}
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" className="h-5 w-5 shrink-0">

@@ -11,6 +11,7 @@ export function Footer() {
     { to: '/tools', label: bi('সব সেবা', 'All Services') },
     { to: '/jobs', label: bi('সরাসরি চাকরি', 'Direct Jobs') },
     { to: '/verify', label: bi('সার্টিফিকেট চেক', 'Verify License') },
+    { to: '/pitch', label: bi('পিচ ডেক', 'Pitch Deck') },
     { to: '/docs', label: lang === 'bn' ? 'ব্যবহার গাইড' : 'Guide' },
     { to: '/opensource', label: bi('ডেভেলপার API', 'Developers') },
     { to: '/privacy', label: bi('গোপনীয়তা', 'Privacy') },

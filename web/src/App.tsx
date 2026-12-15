@@ -24,6 +24,7 @@ const BusinessModel = lazy(() => import('./pages/BusinessModel'))
 const Jobs = lazy(() => import('./pages/Jobs'))
 const ToolsHub = lazy(() => import('./pages/ToolsHub'))
 const Verify = lazy(() => import('./pages/Verify'))
+const PitchDeck = lazy(() => import('./pages/PitchDeck'))
 const NotFound = lazy(() => import('./pages/NotFound'))
 
 function RouteSkeleton() {
@@ -61,6 +62,8 @@ export default function App() {
             <Route path="/auth" element={<Navigate to="/login" replace />} />
             <Route path="/register" element={<Login />} />
             <Route path="/demo" element={<Demo />} />
+            <Route path="/pitch" element={<PitchDeck />} />
+            <Route path="/pitch-deck" element={<PitchDeck />} />
             <Route path="/jobs" element={<Jobs />} />
             <Route path="/tools" element={<ToolsHub />} />
             <Route path="/verify" element={<Verify />} />

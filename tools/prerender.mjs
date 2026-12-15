@@ -50,30 +50,29 @@ function renderShell({ h1, badge, lead, sections, links }) {
     <p style="margin:0 0 28px;font-size:16px;line-height:1.65;color:#443e38">${escHtml(lead)}</p>
     <div style="display:grid;gap:16px">
       ${sections
-        .map(
-          (sec) => `<section style="background:#efe8db;border:1px solid #d2cac0;padding:20px">
+      .map(
+        (sec) => `<section style="background:#efe8db;border:1px solid #d2cac0;padding:20px">
         <h2 style="margin:0 0 8px;font-size:19px;font-weight:500;color:#24201c">${escHtml(sec.h2)}</h2>
         <p style="margin:0;font-size:14px;line-height:1.65;color:#443e38">${escHtml(sec.body)}</p>
-        ${
-          sec.items?.length
+        ${sec.items?.length
             ? `<ul style="margin:10px 0 0;padding-left:18px;color:#443e38;font-size:14px;line-height:1.6">${sec.items
-                .map((it) => `<li>${escHtml(it)}</li>`)
-                .join('')}</ul>`
+              .map((it) => `<li>${escHtml(it)}</li>`)
+              .join('')}</ul>`
             : ''
-        }
+          }
       </section>`,
-        )
-        .join('')}
+      )
+      .join('')}
     </div>
     <section style="margin-top:24px;padding-top:20px;border-top:1px solid #d2cac0">
       <h2 style="margin:0 0 10px;font-size:16px;font-weight:500;color:#24201c">গুরুত্বপূর্ণ পেজ</h2>
       <div style="display:flex;flex-wrap:wrap;gap:10px">
         ${extraLinks
-          .map(
-            (l) =>
-              `<a href="${l.href}" style="display:inline-block;padding:8px 14px;border:1px solid #24201c;background:#f5f0e6;color:#24201c;font-size:13px;font-weight:500;text-decoration:none">${escHtml(l.label)}</a>`,
-          )
-          .join('')}
+      .map(
+        (l) =>
+          `<a href="${l.href}" style="display:inline-block;padding:8px 14px;border:1px solid #24201c;background:#f5f0e6;color:#24201c;font-size:13px;font-weight:500;text-decoration:none">${escHtml(l.label)}</a>`,
+      )
+      .join('')}
       </div>
     </section>
   </main>
@@ -157,6 +156,50 @@ const ROUTES = [
         {
           h2: 'জরুরি আরবি ভয়েস কার্ড, দূতাবাস হটলাইন ও ২.৫% রেমিট্যান্স',
           body: 'পুলিশ, হাসপাতাল বা শ্রম আদালতে দেখানোর জন্য বাংলা উচ্চারণসহ আরবি কার্ড, সৌদি/ইউএই/কাতার/ওমান বাংলাদেশ দূতাবাসের ২৪/৭ হেল্পলাইন এবং সরকারি ২.৫% প্রণোদনাসহ বৈধ রেমিট্যান্স হিসাব।',
+        },
+      ],
+    },
+  },
+  {
+    routePath: '/pitch',
+    file: 'pitch.html',
+    title: '৩-মিনিটের অফিসিয়াল পিচ ডেক - ProbashiShield AI',
+    description:
+      'ক্লাউডক্যাম্প বাংলাদেশ ২০২৬ ফাইনালিস্ট ৩-মিনিটের ইন্টারেক্টিভ ওয়েব পিচ ডেক: ইনোভেশন, টেকনিক্যাল আর্কিটেকচার, বিজনেস মডেল, এথিক্যাল এআই ও গ্লোবাল স্কেলেবিলিটি।',
+    canonical: `${SITE}/pitch`,
+    noindex: false,
+    shell: {
+      badge: '3-MINUTE COMPETITION PITCH DECK · TEAM CLYBO',
+      h1: 'প্রবাসীশিল্ড এআই: ৩-মিনিটের অফিসিয়াল পিচ ডেক',
+      lead: '১.২ কোটি প্রবাসী কর্মী ও $৩৫.৫৬ বিলিয়ন বার্ষিক রেমিট্যান্স সুরক্ষায় বাংলা-ফার্স্ট এআই আইনি অভিভাবক। ইনোভেশন, টেকনিক্যাল আর্কিটেকচার, বিজনেস মডেল, এথিক্যাল এআই ও স্কেলেবিলিটি।',
+      sections: [
+        {
+          h2: '৫টি জাজিং ক্রাইটেরিয়া কভারেজ (১৮০ সেকেন্ড)',
+          body: 'ইনোভেশন (২০%), টেকনিক্যাল এক্সিকিউশন (২০%), বিজনেস মডেল ও গ্লোবাল রেডিনেস (২০%), রিয়েল-ওয়ার্ল্ড ইম্প্যাক্ট ও এথিক্যাল এআই (২০%) এবং স্কেলেবিলিটি (১০%)।',
+        },
+        {
+          h2: 'লাইভ প্রমাণ ও রিসার্চ ডেটা',
+          body: 'Bangladesh Bank FY26 $35.56B, BMET 1.13M কর্মী, ILO ৳৪.১৭ লাখ গড় খরচ, ৫০/৫০ Triple-RAG বেঞ্চমার্ক, ২৮/২৮ স্মোক টেস্ট ও ২৩টি Figma স্ক্রিন।',
+        },
+      ],
+    },
+  },
+  {
+    routePath: '/pitch-deck',
+    file: 'pitch-deck.html',
+    title: '৩-মিনিটের অফিসিয়াল পিচ ডেক - ProbashiShield AI',
+    description:
+      'ক্লাউডক্যাম্প বাংলাদেশ ২০২৬ ফাইনালিস্ট ৩-মিনিটের ইন্টারেক্টিভ ওয়েব পিচ ডেক (ProbashiShield AI)।',
+    canonical: `${SITE}/pitch`,
+    noindex: false,
+    shell: {
+      badge: '3-MINUTE COMPETITION PITCH DECK · TEAM CLYBO',
+      h1: 'প্রবাসীশিল্ড এআই: ৩-মিনিটের অফিসিয়াল পিচ ডেক',
+      lead: '১.২ কোটি প্রবাসী কর্মীর জন্য বাংলা-ফার্স্ট এআই সুরক্ষা প্ল্যাটফর্ম।',
+      sections: [
+        {
+          h2: '৫টি জাজিং ক্রাইটেরিয়া ও লাইভ ডেমো',
+          body: 'প্রবাসীশিল্ড এআই-এর ১০ স্লাইডের ইন্টারঅ্যাক্টিভ বাংলা-ইংরেজি পিচ ডেক।',
         },
       ],
     },

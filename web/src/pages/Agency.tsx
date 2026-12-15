@@ -493,12 +493,17 @@ export default function Agency() {
 
           <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-rule pt-3 text-xs text-muted">
             <span>
-              {bi(`রেজিস্ট্রি রেকর্ড: এজেন্সি ${agencies.length}, কফিল ${kafils.length}`, `Registry records: ${agencies.length} agencies, ${kafils.length} sponsors`)}
+              {bi(
+                `পাইলট রেজিস্ট্রি নমুনা: এজেন্সি ${agencies.length}, কফিল ${kafils.length} (BMET MoU-এর আগে কিউরেটেড পাইলট ডেটাসেট)`,
+                `Pilot registry sample: ${agencies.length} agencies, ${kafils.length} sponsors (curated pilot dataset pending official BMET MoU sync)`,
+              )}
             </span>
             <div className="flex items-center gap-3 font-mono-fig">
               {queryText && <span>Filter: “{queryText}”</span>}
-              <span className={dataSourceLabel === 'live' ? 'text-safe' : 'text-muted'}>
-                {dataSourceLabel === 'live' ? 'Live Firestore + OSINT' : 'Pilot dataset + Live OSINT'}
+              <span className="text-accent">
+                {dataSourceLabel === 'live'
+                  ? bi('পাইলট রেজিস্ট্রি (Firestore) + লাইভ ৬-সোর্স OSINT', 'Pilot dataset (Firestore) + Live 6-source OSINT')
+                  : bi('পাইলট ডেটাসেট + লাইভ ৬-সোর্স OSINT', 'Pilot dataset + Live 6-source OSINT')}
               </span>
             </div>
           </div>
@@ -690,7 +695,12 @@ export default function Agency() {
         {/* Agency Profiles */}
         {(agencies.length > 0 || !queryText) && (
           <section className="mt-12">
-            <h2 className="text-2xl text-ink">{bi('এজেন্সি প্রোফাইল (BMET ৩-স্তর)', 'Agency profiles (BMET 3-tier)')}</h2>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+              <h2 className="text-2xl text-ink">{bi('এজেন্সি প্রোফাইল (পাইলট ডেটাসেট, BMET ৩-স্তর)', 'Agency profiles (pilot dataset, BMET 3-tier)')}</h2>
+              <span className="text-xs text-muted">
+                {bi('অফিশিয়াল BMET লাইভ API সংযুক্তির আগ পর্যন্ত নমুনা পাইলট রেকর্ড', 'Curated pilot profiles until official BMET MoU registry sync')}
+              </span>
+            </div>
             <div className="mt-5 grid gap-5 md:grid-cols-3">
               {agencies.map((a) => {
                 const badge = tierBadge[a.status]

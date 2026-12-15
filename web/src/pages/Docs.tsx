@@ -170,20 +170,20 @@ export default function Docs() {
 
         {/* Content */}
         <main className="min-w-0 flex-1 space-y-8 pb-20">
-          <header className="hero-mesh rounded-2xl p-8 text-white">
-            <p className="font-latin text-xs font-extrabold uppercase tracking-wider text-emerald-200">
-              CLOUDCAMP BD · CIVICSPHERE AI (CITIZEN FIRST) · IDEA TO UNICORN &amp; CONGRESS DAY
-            </p>
-            <h1 className="font-display mt-1.5 text-3xl font-bold sm:text-4xl">{bi('ডকুমেন্টেশন ও লাইভ পিচ ডেক', 'Documentation, Architecture & Live Pitch Deck')}</h1>
-            <p className="mt-2 text-blue-100">{bi('সিস্টেম আর্কিটেকচার, ৫০/৫০ Triple-RAG, ৫টি MCP সার্ভার ও গ্লোবাল রোডম্যাপ · আপডেট:', 'System Architecture, 50/50 Triple-RAG, 5 MCP Servers & Global Roadmap · Updated:')} {todayLabel}</p>
-            <div className="mt-4 flex flex-wrap gap-2 text-xs font-bold">
-              <Link to="/demo" className="rounded-xl bg-safe px-4 py-2 text-white hover:opacity-95">
+          <header className="border border-ink bg-paper-2 p-8 text-ink">
+            <h1 className="font-display text-3xl text-ink sm:text-4xl">{bi('ডকুমেন্টেশন ও লাইভ পিচ ডেক', 'Documentation, Architecture and Live Pitch Deck')}</h1>
+            <p className="mt-2 text-sm text-ink-2">{bi('সিস্টেম আর্কিটেকচার, ৫০/৫০ Triple-RAG, ৫টি MCP সার্ভার ও গ্লোবাল রোডম্যাপ, আপডেট:', 'System Architecture, 50/50 Triple-RAG, 5 MCP Servers and Global Roadmap, updated:')} {todayLabel}</p>
+            <div className="mt-5 flex flex-wrap gap-2.5 text-xs font-medium">
+              <Link to="/demo" className="btn btn--compact">
                 {bi('৬০-সেকেন্ড জাজ ডেমো (/demo)', '60s Judge Demo (/demo)')}
               </Link>
-              <Link to="/opensource" className="rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-white hover:bg-white/20">
-                {bi('ওপেন-সোর্স API ও ইভ্যাল (/opensource)', 'OSS Sandbox & Evals (/opensource)')}
+              <Link to="/opensource" className="btn btn--secondary btn--compact">
+                {bi('ওপেন-সোর্স API ও ইভ্যাল (/opensource)', 'OSS Sandbox and Evals (/opensource)')}
               </Link>
-              <Link to="/jobs" className="rounded-xl border border-white/25 bg-white/10 px-4 py-2 text-white hover:bg-white/20">
+              <a href="/openapi.yaml" target="_blank" rel="noreferrer" className="btn btn--quiet btn--compact">
+                {bi('OpenAPI 3.1 স্পেক (/openapi.yaml)', 'OpenAPI 3.1 Spec (/openapi.yaml)')}
+              </a>
+              <Link to="/jobs" className="btn btn--quiet btn--compact">
                 {bi('জিরো-ফি চাকরি (/jobs)', 'Zero-Fee Jobs (/jobs)')}
               </Link>
             </div>

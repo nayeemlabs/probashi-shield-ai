@@ -252,8 +252,8 @@ export default function OpenSourceHub() {
               </h2>
               <p className="mt-1 text-xs text-ink/65">
                 {bi(
-                  'কোনো লগইন ছাড়াই Cloudflare Workers এজ থেকে GLEIF, RDAP, DNS, Wikidata, World Bank ও FX API সরাসরি টেস্ট করুন।',
-                  'Execute live Edge queries against GLEIF, RDAP, DNS, Wikidata, Wikipedia, OpenStreetMap, World Bank & FX registries.',
+                  'কোনো লগইন ছাড়াই Cloudflare Workers এজ থেকে ৬টি লাইভ OSINT উৎস (GLEIF, RDAP, DNS, Wikidata, Wikipedia, OpenStreetMap) এবং ২টি ইকোনমিক ফিড (Frankfurter FX ও World Bank Macro) সরাসরি টেস্ট করুন।',
+                  'Execute live Edge queries across 6 live OSINT search sources (GLEIF, RDAP, DNS, Wikidata, Wikipedia, OpenStreetMap) plus 2 economic feeds (Frankfurter FX and World Bank Macro).',
                 )}
               </p>
             </div>
